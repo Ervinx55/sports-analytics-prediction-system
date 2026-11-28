@@ -1,0 +1,240 @@
+{
+  "contract": "edge-reviewed-slips-v1",
+  "date": "2026-11-28",
+  "publishedAt": "2026-11-28T21:08:12.584Z",
+  "slips": [
+    {
+      "id": "2026-11-28-prop-slip",
+      "title": "1 · Prop slip",
+      "status": "DRAFT",
+      "book": "draftkings",
+      "platformType": "sportsbook",
+      "reviewedAt": "2026-11-28T21:08:12.584Z",
+      "note": "Wagner rebounds + Shai points. Exact reviewed lines only. The price below is calculated from recorded individual prices, not a confirmed parlay offer. Wagner’s DraftKings quote needs rechecking. Choose this or the PrizePicks alternative: both include Wagner.",
+      "legs": [
+        {
+          "sport": "NBA",
+          "eventID": "sgo:0M6whFgg6Ww5QFa8LO0e",
+          "startsAt": "2026-11-28T22:00:00.000Z",
+          "playerID": "FRANZ_WAGNER_1_NBA",
+          "playerName": "Franz Wagner",
+          "marketType": "rebounds",
+          "marketScope": "FULL_GAME",
+          "side": "OVER",
+          "line": 6.5,
+          "book": "draftkings",
+          "odds": -103,
+          "quoteUpdatedAt": "2026-11-28T20:51:49.000Z",
+          "away": "Orlando Magic",
+          "home": "Washington Wizards",
+          "explanationBinding": {
+            "contract": "sgo-event-roster-v1",
+            "eventID": "sgo:0M6whFgg6Ww5QFa8LO0e",
+            "playerID": "FRANZ_WAGNER_1_NBA",
+            "startsAt": "2026-11-28T22:00:00.000Z",
+            "teamId": "ORLANDO_MAGIC_NBA",
+            "opponentTeamId": "WASHINGTON_WIZARDS_NBA",
+            "position": null,
+            "positionSource": null
+          },
+          "reviewNote": "Main prop: 7+ rebounds in 9/17 season games, 8/10 last 10 and 4/5 last 5; last 10 average 7.6. Washington allows the 5th-most SF and 10th-most PF rebounds. Banchero and Black out; Anthony Davis now out. Exact line 6.5. DK -103 is a recorded reference from 2:51 PM CT and needs rechecking. Slips 1 and 3 share Wagner exposure.",
+          "journalId": "120113"
+        },
+        {
+          "sport": "NBA",
+          "eventID": "sgo:ow6DqBRlaAjxydNHhF88",
+          "startsAt": "2026-11-29T01:00:00.000Z",
+          "playerID": "SHAI_GILGEOUSALEXANDER_1_NBA",
+          "playerName": "Shai Gilgeous-Alexander",
+          "marketType": "points",
+          "marketScope": "FULL_GAME",
+          "side": "OVER",
+          "line": 31.5,
+          "book": "draftkings",
+          "odds": -116,
+          "quoteUpdatedAt": "2026-11-28T21:05:05.142Z",
+          "away": "Oklahoma City Thunder",
+          "home": "Milwaukee Bucks",
+          "explanationBinding": {
+            "contract": "sgo-event-roster-v1",
+            "eventID": "sgo:ow6DqBRlaAjxydNHhF88",
+            "playerID": "SHAI_GILGEOUSALEXANDER_1_NBA",
+            "startsAt": "2026-11-29T01:00:00.000Z",
+            "teamId": "OKLAHOMA_CITY_THUNDER_NBA",
+            "opponentTeamId": "MILWAUKEE_BUCKS_NBA",
+            "position": null,
+            "positionSource": null
+          },
+          "reviewNote": "Main prop: 32+ points in 10/18 season games, 6/10 last 10 and 5/5 last 5; last 10 average 33.6. SGA is not listed on the 3 PM CT NBA injury report; Oklahoma City remains short-handed. Blowout risk can reduce late minutes. Keep the exact 31.5 line; recorded DraftKings -116. Prop slip with Wagner rebounds.",
+          "journalId": "120114"
+        }
+      ],
+      "sources": [
+        {
+          "label": "NBA injury report · 3 PM CT",
+          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-28_04_00PM.pdf"
+        },
+        {
+          "label": "FantasyPros defense vs position",
+          "url": "https://www.fantasypros.com/daily-fantasy/nba/fanduel-defense-vs-position.php"
+        },
+        {
+          "label": "Franz Wagner game log · ESPN",
+          "url": "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4566434/gamelog?season=2027&seasontype=2"
+        },
+        {
+          "label": "Shai Gilgeous-Alexander game log · ESPN",
+          "url": "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4278073/gamelog?season=2027&seasontype=2"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-28-game-winners",
+      "title": "2 · Game winners",
+      "status": "DRAFT",
+      "book": "draftkings",
+      "platformType": "sportsbook",
+      "reviewedAt": "2026-11-28T21:08:12.584Z",
+      "note": "Houston Rockets + UNLV. This combines NBA and college football. The estimated price uses recorded DraftKings moneylines; the actual sportsbook parlay price must be checked. No joint win probability has been validated.",
+      "legs": [
+        {
+          "sport": "NBA",
+          "eventID": "esJImS5Puz5YMJWO6MDi",
+          "startsAt": "2026-11-29T01:30:00.000Z",
+          "playerID": null,
+          "playerName": null,
+          "marketType": "moneyline",
+          "marketScope": "FULL_GAME",
+          "side": "HOME",
+          "line": null,
+          "book": "draftkings",
+          "odds": -620,
+          "quoteUpdatedAt": "2026-11-28T21:05:05.142Z",
+          "away": "Philadelphia 76ers",
+          "home": "Houston Rockets",
+          "reviewNote": "Game-winner slip with UNLV. Philadelphia is without Embiid, LeBron James, Jaylen Brown, Dean Wade, Barlow and Hukporti on the 3 PM CT NBA report; Houston is missing Steven Adams. Prefer the Rockets moneyline to laying 13.5 points. Recorded DraftKings -620 is an expensive favorite with limited payout; no independently validated win probability.",
+          "priceLimit": null,
+          "journalId": "120116"
+        },
+        {
+          "sport": "NCAAF",
+          "eventID": "KTaYFLdzPUg0fOJDgFqU",
+          "startsAt": "2026-11-29T02:00:00.000Z",
+          "playerID": null,
+          "playerName": null,
+          "marketType": "moneyline",
+          "marketScope": "FULL_GAME",
+          "side": "HOME",
+          "line": null,
+          "book": "draftkings",
+          "odds": -205,
+          "quoteUpdatedAt": "2026-11-28T21:05:32.545Z",
+          "away": "Nevada",
+          "home": "UNLV",
+          "reviewNote": "Game-winner slip with Houston Rockets. UNLV is 7-4, Nevada 5-6; UNLV is 8-3 at home under Dan Mullen. Nevada QB Carter Jones remains questionable in the latest accessible reproduction of the initial Mountain West report; no confirmed absence assumed. Rivalry upset risk remains. Recorded DraftKings -205; review condition -205 or better.",
+          "priceLimit": -205,
+          "journalId": "120117"
+        }
+      ],
+      "sources": [
+        {
+          "label": "NBA injury report · 3 PM CT",
+          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-28_04_00PM.pdf"
+        },
+        {
+          "label": "UNLV official game preview",
+          "url": "https://unlvrebels.com/news/2026/11/23/football-game-12-cannon-on-the-line-saturday-at-allegiant"
+        },
+        {
+          "label": "Nevada–UNLV availability · initial report reproduction",
+          "url": "https://kickoffstatus.com/games/2026-11-28-nevada-at-unlv/"
+        }
+      ]
+    },
+    {
+      "id": "2026-11-28-prizepicks-alternative",
+      "title": "3 · PrizePicks alternative",
+      "status": "DRAFT",
+      "book": "prizepicks",
+      "platformType": "dfs",
+      "reviewedAt": "2026-11-28T21:08:12.584Z",
+      "note": "Wagner MORE 6.5 rebounds + Sengun MORE 6.5 assists. The exact lines were observed on PrizePicks; payout and entry terms must be checked on its entry screen. Alternative to the prop slip because both include Wagner. Houston blowout risk can reduce Sengun’s minutes.",
+      "legs": [
+        {
+          "sport": "NBA",
+          "eventID": "sgo:0M6whFgg6Ww5QFa8LO0e",
+          "startsAt": "2026-11-28T22:00:00.000Z",
+          "playerID": "FRANZ_WAGNER_1_NBA",
+          "playerName": "Franz Wagner",
+          "marketType": "rebounds",
+          "marketScope": "FULL_GAME",
+          "side": "OVER",
+          "line": 6.5,
+          "book": "prizepicks",
+          "odds": null,
+          "quoteUpdatedAt": "2026-11-28T21:05:09.853Z",
+          "away": "Orlando Magic",
+          "home": "Washington Wizards",
+          "explanationBinding": {
+            "contract": "sgo-event-roster-v1",
+            "eventID": "sgo:0M6whFgg6Ww5QFa8LO0e",
+            "playerID": "FRANZ_WAGNER_1_NBA",
+            "startsAt": "2026-11-28T22:00:00.000Z",
+            "teamId": "ORLANDO_MAGIC_NBA",
+            "opponentTeamId": "WASHINGTON_WIZARDS_NBA",
+            "position": null,
+            "positionSource": null
+          },
+          "reviewNote": "Main prop: 7+ rebounds in 9/17 season games, 8/10 last 10 and 4/5 last 5; last 10 average 7.6. Washington allows the 5th-most SF and 10th-most PF rebounds. Banchero and Black out; Anthony Davis now out. Exact line 6.5. Slips 1 and 3 share Wagner exposure.",
+          "journalId": "120113"
+        },
+        {
+          "sport": "NBA",
+          "eventID": "sgo:esJImS5Puz5YMJWO6MDi",
+          "startsAt": "2026-11-29T01:30:00.000Z",
+          "playerID": "ALPEREN_SENGUN_1_NBA",
+          "playerName": "Alperen Sengun",
+          "marketType": "assists",
+          "marketScope": "FULL_GAME",
+          "side": "OVER",
+          "line": 6.5,
+          "book": "prizepicks",
+          "odds": null,
+          "quoteUpdatedAt": "2026-11-28T21:05:09.853Z",
+          "away": "Philadelphia 76ers",
+          "home": "Houston Rockets",
+          "explanationBinding": {
+            "contract": "sgo-event-roster-v1",
+            "eventID": "sgo:esJImS5Puz5YMJWO6MDi",
+            "playerID": "ALPEREN_SENGUN_1_NBA",
+            "startsAt": "2026-11-29T01:30:00.000Z",
+            "teamId": "HOUSTON_ROCKETS_NBA",
+            "opponentTeamId": "PHILADELPHIA_76ERS_NBA",
+            "position": null,
+            "positionSource": null
+          },
+          "reviewNote": "Alternative prop: 7+ assists in 12/17 season games, 6/10 last 10 and 3/5 last 5. Philadelphia allows the 4th-most assists to centers. Embiid, LeBron and Jaylen Brown out; Sengun not listed on 3 PM CT report. Houston blowout is a minutes risk. PrizePicks MORE 6.5 is the alternative slip with Wagner, payout unverified.",
+          "journalId": "120115"
+        }
+      ],
+      "sources": [
+        {
+          "label": "NBA injury report · 3 PM CT",
+          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-28_04_00PM.pdf"
+        },
+        {
+          "label": "FantasyPros defense vs position",
+          "url": "https://www.fantasypros.com/daily-fantasy/nba/fanduel-defense-vs-position.php"
+        },
+        {
+          "label": "Franz Wagner game log · ESPN",
+          "url": "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4566434/gamelog?season=2027&seasontype=2"
+        },
+        {
+          "label": "Alperen Sengun game log · ESPN",
+          "url": "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4871144/gamelog?season=2027&seasontype=2"
+        }
+      ]
+    }
+  ]
+}
