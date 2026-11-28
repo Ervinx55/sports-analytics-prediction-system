@@ -86,6 +86,16 @@ test('NFL shows raw group allowance with its cutoff and never invents unsupporte
  const unknown=build({...nfl,matchupIdentity:{...nflIdentity,position:null}},data);assert.equal(unknown.publicCount,0);assert.doesNotMatch(unknown.identity,/splits shown/);
 });
 
+test('NFL position yardage can be negative while counts and other sports cannot',()=>{
+ const nflIdentity={...identity,sport:'NFL',playerID:'PLAYER_1_NFL',teamId:'KANSAS_CITY_CHIEFS_NFL',opponentTeamId:'DENVER_BRONCOS_NFL',position:'QB'};
+ const nfl={...row,sport:'NFL',playerID:nflIdentity.playerID,matchupIdentity:nflIdentity,marketType:'rushing_yards'};
+ const nflAllowance={...allowance,sport:'NFL',teamId:'DENVER_BRONCOS_NFL',teamName:'Denver Broncos',position:'QB',metric:'rushingYards',value:-1.5,unit:'per_game',unitLabel:'allowed per game to the whole position group',rank:32,rankOutOf:32,leagueAverage:12,sourceName:'nflverse weekly player stats + schedule',sourceUrl:'https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_2026.csv.gz'};
+ const result=build(nfl,dataset([nflAllowance],'NFL'));
+ assert.equal(result.publicCount,1);assert.equal(result.metrics[0].value,-1.5);assert.match(result.metrics[0].detail,/#32 of 32/);
+ assert.equal(build({...nfl,marketType:'rushing_attempts'},dataset([{...nflAllowance,metric:'rushingAttempts'}],'NFL')).publicCount,0);
+ assert.equal(build(row,dataset([{...allowance,value:-1.5}])).publicCount,0);
+});
+
 test('stale, future and retrospective public snapshots are withheld while properly scoped historical facts remain readable',()=>{
  for(const patch of [{fetchedAt:new Date(now-31*60000-1).toISOString()},{fetchedAt:new Date(now+6000).toISOString()},{expiresAt:stamp}])assert.equal(build(row,{...dataset(),...patch}).publicCount,0);
  const historical={value:110,gameCount:10,source:'Archived game evidence',cutoff:new Date(now-7200000).toISOString(),method:'Points conceded per 100 estimated possessions'};

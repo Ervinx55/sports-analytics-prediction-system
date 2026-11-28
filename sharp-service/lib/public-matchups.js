@@ -1,3 +1,4 @@
+import { collectNflversePositionStats } from './public-nflverse-matchups.js';
 import { TEAM_REGISTRY } from '../team-registry.js';
 
 // Public, explanation-only evidence. This module never reads odds, changes a
@@ -14,7 +15,6 @@ const TEAM_METRICS = Object.freeze({ NBA: 'pointsAllowed', NFL: 'pointsAllowed',
 const ESPN_LEAGUE_IDS = Object.freeze({ NBA: '46', NFL: '28', NHL: '90', MLB: '10', CFB: '23' });
 const NBA_POSITIONS = ['PG', 'SG', 'SF', 'PF', 'C'];
 const NFL_POSITIONS = ['QB', 'RB', 'WR', 'TE'];
-const FF_TODAY_POSITIONS = Object.freeze({ QB: '10', RB: '20', WR: '30', TE: '40' });
 const NBA_METRICS = Object.freeze({ PTS: 'points', REB: 'rebounds', AST: 'assists', '3PM': 'threesMade', STL: 'steals', BLK: 'blocks', TO: 'turnovers' });
 const NFL_HEADERS = Object.freeze({
   QB: ['Pass Yds', 'Pass Int', 'Pass TD', 'Rush Att', 'Rush Yds', 'Rush TD', 'Pts'],
@@ -32,10 +32,9 @@ export const PUBLIC_MATCHUP_SOURCES = Object.freeze({
   fantasyPros: 'https://www.fantasypros.com/daily-fantasy/nba/fanduel-defense-vs-position.php',
   nbaHouse: Object.freeze(Object.fromEntries(Object.keys(NBA_METRICS).map(stat => [stat, `https://nbahouse.net/defense-vs-position?stat=${stat}&tf=season`]))),
   footballDb: Object.freeze(Object.fromEntries(NFL_POSITIONS.map(position => [position, `https://www.footballdb.com/fantasy-football/points-allowed.html?pos=${position}`]))),
-  ffToday: Object.freeze(Object.fromEntries(NFL_POSITIONS.map(position => [position, `https://www.fftoday.com/stats/fantasystats.php?GameWeek=Season&LeagueID=5&PosID=${FF_TODAY_POSITIONS[position]}&Side=Allowed`]))),
   espnStandings: Object.freeze(Object.fromEntries(Object.entries({ NBA: 'basketball/nba', NFL: 'football/nfl', NHL: 'hockey/nhl', MLB: 'baseball/mlb', CFB: 'football/college-football' }).map(([sport, path]) => [sport, `https://site.api.espn.com/apis/v2/sports/${path}/standings`])))
 });
-const ALLOWED_URLS = new Set([PUBLIC_MATCHUP_SOURCES.fantasyPros, ...Object.values(PUBLIC_MATCHUP_SOURCES.nbaHouse), ...Object.values(PUBLIC_MATCHUP_SOURCES.footballDb), ...Object.values(PUBLIC_MATCHUP_SOURCES.ffToday), ...Object.values(PUBLIC_MATCHUP_SOURCES.espnStandings)]);
+const ALLOWED_URLS = new Set([PUBLIC_MATCHUP_SOURCES.fantasyPros, ...Object.values(PUBLIC_MATCHUP_SOURCES.nbaHouse), ...Object.values(PUBLIC_MATCHUP_SOURCES.footballDb), ...Object.values(PUBLIC_MATCHUP_SOURCES.espnStandings)]);
 
 function text(html = '') {
   return String(html).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
@@ -233,73 +232,6 @@ export function parseFootballDb(html, position) {
   return sourceResult(sourceName, sourceUrl, addComparisons(uniqueRows(rows), 'NFL'), { season, cutoff, note: `Raw position-group statistics, ${cutoff}. Fantasy points are excluded.` });
 }
 
-export function parseFfToday(html, position) {
-  const sourceName = 'FF Today', sourceUrl = PUBLIC_MATCHUP_SOURCES.ffToday[position];
-  if (!sourceUrl) return emptySource(sourceName, null, 'NFL_POSITION_NOT_SUPPORTED');
-  const positionName = { QB: 'Quarterback', RB: 'Running Back', WR: 'Wide Receiver', TE: 'Tight End' }[position];
-  const title = text(elements(html, 'title')[0]?.html);
-  const season = title.match(new RegExp(`^${positionName}: (20\\d{2}) FF Points Allowed, Regular Season - FF Today$`))?.[1];
-  if (!season) return emptySource(sourceName, sourceUrl, 'NFL_POSITION_OR_SEASON_NOT_IDENTIFIED');
-  const selectedSeason = elements(html, 'option').some(option => {
-    if (!/\bselected\b/i.test(option.attributes) || text(option.html) !== season) return false;
-    try {
-      const url = new URL(text(attribute(option.attributes, 'value')), sourceUrl);
-      return url.origin === 'https://www.fftoday.com' && url.pathname === '/stats/fantasystats.php' && url.searchParams.get('Season') === season && url.searchParams.get('GameWeek') === 'Season' && url.searchParams.get('PosID') === FF_TODAY_POSITIONS[position] && url.searchParams.get('Side') === 'Allowed';
-    } catch { return false; }
-  });
-  if (!selectedSeason) return emptySource(sourceName, sourceUrl, 'NFL_SEASON_TOTAL_WINDOW_NOT_IDENTIFIED');
-  // FF Today's layout has nested page tables. Select its explicitly labeled
-  // statistics table, not an outer layout table or a row's ordinal position.
-  const tables = [...String(html).matchAll(/<table\b[^>]*>\s*(<tr\b[^>]*\bclass\s*=\s*['"]tablehdr['"][\s\S]*?)<\/table>/gi)];
-  if (tables.length !== 1) return emptySource(sourceName, sourceUrl, 'NFL_RAW_STAT_TABLE_NOT_IDENTIFIED');
-  const tableRows = elements(tables[0][1], 'tr'), groups = elements(tableRows[0]?.html || '', 'td');
-  const expectedGroups = position === 'QB' ? [['', 2], ['Passing', 5], ['Rushing', 3], ['Fantasy', 2]] : [['', 2], ['Rushing', 3], ['Receiving', 3], ['Fantasy', 2]];
-  if (groups.length !== expectedGroups.length || groups.some((group, index) => text(group.html) !== expectedGroups[index][0] || Number(attribute(group.attributes, 'colspan')) !== expectedGroups[index][1])) return emptySource(sourceName, sourceUrl, 'NFL_RAW_STAT_GROUPS_CHANGED');
-  const expectedHeaders = position === 'QB' ? ['Team', 'G', 'Cmp', 'Att', 'Yard', 'TD', 'INT', 'Att', 'Yard', 'TD', 'FPts', 'FPts/G'] : ['Team', 'G', 'Att', 'Yard', 'TD', 'Rec', 'Yard', 'TD', 'FPts', 'FPts/G'];
-  const headers = elements(tableRows[1]?.html || '', 'td').map(cell => text(cell.html));
-  if (headers.join('|') !== expectedHeaders.join('|')) return emptySource(sourceName, sourceUrl, 'NFL_RAW_STAT_COLUMNS_CHANGED');
-  const columns = position === 'QB' ? [[4, 'passingYards'], [5, 'passingTouchdowns'], [6, 'interceptions'], [7, 'rushingAttempts'], [8, 'rushingYards'], [9, 'rushingTouchdowns']] : [[2, 'rushingAttempts'], [3, 'rushingYards'], [4, 'rushingTouchdowns'], [5, 'receptions'], [6, 'receivingYards'], [7, 'receivingTouchdowns']];
-  const supportedMetrics = new Set(NFL_HEADERS[position].map(header => NFL_METRICS[header]).filter(Boolean));
-  const rows = [], rawTeams = new Set();
-  let identifiedRows = 0;
-  for (const row of tableRows.slice(2)) {
-    const cells = elements(row.html, 'td');
-    if (cells.length !== expectedHeaders.length) continue;
-    const links = elements(cells[0].html, 'a');
-    if (links.length !== 1) continue;
-    const nickname = text(links[0].html).match(new RegExp(`^(.+) vs\\. ${position}$`))?.[1];
-    if (!nickname) continue;
-    try {
-      const url = new URL(text(attribute(links[0].attributes, 'href')), sourceUrl);
-      if (url.origin !== 'https://www.fftoday.com' || url.pathname !== '/stats/fantasystats.php' || url.searchParams.get('Season') !== season || url.searchParams.get('PosID') !== FF_TODAY_POSITIONS[position] || url.searchParams.get('Side') !== 'Allowed' || !/^\d+$/.test(url.searchParams.get('TeamID') || '')) continue;
-    } catch { continue; }
-    identifiedRows++;
-    rawTeams.add(nickname);
-    // The source uses NFL nicknames. Require one exact suffix in the NFL
-    // registry, never a city guess or an unrelated provider's numeric ID.
-    const matches = TEAM_REGISTRY.filter(team => team.sport === 'NFL' && team.name.endsWith(` ${nickname}`));
-    const team = matches.length === 1 ? teamFor('NFL', matches[0].name) : null;
-    const games = numeric(cells[1].html);
-    if (!team || !Number.isInteger(games) || games < 1 || games > 17) continue;
-    for (const [index, metric] of columns) {
-      if (!supportedMetrics.has(metric)) continue;
-      const total = numeric(cells[index].html);
-      if (!Number.isInteger(total)) continue;
-      rows.push(evidenceRow(team, {
-        sport: 'NFL', position, metric, value: total / games, total,
-        unit: 'per_game', unitLabel: 'allowed per game to the whole position group',
-        windowLabel: `${season} regular season`, cutoff: null, cutoffLabel: 'Exact game/week cutoff not published by source', season,
-        sampleSize: games, sampleUnit: 'team games', sourceName, sourceUrl,
-        method: 'Computed from the explicitly selected regular-season raw statistical total divided by G (games). All opposing players at the stated position; fantasy-point columns and their ranking are excluded.',
-        limitations: ['Exact game/week cutoff not stated by source', ...(position === 'QB' ? [] : ['Targets are not supplied by this source'])]
-      }));
-    }
-  }
-  const verified = uniqueRows(rows);
-  const comparable = identifiedRows === TEAM_COUNTS.NFL && rawTeams.size === TEAM_COUNTS.NFL ? addComparisons(verified, 'NFL') : verified;
-  return sourceResult(sourceName, sourceUrl, comparable, { season, note: 'Regular-season raw totals divided by each team’s reported games. Exact game/week cutoff and targets are not published; fantasy-point columns are excluded.' });
-}
-
 function finiteStat(value) { return typeof value === 'number' && Number.isFinite(value) && value >= 0; }
 function espnStat(stats, name, type) {
   const matches = stats.filter(stat => stat?.name === name && stat?.type === type);
@@ -483,11 +415,10 @@ export function createPublicMatchupService({ fetchImpl = (...args) => fetch(...a
         results.push(...fallback);
       }
     } else if (sport === 'NFL') {
-      results = await Promise.all(NFL_POSITIONS.map(position => collect('The Football Database', PUBLIC_MATCHUP_SOURCES.footballDb[position], html => parseFootballDb(html, position))));
-      // Some hosting networks receive a public-access refusal from FootballDB.
-      // Use a different publisher once; never retry, disguise or bypass it.
-      const fallbackPositions = NFL_POSITIONS.filter((position, index) => !results[index].rows.length);
-      results.push(...await Promise.all(fallbackPositions.map(position => collect('FF Today', PUBLIC_MATCHUP_SOURCES.ffToday[position], html => parseFfToday(html, position)))));
+      const primary = await collectNflversePositionStats({ fetchImpl, now, timeoutMs });
+      primary.rows = addComparisons(primary.rows, 'NFL');
+      results = [primary];
+      if (!primary.rows.length) results.push(...await Promise.all(NFL_POSITIONS.map(position => collect('The Football Database', PUBLIC_MATCHUP_SOURCES.footballDb[position], html => parseFootballDb(html, position)))));
     } else results = [];
     results.push(await teams);
     const ttl = results.some(result => result.rows.length) ? MATCHUP_CACHE_MS : MATCHUP_FAILURE_CACHE_MS;

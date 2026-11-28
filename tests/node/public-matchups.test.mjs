@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { gzipSync } from 'node:zlib';
 import { TEAM_REGISTRY } from '../../sharp-service/team-registry.js';
 import {
-  createPublicMatchupService, parseFantasyProsNba, parseNbaHouse, parseFootballDb, parseFfToday, parseEspnStandings,
+  createPublicMatchupService, parseFantasyProsNba, parseNbaHouse, parseFootballDb, parseEspnStandings,
   PUBLIC_MATCHUP_SOURCES, MATCHUP_CACHE_MS, MATCHUP_FAILURE_CACHE_MS
 } from '../../sharp-service/lib/public-matchups.js';
 import handler from '../../sharp-service/handlers/public-matchups.js';
+import { NFLVERSE_GAMES_URL, nflversePlayerStatsUrl } from '../../sharp-service/lib/public-nflverse-matchups.js';
 
 // Small synthetic parser fixtures. These values never ship as live evidence.
 const nbaTeams = TEAM_REGISTRY.filter(team => team.sport === 'NBA');
@@ -16,10 +18,12 @@ const fpComplete = () => fpPage(nbaTeams.flatMap((team, index) => positions.map(
 const housePage = ({ label = 'Assists', stat = 'AST', team = 'DEN' } = {}) => `<h1>Defense vs position</h1><p>${label} allowed per game to each position, season 2026-27 (17–20 games a team).</p><table class="table dvp-table"><thead><tr><th>Team</th>${positions.map(position => `<th>vs ${position}</th>`).join('')}</tr></thead><tbody><tr data-team="${team}"><td>Denver Nuggets</td>${positions.map(() => '<td data-v="5.35"><strong>5.4</strong><span>#1</span></td>').join('')}</tr></tbody></table>`;
 const nflPage = ({ games = '10', average = '70.2', cutoff = true, rows = null } = {}) => `${cutoff ? '<p>Stats are complete through <b>Week 11</b> of the <b>2026 NFL regular season</b>.</p>' : ''}<table><thead><tr><th></th><th colspan="6">Season Totals vs. TE</th><th colspan="5">Game Averages vs. TE</th></tr><tr><th>Team</th><th>Gms</th><th>Rec</th><th>Yds</th><th>TD</th><th>Tar</th><th>Pts</th><th>Rec</th><th>Yds</th><th>TD</th><th>Tar</th><th>Pts</th></tr></thead><tbody>${rows ?? `<tr><td><a><span class="d-none d-xl-inline">Denver Broncos</span><span class="d-inline d-xl-none">DEN</span></a> vs. TE</td><td>${games}</td><td>67</td><td>702</td><td>8</td><td>93</td><td>106</td><td>6.7</td><td>${average}</td><td>0.8</td><td>9.3</td><td>10.6</td></tr>`}</tbody></table>`;
 const htmlResponse = (html, status = 200, headers = {}) => new Response(html, { status, headers: { 'content-type': 'text/html; charset=UTF-8', ...headers } });
-const ffPosition = { QB: '10', RB: '20', WR: '30', TE: '40' };
-const ffRow = (position, team, games = 11) => `<tr><td>99. <a href="?o=2&TeamID=${9000 + Number(team.espnTeamId)}&Season=2026&PosID=${ffPosition[position]}&Side=Allowed&LeagueID=5">${team.name.split(' ').at(-1)} vs. ${position}</a></td><td>${games}</td>${(position === 'QB' ? [55, 110, 2200, 11, 5, 33, 132, 2, 9999, 999] : [220, 1100, 6, 55, 440, 3, 9999, 999]).map(value => `<td>${value}</td>`).join('')}</tr>`;
-const ffPage = (position, rows = TEAM_REGISTRY.filter(team => team.sport === 'NFL').map(team => ffRow(position, team)).join('')) => `<title>${{ QB: 'Quarterback', RB: 'Running Back', WR: 'Wide Receiver', TE: 'Tight End' }[position]}: 2026 FF Points Allowed, Regular Season - FF Today</title><select><option selected value="?Season=2026&amp;GameWeek=Season&amp;PosID=${ffPosition[position]}&amp;Side=Allowed&amp;LeagueID=5">2026</option></select><table><tr class="tablehdr"><td colspan="2"></td>${position === 'QB' ? '<td colspan="5">Passing</td><td colspan="3">Rushing</td>' : '<td colspan="3">Rushing</td><td colspan="3">Receiving</td>'}<td colspan="2">Fantasy</td></tr><tr class="tableclmhdr">${(position === 'QB' ? ['Team', 'G', 'Cmp', 'Att', 'Yard', 'TD', 'INT', 'Att', 'Yard', 'TD', 'FPts', 'FPts/G'] : ['Team', 'G', 'Att', 'Yard', 'TD', 'Rec', 'Yard', 'TD', 'FPts', 'FPts/G']).map(label => `<td>${label}</td>`).join('')}</tr>${rows}</table>`;
 const jsonResponse = payload => new Response(JSON.stringify(payload), { headers: { 'content-type': 'application/json' } });
+function nflverseFixture() {
+  const columns = ['player_id', 'position', 'season', 'week', 'season_type', 'team', 'opponent_team', 'game_id', 'passing_yards', 'passing_tds', 'passing_interceptions', 'carries', 'rushing_yards', 'rushing_tds', 'receptions', 'receiving_yards', 'receiving_tds', 'targets'];
+  const records = ['ATL', 'BAL'].flatMap(team => ['QB', 'RB', 'WR', 'TE'].map(position => [team + position, position, 2026, 1, 'REG', team, team === 'ATL' ? 'BAL' : 'ATL', '2026_01_ATL_BAL', 200, 1, 0, 10, 100, 1, 5, 40, 1, 7].join(',')));
+  return { players: columns.join(',') + '\n' + records.join('\n'), schedule: 'game_id,season,game_type,week,gameday,gametime,away_team,home_team,away_score,home_score,result\n2026_01_ATL_BAL,2026,REG,1,2026-09-10,20:20,ATL,BAL,14,21,7\n' };
+}
 const espnFixture = (sport, { count, rootYear, standingsYear } = {}) => {
   const seasonYear = standingsYear ?? (['NBA', 'NHL'].includes(sport) ? 2027 : 2026);
   const season = ['NBA', 'NHL'].includes(sport) ? `${seasonYear - 1}-${String(seasonYear).slice(2)}` : String(seasonYear);
@@ -111,51 +115,26 @@ test('FootballDB separates raw game averages from season totals and fantasy poin
   assert.ok(parseFootballDb(nflPage({ average: '702' }), 'TE').rows.every(row => row.metric !== 'receivingYards'));
 });
 
-test('FF Today derives raw position averages from season totals/G without importing fantasy points or source ordinal ranks', () => {
-  for (const [position, count] of [['QB', 192], ['RB', 192], ['WR', 96], ['TE', 96]]) {
-    const { rows } = parseFfToday(ffPage(position), position);
-    assert.equal(rows.length, count);
-    assert.ok(rows.every(row => row.value === row.total / 11 && row.sampleSize === 11 && row.unit === 'per_game'));
-    assert.ok(rows.every(row => row.rank === 1 && row.rankOutOf === 32));
-    assert.ok(rows.every(row => row.cutoff === null && row.season === '2026' && row.sourceName === 'FF Today'));
-    assert.ok(rows.every(row => !['fantasyPoints', 'targets'].includes(row.metric)));
-    assert.equal(rows.find(row => row.metric === (position === 'QB' ? 'passingYards' : 'receivingYards')).value, position === 'QB' ? 200 : 40);
-  }
-});
-
-test('FF Today requires exact position/season/window/headers, valid games, unique teams and a complete comparison population', () => {
-  const team = TEAM_REGISTRY.find(team => team.sport === 'NFL');
-  const one = ffRow('RB', team), source = ffPage('RB', one);
-  for (const broken of [source.replace('Running Back:', 'Wide Receiver:'), source.replace('GameWeek=Season', 'GameWeek=Last5'), source.replace('option selected', 'option'), source.replace('>2026</option>', '>2025</option>'), source.replace('<td>Yard</td>', '<td>Average Yard</td>'), source.replace('colspan="3">Rushing', 'colspan="2">Rushing'), ffPage('RB', ffRow('RB', team, 0)), ffPage('RB', ffRow('RB', team, 18)), ffPage('RB', one + one)]) {
-    assert.equal(parseFfToday(broken, 'RB').rows.length, 0);
-  }
-  const partial = ffPage('RB', TEAM_REGISTRY.filter(team => team.sport === 'NFL').slice(0, 31).map(team => ffRow('RB', team)).join(''));
-  assert.ok(parseFfToday(partial, 'RB').rows.every(row => row.rank === null && row.leagueAverage === null));
-  assert.equal(parseFfToday(source.replace('vs. RB', 'vs. WR'), 'RB').rows.length, 0);
-  assert.equal(parseFfToday(source.replace('vs. RB', 'vs. RB').replace(`${team.name.split(' ').at(-1)} vs. RB`, 'Unknown team vs. RB'), 'RB').rows.length, 0);
-});
-
-test('FootballDB access refusal falls back once per position to a different publisher and retains missing-target coverage', async () => {
-  const calls = [], service = createPublicMatchupService({ fetchImpl: async url => {
+test('NFL uses two structured bulk sources plus team standings, shares the collection, and never requests HTML when primary data is verified', async () => {
+  const fixture = nflverseFixture(), calls = [], now = () => Date.parse('2026-11-28T12:00:00Z');
+  const service = createPublicMatchupService({ now, fetchImpl: async url => {
     calls.push(url);
-    if (url === PUBLIC_MATCHUP_SOURCES.espnStandings.NFL) return jsonResponse(espnFixture('NFL'));
-    if (Object.values(PUBLIC_MATCHUP_SOURCES.footballDb).includes(url)) return htmlResponse('Forbidden', 403);
-    const position = Object.entries(PUBLIC_MATCHUP_SOURCES.ffToday).find(([, source]) => source === url)?.[0];
-    assert.ok(position, 'Only the fixed alternative publisher is requested');
-    return htmlResponse(ffPage(position));
+    if (url === nflversePlayerStatsUrl(2026)) return new Response(gzipSync(fixture.players));
+    if (url === NFLVERSE_GAMES_URL) return new Response(fixture.schedule);
+    assert.equal(url, PUBLIC_MATCHUP_SOURCES.espnStandings.NFL, 'No HTML publisher request follows a verified structured dataset');
+    return jsonResponse(espnFixture('NFL'));
   } });
-  const result = await service.get('NFL');
-  assert.equal(result.status, 'PARTIAL');
-  assert.equal(result.rows.filter(row => row.classification === 'POSITION_ALLOWED').length, 576);
-  assert.equal(result.rows.filter(row => row.classification === 'TEAM_ALLOWED').length, 32);
-  assert.equal(result.coverage.positionCoverage.missing.length, 3);
-  assert.ok(result.coverage.positionCoverage.missing.every(reason => reason.includes('targets')));
-  assert.ok(result.sources.filter(source => source.name === 'The Football Database').every(source => source.reason === 'SOURCE_HTTP_403'));
-  assert.equal(result.sources.filter(source => source.name === 'FF Today' && source.status === 'AVAILABLE').length, 4);
-  assert.equal(calls.length, 9);
-  assert.equal(new Set(calls).size, 9, 'A blocked FootballDB request is never retried or disguised');
-  await Promise.all(Array.from({ length: 10 }, () => service.get('NFL')));
-  assert.equal(calls.length, 9);
+  const [a, b] = await Promise.all([service.get('NFL'), service.get('NFL')]);
+  assert.equal(a, b);
+  assert.equal(calls.length, 3);
+  assert.equal(a.coverage.teamCoverage.teamCount, 32);
+  assert.equal(a.coverage.positionCoverage.teamCount, 2);
+  const positionRows = a.rows.filter(row => row.classification === 'POSITION_ALLOWED');
+  assert.equal(positionRows.length, 42);
+  assert.ok(positionRows.every(row => row.sampleSize === 1 && row.rank === null && row.cutoff === '2026-09-10' && row.sourceName.startsWith('nflverse')));
+  assert.equal(positionRows.find(row => row.position === 'RB' && row.metric === 'targets').value, 7);
+  await service.get('NFL');
+  assert.equal(calls.length, 3);
 });
 
 test('ESPN team allowance uses explicit overall averages or totals/GP and only ranks complete validated leagues', () => {
@@ -339,7 +318,7 @@ test('NFL partial provider failures retain available raw facts and report the mi
     return url === PUBLIC_MATCHUP_SOURCES.footballDb.TE ? htmlResponse(nflPage()) : htmlResponse('Unavailable', 503);
   } });
   const result = await service.get('NFL');
-  assert.equal(calls, 8);
+  assert.equal(calls, 7);
   assert.equal(result.status, 'PARTIAL');
   assert.equal(result.rows.length, 4);
   assert.deepEqual(result.coverage.positions, ['TE']);
@@ -358,7 +337,8 @@ test('payload size, MIME type, source redirect and timeout failures are bounded 
     const service = createPublicMatchupService({ fetchImpl, timeoutMs: 10 });
     const result = await service.get('NFL');
     assert.equal(result.status, 'UNAVAILABLE');
-    assert.ok(result.sources.every(source => source.reason === (source.name === 'ESPN standings' ? jsonReason : reason)));
+    assert.ok(result.sources.filter(source => !source.name.startsWith('nflverse')).every(source => source.reason === (source.name === 'ESPN standings' ? jsonReason : reason)));
+    assert.ok(result.sources.find(source => source.name.startsWith('nflverse'))?.reason.startsWith('NFLVERSE_'));
     assert.ok(!JSON.stringify(result).includes('private'));
   }
 });
