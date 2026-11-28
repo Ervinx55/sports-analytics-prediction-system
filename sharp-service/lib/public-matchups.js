@@ -1,3 +1,4 @@
+import { collectNflversePositionStats } from './public-nflverse-matchups.js';
 import { TEAM_REGISTRY } from '../team-registry.js';
 
 // Public, explanation-only evidence. This module never reads odds, changes a
@@ -414,7 +415,10 @@ export function createPublicMatchupService({ fetchImpl = (...args) => fetch(...a
         results.push(...fallback);
       }
     } else if (sport === 'NFL') {
-      results = await Promise.all(NFL_POSITIONS.map(position => collect('The Football Database', PUBLIC_MATCHUP_SOURCES.footballDb[position], html => parseFootballDb(html, position))));
+      const primary = await collectNflversePositionStats({ fetchImpl, now, timeoutMs });
+      primary.rows = addComparisons(primary.rows, 'NFL');
+      results = [primary];
+      if (!primary.rows.length) results.push(...await Promise.all(NFL_POSITIONS.map(position => collect('The Football Database', PUBLIC_MATCHUP_SOURCES.footballDb[position], html => parseFootballDb(html, position)))));
     } else results = [];
     results.push(await teams);
     const ttl = results.some(result => result.rows.length) ? MATCHUP_CACHE_MS : MATCHUP_FAILURE_CACHE_MS;

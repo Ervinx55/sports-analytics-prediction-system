@@ -15,7 +15,7 @@ const metricNames={points:'Points',rebounds:'Rebounds',assists:'Assists',threesM
 const metricAliases={pts:['points'],points:['points'],reb:['rebounds'],rebounds:['rebounds'],ast:['assists'],assists:['assists'],threes:['threesMade'],three_pointers:['threesMade'],three_pointers_made:['threesMade'],threes_made:['threesMade'],threesMade:['threesMade'],steals:['steals'],blocks:['blocks'],turnovers:['turnovers'],points_assists:['points','assists'],points_rebounds:['points','rebounds'],rebounds_assists:['rebounds','assists'],points_rebounds_assists:['points','rebounds','assists'],pra:['points','rebounds','assists'],passing_yards:['passingYards'],passing_touchdowns:['passingTouchdowns'],passing_interceptions:['interceptions'],interceptions:['interceptions'],rushing_attempts:['rushingAttempts'],rushing_yards:['rushingYards'],rushing_touchdowns:['rushingTouchdowns'],receptions:['receptions'],receiving_receptions:['receptions'],receiving_yards:['receivingYards'],receiving_touchdowns:['receivingTouchdowns'],receiving_targets:['targets'],targets:['targets']};
 const sourceGuides={
  NBA:{name:'FantasyPros NBA defense vs position',url:'https://www.fantasypros.com/daily-fantasy/nba/fanduel-defense-vs-position.php',missing:'Position allowance is not linked to this selection yet.'},
- NFL:{name:'FootballDB position allowances',url:'https://www.footballdb.com/fantasy-football/points-allowed.html',missing:'Position allowance is not linked to this selection yet.'},
+ NFL:{name:'nflverse weekly player statistics',url:'https://nflreadr.nflverse.com/articles/dictionary_player_stats.html',missing:'Position allowance is not linked to this selection yet.'},
  CFB:{name:'NCAA team defense',url:'https://www.ncaa.com/stats/football/fbs/current/team/24',missing:'Passing and rushing defense splits are not linked to this play.'},
  NCAAB:{name:'NCAA basketball defense',url:'https://www.ncaa.com/stats/basketball-men/d1',missing:'Opponent scoring, rebounding and pace splits are not linked to this play.'},
  WNBA:{name:'WNBA opponent stats',url:'https://stats.wnba.com/teams/opponent/',missing:'Opponent scoring, rebounding and assist splits are not linked to this play.'},
@@ -39,7 +39,8 @@ function indexedRows(data,sport){
  if(datasetIndexes.has(data))return datasetIndexes.get(data);
  const index=new Map();
  for(const row of data.rows){
-  if(row.sport!==sport||!finite(row.value)||row.value<0||!text(row.unitLabel)||!sourceUrl(row.sourceUrl))continue;
+  const signedYardage=sport==='NFL'&&row.classification==='POSITION_ALLOWED'&&['passingYards','rushingYards','receivingYards'].includes(row.metric);
+  if(row.sport!==sport||!finite(row.value)||row.value<0&&!signedYardage||!text(row.unitLabel)||!sourceUrl(row.sourceUrl))continue;
   const team=keyTeam(sport,{name:row.teamName,id:row.teamId});if(!team)continue;
   const key=JSON.stringify([row.classification,team,row.position,row.metric]);
   if(!index.has(key))index.set(key,[]);index.get(key).push(row);

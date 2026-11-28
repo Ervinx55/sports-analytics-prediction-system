@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { gzipSync } from 'node:zlib';
 import { TEAM_REGISTRY } from '../../sharp-service/team-registry.js';
 import {
   createPublicMatchupService, parseFantasyProsNba, parseNbaHouse, parseFootballDb, parseEspnStandings,
   PUBLIC_MATCHUP_SOURCES, MATCHUP_CACHE_MS, MATCHUP_FAILURE_CACHE_MS
 } from '../../sharp-service/lib/public-matchups.js';
 import handler from '../../sharp-service/handlers/public-matchups.js';
+import { NFLVERSE_GAMES_URL, nflversePlayerStatsUrl } from '../../sharp-service/lib/public-nflverse-matchups.js';
 
 // Small synthetic parser fixtures. These values never ship as live evidence.
 const nbaTeams = TEAM_REGISTRY.filter(team => team.sport === 'NBA');
@@ -17,6 +19,11 @@ const housePage = ({ label = 'Assists', stat = 'AST', team = 'DEN' } = {}) => `<
 const nflPage = ({ games = '10', average = '70.2', cutoff = true, rows = null } = {}) => `${cutoff ? '<p>Stats are complete through <b>Week 11</b> of the <b>2026 NFL regular season</b>.</p>' : ''}<table><thead><tr><th></th><th colspan="6">Season Totals vs. TE</th><th colspan="5">Game Averages vs. TE</th></tr><tr><th>Team</th><th>Gms</th><th>Rec</th><th>Yds</th><th>TD</th><th>Tar</th><th>Pts</th><th>Rec</th><th>Yds</th><th>TD</th><th>Tar</th><th>Pts</th></tr></thead><tbody>${rows ?? `<tr><td><a><span class="d-none d-xl-inline">Denver Broncos</span><span class="d-inline d-xl-none">DEN</span></a> vs. TE</td><td>${games}</td><td>67</td><td>702</td><td>8</td><td>93</td><td>106</td><td>6.7</td><td>${average}</td><td>0.8</td><td>9.3</td><td>10.6</td></tr>`}</tbody></table>`;
 const htmlResponse = (html, status = 200, headers = {}) => new Response(html, { status, headers: { 'content-type': 'text/html; charset=UTF-8', ...headers } });
 const jsonResponse = payload => new Response(JSON.stringify(payload), { headers: { 'content-type': 'application/json' } });
+function nflverseFixture() {
+  const columns = ['player_id', 'position', 'season', 'week', 'season_type', 'team', 'opponent_team', 'game_id', 'passing_yards', 'passing_tds', 'passing_interceptions', 'carries', 'rushing_yards', 'rushing_tds', 'receptions', 'receiving_yards', 'receiving_tds', 'targets'];
+  const records = ['ATL', 'BAL'].flatMap(team => ['QB', 'RB', 'WR', 'TE'].map(position => [team + position, position, 2026, 1, 'REG', team, team === 'ATL' ? 'BAL' : 'ATL', '2026_01_ATL_BAL', 200, 1, 0, 10, 100, 1, 5, 40, 1, 7].join(',')));
+  return { players: columns.join(',') + '\n' + records.join('\n'), schedule: 'game_id,season,game_type,week,gameday,gametime,away_team,home_team,away_score,home_score,result\n2026_01_ATL_BAL,2026,REG,1,2026-09-10,20:20,ATL,BAL,14,21,7\n' };
+}
 const espnFixture = (sport, { count, rootYear, standingsYear } = {}) => {
   const seasonYear = standingsYear ?? (['NBA', 'NHL'].includes(sport) ? 2027 : 2026);
   const season = ['NBA', 'NHL'].includes(sport) ? `${seasonYear - 1}-${String(seasonYear).slice(2)}` : String(seasonYear);
@@ -106,6 +113,28 @@ test('FootballDB separates raw game averages from season totals and fantasy poin
   assert.equal(parseFootballDb(nflPage().replace('colspan="5"', 'colspan="4"'), 'TE').rows.length, 0);
   assert.equal(parseFootballDb(nflPage({ games: '0' }), 'TE').rows.length, 0);
   assert.ok(parseFootballDb(nflPage({ average: '702' }), 'TE').rows.every(row => row.metric !== 'receivingYards'));
+});
+
+test('NFL uses two structured bulk sources plus team standings, shares the collection, and never requests HTML when primary data is verified', async () => {
+  const fixture = nflverseFixture(), calls = [], now = () => Date.parse('2026-11-28T12:00:00Z');
+  const service = createPublicMatchupService({ now, fetchImpl: async url => {
+    calls.push(url);
+    if (url === nflversePlayerStatsUrl(2026)) return new Response(gzipSync(fixture.players));
+    if (url === NFLVERSE_GAMES_URL) return new Response(fixture.schedule);
+    assert.equal(url, PUBLIC_MATCHUP_SOURCES.espnStandings.NFL, 'No HTML publisher request follows a verified structured dataset');
+    return jsonResponse(espnFixture('NFL'));
+  } });
+  const [a, b] = await Promise.all([service.get('NFL'), service.get('NFL')]);
+  assert.equal(a, b);
+  assert.equal(calls.length, 3);
+  assert.equal(a.coverage.teamCoverage.teamCount, 32);
+  assert.equal(a.coverage.positionCoverage.teamCount, 2);
+  const positionRows = a.rows.filter(row => row.classification === 'POSITION_ALLOWED');
+  assert.equal(positionRows.length, 42);
+  assert.ok(positionRows.every(row => row.sampleSize === 1 && row.rank === null && row.cutoff === '2026-09-10' && row.sourceName.startsWith('nflverse')));
+  assert.equal(positionRows.find(row => row.position === 'RB' && row.metric === 'targets').value, 7);
+  await service.get('NFL');
+  assert.equal(calls.length, 3);
 });
 
 test('ESPN team allowance uses explicit overall averages or totals/GP and only ranks complete validated leagues', () => {
@@ -289,7 +318,7 @@ test('NFL partial provider failures retain available raw facts and report the mi
     return url === PUBLIC_MATCHUP_SOURCES.footballDb.TE ? htmlResponse(nflPage()) : htmlResponse('Unavailable', 503);
   } });
   const result = await service.get('NFL');
-  assert.equal(calls, 5);
+  assert.equal(calls, 7);
   assert.equal(result.status, 'PARTIAL');
   assert.equal(result.rows.length, 4);
   assert.deepEqual(result.coverage.positions, ['TE']);
@@ -308,7 +337,8 @@ test('payload size, MIME type, source redirect and timeout failures are bounded 
     const service = createPublicMatchupService({ fetchImpl, timeoutMs: 10 });
     const result = await service.get('NFL');
     assert.equal(result.status, 'UNAVAILABLE');
-    assert.ok(result.sources.every(source => source.reason === (source.name === 'ESPN standings' ? jsonReason : reason)));
+    assert.ok(result.sources.filter(source => !source.name.startsWith('nflverse')).every(source => source.reason === (source.name === 'ESPN standings' ? jsonReason : reason)));
+    assert.ok(result.sources.find(source => source.name.startsWith('nflverse'))?.reason.startsWith('NFLVERSE_'));
     assert.ok(!JSON.stringify(result).includes('private'));
   }
 });
