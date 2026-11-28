@@ -90,6 +90,22 @@ const propQuotes={contract:'nba-multibook-research-v1',source:'SportsGameOdds',g
  }]
 }]};
 
+// Deterministic missing-source fixtures keep every matchup/roster request local.
+function matchupFixture(url,at){
+ const sport=url.searchParams.get('sport'),fetchedAt=new Date(at).toISOString();
+ assert.ok(['NBA','NFL','CFB'].includes(sport),'Unexpected matchup fixture sport: '+sport);
+ if(url.searchParams.has('roster')){
+  const teamName=url.searchParams.get('roster');
+  assert.ok(['NBA','NFL'].includes(sport),'Unexpected roster fixture sport: '+sport);
+  assert.ok(teamName&&teamName.length<=120,'Expected a bounded roster team name');
+  return {contract:'edge-public-roster-v1',sport,teamName,status:'UNAVAILABLE',fetchedAt,
+   expiresAt:new Date(at+10*60000).toISOString(),players:[]};
+ }
+ return {contract:'edge-public-matchups-v1',sport,status:'UNAVAILABLE',fetchedAt,
+  expiresAt:new Date(at+30*60000).toISOString(),explanationOnly:true,productionEligible:false,productionWeight:0,
+  coverage:{positions:[],metrics:[],teamCount:0,teamTotalsAvailable:false,missing:['Synthetic fixture supplies no public matchup rows.']},sources:[],rows:[]};
+}
+
 let browser;
 let testingReviewedGames=false,holdGameQuotes=false,releaseGameQuotes,failedTeamLogo=null;
 const errors=[],unexpectedRequests=[],reviewRequests=[];
@@ -111,7 +127,8 @@ try{
   if(url.href===failedTeamLogo)return route.fulfill({status:404,body:''});
   if(url.pathname.startsWith('/api/')){
    let data;
-   if(url.pathname==='/api/edge-vnext')data=url.searchParams.get('mode')==='nba'?nba:url.searchParams.get('mode')==='board'?board:null;
+   if(url.pathname==='/api/matchups')data=matchupFixture(url,testingReviewedGames?gameNow:now);
+   else if(url.pathname==='/api/edge-vnext')data=url.searchParams.get('mode')==='nba'?nba:url.searchParams.get('mode')==='board'?board:null;
    else if(url.pathname==='/api/nflmodel')data=nfl;
    else if(testingReviewedGames&&url.pathname==='/api/nbaprops'&&url.searchParams.get('view')==='research')data=propQuotes;
    else if(url.pathname==='/api/dashboard'&&url.searchParams.get('reviewedPicks')==='1'){

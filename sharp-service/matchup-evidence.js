@@ -4,6 +4,7 @@ import {getTeamIdentity,getMatchupTeams} from './team-identity.js';
 import {formatCentralTime} from './ui-format.js';
 
 const CONTRACT='edge-public-matchups-v1',CACHE_MS=30*60*1000;
+const ROSTER_CONTRACT='edge-public-roster-v1',ROSTER_CACHE_MS=60*60*1000;
 const PUBLIC_SPORTS=['NBA','NFL','NHL','MLB','CFB'];
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const text=v=>typeof v==='string'?v.trim():'';
@@ -82,6 +83,29 @@ function positionScope(sport,value){
  return {label:label||'Position not supplied',positions:[],exact:false};
 }
 
+const normalizedPlayerName=value=>text(value).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const suppliedPlayerName=row=>text(row.playerName||row.player_name)||(row.nameSource==='supplied'?text(row.player):'');
+function rosterNeeded(row,sport){
+ const binding=boundIdentity(row,sport);
+ return ['NBA','NFL'].includes(sport)&&binding&&!text(binding.position)&&(suppliedPlayerName(row)||text(row.espnPlayerID))?binding:null;
+}
+
+/** A current roster can supply a missing display position only after the event
+ * already binds the player and both teams. It never establishes participation. */
+export function resolveRosterPosition(row,roster,{sport=sportOf(row,{}),now=Date.now()}={}){
+ const time=typeof now==='function'?now():now,binding=rosterNeeded(row,sport);
+ if(!binding||!(Date.parse(startsOf(row))>time)||roster?.contract!==ROSTER_CONTRACT||roster.sport!==sport||roster.status!=='AVAILABLE'||!Array.isArray(roster.players)||roster.players.length>150)return null;
+ const stamp=Date.parse(roster.fetchedAt),expires=Date.parse(roster.expiresAt);
+ if(!Number.isFinite(stamp)||stamp>time+5000||time-stamp>ROSTER_CACHE_MS+60000||!(expires>time)||keyTeam(sport,{name:roster.teamName,id:roster.teamId})!==binding.own||!sourceUrl(roster.sourceUrl))return null;
+ const name=normalizedPlayerName(suppliedPlayerName(row)),espnID=text(row.espnPlayerID);
+ const named=player=>name&&[player.name,player.displayName].some(value=>normalizedPlayerName(value)===name);
+ const matches=roster.players.filter(player=>espnID?text(player.espnPlayerID)===espnID:named(player));
+ if(matches.length!==1||espnID&&name&&!named(matches[0]))return null;
+ const player=matches[0],position=text(player.position).toUpperCase(),scope=positionScope(sport,position);
+ if(!/^\d+$/.test(text(player.espnPlayerID))||!position||!scope.positions.length||sport==='NBA'&&!/^(PG|SG|SF|PF|C|G|F)([-/](PG|SG|SF|PF|C|G|F))?$/.test(position))return null;
+ return {position,espnPlayerID:player.espnPlayerID,sourceName:roster.sourceName||'ESPN current team roster',sourceUrl:roster.sourceUrl,fetchedAt:roster.fetchedAt,teamName:binding.own,matchMethod:espnID?'ESPN athlete ID':'Exact name on verified event team'};
+}
+
 function gameTeams(row,sport){
  const parsed=getMatchupTeams(row.matchup);
  const away=row.away||row.awayTeam||row.away_team||parsed?.away,home=row.home||row.homeTeam||row.home_team||parsed?.home;
@@ -157,7 +181,7 @@ function relevantGuide(sport){
 export function buildMatchupEvidence(row={},options={}){
  const now=typeof options.now==='function'?options.now():options.now??Date.now(),sport=sportOf(row,options),market=marketOf(row);
  const isGame=row.kind==='games'||['moneyline','spread','total','threeWay','ml','sp','ou'].includes(market)&&!playerOf(row);
- const binding=boundIdentity(row,sport),position=positionScope(sport,binding?.position),teams=isGame?gameTeams(row,sport):binding?[binding.opponent]:[];
+ const binding=boundIdentity(row,sport),rosterPosition=isGame?null:resolveRosterPosition(row,options.roster,{sport,now}),position=positionScope(sport,binding?.position||rosterPosition?.position),teams=isGame?gameTeams(row,sport):binding?[binding.opponent]:[];
  const metrics=metricAliases[market]||[],start=Date.parse(startsOf(row)),upcoming=Number.isFinite(start)&&start>now;
  const data=options.dataset,validData=data?.contract===CONTRACT&&data.sport===sport&&Array.isArray(data.rows)&&data.rows.length<=6000;
  const retrieved=validData?Date.parse(data.fetchedAt):NaN,expires=validData?Date.parse(data.expiresAt):NaN;
@@ -165,6 +189,7 @@ export function buildMatchupEvidence(row={},options={}){
  const available=[],missing=[],sources=new Map();
  const addSource=(name,url,note='')=>{const safe=sourceUrl(url);if(safe)sources.set(safe,{name,url:safe,note});};
  const addPublic=(item,label)=>{available.push(publicFact(item,label));addSource(item.sourceName,item.sourceUrl,[item.season,item.windowLabel,item.cutoffLabel||item.cutoff||'Results cutoff not published'].filter(Boolean).join(' · '));};
+ if(rosterPosition)addSource(rosterPosition.sourceName,rosterPosition.sourceUrl,`${rosterPosition.teamName} · Position ${rosterPosition.position} · ${rosterPosition.matchMethod} · Retrieved ${formatCentralTime(rosterPosition.fetchedAt)}`);
  let identity=isGame?teams.join(' vs '):binding?`${binding.opponent} · ${position.label}`:'Opponent not linked to this play';
  if(!isGame&&binding&&!position.exact&&position.positions.length)identity+=position.label==='Position not supplied'?' · all position splits shown':' · position splits shown separately';
  if(upcoming&&currentData&&!isGame&&binding&&metrics.length){
@@ -221,7 +246,7 @@ export function buildMatchupEvidence(row={},options={}){
   if(directions.every(d=>d>0)){read=`Allowance supports the ${side.toLowerCase()}`;tone='support';}
   else if(directions.every(d=>d<0)){read=`Allowance works against the ${side.toLowerCase()}`;tone='against';}
   else read=directions.every(d=>d===0)?'Allowance matches the league position average':'Mixed allowance signals';
- }else if(publicCount&&!isGame&&!position.exact)read='Confirm the player’s position to interpret these splits';
+ }else if(publicCount&&!isGame&&!position.exact)read=position.label==='Position not supplied'?'Confirm the player’s position to interpret these splits':'Separate position profiles; no combined allowance';
  else if(isGame&&publicCount)read='Team allowance context; no automatic side or total adjustment';
  else if(history.length&&history.every(f=>f.kind==='recorded'))read='Recorded matchup inputs';
  else if(isGame&&history.length)read='Team scoring context; no automatic side or total adjustment';
@@ -242,7 +267,7 @@ function evidenceContent(model){
 // Keep only display evidence in HTML payloads; never serialize a decision's
 // arbitrary metadata, account data, provider credentials, or private notes.
 function payloadRow(row){
- const keys=['sport','league','kind','eventID','eventId','event_id','playerID','playerId','player_id','startsAt','starts_at','marketType','market_type','statID','stat_id','side','market_side','side_key','position','away','home','awayTeam','homeTeam','away_team','home_team','matchupIdentityStatus'];
+ const keys=['sport','league','kind','eventID','eventId','event_id','playerID','playerId','player_id','playerName','player_name','player','nameSource','espnPlayerID','startsAt','starts_at','marketType','market_type','statID','stat_id','side','market_side','side_key','position','away','home','awayTeam','homeTeam','away_team','home_team','matchupIdentityStatus'];
  const scalar=v=>typeof v==='string'||finite(v)||typeof v==='boolean';
  const clean=(value,fields)=>Object.fromEntries(fields.filter(k=>scalar(value?.[k])).map(k=>[k,typeof value[k]==='string'?value[k].slice(0,1800):value[k]]));
  const result=clean(row,keys);
@@ -268,6 +293,25 @@ export function matchupEvidenceHtml(row={},options={}){
 }
 
 const caches=new WeakMap();
+const rosterCaches=new WeakMap();
+export function loadPublicRoster(sport,team,{fetchImpl=globalThis.fetch,now=Date.now}={}){
+ const canonical=keyTeam(sport,team);
+ if(!['NBA','NFL'].includes(sport)||!canonical||typeof fetchImpl!=='function')return Promise.resolve(null);
+ let cache=rosterCaches.get(fetchImpl);if(!cache){cache=new Map();rosterCaches.set(fetchImpl,cache);}
+ const time=typeof now==='function'?now():now,key=JSON.stringify([sport,canonical]),old=cache.get(key);
+ if(old&&old.until>time)return old.pending;
+ const state={until:time+60000,pending:null};cache.set(key,state);
+ state.pending=(async()=>{
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+   const response=await fetchImpl('/api/matchups?sport='+encodeURIComponent(sport)+'&roster='+encodeURIComponent(canonical),{signal:controller.signal});
+   if(!response.ok)return null;
+   const data=await response.json(),checkedAt=typeof now==='function'?now():now,stamp=Date.parse(data?.fetchedAt),expires=Date.parse(data?.expiresAt);
+   if(data?.contract!==ROSTER_CONTRACT||data.sport!==sport||keyTeam(sport,{name:data.teamName,id:data.teamId})!==canonical||!Array.isArray(data.players)||data.players.length>150||!Number.isFinite(stamp)||stamp>checkedAt+5000||checkedAt-stamp>ROSTER_CACHE_MS+60000||!Number.isFinite(expires)||expires<=checkedAt)return null;
+   state.until=Math.min(checkedAt+ROSTER_CACHE_MS,expires);return data;
+  }catch{return null;}finally{clearTimeout(timeout);}
+ })();return state.pending;
+}
 export function loadPublicMatchups(sport,{fetchImpl=globalThis.fetch,now=Date.now}={}){
  if(!PUBLIC_SPORTS.includes(sport)||typeof fetchImpl!=='function')return Promise.resolve(null);
  let cache=caches.get(fetchImpl);if(!cache){cache=new Map();caches.set(fetchImpl,cache);}
@@ -328,11 +372,12 @@ function watchPanel(state){
 }
 function refreshPanel(state){
  state.loading=true;
- loadPublicMatchups(state.sport,state.options).then(dataset=>{
+ const rosterBinding=rosterNeeded(state.row,state.sport);
+ Promise.all([loadPublicMatchups(state.sport,state.options),rosterBinding?loadPublicRoster(state.sport,rosterBinding.own,state.options):null]).then(([dataset,roster])=>{
   state.loading=false;if(state.node.isConnected===false)return;
   const now=typeof state.options.now==='function'?state.options.now():state.options.now??Date.now();
-  state.nextAt=Math.min(Date.parse(dataset?.expiresAt)||now+60000,Date.parse(startsOf(state.row)));
-  renderDom(state.node,buildMatchupEvidence(state.row,{...state.options,sport:state.sport,dataset}),state.doc);
+  state.nextAt=Math.min(Date.parse(dataset?.expiresAt)||now+60000,rosterBinding?(Date.parse(roster?.expiresAt)||now+60000):Infinity,Date.parse(startsOf(state.row)));
+  renderDom(state.node,buildMatchupEvidence(state.row,{...state.options,sport:state.sport,dataset,roster}),state.doc);
  });
 }
 

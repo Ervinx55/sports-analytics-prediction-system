@@ -6,6 +6,21 @@ import assert from 'node:assert/strict';
 const require=createRequire(process.env.EDGE_LAB_BROWSER_PACKAGE||import.meta.url);
 const {chromium}=require('playwright');
 const root=resolve('sharp-service');
+// Deterministic missing-source fixtures keep every matchup/roster request local.
+function matchupFixture(url,at){
+ const sport=url.searchParams.get('sport'),fetchedAt=new Date(at).toISOString();
+ assert.ok(['NBA','NFL','CFB'].includes(sport),'Unexpected matchup fixture sport: '+sport);
+ if(url.searchParams.has('roster')){
+  const teamName=url.searchParams.get('roster');
+  assert.ok(['NBA','NFL'].includes(sport),'Unexpected roster fixture sport: '+sport);
+  assert.ok(teamName&&teamName.length<=120,'Expected a bounded roster team name');
+  return {contract:'edge-public-roster-v1',sport,teamName,status:'UNAVAILABLE',fetchedAt,
+   expiresAt:new Date(at+10*60000).toISOString(),players:[]};
+ }
+ return {contract:'edge-public-matchups-v1',sport,status:'UNAVAILABLE',fetchedAt,
+  expiresAt:new Date(at+30*60000).toISOString(),explanationOnly:true,productionEligible:false,productionWeight:0,
+  coverage:{positions:[],metrics:[],teamCount:0,teamTotalsAvailable:false,missing:['Synthetic fixture supplies no public matchup rows.']},sources:[],rows:[]};
+}
 const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!path.startsWith(root+sep))throw Error();res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css'})[extname(path)]||'text/plain');res.end(await readFile(path));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;
@@ -28,7 +43,14 @@ try{
  const cfbData={contract:'cfb-research-v1',status:'RESEARCH_NOT_CLEARED',generatedAt:stamp,modelVersion:'cfb-test',evaluation:{holdout:{n:558,brier:.21,accuracy:.668}},forecasts:[{eventID:'college-game',homeID:collegeData.events[0].matchup.home.id,awayID:collegeData.events[0].matchup.away.id,homeName:'College Home',awayName:'College Away',startsAt:future,homeProbability:.6,awayProbability:.4,period:'game',marketType:'moneyline',modelVersion:'cfb-test',inputCutoff:stamp,generatedAt:stamp,homeRating:1550,awayRating:1500,homeAdvantage:35,neutralSite:false,homeCount:20,awayCount:20,latestResultAt:stamp,productionEligible:false}]};
  let releaseNflModel;const nflModelReady=new Promise(resolve=>{releaseNflModel=resolve;});
  cfbData.forecasts.push({...cfbData.forecasts[0],eventID:'schedule-verified',homeID:'HAWAII_NCAAF',awayID:'NORTH_DAKOTA_STATE_NCAAF',homeName:'Hawaii',awayName:'North Dakota State',quoteComparisonEligible:false,providerStartsAt:new Date(Date.parse(future)-3600000).toISOString(),scheduleVerification:{explanation:'Official schedule verified; provider kickoff differs.',reviewedAt:stamp,sources:['https://hawaiiathletics.com/sports/football/schedule/2026']}});
- await page.route('**/api/**',async r=>{const url=new URL(r.request().url());if(url.pathname==='/api/nbaprops')assert.equal(url.searchParams.get('view'),'research');if(url.pathname==='/api/nflprops'&&url.searchParams.get('view')==='estimates')await nflModelReady;if(url.pathname==='/api/board'){assert.notEqual(url.searchParams.get('leagues'),'CFB');if(url.searchParams.get('leagues')==='NCAAF')assert.equal(url.searchParams.get('limit'),'100');}return r.fulfill({json:url.pathname==='/api/dashboard'&&url.searchParams.get('cfb')==='1'?cfbData:url.pathname==='/api/board'?(url.searchParams.get('leagues')==='NCAAF'?collegeData:gameData):url.pathname.includes('nflprops')?(url.searchParams.get('view')==='research'?nflData:nflModel):data});});
+ await page.route('**/api/**',async r=>{
+  const url=new URL(r.request().url());
+  if(url.pathname==='/api/matchups')return r.fulfill({json:matchupFixture(url,now)});
+  if(url.pathname==='/api/nbaprops')assert.equal(url.searchParams.get('view'),'research');
+  if(url.pathname==='/api/nflprops'&&url.searchParams.get('view')==='estimates')await nflModelReady;
+  if(url.pathname==='/api/board'){assert.notEqual(url.searchParams.get('leagues'),'CFB');if(url.searchParams.get('leagues')==='NCAAF')assert.equal(url.searchParams.get('limit'),'100');}
+  return r.fulfill({json:url.pathname==='/api/dashboard'&&url.searchParams.get('cfb')==='1'?cfbData:url.pathname==='/api/board'?(url.searchParams.get('leagues')==='NCAAF'?collegeData:gameData):url.pathname.includes('nflprops')?(url.searchParams.get('view')==='research'?nflData:nflModel):data});
+ });
  if(process.env.EDGE_LAB_BROWSER_OFFLINE==='1')await page.route(/^http:\/\/127\.0\.0\.1:\d+\//,async route=>{
   const pathname=new URL(route.request().url()).pathname;if(pathname.startsWith('/api/'))return route.fallback();
   const path=resolve(root,'.'+pathname);if(!path.startsWith(root+sep))return route.fulfill({status:404});

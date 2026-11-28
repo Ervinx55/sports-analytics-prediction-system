@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildMatchupEvidence,matchupEvidenceHtml,loadPublicMatchups,appendMatchupEvidence} from '../../sharp-service/matchup-evidence.js';
+import {buildMatchupEvidence,matchupEvidenceHtml,loadPublicMatchups,loadPublicRoster,resolveRosterPosition,appendMatchupEvidence} from '../../sharp-service/matchup-evidence.js';
 
 const now=Date.parse('2026-11-28T18:00:00Z'),stamp=new Date(now).toISOString(),future=new Date(now+3600000).toISOString();
 const identity={contract:'edge-matchup-identity-v1',sport:'NBA',eventID:'sgo:fixture',playerID:'PLAYER_1_NBA',startsAt:future,teamId:'UTAH_JAZZ_NBA',opponentTeamId:'DENVER_NUGGETS_NBA',position:'C',source:'SportsGameOdds event roster'};
@@ -8,6 +8,7 @@ const row={sport:'NBA',eventID:identity.eventID,playerID:identity.playerID,start
 const allowance={sport:'NBA',teamId:'DENVER_NUGGETS_NBA',teamName:'Denver Nuggets',position:'C',metric:'assists',value:5.78,unit:'provider_average',unitLabel:'FantasyPros position average; denominator not stated',classification:'POSITION_ALLOWED',windowLabel:'Season',cutoff:null,cutoffLabel:'Results cutoff not published',season:'2026–2027',sampleSize:18,sampleUnit:'games',rank:1,rankOutOf:30,rankDirection:'MOST_ALLOWED_FIRST',leagueAverage:4,sourceName:'FantasyPros',sourceUrl:'https://www.fantasypros.com/daily-fantasy/nba/fanduel-defense-vs-position.php'};
 const dataset=(rows=[allowance],sport='NBA')=>({contract:'edge-public-matchups-v1',sport,fetchedAt:stamp,expiresAt:new Date(now+30*60000).toISOString(),rows});
 const build=(r=row,d=dataset())=>buildMatchupEvidence(r,{now,dataset:d});
+const roster=(patch={})=>({contract:'edge-public-roster-v1',sport:'NBA',status:'AVAILABLE',teamId:'UTAH_JAZZ_NBA',teamName:'Utah Jazz',fetchedAt:stamp,expiresAt:new Date(now+3600000).toISOString(),sourceName:'ESPN current team roster',sourceUrl:'https://www.espn.com/nba/team/roster/_/id/26',players:[{espnPlayerID:'123',name:'Fixture Player Jr.',displayName:'Fixture Player Jr.',position:'F'}],...patch});
 
 test('the exact opponent, position and raw statistic determine the allowance, never fantasy rank or the prop line',()=>{
  const input=structuredClone(row),before=JSON.stringify(input),result=build(input,dataset([allowance,{...allowance,metric:'points',value:30},{...allowance,teamId:'BOSTON_CELTICS_NBA',teamName:'Boston Celtics',value:2}]));
@@ -52,6 +53,29 @@ test('unknown and broad NBA positions show separately labeled splits without inv
  const forward=build({...row,matchupIdentity:{...identity,position:'F'}},data);
  assert.deepEqual(forward.metrics.map(f=>f.position),['SF','PF']);assert.equal(forward.tone,'neutral');
  assert.equal(build({...row,position:'F'},data).publicCount,1,'explicit current identity position takes priority over legacy broad labels');
+});
+
+test('a unique exact name on the verified event team supplies only a missing public roster position',()=>{
+ const missing={...row,playerName:'Fixture Player Jr.',matchupIdentity:{...identity,position:null}},before=JSON.stringify(missing);
+ const resolved=resolveRosterPosition(missing,roster(),{now});assert.equal(resolved.position,'F');assert.equal(resolved.espnPlayerID,'123');
+ const data=dataset(['PG','SG','SF','PF','C'].map((position,i)=>({...allowance,position,value:i+1})));
+ const model=buildMatchupEvidence(missing,{now,dataset:data,roster:roster()});
+ assert.deepEqual(model.metrics.map(f=>f.position),['SF','PF']);assert.equal(model.tone,'neutral');assert.match(model.sources[0].note,/Exact name on verified event team/);assert.equal(JSON.stringify(missing),before);
+ assert.equal(resolveRosterPosition({...missing,playerName:'Fixture Player'},roster(),{now}),null,'suffixes must match');
+ assert.equal(resolveRosterPosition({...missing,playerName:null,player:'Fixture Player Jr.',nameSource:'provider-id'},roster(),{now}),null,'a formatted provider ID is not a supplied roster name');
+ assert.equal(resolveRosterPosition({...row,playerName:'Fixture Player Jr.'},roster(),{now}),null,'an explicit current position takes priority');
+});
+
+test('roster fallback rejects the wrong team, ambiguous names, conflicting IDs and stale or postgame lookups',()=>{
+ const missing={...row,playerName:'Fixture Player Jr.',matchupIdentity:{...identity,position:null}};
+ for(const patch of [{teamId:'DENVER_NUGGETS_NBA',teamName:'Denver Nuggets'},{sport:'NFL'},{fetchedAt:new Date(now-61*60000-1).toISOString()},{expiresAt:stamp},{fetchedAt:new Date(now+6000).toISOString()},{players:[...roster().players,{...roster().players[0],espnPlayerID:'456'}]}])assert.equal(resolveRosterPosition(missing,roster(patch),{now}),null);
+ assert.equal(resolveRosterPosition({...missing,espnPlayerID:'999'},roster(),{now}),null,'a supplied foreign ESPN ID cannot fall back to a name');
+ assert.equal(resolveRosterPosition({...missing,espnPlayerID:'123',playerName:'Different Player'},roster(),{now}),null);
+ assert.equal(resolveRosterPosition({...missing,matchupIdentityStatus:'CONFLICT'},roster(),{now}),null);
+ assert.equal(resolveRosterPosition(missing,roster(),{now:Date.parse(future)}),null);
+ const nfl={...missing,sport:'NFL',playerName:'Fixture Quarterback',matchupIdentity:{...identity,sport:'NFL',teamId:'KANSAS_CITY_CHIEFS_NFL',opponentTeamId:'DENVER_BRONCOS_NFL',position:null}};
+ const nflRoster=roster({sport:'NFL',teamId:'KANSAS_CITY_CHIEFS_NFL',teamName:'Kansas City Chiefs',players:[{espnPlayerID:'789',name:'Fixture Quarterback',position:'QB'}]});
+ assert.equal(resolveRosterPosition(nfl,nflRoster,{now}).position,'QB');
 });
 
 test('NFL shows raw group allowance with its cutoff and never invents unsupported position splits',()=>{
@@ -106,6 +130,15 @@ test('concurrent cards share one request per sport, a slow valid response uses r
  let failures=0;const broken=async()=>{failures++;throw Error('offline');};
  assert.equal(await loadPublicMatchups('NFL',{fetchImpl:broken,now}),null);await loadPublicMatchups('NFL',{fetchImpl:broken,now});assert.equal(failures,1);
  assert.equal(await loadPublicMatchups('ATP',{fetchImpl:broken,now}),null);assert.equal(failures,1);
+});
+
+test('roster requests are shared per verified team and cannot expand into arbitrary provider requests',async()=>{
+ let calls=0;const fetchImpl=async url=>{calls++;assert.equal(url,'/api/matchups?sport=NBA&roster=Utah%20Jazz');return {ok:true,json:async()=>roster()};};
+ const [one,two]=await Promise.all([loadPublicRoster('NBA','UTAH_JAZZ_NBA',{fetchImpl,now}),loadPublicRoster('NBA','Utah Jazz',{fetchImpl,now})]);
+ assert.equal(calls,1);assert.equal(one,two);assert.equal(one.players[0].position,'F');
+ assert.equal(await loadPublicRoster('NBA','https://example.com',{fetchImpl,now}),null);assert.equal(calls,1);
+ let failures=0;const wrong=async()=>{failures++;return {ok:true,json:async()=>roster({teamName:'Denver Nuggets',teamId:'DENVER_NUGGETS_NBA'})};};
+ assert.equal(await loadPublicRoster('NBA','Utah Jazz',{fetchImpl:wrong,now}),null);assert.equal(await loadPublicRoster('NBA','Utah Jazz',{fetchImpl:wrong,now}),null);assert.equal(failures,1);
 });
 
 class Element{
