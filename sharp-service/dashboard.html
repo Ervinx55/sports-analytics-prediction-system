@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#1b1b1b" />
   <title>Edge Lab Dashboard</title>
+  <link rel="stylesheet" href="/reviewed-slips.css" />
   <style>
     :root{
       --bg:#07101d;--panel:#0e1a2c;--panel2:#132238;--text:#edf4ff;--muted:#8fa4bf;
@@ -201,6 +202,7 @@
   </section>
 
   <section class="section" id="plays">
+    <section id="reviewed-slips" data-reviewed-slips-mount aria-label="Reviewed draft slips"></section>
     <div class="section-title"><h2>Plays</h2><p>Cleared selections ranked by win likelihood; price and EV shown separately</p></div>
     <div data-nba-live-mount></div>
 
@@ -2089,5 +2091,6 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
   load(false);
 </script>
 <script type="module" src="/nba-live.js"></script>
+<script type="module" src="/reviewed-slips.js"></script>
 </body>
 </html>

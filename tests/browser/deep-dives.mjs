@@ -12,6 +12,10 @@ await new Promise(r=>server.listen(8787,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,...(process.env.EDGE_LAB_CHROMIUM_EXECUTABLE?{executablePath:process.env.EDGE_LAB_CHROMIUM_EXECUTABLE}:{})});const page=await browser.newPage({viewport:{width:1280,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const dashboardViews=[];
 const now=new Date().toISOString(),future=new Date(Date.now()+3600000).toISOString(),expires=new Date(Date.now()+600000).toISOString();
+// Isolate a dated public publication from synthetic API fixtures. A real
+// snapshot must not add unrelated sports/roster requests to this regression.
+let draftManifest={contract:'edge-reviewed-slips-v1',date:reviewedDay(now),publishedAt:now,slips:[]};
+await page.route('**/reviewed-slips.json',route=>route.fulfill({json:draftManifest}));
 const live={contract:'nba-reviewed-live-v1',generatedAt:now,decisions:[{contract:'nba-reviewed-live-v1',eventID:'fixture',playerID:'TEST_PLAYER',playerName:'Test Player',market:'points',side:'over',line:20.5,book:'test-book',odds:-110,oppositeOdds:-110,status:'PASS',productionEligible:false,productionWeight:0,reason:'Missing current opposite-side price.',reasons:['QUOTE_NOT_CURRENT'],issuedAt:now,forecastAt:now,startsAt:future,validUntil:expires,modelProbability:.6,marketProbability:.5,evidence:{projectedMinutes:30,availability:{status:'Available',sourceUrl:'https://example.test/report',publishedAt:now}}}]};
 const matchupIdentity={contract:'edge-matchup-identity-v1',sport:'NBA',eventID:'fixture',playerID:'TEST_PLAYER',startsAt:future,teamId:'UTAH_JAZZ_NBA',opponentTeamId:'DENVER_NUGGETS_NBA',position:'C',source:'SportsGameOdds event roster'};
 live.decisions[0].context={matchupIdentity};
@@ -102,5 +106,24 @@ try{
  await page.locator('[data-edge-menu-toggle]').click();await page.locator('[data-tab="calibration"]').click();await page.waitForTimeout(50);await page.locator('[data-edge-menu-toggle]').click();await page.locator('[data-tab="results"]').click();
  await page.waitForFunction(()=>document.querySelector('#mGrades').textContent==='300'&&!document.querySelector('#refreshBtn').disabled);
  assert.equal(dashboardViews.at(-1),'results');assert.ok(dashboardViews.includes('calibration'));
- assert.deepEqual(errors,[]);console.log('PASS: NBA grouped decisions and nested disclosures, quote evidence, research modal refresh, 320/390px overflow, NFL keyboard disclosure, dashboard modules; zero page errors. Synthetic data only.');
+ // Exercise published drafts separately from the legacy request-count fixture.
+ // Fixed midday keeps the same-day fixture valid even when CI runs near midnight.
+ const draftNow='2026-11-28T18:00:00Z',draftFuture='2026-11-28T19:00:00Z';
+ await page.addInitScript(epoch=>{Date.now=()=>epoch;},Date.parse(draftNow));
+ matchupDataset.fetchedAt=draftNow;matchupDataset.expiresAt='2026-11-28T18:30:00Z';
+ const draftIdentity={...matchupIdentity,startsAt:draftFuture};
+ const draftLeg={sport:'NBA',eventID:'fixture',startsAt:draftFuture,playerID:'TEST_PLAYER',playerName:'Test Player',marketType:'points',marketScope:'FULL_GAME',side:'OVER',line:20.5,book:'draftkings',odds:-103,quoteUpdatedAt:'2026-11-28T17:54:00Z',away:'Utah Jazz',home:'Denver Nuggets',explanationBinding:draftIdentity,reviewNote:'Synthetic manual review with verified opponent identity.',journalId:'101'};
+ const secondLeg={...draftLeg,eventID:'second-fixture',playerID:'SECOND_PLAYER',playerName:'Second Player',line:31.5,odds:-116,explanationBinding:{...draftIdentity,eventID:'second-fixture',playerID:'SECOND_PLAYER'},journalId:'102'};
+ const manualDraft={id:'synthetic-props',title:'Synthetic prop draft',status:'DRAFT',book:'draftkings',platformType:'sportsbook',reviewedAt:draftNow,note:'Shared first leg with the PrizePicks alternative; treat the drafts as alternatives.',legs:[draftLeg,secondLeg],sources:[]};
+ draftManifest={...draftManifest,date:reviewedDay(draftNow),publishedAt:draftNow,slips:[manualDraft,{...manualDraft,id:'synthetic-prizepicks',title:'Synthetic PrizePicks alternative',book:'prizepicks',platformType:'dfs',legs:manualDraft.legs.map(leg=>({...leg,book:'prizepicks',odds:null}))}]};
+ await page.setViewportSize({width:390,height:844});await page.goto('http://127.0.0.1:8787/nba.html#reviewed-slips');
+ const draftBoard=page.locator('#reviewed-slips');await draftBoard.getByRole('heading',{name:'Synthetic prop draft',exact:true}).waitFor();
+ assert.equal(await draftBoard.locator('[data-reviewed-slip]').count(),2);assert.equal(await draftBoard.locator('.matchup-evidence').count(),4);
+ assert.match(await draftBoard.innerText(),/Recorded-price estimate: \+267/);assert.match(await draftBoard.innerText(),/over 5 minutes old/);
+ const ppDraft=draftBoard.locator('[data-reviewed-slip="synthetic-prizepicks"]');assert.match(await ppDraft.innerText(),/Payout: check PrizePicks entry screen/);assert.doesNotMatch(await ppDraft.innerText(),/Recorded -|decimal|[0-9]+x payout/);
+ const draftDetails=draftBoard.locator('[data-slip-details]').first();await draftDetails.locator(':scope > summary').click();await draftDetails.getByText('25.4',{exact:true}).waitFor();
+ assert.match(await draftDetails.innerText(),/Synthetic manual review/);assert.match(await draftDetails.innerText(),/Points to C/);
+ await draftBoard.getByRole('button',{name:'Refresh drafts',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.reviewed-slips-refresh').getAttribute('aria-busy')==='false');assert.equal(await draftDetails.getAttribute('open'),'');
+ for(const width of [320,390]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Drafts have no horizontal overflow at ${width}px`);}
+ assert.deepEqual(errors,[]);console.log('PASS: NBA grouped decisions and nested disclosures, quote evidence, research modal refresh, 320/390px overflow, NFL keyboard disclosure, dashboard modules, manual draft prices, DFS payout labels and per-leg matchup evidence; zero page errors. Synthetic data only.');
 }finally{await browser.close();server.close();}

@@ -108,6 +108,21 @@ review section. Its own refresh control remains available while market quotes
 are loading. The NBA combined board and NFL review-history page keep their
 existing scope and date windows.
 
+## Published draft slips
+
+`/nba.html#reviewed-slips` and `/dashboard#plays` display the explicitly public
+snapshot in `sharp-service/reviewed-slips.json`. Only publish draft selections the
+user has requested. This file contains display fields and public sources, never
+private journal evidence, credentials, ticket details, or a stake.
+
+Each leg preserves the exact event, player, market, line, book, quote timestamp,
+and linked review ID. Sportsbook prices produce an arithmetic estimate only;
+PrizePicks legs have null odds and no inferred payout. Drafts are independent of
+automated parlay eligibility. The shared matchup panel supplies per-leg defense
+context. Quotes over five minutes old require a recheck. A draft stops being
+actionable when its first game starts and leaves the current board at Chicago
+midnight. Updating this static snapshot requires the normal frontend release.
+
 ## Verification
 
 Run the reviewed-pick API/view tests, existing NBA display tests, and normal CI.
