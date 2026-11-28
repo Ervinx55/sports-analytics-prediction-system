@@ -5,6 +5,7 @@ import {propsResponse} from '../../sharp-service/api/nbaprops.js';
 import {researchPropsResponse} from '../../sharp-service/lib/nba-research-props.js';
 import {assessPropQuote} from '../../sharp-service/prop-price-checks.js';
 import {buildDeepDive} from '../../sharp-service/deep-dive.js';
+import {appendMatchupEvidence} from '../../sharp-service/matchup-evidence.js';
 import {setNbaQuoteNames} from '../../sharp-service/nba-live.js';
 import {normalizeResearch,groupResearchRows,filterResearch} from '../../sharp-service/research-data.js';
 import {displayPlayerName,formatCentralTime,formatProbability,shortReason} from '../../sharp-service/ui-format.js';
@@ -40,6 +41,7 @@ const source=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]
 class Element{
  constructor(tag='div'){this.tag=tag;this.children=[];this._text='';this.value='';}
  addEventListener(){}
+ setAttribute(name,value){(this.attributes??={})[name]=String(value);}
  set textContent(value){this._text=String(value);this.children=[];}
  get textContent(){return this._text+this.children.map(child=>child.textContent).join('\n');}
  append(...children){this.children.push(...children);}
@@ -55,7 +57,7 @@ function render(body,checkedAt=now){
   deep.push(row);const node=new Element('details');
   node.textContent=buildDeepDive(row,options).sections.map(section=>section.text).join('\n');parent.append(node);
  };
- new Function('document','appendDeepDive','preserveDeepDives','appendDecision','assessPropQuote','setNbaQuoteNames','normalizeResearch','groupResearchRows','filterResearch','displayPlayerName','formatCentralTime','formatProbability','shortReason','bookLabel','data','now',source+'\nrenderProps(data,now);')(document,appendDeepDive,()=>{},()=>{},assessPropQuote,setNbaQuoteNames,normalizeResearch,groupResearchRows,filterResearch,displayPlayerName,formatCentralTime,formatProbability,shortReason,bookLabel,body,checkedAt);
+ new Function('document','appendDeepDive','appendMatchupEvidence','preserveDeepDives','appendDecision','assessPropQuote','setNbaQuoteNames','normalizeResearch','groupResearchRows','filterResearch','displayPlayerName','formatCentralTime','formatProbability','shortReason','bookLabel','data','now',source+'\nrenderProps(data,now);')(document,appendDeepDive,(parent,row,options)=>appendMatchupEvidence(parent,row,{...options,document,now:checkedAt}),()=>{},()=>{},assessPropQuote,setNbaQuoteNames,normalizeResearch,groupResearchRows,filterResearch,displayPlayerName,formatCentralTime,formatProbability,shortReason,bookLabel,body,checkedAt);
  return {text:nodes.get('props-cards').textContent,nodes,deep};
 }
 
@@ -65,7 +67,7 @@ test('the default NBA API preserves names and provider identity through the actu
  assert.equal(requests.length,1);assert.equal(query.get('bookmakerID'),'draftkings');
  assert.equal(query.get('oddIDs'),'points-PLAYER_ID-game-ou-over,points-PLAYER_ID-game-ou-under,rebounds-PLAYER_ID-game-ou-over,rebounds-PLAYER_ID-game-ou-under,assists-PLAYER_ID-game-ou-over,assists-PLAYER_ID-game-ou-under');
  assert.equal(query.get('limit'),'16');assert.equal(body.productionEligible,false);assert.equal(body.productionWeight,0);
- assert.deepEqual(body.events[0].matchup,{home:{name:'Charlotte Hornets'},away:{name:'Memphis Grizzlies'}});
+ assert.deepEqual(body.events[0].matchup,{home:{name:'Charlotte Hornets',id:'CHARLOTTE_HORNETS_NBA'},away:{name:'Memphis Grizzlies',id:'MEMPHIS_GRIZZLIES_NBA'}});
  assert.equal(body.events[0].players[0].prop.identityStatus,'PROVIDER_ROSTER_MATCHED');
  const view=render(body);
  assert.match(view.text,/Brandon Miller/);

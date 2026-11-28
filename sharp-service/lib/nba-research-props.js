@@ -4,6 +4,11 @@ import {PROP_BOOKS,platformType,assessPropQuote} from '../prop-price-checks.js';
 import {canonicalBookmaker} from '../book-catalog.js';
 import {withNbaPropReadiness} from './nba-prop-readiness.js';
 const MARKET_SCOPE={NBA:['points','rebounds','assists'],NFL:['passing_yards','passing_touchdowns','rushing_yards','receiving_receptions','receiving_yards']},PAGE_SIZE=16,MAX_PAGES=2;
+const rosterPosition=(player,league)=>{
+ const values=[player?.position,player?.playerPosition].filter(value=>typeof value==='string'&&value.trim()).map(value=>value.trim().toUpperCase());
+ const pattern=league==='NBA'?/^(?:PG|SG|SF|PF|C|G|F)(?:[-/](?:PG|SG|SF|PF|C|G|F))?$/:/^(?:QB|RB|FB|WR|TE|K|P|OL|DL|DE|DT|LB|CB|S|DB)$/;
+ return values.length&&new Set(values).size===1&&pattern.test(values[0])?values[0]:null;
+};
 const number=value=>{
  if(typeof value==='number')return Number.isFinite(value)?value:null;
  if(typeof value!=='string'||!/^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(value.trim()))return null;
@@ -42,9 +47,10 @@ function normalizeEvent(e,now,books,league,markets){
  }
  if(!props.size)return null;
  const eventID=league==='NBA'?'sgo:'+e.eventID:e.eventID;
- return {eventID,provider:'SportsGameOdds',startsAt,matchup:{home:{name:e.teams.home.names?.long??e.teams.home.names?.medium??null},away:{name:e.teams.away.names?.long??e.teams.away.names?.medium??null}},players:[...props.values()].map(prop=>{
+ return {eventID,provider:'SportsGameOdds',startsAt,matchup:{home:{id:e.teams.home.teamID,name:e.teams.home.names?.long??e.teams.home.names?.medium??null},away:{id:e.teams.away.teamID,name:e.teams.away.names?.long??e.teams.away.names?.medium??null}},players:[...props.values()].map(prop=>{
   const teamId=e.players[prop.playerID].teamID;
-  return {prop,explanationBinding:{contract:'sgo-event-roster-v1',eventID,playerID:prop.playerID,startsAt,teamId,opponentTeamId:teams.find(t=>t!==teamId)}};
+  const position=rosterPosition(e.players[prop.playerID],league);
+  return {prop,explanationBinding:{contract:'sgo-event-roster-v1',eventID,playerID:prop.playerID,startsAt,teamId,opponentTeamId:teams.find(t=>t!==teamId),position,positionSource:position?'SportsGameOdds event roster':null}};
  })};
 }
 

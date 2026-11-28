@@ -112,15 +112,53 @@ test('explicitly expired decisions cannot retain a current BUY even when capture
 });
 
 function dashboardHarness(){
- const elements=new Map();
- const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:id==='propStatus'?'all':id==='propSort'?'start':'',hidden:false,addEventListener(){},classList:{add(){},toggle(){}}});return elements.get(id);};
+ const elements=new Map(),matchupCalls=[],hydrationRoots=[];
+ const element=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',value:id==='propStatus'?'all':id==='propSort'?'start':'',hidden:false,listeners:{},addEventListener(name,handler){this.listeners[name]=handler;},classList:{add(){},toggle(){}}});return elements.get(id);};
  const document={getElementById:element,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},body:{}};
  const html=readFileSync(new URL('../../sharp-service/dashboard.html',import.meta.url),'utf8');
  const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'').replace(/  load\(false\);\s*$/,'');
- const make=new Function('document','location','window','rankByWinProbability','currentDecisionCard','currentSelectionKey','displayPlayerName','formatCentralTime','formatProbability','deepDiveHtml','preserveDeepDives',script+'\nreturn {renderPlayerProps,renderPropPlaysInPlays,renderMarketCard,renderPropGradeBoard};');
- const api=make(document,{hash:''},{addEventListener(){}},rankByWinProbability,currentDecisionCard,currentSelectionKey,displayPlayerName,formatCentralTime,formatProbability,()=>'<details class="el-deep-dive"><summary>Full evidence</summary></details>',()=>{});
- return {...api,element,html};
+ const make=new Function('document','location','window','rankByWinProbability','currentDecisionCard','currentSelectionKey','displayPlayerName','formatCentralTime','formatProbability','deepDiveHtml','preserveDeepDives','matchupEvidenceHtml','hydrateMatchupEvidence',script+'\nreturn {renderPlayerProps,renderPropPlaysInPlays,renderMarketCard,renderPropGradeBoard,renderPlays,renderFinalPlays,renderSharpGate,renderCandidates,parlayLegRow,setData(value){DATA=value;}};');
+ const api=make(document,{hash:''},{addEventListener(){}},rankByWinProbability,currentDecisionCard,currentSelectionKey,displayPlayerName,formatCentralTime,formatProbability,()=>'<details class="el-deep-dive"><summary>Full evidence</summary></details>',()=>{},(row,options)=>{matchupCalls.push({row,options});return '<section class="test-matchup-panel">Opponent matchup</section>';},root=>hydrationRoots.push(root));
+ return {...api,element,html,matchupCalls,hydrationRoots};
 }
+
+test('every legacy current decision surface includes a visible matchup panel without changing decisions',()=>{
+ const h=dashboardHarness(),row=observation('one',{away_team:'Away',home_team:'Home',market_label:'Home ML',market_type:'moneyline',side_name:'Home',final_status:'FINAL_PLAY'}),before=structuredClone(row);
+ h.renderMarketCard({markets:[row]});h.renderPlays({plays:[row]},{});h.renderPropPlaysInPlays({plays:[row]});h.renderPropGradeBoard({props:[row]});h.renderFinalPlays([row]);h.renderSharpGate({latest:[row],history:[row]});h.renderCandidates([row]);
+ assert.deepEqual(h.matchupCalls.map(call=>call.options.scope),['dashboard-overview','dashboard-team-buys','dashboard-prop-buys','dashboard-prop-grade','dashboard-final-plays','dashboard-sharp-gate','dashboard-candidates']);
+ for(const id of ['marketCardList','singlePlayList','playsPropList','propGradeList','finalPlayList','sharpLatest','candidateList'])assert.equal((h.element(id).innerHTML.match(/test-matchup-panel/g)||[]).length,1,id);
+ assert.doesNotMatch(h.element('sharpHistory').innerHTML,/test-matchup-panel/);
+ assert.ok(h.element('singlePlayList').innerHTML.indexOf('test-matchup-panel')<h.element('singlePlayList').innerHTML.indexOf('data-dashboard-detail'));
+ for(const call of h.matchupCalls){const {kind,...source}=call.row;assert.deepEqual(source,row);assert.equal(call.options.sport,'MLB');}
+ assert.deepEqual(row,before);
+});
+
+test('prop filter and pagination renders hydrate their newly inserted matchup panels once',()=>{
+ const h=dashboardHarness();h.setData({playerProps:{props:[observation('one')]}});
+ h.element('propSearch').listeners.input();assert.deepEqual(h.hydrationRoots,[h.element('propGradeList')]);
+ h.element('propShowMore').listeners.click();assert.deepEqual(h.hydrationRoots,[h.element('propGradeList'),h.element('propGradeList')]);
+});
+
+test('parlay legs bind matchup context to exact observations instead of matching display labels',()=>{
+ const h=dashboardHarness(),team=observation('41',{player_id:null,stat_id:null,market_type:'moneyline',side:'home',line:null,context:{teamEvidence:'exact'}}),prop=observation('42',{context:{propEvidence:'exact'}});
+ const pair={sport:'MLB',leg_a_kind:'TEAM',leg_a_label:'Same label',leg_a_observation_id:41,leg_a_event_id:team.event_id,leg_a_starts_at:team.starts_at,leg_b_kind:'PROP',leg_b_label:'Same label',leg_b_observation_id:42,leg_b_event_id:prop.event_id,leg_b_starts_at:prop.starts_at};
+ const card={sport:'MLB',markets:[team],plays:[]};h.setData({playerProps:{props:[prop],plays:[prop]}});
+ h.renderPlays(card,{recommended:[pair]});
+ assert.deepEqual(h.matchupCalls.map(call=>call.row),[{...team,kind:'games'},{...prop,kind:'props'}]);assert.equal((h.element('parlayList').innerHTML.match(/test-matchup-panel/g)||[]).length,2);
+ for(const changed of [{id:'99'},{event_id:'another-event'},{starts_at:'2026-11-27T20:00Z'},{sport:'NFL'}]){
+  const unresolved=h.parlayLegRow(pair,'a',{...card,markets:[{...team,...changed,label:'Same label'}]});
+  assert.equal(unresolved.context,undefined);assert.equal(unresolved.label,'Same label');assert.equal(unresolved.observation_id,41);
+ }
+ const conflict=h.parlayLegRow(pair,'a',{...card,markets:[team,{...team,market_type:'spread',line:1.5}]});assert.equal(conflict.context,undefined);
+ const textOnly=h.parlayLegRow({leg_a_label:'Unknown player over 10'},'a',card);assert.equal(textOnly.player_name,undefined);assert.equal(textOnly.label,'Unknown player over 10');
+});
+
+test('verified parlay snapshots retain known identity but mismatched snapshots cannot supply context',()=>{
+ const h=dashboardHarness(),pair={sport:'MLB',leg_a_kind:'PROP',leg_a_observation_id:42,leg_a_event_id:'game-1',leg_a_starts_at:'2026-11-27T19:00Z',leg_a_label:'Player over 0.5 hits',leg_a_raw:{kind:'PROP',observationId:42,eventId:'game-1',startsAt:'2026-11-27T19:00:00Z',playerName:'Verified Player',playerRole:'HITTER',playerTeamSide:'home',statId:'batting_hits',side:'over',line:0.5,awayTeam:'Away',homeTeam:'Home'}};
+ const row=h.parlayLegRow(pair,'a',{});assert.equal(row.player_name,'Verified Player');assert.equal(row.stat_id,'batting_hits');assert.equal(row.player_team_side,'home');
+ assert.equal(h.parlayLegRow({...pair,leg_a_raw:{...pair.leg_a_raw,eventId:'other'}},'a',{}).player_name,undefined);
+ assert.equal(h.parlayLegRow({...pair,leg_a_kind:'TEAM'},'a',{}).player_name,undefined);
+});
 
 test('dashboard presents readable player names and only one full BUY card location',()=>{
  const h=dashboardHarness(),row=observation('one'),card=grade([row]);

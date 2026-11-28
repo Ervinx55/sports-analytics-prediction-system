@@ -10,7 +10,7 @@ let quoteNames=new Map(),repaint=()=>{};
 // matchup labels never participate in probability, price or approval checks.
 export function setNbaQuoteNames(body,now=Date.now()){
  const candidates=new Map(),at=Date.parse(body?.generatedAt);
- if(body?.source==='SportsGameOdds'&&Number.isFinite(at)&&at<=now&&Array.isArray(body.events)&&body.events.length<=32){
+ if(['SportsGameOdds','DIRECT_SGO_BOUNDED_FALLBACK'].includes(body?.source)&&Number.isFinite(at)&&at<=now&&Array.isArray(body.events)&&body.events.length<=32){
   let records=0;
   for(const event of body.events)for(const player of Array.isArray(event?.players)?event.players:[]){
    if(++records>5000){candidates.clear();break;}
@@ -18,11 +18,24 @@ export function setNbaQuoteNames(body,now=Date.now()){
    if(event.provider!=='SportsGameOdds'||Date.parse(event.startsAt)<=now||!key||!name||name===prop.playerID||prop.identityStatus!=='PROVIDER_ROSTER_MATCHED'||
     (player.propReadiness&&player.propReadiness.identityStatus!=='PROVIDER_ROSTER_MATCHED')||binding?.contract!=='sgo-event-roster-v1'||binding.eventID!==event.eventID||binding.playerID!==prop.playerID||Date.parse(binding.startsAt)!==Date.parse(event.startsAt)||
     ![binding.teamId,binding.opponentTeamId].every(id=>typeof id==='string'&&id.endsWith('_NBA'))||binding.teamId===binding.opponentTeamId)continue;
+   const eventTeams=[event.matchup?.away?.id,event.matchup?.home?.id];
+   if(eventTeams.some(Boolean)&&(!eventTeams.every(id=>typeof id==='string')||new Set(eventTeams).size!==2||!eventTeams.includes(binding.teamId)||!eventTeams.includes(binding.opponentTeamId)))continue;
+   const contextIdentity=player.context?.matchupIdentity,contextBound=contextIdentity?.contract==='edge-matchup-identity-v1'&&contextIdentity.sport==='NBA'&&contextIdentity.eventID===event.eventID&&contextIdentity.playerID===prop.playerID&&Date.parse(contextIdentity.startsAt)===Date.parse(event.startsAt)&&contextIdentity.teamId===binding.teamId&&contextIdentity.opponentTeamId===binding.opponentTeamId;
+   const positionValue=typeof binding.position==='string'?binding.position:contextBound?contextIdentity.position:null;
+   const position=typeof positionValue==='string'&&/^(?:PG|SG|SF|PF|C|G|F)(?:[-/](?:PG|SG|SF|PF|C|G|F))?$/.test(positionValue)?positionValue:null;
+   const explanationBinding={contract:binding.contract,eventID:binding.eventID,playerID:binding.playerID,startsAt:binding.startsAt,teamId:binding.teamId,opponentTeamId:binding.opponentTeamId,position,positionSource:position?typeof binding.position==='string'?'SportsGameOdds event roster':'Archived NBA roster':null};
+   const matchupIdentity={contract:'edge-matchup-identity-v1',sport:'NBA',eventID:binding.eventID,playerID:binding.playerID,startsAt:binding.startsAt,teamId:binding.teamId,opponentTeamId:binding.opponentTeamId,position,source:'SportsGameOdds event roster',positionSource:explanationBinding.positionSource};
+   // The lookup is per player, not per market. Only carry market-independent
+   // facts here so a points allowance can never appear on a rebounds card.
+   const context=contextBound?{contract:player.context.contract,matchupIdentity,position:player.context.position,features:Object.fromEntries(['opponentDefensiveRating','expectedMinutes','historicalUsage'].filter(key=>player.context.features?.[key]).map(key=>[key,player.context.features[key]]))}:null;
    if(!candidates.has(key))candidates.set(key,[]);
-   candidates.get(key).push({name,away:text(event.matchup?.away?.name),home:text(event.matchup?.home?.name)});
+   candidates.get(key).push({name,away:text(event.matchup?.away?.name),home:text(event.matchup?.home?.name),position,explanationBinding,matchupIdentity,context});
   }
  }
- quoteNames=new Map([...candidates].filter(([,rows])=>new Set(rows.map(r=>r.name)).size===1).map(([key,rows])=>[key,{...rows[0],observedAt:body.generatedAt}]));
+ quoteNames=new Map([...candidates].filter(([,rows])=>new Set(rows.map(r=>r.name)).size===1).map(([key,rows])=>{
+  const conflict=new Set(rows.map(row=>JSON.stringify([row.matchupIdentity.teamId,row.matchupIdentity.opponentTeamId,Date.parse(row.matchupIdentity.startsAt),row.position]))).size>1;
+  return [key,{...rows[0],...(conflict?{position:null,explanationBinding:null,matchupIdentity:null,context:null,matchupIdentityStatus:'CONFLICT'}:{matchupIdentityStatus:'VERIFIED'}),observedAt:body.generatedAt}];
+ }));
  repaint();return quoteNames.size;
 }
 

@@ -120,9 +120,11 @@
     .dashboard-filters label{display:grid;gap:7px;font-size:12px;color:var(--muted);min-width:0}
     .dashboard-filters input,.dashboard-filters select{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);color:var(--text);font:inherit;font-size:16px}
     .dashboard-market-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px;padding:16px 0;border-top:1px solid var(--line)}
-    .dashboard-market-row>.dashboard-row-metrics,.dashboard-market-row>details{grid-column:1/-1}
+    .dashboard-market-row>.dashboard-row-metrics,.dashboard-market-row>details,.dashboard-market-row>.matchup-evidence{grid-column:1/-1}
     .dashboard-market-row .prob-compare{max-width:460px}
     .dashboard-prop-grade,.dashboard-prop-buy{min-width:0}
+    .dashboard-parlay-leg{min-width:0;margin-top:16px}
+    .dashboard-parlay-leg>h4{font-size:13px;line-height:1.5;margin:0;color:var(--text)}
     .dashboard-prop-grade .candidate-head>div,.dashboard-prop-buy .candidate-head>div{min-width:0;flex:1}
     [data-dashboard-detail]{overflow-wrap:anywhere}
     [data-dashboard-detail]>summary{min-height:44px;display:flex;align-items:center}
@@ -450,6 +452,7 @@
 import {deepDiveHtml,preserveDeepDives} from "./deep-dive.js";
 import {rankByWinProbability,currentDecisionCard,currentSelectionKey} from "./current-card.js";
 import {displayPlayerName,formatCentralTime,formatProbability} from "./ui-format.js";
+import {matchupEvidenceHtml,hydrateMatchupEvidence} from "./matchup-evidence.js";
   const $ = (id) => document.getElementById(id);
   const fmtPct = (x) => formatProbability(x);
   const fmtPP = (x) => typeof x!=="number"||!Number.isFinite(x) ? "N/A" : (x>=0?"+":"")+x.toFixed(2)+" pp";
@@ -528,8 +531,8 @@ import {displayPlayerName,formatCentralTime,formatProbability} from "./ui-format
       <p class="pick">Recorded ${fmtTime(row.captured_at)}${row.player_id?' · Provider player ID: '+esc(row.player_id):''}${row.event_id?' · Event: '+esc(row.event_id):''}</p>
     </details>`;
   }
-  for(const id of ['propSearch','propStatus','propSort'])$(id).addEventListener('input',()=>{propBoardLimit=30;preserveDashboardDetails();preserveDeepDives(document.body);renderPropGradeBoard(DATA?.playerProps||{});});
-  $('propShowMore').addEventListener('click',()=>{propBoardLimit+=30;preserveDashboardDetails();preserveDeepDives(document.body);renderPropGradeBoard(DATA?.playerProps||{});});
+  for(const id of ['propSearch','propStatus','propSort'])$(id).addEventListener('input',()=>{propBoardLimit=30;preserveDashboardDetails();preserveDeepDives(document.body);renderPropGradeBoard(DATA?.playerProps||{});hydrateMatchupEvidence($('propGradeList'));});
+  $('propShowMore').addEventListener('click',()=>{propBoardLimit+=30;preserveDashboardDetails();preserveDeepDives(document.body);renderPropGradeBoard(DATA?.playerProps||{});hydrateMatchupEvidence($('propGradeList'));});
 
   function statusBadge(c){
     const s = c.status || c.verification_status || c.model_decision || "UNKNOWN";
@@ -966,6 +969,7 @@ import {displayPlayerName,formatCentralTime,formatProbability} from "./ui-format
         <details><summary>Review exact markets</summary>
         ${group.map(m=>`<div class="dashboard-market-row"><div><strong>${esc(m.market_label)}</strong><div class="pick">${esc(m.best_book||'Book unavailable')} · ${fmtOdds(m.best_odds)}</div></div>${statusBadge(m)}
           <div class="dashboard-row-metrics">${probCompare(m.model_probability,m.market_fair_probability)}<div class="pick">Edge ${fmtPP(m.edge_pct_points)} · EV ${fmtSignedPercent(m.ev_pct)}</div></div>
+          ${matchupEvidenceHtml({...m,kind:'games'},{sport:m.sport||card.sport||'MLB',scope:'dashboard-overview'})}
           ${m.status==='PLAY'?'<a href="#plays" data-open-tab="plays">Open BUY card</a>':decisionDetails(m,'team','overview')}
         </div>`).join('')}
         </details>
@@ -1004,6 +1008,7 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
           <div class="stat"><div class="k">Edge (pp)</div><div class="v ${Number(c.edge_pct_points)>=0?"positive":"negative"}">${fmtPP(c.edge_pct_points)}</div></div>
           <div class="stat"><div class="k">Modeled EV</div><div class="v ${Number(c.ev_pct)>=0?"positive":"negative"}">${c.ev_pct==null?"—":(Number(c.ev_pct)>=0?"+":"")+Number(c.ev_pct).toFixed(2)+"%"}</div></div>
         </div>
+        ${matchupEvidenceHtml({...c,kind:'games'},{sport:c.sport||'MLB',scope:'dashboard-candidates'})}
         ${blockers.length ? '<div class="reason"><strong>Blocked:</strong> '+blockers.map(esc).join(" · ")+'</div>' : ''}
         ${warnings.length ? '<div class="reason"><strong>Warnings:</strong> '+warnings.map(esc).join(" · ")+'</div>' : ''}
         <details>
@@ -1047,6 +1052,38 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
     return p*d-1;
   }
 
+  function parlayLegRow(pair,leg,card){
+    const prefix='leg_'+leg+'_',kind=pair[prefix+'kind'];
+    const sport=String(pair.sport||card?.sport||'MLB').toUpperCase();
+    const identity={sport,label:pair[prefix+'label'],observation_id:pair[prefix+'observation_id'],event_id:pair[prefix+'event_id'],starts_at:pair[prefix+'starts_at']};
+    const present=value=>value!==null&&value!==undefined&&String(value).trim()!=='';
+    const exact=row=>{
+      if(!row||typeof row!=='object'||Array.isArray(row))return false;
+      const id=row.observation_id??row.observationId??row.id,event=row.event_id??row.eventID??row.eventId,start=Date.parse(row.starts_at??row.startsAt);
+      return present(identity.observation_id)&&present(identity.event_id)&&present(id)&&present(event)
+        &&String(id)===String(identity.observation_id)&&String(event)===String(identity.event_id)
+        &&Number.isFinite(start)&&start===Date.parse(identity.starts_at)
+        &&String(row.sport||sport).toUpperCase()===sport;
+    };
+    // Observation ID, event, start and sport must agree. A display label cannot
+    // establish which player or opponent belongs to a leg.
+    const source=kind==='TEAM'?card:kind==='PROP'?DATA?.playerProps:null;
+    const pool=source?[...(kind==='TEAM'?source.markets||[]:source.props||[]),...(source.plays||[])]:[];
+    const matches=pool.filter(exact);
+    if(matches.length){
+      const key=currentSelectionKey(matches[0],{sport});
+      return matches.every(row=>currentSelectionKey(row,{sport})===key)?matches[0]:identity;
+    }
+    const raw=pair[prefix+'raw'];
+    if((kind==='TEAM'||kind==='PROP')&&raw?.kind===kind&&exact(raw))return {
+      ...raw,...identity,id:identity.observation_id,
+      away_team:raw.awayTeam,home_team:raw.homeTeam,
+      player_name:raw.playerName,player_role:raw.playerRole,player_team_side:raw.playerTeamSide,
+      stat_id:raw.statId,market_type:raw.marketType,market_side:raw.marketSide,side:raw.side??raw.marketSide
+    };
+    return identity;
+  }
+
   function renderPlays(card, parlayCorrelation){
     const singles=[...(card?.plays||[])];
     $("singleCountBadge").textContent=card?.availability==='UNAVAILABLE'?'UNAVAILABLE':singles.length+" QUALIFIED";
@@ -1071,6 +1108,7 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
             <div class="stat"><div class="k">Modeled EV</div><div class="v ${Number(g.ev_pct)>=0?"positive":"negative"}">${g.ev_pct==null?"—":(Number(g.ev_pct)>=0?"+":"")+Number(g.ev_pct).toFixed(2)+"%"}</div></div>
           </div>
           <p class="dashboard-short-reason">${esc(conciseReason(g))}</p>
+          ${matchupEvidenceHtml({...g,kind:'games'},{sport:g.sport||card.sport||'MLB',scope:'dashboard-team-buys'})}
           ${decisionDetails(g,'team','team-buys')}
         </div>`).join("");
     }
@@ -1099,6 +1137,7 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
           <div class="stat"><div class="k">Independence Est.</div><div class="v">${fmtPct(p.independent_probability)}</div></div>
           <div class="stat"><div class="k">Approx. EV</div><div class="v ${Number(p.independent_ev_pct)>=0?"positive":"negative"}">${p.independent_ev_pct==null?"—":(Number(p.independent_ev_pct)>=0?"+":"")+Number(p.independent_ev_pct).toFixed(2)+"%"}</div></div>
         </div>
+        ${['a','b'].map(leg=>`<section class="dashboard-parlay-leg"><h4>Leg ${leg.toUpperCase()} · ${esc(p['leg_'+leg+'_label']||'Selection unavailable')}</h4>${matchupEvidenceHtml({...parlayLegRow(p,leg,card),kind:p['leg_'+leg+'_kind']==='TEAM'?'games':'props'},{sport:p.sport||card.sport||'MLB',scope:'dashboard-parlay-'+i+'-'+leg})}</section>`).join('')}
         <div class="reason"><strong>Correlation:</strong> ${esc(p.relation_class)} · ${esc(p.strength)} · ${esc(p.reason)}</div>
         <div class="small" style="margin-top:6px">Probability uses ${esc(p.leg_a_probability_basis||"model")} × ${esc(p.leg_b_probability_basis||"model")}. Same-game adjusted probability remains disabled until calibration.</div>
       </div>`).join("")+
@@ -1123,6 +1162,7 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
         ${probCompare(p.model_probability,p.market_fair_probability)}
         <div class="dashboard-counts"><span>Edge ${fmtPP(p.edge_pct_points)}</span><span>EV ${fmtSignedPercent(p.ev_pct)}</span></div>
         <p class="dashboard-short-reason">${esc(conciseReason(p))}</p>
+        ${matchupEvidenceHtml(p,{sport:p.sport||card.sport||'MLB',scope:'dashboard-prop-buys'})}
         ${decisionDetails(p,'prop','prop-buys')}
       </article>`).join("");
   }
@@ -1148,6 +1188,7 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
           <div class="stat"><div class="k">Threshold</div><div class="v">${fmtOdds(g.playable_threshold)}</div></div>
         </div>
         <div class="reason">${esc(g.reason||"Sharp gate cleared.")}</div>
+        ${matchupEvidenceHtml({...g,kind:'games'},{sport:g.sport||'MLB',scope:'dashboard-final-plays'})}
 ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINAL_PLAY"?"PLAY — recorded decision":"NOT CLEARED — do not play"}})}
       </div>`).join("");
   }
@@ -1173,6 +1214,7 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
             <div class="stat"><div class="k">Sharp Consensus</div><div class="v">${fmtPct(g.sharp_consensus_probability??g.bookmaker_candidate_fair_probability)}</div><div class="small">${g.valid_sharp_source_count??(g.second_source_ok?2:1)} valid sources</div></div>
             <div class="stat"><div class="k">Model vs Sharp</div><div class="v ${Number(g.model_vs_sharp_pp??g.model_vs_bookmaker_pp)>=1?"positive":"negative"}">${fmtPP(g.model_vs_sharp_pp??g.model_vs_bookmaker_pp)}</div><div class="small">DQ ${g.sharp_data_quality==null?"—":Number(g.sharp_data_quality).toFixed(2)}</div></div>
           </div>
+          ${matchupEvidenceHtml({...g,kind:'games'},{sport:g.sport||'MLB',scope:'dashboard-sharp-gate'})}
           <div class="reason"><strong>Gate mode:</strong> ${esc(g.gate_mode||"legacy")} · <strong>Agreement:</strong> ${fmtPP(g.sharp_consensus_spread_pp??g.sharp_disagreement_pp)}</div>
           <div class="reason"><strong>Sharp diagnosis:</strong> ${esc(g.disagreementDiagnosis?.classification||"—")} · <strong>Confidence:</strong> ${g.disagreementDiagnosis?.confidence==null?"—":(Number(g.disagreementDiagnosis.confidence)*100).toFixed(0)+"%"} · ${esc(g.disagreementDiagnosis?.reason||"Awaiting diagnosis.")}</div>
           <div class="reason"><strong>Pinnacle:</strong> ${esc(g.pinnacle_status||"unavailable")} · <strong>Circa:</strong> ${esc(g.circa_status||"unavailable")}</div>
@@ -1209,6 +1251,7 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
       ${probCompare(p.model_probability,p.market_fair_probability)}
       <div class="dashboard-counts"><span>Edge ${fmtPP(p.edge_pct_points)}</span><span>EV ${fmtSignedPercent(p.ev_pct)}</span></div>
       <p class="dashboard-short-reason">${esc(conciseReason(p))}</p>
+      ${matchupEvidenceHtml(p,{sport:p.sport||card.sport||'MLB',scope:'dashboard-prop-grade'})}
       ${p.status==='PLAY'?'<a href="#plays" data-open-tab="plays">Open full BUY card →</a>':decisionDetails(p,'prop','prop-grade')}
     </article>`).join('');
   }
@@ -1922,6 +1965,7 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
       data.providerUsage||null
     );
     renderSystem(data.system,data.sharpSourceHealth,data.modelGovernance,data.pipelineHealth);
+    hydrateMatchupEvidence(document.body);
     const health=Object.values(data.system?.sourceHealth||{});
     const sourceBad=health.some(x=>!x.ok);
     const pipelineState=String(data.pipelineHealth?.overallStatus||"UNKNOWN");

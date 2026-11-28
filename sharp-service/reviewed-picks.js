@@ -3,6 +3,7 @@ import {bookLabel} from './book-catalog.js';
 import {applyPlayerPortrait} from './player-portraits.js';
 import {appendGameMatchup} from './game-card-view.js';
 import {getMatchupTeams} from './team-identity.js';
+import {appendMatchupEvidence} from './matchup-evidence.js';
 import {reviewedDateWindow,reviewedDay as day} from './reviewed-picks-contract.js';
 
 const CONTRACT='edge-reviewed-picks-v1',STALE_MS=120000;
@@ -132,6 +133,7 @@ export function mountReviewedPicks({
    add(player,'p',selection(pick),'target-card-selection');add(player,'p',recordedPrice(pick),'target-card-book');
    add(card,'p',`${pick.sourceLabel}${history?' · History only; original review unverified':''}${!current?' · Saved review':''}${started?' · Game started':''}${validOdds(pick.priceLimit)?' · Price limit: '+odds(pick.priceLimit)+' or better':''}`,'target-card-reason');
    if(pick.reviewUpdate)add(card,'p','Later review: '+pick.reviewUpdate.decision+' at changed terms','reviewed-card-update');
+   appendMatchupEvidence(card,pick,{sport,document:doc,now});
    const details=disclosure(card,pick.id+':details','target-research-details');summary(details,history?'Reported selection & later review':'Review & recorded price',pick.id+':details');
    add(details,'p',`${history?'Reported prior '+pick.reportedDecision:'Recorded decision: '+pick.decision} · Source: ${pick.sourceLabel}`);
    if(history){add(details,'p','Original recommendation unverified.');add(details,'p',recordedPrice(pick)+'.');}

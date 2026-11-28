@@ -30,6 +30,7 @@
 <details class="quote-observations"><summary>Market quotes & matchup research</summary><section aria-labelledby="props-title"><div class="section-head"><div><h2 id="props-title">Player prop observations</h2><p class="muted">One card per player and market, with individual books and lines. Quotes do not clear a play.</p></div></div><div class="board-filters"><label>Find a player<input id="props-query" type="search" placeholder="Player, team, or market"></label></div><div id="props-status" class="status" role="status" aria-live="polite">Loading player markets…</div><div id="props-metrics" class="metrics" hidden></div><div id="props-cards" class="cards"></div><button id="more-props" type="button" hidden></button></section></details>
 </main><script type="module" src="/reviewed-picks.js"></script><script type="module">
 import {appendDeepDive,preserveDeepDives} from "./deep-dive.js";
+import {appendMatchupEvidence} from "./matchup-evidence.js";
 import {appendDecision} from "./decision-display.js";
 import {assessPropQuote} from "./prop-price-checks.js";
 import {setNbaQuoteNames} from "./nba-live.js";
@@ -64,6 +65,7 @@ function renderTeam(data){
   const article=card(target,`${row.away||'Away team unavailable'} @ ${row.home||'Home team unavailable'}`,'PRODUCTION PASS','pass');
   add(article,'p','meta',`${date(row.startsAt)} · ${label(row.marketType)} · ${label(row.side)} · ${row.label||'Selection unavailable'}`);
   appendDecision(article,row,data);
+  appendMatchupEvidence(article,{...row,kind:'games'},{sport:'NBA'});
   const model=number(row.modelProbability),market=number(row.marketFairProbability);
   compare(article,probability(model),probability(market),pp(model===null||market===null?null:(model-market)*100));
   add(article,'div','quote',`Exact quote: ${row.book||'book unavailable'} · line ${line(row.line)} · odds ${odds(row.odds)} · opposite odds ${odds(row.opponentOdds)} · observed ${date(row.updatedAt)}`);
@@ -114,6 +116,7 @@ function renderProps(data,now=Date.now()){
    add(head,'strong','',`${label(row.side)} ${row.line??'N/A'}`);
    add(box,'p','quote-price',`${bookLabel(row.book)} · ${row.available===false?'Unavailable':row.platformType==='sportsbook'?odds(row.odds):'Entry terms required'}`);
    compare(box,'N/A',formatProbability(row.check.marketProbability),'N/A');
+   appendMatchupEvidence(box,row,{sport:'NBA'});
    if(row.available===false||row.check.status!=='COMPARABLE')add(box,'p','meta',row.available===false?'Latest quote unavailable':row.check.freshness==='STALE'?'Stale quote':row.check.summary);
   }
   for(const row of checks.slice(0,2))showQuote(article,row);
