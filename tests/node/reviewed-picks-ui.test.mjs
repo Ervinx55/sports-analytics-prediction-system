@@ -47,6 +47,7 @@ async function widget(initial,{clock=now,sport='NBA',kind='all'}={}){
 test('published manual picks expose exact recorded selection and price while collapsed',async()=>{
  const source=feed([pick(),pick({id:'review-2',playerName:'Payton Pritchard',playerId:'PAYTON_PRITCHARD_1_NBA',marketType:'points_assists',line:21.5,book:'betmgm',odds:-105,priceLimit:-110})]),before=JSON.stringify(source),view=await widget(source);
  assert.equal(view.rows.length,2);assert.match(view.count,/2 upcoming/);
+ assert.equal(view.mount.querySelectorAll('.matchup-evidence').length,2);
  const summary=view.rows[0].querySelector('summary').textContent;
  assert.match(summary,/Derrick White/);assert.match(summary,/Over 3\.5 rebounds/);assert.match(summary,/DraftKings.*Recorded \+123/s);assert.match(summary,/REVIEWED BUY/);
  assert.equal(view.rows[0].open,false);assert.match(view.text,/Manual review/);assert.match(view.text,/Price limit.*\+100 or better/);

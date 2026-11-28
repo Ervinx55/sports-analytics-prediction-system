@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../../sharp-service/api/dashboard.js';
-import {projectReviewedPicks} from '../../sharp-service/handlers/reviewed-picks.js';
+import {projectReviewedPicks,attachReviewedMatchups} from '../../sharp-service/handlers/reviewed-picks.js';
 
 const NOW=Date.parse('2026-11-27T20:30:00.000Z');
 const stamp=offset=>new Date(NOW+offset).toISOString();
@@ -13,7 +13,7 @@ function setup(t,rows){
  const saved=process.env.SUPABASE_SECRET_KEY;process.env.SUPABASE_SECRET_KEY='test-only-private-key';
  t.after(()=>{if(saved===undefined)delete process.env.SUPABASE_SECRET_KEY;else process.env.SUPABASE_SECRET_KEY=saved;});
  t.mock.method(Date,'now',()=>NOW);
- const calls=[];t.mock.method(globalThis,'fetch',async(url,options)=>{calls.push({url:String(url),options});return Response.json(rows);});
+ const calls=[];t.mock.method(globalThis,'fetch',async(url,options)=>{if(String(url).includes('/rpc/read_nba_explanation_snapshot_v1'))return Response.json({contract:'nba-explanation-snapshot-v1',generatedAt:stamp(0),targets:[],history:[]});calls.push({url:String(url),options});return Response.json(rows);});
  return calls;
 }
 async function invoke(query={},method='GET'){const res=response();await handler({method,query:{reviewedPicks:'1',sport:'NBA',...query}},res);return res;}

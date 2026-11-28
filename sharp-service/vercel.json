@@ -20,6 +20,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/matchups",
+      "destination": "/api/dashboard?matchups=1"
+    },
+    {
       "source": "/api/edge-vnext",
       "destination": "/api/dashboard?edgeVnext=1"
     },

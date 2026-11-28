@@ -13,11 +13,17 @@ const browser=await chromium.launch({headless:true,...(process.env.EDGE_LAB_CHRO
 const dashboardViews=[];
 const now=new Date().toISOString(),future=new Date(Date.now()+3600000).toISOString(),expires=new Date(Date.now()+600000).toISOString();
 const live={contract:'nba-reviewed-live-v1',generatedAt:now,decisions:[{contract:'nba-reviewed-live-v1',eventID:'fixture',playerID:'TEST_PLAYER',playerName:'Test Player',market:'points',side:'over',line:20.5,book:'test-book',odds:-110,oppositeOdds:-110,status:'PASS',productionEligible:false,productionWeight:0,reason:'Missing current opposite-side price.',reasons:['QUOTE_NOT_CURRENT'],issuedAt:now,forecastAt:now,startsAt:future,validUntil:expires,modelProbability:.6,marketProbability:.5,evidence:{projectedMinutes:30,availability:{status:'Available',sourceUrl:'https://example.test/report',publishedAt:now}}}]};
+const matchupIdentity={contract:'edge-matchup-identity-v1',sport:'NBA',eventID:'fixture',playerID:'TEST_PLAYER',startsAt:future,teamId:'UTAH_JAZZ_NBA',opponentTeamId:'DENVER_NUGGETS_NBA',position:'C',source:'SportsGameOdds event roster'};
+live.decisions[0].context={matchupIdentity};
+const matchupDataset={contract:'edge-public-matchups-v1',sport:'NBA',status:'AVAILABLE',fetchedAt:now,expiresAt:new Date(Date.now()+1800000).toISOString(),rows:[{sport:'NBA',teamId:'DENVER_NUGGETS_NBA',teamName:'Denver Nuggets',position:'C',metric:'points',value:25.4,unit:'provider_average',unitLabel:'FantasyPros position average; denominator not stated',classification:'POSITION_ALLOWED',windowLabel:'Season',season:'Fixture season',sampleSize:18,sampleUnit:'games',rank:2,rankOutOf:30,rankDirection:'MOST_ALLOWED_FIRST',leagueAverage:22,sourceName:'FantasyPros fixture',sourceUrl:'https://www.fantasypros.com/daily-fantasy/nba/fanduel-defense-vs-position.php'}]};
 live.decisions[0].modelHash='baseline';live.decisions.push({...live.decisions[0],modelHash:'minutes'});
 const quotes={generatedAt:now,source:'Synthetic fixture',events:[{eventID:'fixture',startsAt:future,matchup:{away:{name:'Away'},home:{name:'Home'}},players:[{context:{features:{opponentDefensiveRating:{value:109,source:'Synthetic fixture',sampleCount:10,cutoff:now},defenseVsPosition:{value:18,source:'Synthetic fixture',sampleCount:20},expectedMinutes:{value:29,source:'Synthetic fixture',gameCount:10}}},prop:{playerID:'TEST_PLAYER',playerName:'Test Player',statID:'points',over:{books:{'test-book':{line:20.5,odds:-110,updatedAt:now}}},under:{books:{'test-book':{line:20.5,odds:-110,updatedAt:now}}}}}]}]};
+quotes.events[0].players[0].context.matchupIdentity=matchupIdentity;
+let matchupRequests=0;
 await page.route('**/api/**',async route=>{
  const url=new URL(route.request().url());let data;
- if(url.searchParams.has('nbaLive'))data=live;
+ if(url.pathname==='/api/matchups'){matchupRequests++;data=matchupDataset;}
+ else if(url.searchParams.has('nbaLive'))data=live;
  else if(url.pathname==='/api/nbaprops')data=quotes;
  else if(url.pathname==='/api/nflmodel')data={generatedAt:now,productionEligible:false,markets:[{eventID:'nfl-fixture',startsAt:future,away:'Away',home:'Home',marketType:'total',side:'over',line:44.5,modelProbability:.56,marketFairProbability:.51,reason:'Research only.'}]};
  else if(url.pathname==='/api/nflprops')data={generatedAt:now,candidates:[]};
@@ -52,6 +58,12 @@ try{
  await filterToggle.click();assert.equal(await filterToggle.getAttribute('aria-expanded'),'false');
  const playerRow=liveBoard.locator('[data-player-market]').first();assert.equal(await playerRow.getAttribute('open'),null);
  await playerRow.locator(':scope > summary').focus();await page.keyboard.press('Enter');assert.equal(await playerRow.getAttribute('open'),'');
+ const visibleMatchup=liveBoard.locator('.prop-selection > .matchup-evidence').first();
+ await visibleMatchup.getByText('25.4',{exact:true}).waitFor();
+ assert.equal(await visibleMatchup.isVisible(),true,'Matchup evidence is visible before opening research details');
+ assert.match(await visibleMatchup.innerText(),/Points to C/);assert.match(await visibleMatchup.innerText(),/#2 of 30/);assert.match(await visibleMatchup.innerText(),/denominator not stated/);
+ assert.equal(await liveBoard.locator('.matchup-evidence').count(),await liveBoard.locator('.prop-selection').count());
+ assert.equal(matchupRequests,1,'All NBA cards share a single sport dataset request');
  const selectionDetails=liveBoard.locator('.prop-selection > details[data-live-detail]').first();
  await selectionDetails.locator(':scope > summary').click();
  const evaluation=selectionDetails.locator('[data-nba-evaluation]').first();
@@ -69,6 +81,8 @@ try{
  assert.equal(await researchMarket.getAttribute('open'),null);
  await researchMarket.locator(':scope > summary').focus();await page.keyboard.press('Enter');
  assert.equal(await researchMarket.getAttribute('open'),'');
+ await researchMarket.locator('.matchup-evidence').first().getByText('25.4',{exact:true}).waitFor();
+ assert.equal(await researchMarket.locator('.matchup-evidence').count(),await researchMarket.locator('.quote-option').count(),'Every exact research quote carries evidence');
  const quoteResearch=researchMarket.locator('.target-research-details').first();await quoteResearch.locator(':scope > summary').click();
  await page.getByRole('button',{name:'Why isn’t this cleared?',exact:true}).first().click();
  const sources=page.locator('#detail-body .source-details');await sources.locator(':scope > summary').click();

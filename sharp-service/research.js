@@ -1,6 +1,7 @@
 import {currentCfbForecasts} from './cfb-research.js';
 import {appendTeamScoring} from './team-scoring-view.js';
 import {appendDeepDive,preserveDeepDives} from './deep-dive.js';
+import {appendMatchupEvidence} from './matchup-evidence.js';
 
 import {filterResearch,refreshResearchRow,latestResearchObservations,groupResearchRows,sortResearchGroups} from './research-data.js';
 import {formatCentralTime,formatProbability,displayPlayerName,shortReason} from './ui-format.js';
@@ -141,6 +142,7 @@ function quoteOption(parent,row,comparisons){
  const compare=add(option,'div',undefined,'comparison target-card-metrics');
  for(const [name,value,explanation] of [['Model',unavailable?'N/A':pct(row.model),'Experimental model chance; not approved for live plays'],['Market',unavailable?'N/A':pct(row.market),'Market-implied chance with margin removed (no vig)'],['Edge',unavailable?'N/A':difference(row),'Model minus market in percentage points; not expected profit']]){const cell=add(compare,'div');const heading=add(cell,'small',name);heading.title=explanation;add(cell,'strong',value);}
  add(option,'p',unavailable?(row.quoteConflict?'Conflicting observations; current price withheld.':'Latest quote unavailable.'):isGame?(row.reason||'Game quote comparison. Model approval and availability unverified.'):shortReason(row.reason,'Model approval and availability unverified.'),'target-card-reason');
+ appendMatchupEvidence(option,row,{sport:row.sport||loader.state.sport});
  const research=add(option,'details',undefined,'target-research-details');research.dataset.researchGroup='quote:'+row.id;research.open=expandedGroups.has(research.dataset.researchGroup);
  const summary=add(research,'summary');summary.dataset.focusKey='research:'+row.id;add(summary,'span','Research & matchup details');icon(summary,'chevron-down','target-research-chevron');
  const content=add(research,'div',undefined,'target-research-content');

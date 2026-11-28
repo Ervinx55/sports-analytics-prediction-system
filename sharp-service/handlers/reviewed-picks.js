@@ -2,6 +2,7 @@
 // explicitly opted-in card fields; it never publishes conversation evidence,
 // tickets, model approvals, or a claim that a recorded price is still available.
 import {reviewedDateWindow,reviewedDay} from '../reviewed-picks-contract.js';
+import {contextForSelection,explanationSnapshot} from '../lib/nba-explanation-snapshot.js';
 
 const CONTRACT='edge-reviewed-picks-v1';
 const LIMIT=500;
@@ -68,6 +69,19 @@ export function projectReviewedPicks(rows,{sport='NBA',now=Date.now(),amendments
  return {contract:CONTRACT,generatedAt:new Date(now).toISOString(),date,dateWindow,timezone:'America/Chicago',sport,picks};
 }
 
+// Public statistical evidence is fetched independently of the private journal.
+// Current evidence is attached only to exact, still-upcoming selections. It is
+// never represented as what was known at an older manual review's issuedAt.
+export function attachReviewedMatchups(body,snapshot,now=Date.now()){
+ if(body.sport!=='NBA'||!snapshot)return body;
+ return {...body,picks:body.picks.map(pick=>{
+  if(!pick.playerId||!(Date.parse(pick.startsAt)>now))return pick;
+  const context=contextForSelection(snapshot,pick.eventId,pick.playerId,pick.marketType,new Date(now).toISOString(),null,pick.startsAt);
+  if(!context?.matchupIdentity)return pick;
+  return {...pick,context,matchupIdentity:context.matchupIdentity,matchupContextAsOf:new Date(now).toISOString()};
+ })};
+}
+
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'GET required',picks:[]});}
@@ -100,6 +114,9 @@ export default async function handler(req,res){
   // A later private amendment must still remove its public predecessor. Read
   // only the identity/link metadata needed for that removal, never its contents.
   const amendments=ids.length?await read({...common,select:'id,previous_decision_id,recorded_at,sport,event_id,starts_at,player_id,market_type,market_scope,record_kind,provenance',previous_decision_id:'in.('+ids.join(',')+')'}):[];
-  return res.status(200).json(projectReviewedPicks(rows,{sport,now,amendments}));
+  const body=projectReviewedPicks(rows,{sport,now,amendments});
+  const needsMatchups=sport==='NBA'&&body.picks.some(pick=>pick.playerId&&Date.parse(pick.startsAt)>now);
+  const snapshot=needsMatchups?await explanationSnapshot().catch(()=>null):null;
+  return res.status(200).json(attachReviewedMatchups(body,snapshot,now));
  }catch{return res.status(503).json({error:'Reviewed picks unavailable',picks:[]});}
 }

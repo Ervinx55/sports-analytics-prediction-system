@@ -27,24 +27,32 @@ export async function explanationSnapshot(){
   degraded=true;expires=Date.now()+cooldown;return result();
  })().finally(()=>{pending=null;});return pending;
 }
-export function contextForSelection(snapshot,eventID,playerID,market,now=new Date().toISOString(),binding=null){
+export function contextForSelection(snapshot,eventID,playerID,market,now=new Date().toISOString(),binding=null,startsAt=null){
  try{
  const matches=(snapshot?.targets||[]).filter(t=>t.eventID===eventID&&t.playerID===playerID&&t.teamId&&t.opponentTeamId&&t.teamId!==t.opponentTeamId);
  const unique=[...new Map(matches.map(t=>[JSON.stringify(t),t])).values()];
  const validBinding=binding?.contract==='sgo-event-roster-v1'&&binding.eventID===eventID&&binding.playerID===playerID&&[binding.teamId,binding.opponentTeamId].every(t=>typeof t==='string'&&t.endsWith('_NBA'))&&binding.teamId!==binding.opponentTeamId&&Number.isFinite(Date.parse(binding.startsAt));
  if(unique.length>1||(!unique.length&&!validBinding)||!snapshot)return null;
  if(unique.length&&validBinding&&(unique[0].teamId!==binding.teamId||unique[0].opponentTeamId!==binding.opponentTeamId||Date.parse(unique[0].startsAt)!==Date.parse(binding.startsAt)))return null;
- const context=explanationContext(snapshot,unique[0]||binding,market,now);
- return snapshot.evidenceRead?{...context,evidenceRead:snapshot.evidenceRead}:context;
+ const target=unique[0]||binding;
+ if(startsAt!==null&&(!Number.isFinite(Date.parse(startsAt))||Date.parse(target.startsAt)!==Date.parse(startsAt)))return null;
+ const context=explanationContext(snapshot,target,market,now);
+ const suppliedPosition=validBinding&&typeof binding.position==='string'&&/^(?:PG|SG|SF|PF|C|G|F)(?:[-/](?:PG|SG|SF|PF|C|G|F))?$/.test(binding.position)?binding.position:null;
+ const matchupIdentity=[target.teamId,target.opponentTeamId].every(value=>typeof value==='string'&&value.endsWith('_NBA'))&&Number.isFinite(Date.parse(target.startsAt))?{
+  contract:'edge-matchup-identity-v1',sport:'NBA',eventID,playerID,startsAt:new Date(target.startsAt).toISOString(),teamId:target.teamId,opponentTeamId:target.opponentTeamId,
+  position:suppliedPosition||context.position||null,source:suppliedPosition?'SportsGameOdds event roster':'Verified event target and archived NBA roster',
+  positionSource:suppliedPosition?'SportsGameOdds event roster':context.position?'Archived NBA roster':null
+ }:null;
+ return {...context,matchupIdentity,...(snapshot.evidenceRead?{evidenceRead:snapshot.evidenceRead}:{})};
  }catch{return null;}
 }
 export async function enrichLiveExplanations(body,snapshot){
  const s=await (snapshot===undefined?explanationSnapshot():snapshot);
  const now=new Date().toISOString();
- return {...body,decisions:body.decisions.map(r=>({...r,context:contextForSelection(s,r.eventID,r.playerID,r.marketType??r.market,now)}))};
+ return {...body,decisions:body.decisions.map(r=>({...r,context:contextForSelection(s,r.eventID,r.playerID,r.marketType??r.market,now,null,r.startsAt??null)}))};
 }
 export async function enrichQuoteExplanations(body,snapshot){
  const s=await (snapshot===undefined?explanationSnapshot():snapshot);
  const now=new Date().toISOString();
- return {...body,events:(body.events||[]).map(e=>({...e,players:(e.players||[]).map(p=>({...p,context:contextForSelection(s,e.eventID,p.prop?.playerID,p.prop?.statID,now,p.explanationBinding)}))}))};
+ return {...body,events:(body.events||[]).map(e=>({...e,players:(e.players||[]).map(p=>({...p,context:contextForSelection(s,e.eventID,p.prop?.playerID,p.prop?.statID,now,p.explanationBinding,e.startsAt??null)}))}))};
 }

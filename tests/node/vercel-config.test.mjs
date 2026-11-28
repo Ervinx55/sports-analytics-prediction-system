@@ -32,4 +32,8 @@ test("Pro deployment stays within the explicit 14-function project budget",()=>{
     source:"/api/edge-vnext",destination:"/api/dashboard?edgeVnext=1"
   });
   assert.ok(!edgeLab.functions["api/edge-vnext.js"]);
+  assert.equal(handlers.includes("matchups.js"),false);
+  assert.deepEqual(edgeLab.rewrites.find(rule=>rule.source==="/api/matchups"),{
+    source:"/api/matchups",destination:"/api/dashboard?matchups=1"
+  });
 });

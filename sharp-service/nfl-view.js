@@ -1,3 +1,19 @@
+function propMatchupIdentity(row,event,player){
+  const prop=player?.prop,matchup=event?.matchup;
+  if(!prop||!matchup)return null;
+  const teamId=prop.providerTeamID,homeId=matchup.home?.id,awayId=matchup.away?.id;
+  const teamSide=teamId===homeId?'home':teamId===awayId?'away':null;
+  const opponentTeamId=teamSide==='home'?awayId:teamSide==='away'?homeId:null;
+  if(![teamId,opponentTeamId].every(id=>typeof id==='string'&&id.endsWith('_NFL'))||teamId===opponentTeamId
+    ||!teamSide||(prop.teamSide&&prop.teamSide!==teamSide))return null;
+  const suppliedPosition=typeof prop.playerPosition==='string'?prop.playerPosition.trim().toUpperCase():null;
+  const position=/^(QB|RB|FB|WR|TE|K)$/.test(suppliedPosition||'')?suppliedPosition:null;
+  return {contract:'edge-matchup-identity-v1',sport:'NFL',eventID:row.eventID,playerID:row.playerID,
+    startsAt:new Date(row.startsAt).toISOString(),teamId,opponentTeamId,
+    position,
+    source:'SportsGameOdds event roster',positionSource:position?'SportsGameOdds event roster':null};
+}
+
 export function modelRows(data, kind, now = Date.now()) {
   const generated = Date.parse(data.generatedAt || '');
   const stale = !Number.isFinite(generated) || generated > now || now - generated > 10 * 60_000;
@@ -21,9 +37,23 @@ export function modelRows(data, kind, now = Date.now()) {
         : marketOnly ? 'Market prices only; independent model contribution is 0%. This is not a validated model win rate.'
         : blend ? `${(weight * 100).toFixed(1)}% independent model contribution; the remainder comes from market prices. This blend is not cleared for production.`
         : 'Probability source is unverified; no model percentage is shown.';
-      const matchingEvents=kind==='props'?[]:(data.events||[]).filter(event=>event.eventID===row.eventID&&event.eventID&&(!event.startsAt||Date.parse(event.startsAt)===Date.parse(row.startsAt)));
-      const teamScoringContext=row.teamScoringContext??(matchingEvents.length===1?matchingEvents[0].teamScoringContext:undefined);
-      return {...row, ...(teamScoringContext?{teamScoringContext}:{}), model, market: probability(row.marketFairProbability), probabilityLabel, probabilityNote, status: 'SHADOW', stale};
+      const matchingEvents=(data.events||[]).filter(event=>event.eventID===row.eventID&&event.eventID&&(!event.startsAt||Date.parse(event.startsAt)===Date.parse(row.startsAt)));
+      const teamScoringContext=row.teamScoringContext??(kind!=='props'&&matchingEvents.length===1?matchingEvents[0].teamScoringContext:undefined);
+      // Event starts and provider player/stat IDs bind display context. The
+      // name-matched opportunity model is not a verified roster identity.
+      const event=matchingEvents.length===1&&Date.parse(matchingEvents[0].startsAt)===Date.parse(row.startsAt)?matchingEvents[0]:null;
+      const players=kind==='props'&&row.playerID&&row.statID?(event?.players||[]).filter(player=>player.prop?.playerID===row.playerID&&player.prop?.statID===row.statID):[];
+      const player=players.length===1?players[0]:null;
+      const matchup=row.matchup??event?.matchup,opportunity=row.opportunity??player?.opportunity;
+      const rosterIdentity=player?propMatchupIdentity(row,event,player):null;
+      const matchupIdentity=row.matchupIdentity??rosterIdentity;
+      const identityConflict=rosterIdentity&&row.matchupIdentity&&(
+        ['sport','eventID','playerID','teamId','opponentTeamId'].some(key=>row.matchupIdentity[key]!==rosterIdentity[key])
+        ||Date.parse(row.matchupIdentity.startsAt)!==Date.parse(rosterIdentity.startsAt)
+        ||row.matchupIdentity.position&&rosterIdentity.position&&row.matchupIdentity.position!==rosterIdentity.position);
+      return {...row,...(matchup?{matchup}:{}),...(opportunity?{opportunity}:{}),...(matchupIdentity?{matchupIdentity}:{}),
+        ...(identityConflict?{matchupIdentityStatus:'CONFLICT'}:{}),
+        ...(teamScoringContext?{teamScoringContext}:{}), model, market: probability(row.marketFairProbability), probabilityLabel, probabilityNote, status: 'SHADOW', stale};
     }).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
 }
 export function marketLabel(row, kind) {

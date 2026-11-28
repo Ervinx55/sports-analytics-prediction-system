@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildDeepDive} from '../../sharp-service/deep-dive.js';
+import {appendMatchupEvidence} from '../../sharp-service/matchup-evidence.js';
 import {formatCentralTime,formatProbability,formatNumber,shortReason} from '../../sharp-service/ui-format.js';
 import {bookLabel} from '../../sharp-service/prop-price-checks.js';
 import {applyPlayerPortrait,PLAYER_PORTRAIT_FALLBACK} from '../../sharp-service/player-portraits.js';
@@ -53,8 +54,8 @@ async function widget(initial){
  const appendDeepDive=(parent,record,options)=>{deep.push(record);const node=new Element('details',document);node.textContent=buildDeepDive(record,options).sections.map(section=>section.text).join('\n');parent.append(node);};
  class Clock extends Date{static now(){return clock;}}
  setNbaQuoteNames(null,clock);
- const mount=new Function('document','appendDeepDive','preserveDeepDives','formatCentralTime','formatProbability','formatNumber','shortReason','bookLabel','applyPlayerPortrait','fetch','setInterval','setTimeout','clearTimeout','AbortController','Date',source+'\nreturn mountLiveBoard;')(
-  document,appendDeepDive,()=>{},formatCentralTime,formatProbability,formatNumber,shortReason,bookLabel,applyPlayerPortrait,
+ const mount=new Function('document','appendDeepDive','appendMatchupEvidence','preserveDeepDives','formatCentralTime','formatProbability','formatNumber','shortReason','bookLabel','applyPlayerPortrait','fetch','setInterval','setTimeout','clearTimeout','AbortController','Date',source+'\nreturn mountLiveBoard;')(
+  document,appendDeepDive,(parent,row,options)=>appendMatchupEvidence(parent,row,{...options,now:()=>clock}),()=>{},formatCentralTime,formatProbability,formatNumber,shortReason,bookLabel,applyPlayerPortrait,
   async()=>{calls++;if(response.error)throw Error('Synthetic unavailable response');return {ok:response.ok,json:async()=>response.body};},
   (fn,ms)=>{timers.push({fn,ms});},()=>0,()=>{},AbortController,Clock
  );
@@ -80,6 +81,7 @@ const cleared=patch=>row({status:'PLAY',productionEligible:true,productionWeight
 test('widget groups an exact quote and retains both labeled evaluations without mutating source',async()=>{
  const data=body(),before=JSON.stringify(data),view=await widget(data);
  assert.equal(view.cards.length,1);assert.deepEqual(badges(view),['AVOID']);assert.equal(heading(view.cards[0]),'Kevin Durant');
+ assert.equal(view.main.querySelectorAll('.matchup-evidence').length,selections(view).length);
  assert.match(view.text,/Research estimate.*62\.7%/);assert.match(view.text,/Research estimate.*61\.7%/);
  assert.match(view.text,/no current production clearance/i);assert.equal(view.deep.length,2);
  assert.match(view.text,/2 model evaluation records/);assert.match(view.text,/1 unique selections/);
