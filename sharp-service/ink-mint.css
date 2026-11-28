@@ -1,0 +1,69 @@
+/* Edge Lab: approved Ink + Mint design. All behavior remains in the page modules. */
+:root {
+  color-scheme: dark;
+  --bg:#111419; --panel:#191f26; --panel2:#222a33; --card:#191f26;
+  --text:#f4f5f0; --muted:#bfc4c9; --line:#394149; --border:#394149;
+  --accent:#aee0c5; --accent-strong:#79c8a5; --mint:var(--accent);
+  --purple:var(--accent); --blue:#a7cce9; --cyan:var(--blue);
+  --green:var(--accent); --red:#ff8585; --amber:#f4c27b; --shadow:none;
+  background:var(--bg); color:var(--text);
+}
+body.el-theme,body.el-theme.edge-shell-page,body.ink-lab-page {background:var(--bg);color:var(--text);line-height:1.47}
+.el-theme a,.ink-lab-page a {color:var(--accent)}
+.el-theme a:hover,.ink-lab-page a:hover {color:var(--text)}
+.el-theme :focus-visible,.ink-lab-page :focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.el-theme .edge-shell-header {min-height:49px;height:auto}
+.el-theme .edge-wordmark a,.ink-lab-brand {display:inline-flex;align-items:center}
+.ink-wordmark {display:block;width:clamp(8.6rem,44vw,11.6rem);height:auto;max-width:100%}
+.ink-lab-brand {margin:0 0 .9rem}
+.el-theme .edge-sport-nav,.el-theme .edge-view-nav {border-bottom:1px solid var(--line);gap:2px}
+.el-theme .edge-sport-nav a,.el-theme .edge-sport-nav button,
+.el-theme .edge-view-nav a,.el-theme .edge-view-nav button {
+  border-radius:0;min-height:44px;border-bottom:2px solid transparent;color:var(--muted);font-weight:700
+}
+.el-theme .edge-sport-nav a[aria-current="page"],.el-theme .edge-sport-nav button[aria-pressed="true"],
+.el-theme .edge-view-nav a[aria-current="page"],.el-theme .edge-view-nav button[aria-pressed="true"] {
+  border-bottom-color:var(--accent);background:transparent;color:var(--text)
+}
+.el-theme .edge-view-nav a:hover,.el-theme .edge-sport-nav a:hover,
+.el-theme .edge-sport-nav button:hover,.el-theme .edge-view-nav button:hover {background:var(--panel);color:var(--text)}
+.el-theme .tab.active,.el-theme .sportbar button[aria-pressed=true],.el-research .sidebar nav a.selected {
+  background:#263c36;border-color:#507163;color:var(--accent);box-shadow:inset 0 -2px var(--accent)
+}
+.el-theme .card,.el-theme .metric,.el-theme .metrics article,.el-theme .target-player-card,
+.el-theme .player-market-row,.el-theme .game-quote-card,.el-theme .reviewed-pick-card,
+.el-theme .reviewed-slip-card,.ink-lab-page .panel,.ink-lab-page .card {
+  background:var(--panel);border-color:var(--line);box-shadow:none
+}
+.el-theme .reviewed-pick-row {border:1px solid var(--line);border-radius:14px;min-width:0}
+.el-theme .reviewed-pick-card {border-radius:12px}
+.el-theme .player-row-heading,.el-theme .player-name {color:var(--text);overflow-wrap:anywhere}
+.el-theme .reviewed-row-price,.el-theme .target-card-selection {font-variant-numeric:tabular-nums}
+.el-theme .reviewed-buy,.el-theme .badge.good {color:var(--accent)}
+.el-theme .badge.neutral {background:var(--panel2);color:var(--muted)}
+.el-theme .notice,.el-theme .stat,.el-theme .quote,.el-theme .model-pick,
+.el-theme .model-prob,.el-theme .market-prob,.el-theme .why:not(.play):not(.pass):not(.pending),
+.el-theme .tabs,.el-theme .sidebar,.el-theme .edge-menu,.el-theme .external,
+.ink-lab-page .edge-nav,.ink-lab-page .edge-nav-toggle,.ink-lab-page input,.ink-lab-page select,.ink-lab-page textarea {
+  border-color:var(--line);background:var(--panel2);color:var(--text)
+}
+.el-theme .el-game-details,.el-theme .compare div,.el-theme .stats div {background:var(--panel2);border-color:var(--line)}
+.el-theme .compare .model,.el-theme .model-pick,.el-theme .model-prob .prob-label {color:var(--accent)}
+.el-theme .compare .market,.el-theme .market-prob .prob-label {color:var(--blue)}
+.el-theme input,.el-theme select,.el-theme textarea {border-color:var(--line);background:var(--panel);color:var(--text)}
+.el-theme input::placeholder {color:var(--muted)}
+.el-theme .refresh,.el-theme .refresh:hover:not(:disabled),.el-theme #refresh:not(.edge-icon-button),
+.ink-lab-page button:not(.edge-nav-toggle) {background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.ink-lab-page button,.ink-lab-page select {min-height:44px}
+.ink-lab-page .muted,.ink-lab-page p {color:var(--muted)}
+.ink-lab-page .edge-nav a:hover,.ink-lab-page .edge-nav a[aria-current=page] {background:#263c36;color:var(--accent)}
+.ink-lab-page .grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.ink-player-heading {display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .55rem;min-width:0}
+.ink-player-heading :is(h3,.player-row-heading,.player-name) {margin:0;min-width:0}
+.ink-player-team {display:inline-flex;align-items:center;gap:.22rem;width:max-content;padding:.12rem .38rem;
+  border:1px solid var(--line);border-radius:.4rem;background:var(--panel2);color:var(--text);font-size:.78rem;font-weight:750;line-height:1.3;white-space:nowrap}
+.ink-player-team img {height:1.1rem;width:1.1rem;object-fit:contain}
+.ink-risk {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.65rem;
+  border-block-start:1px solid var(--line);padding:.65rem 0;margin:.6rem 0 .3rem;font-size:.94rem;color:var(--text)}
+.ink-risk strong {color:var(--red)}
+@media (max-width:355px) {.ink-risk{grid-template-columns:1fr;gap:.18rem}}
