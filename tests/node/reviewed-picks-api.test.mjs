@@ -2,12 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../../sharp-service/api/dashboard.js';
 import {projectReviewedPicks,attachReviewedMatchups} from '../../sharp-service/handlers/reviewed-picks.js';
+import {buildMatchupEvidence} from '../../sharp-service/matchup-evidence.js';
 
 const NOW=Date.parse('2026-11-27T20:30:00.000Z');
 const stamp=offset=>new Date(NOW+offset).toISOString();
 const published={surface:'edge-reviewed-picks-v1',visibility:'public',matchup:'Philadelphia at Indiana',priceLimit:-120,reviewNote:'Only the reviewed line at the stated price limit.'};
 const row=(patch={})=>({id:101,recorded_at:stamp(-1000),issued_at:stamp(-600000),sport:'NBA',event_id:'sgo:pacers',starts_at:'2026-11-28T00:30:00.000Z',player_id:'ANDREW_NEMBHARD_1_NBA',player_name:'Andrew Nembhard',market_type:'points_assists',market_scope:'FULL_GAME',side:'OVER',line:23.5,odds:-115,book:'betrivers',decision:'BUY',previous_decision_id:null,record_kind:'recommendation',provenance:'conversation',publication:published,...patch});
 const historyRow=(patch={})=>row({sport:'NFL',event_id:'sgo:reported-history-fixture',starts_at:'2026-11-27T20:00:00.000Z',player_id:'BO_NIX_1_NFL',player_name:'Bo Nix',market_type:'passing_yards',line:207.5,decision:'REPORTED_SELECTION',issued_at:null,book:null,odds:null,publication:{...published,matchup:'NFL history fixture',historyOnly:true,reportedDecision:'BUY',priceLimit:null,reviewNote:'Original price and review time were not retained.'},...patch});
+const nflBinding={contract:'sgo-event-roster-v1',eventID:'nfl-roster-fixture',playerID:'FIXTURE_RUNNING_BACK_1_NFL',startsAt:'2026-11-29T18:00:00Z',teamId:'NEW_YORK_JETS_NFL',opponentTeamId:'MIAMI_DOLPHINS_NFL',position:null};
+const nflRow=(binding=nflBinding,patch={})=>row({sport:'NFL',event_id:nflBinding.eventID,starts_at:nflBinding.startsAt,player_id:nflBinding.playerID,player_name:'Fixture Running Back',market_type:'receptions',line:2.5,publication:{...published,matchup:'New York Jets at Miami Dolphins',explanationBinding:binding},...patch});
 const response=()=>({headers:{},setHeader(key,value){this.headers[key]=value;},status(code){this.code=code;return this;},json(body){this.body=body;return this;}});
 function setup(t,rows){
  const saved=process.env.SUPABASE_SECRET_KEY;process.env.SUPABASE_SECRET_KEY='test-only-private-key';
@@ -112,6 +115,36 @@ test('publication metadata is projected from explicit bounded fields only',async
  setup(t,[row({publication:{...published,matchup:{private:'object'},reviewNote:'x'.repeat(501),priceLimit:'-120',internalConversation:'not public',arbitrary:{secret:'not public'}}})]);
  const res=await invoke();assert.equal(res.code,200);const pick=res.body.picks[0];
  assert.equal(pick.matchup,null);assert.equal(pick.reviewNote,null);assert.equal(pick.priceLimit,null);assert.ok(!JSON.stringify(res.body).includes('not public'));
+});
+
+test('an exact published NFL event roster link exposes only bounded identity fields',()=>{
+ const [pick]=projectReviewedPicks([nflRow({...nflBinding,position:'WR',positionSource:'private detail',evidence:{secret:'private detail'},approvalId:'private detail'})],{sport:'NFL',now:NOW}).picks;
+ assert.deepEqual(pick.explanationBinding,{...nflBinding,sport:'NFL',startsAt:'2026-11-29T18:00:00.000Z',position:null,positionSource:null});
+ assert.equal(pick.decision,'BUY');assert.ok(!JSON.stringify(pick).includes('private detail'));
+ for(const name of ['approvalId','productionEligible','productionWeight','modelProbability'])assert.ok(!Object.hasOwn(pick,name));
+});
+
+test('NFL reviewed matchup links reject mismatched identities, foreign teams and postgame enrichment',()=>{
+ for(const patch of [{contract:'unknown'},{sport:'NBA'},{eventID:'other-event'},{playerID:'other-player'},{startsAt:'2026-11-29T18:01:00Z'},{teamId:'NEW_YORK_JETS_NBA'},{teamId:'UNKNOWN_NFL'},{teamId:'MIAMI_DOLPHINS_NFL'},{opponentTeamId:'BUFFALO_BILLS_NFL'}]){
+  const [pick]=projectReviewedPicks([nflRow({...nflBinding,...patch})],{sport:'NFL',now:NOW}).picks;
+  assert.ok(!Object.hasOwn(pick,'explanationBinding'),JSON.stringify(patch));assert.equal(pick.decision,'BUY');
+ }
+ for(const candidate of [nflRow(null),nflRow(nflBinding,{publication:{...published,explanationBinding:nflBinding}}),nflRow(nflBinding,{player_id:null,player_name:null,market_type:'spread',side:'HOME',line:-3.5})]){
+  const [pick]=projectReviewedPicks([candidate],{sport:'NFL',now:NOW}).picks;assert.ok(!Object.hasOwn(pick,'explanationBinding'));
+ }
+ const [started]=projectReviewedPicks([nflRow()],{sport:'NFL',now:Date.parse(nflBinding.startsAt)}).picks;
+ assert.ok(!Object.hasOwn(started,'explanationBinding'));assert.equal(started.decision,'BUY');
+ const [nba]=projectReviewedPicks([row({publication:{...published,explanationBinding:nflBinding}})],{now:NOW}).picks;assert.ok(!Object.hasOwn(nba,'explanationBinding'));
+});
+
+test('a published NFL prop joins current roster position to its exact opponent allowance',()=>{
+ const [pick]=projectReviewedPicks([nflRow()],{sport:'NFL',now:NOW}).picks;
+ const roster={contract:'edge-public-roster-v1',sport:'NFL',status:'AVAILABLE',teamId:'NEW_YORK_JETS_NFL',teamName:'New York Jets',fetchedAt:stamp(0),expiresAt:stamp(3600000),sourceName:'ESPN current team roster',sourceUrl:'https://www.espn.com/nfl/team/roster/_/name/nyj',players:[{espnPlayerID:'123',name:'Fixture Running Back',position:'RB'}]};
+ const allowance={sport:'NFL',teamId:'MIAMI_DOLPHINS_NFL',teamName:'Miami Dolphins',position:'RB',metric:'receptions',value:4.9,unit:'per_game',unitLabel:'receptions / whole position group / game',classification:'POSITION_ALLOWED',season:'2026',sampleSize:10,sampleUnit:'games',rank:8,rankOutOf:32,rankDirection:'MOST_ALLOWED_FIRST',leagueAverage:4.2,sourceName:'nflverse',sourceUrl:'https://nflreadr.nflverse.com/articles/dictionary_player_stats.html'};
+ const dataset={contract:'edge-public-matchups-v1',sport:'NFL',fetchedAt:stamp(0),expiresAt:stamp(1800000),rows:[allowance,{...allowance,teamId:'NEW_YORK_JETS_NFL',teamName:'New York Jets',value:3.2}]};
+ const result=buildMatchupEvidence(pick,{sport:'NFL',now:NOW,roster,dataset});
+ assert.equal(result.publicCount,1);assert.equal(result.metrics[0].value,4.9);assert.equal(result.metrics[0].position,'RB');assert.equal(result.explanationOnly,true);
+ assert.equal(buildMatchupEvidence(pick,{sport:'NFL',now:NOW,dataset}).publicCount,0,'a recorded team link cannot invent a current position');
 });
 
 test('amendment lookup is unfiltered by publication or date and selects only suppression metadata',async t=>{

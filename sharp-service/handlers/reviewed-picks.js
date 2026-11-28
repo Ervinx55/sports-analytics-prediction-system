@@ -3,6 +3,7 @@
 // tickets, model approvals, or a claim that a recorded price is still available.
 import {reviewedDateWindow,reviewedDay} from '../reviewed-picks-contract.js';
 import {contextForSelection,explanationSnapshot} from '../lib/nba-explanation-snapshot.js';
+import {getTeamIdentity,getMatchupTeams} from '../team-identity.js';
 
 const CONTRACT='edge-reviewed-picks-v1';
 const LIMIT=500;
@@ -41,6 +42,23 @@ function reviewUpdate(row,now){
  return {decision:update.decision,issuedAt,note};
 }
 
+// A published event-roster link supplies only the teams for this exact future
+// NFL prop. Current public roster data resolves position independently; neither
+// this link nor the current roster asserts that the player will participate.
+function publishedNFLBinding(row,now){
+ const binding=row.publication?.explanationBinding,start=timestamp(row.starts_at);
+ if(row.sport!=='NFL'||!props.has(row.market_type)||!(Date.parse(start)>now)||
+   binding?.contract!=='sgo-event-roster-v1'||(binding.sport!=null&&binding.sport!=='NFL')||
+   binding.eventID!==row.event_id||binding.playerID!==row.player_id||timestamp(binding.startsAt)!==start)return null;
+ const teamId=text(binding.teamId),opponentTeamId=text(binding.opponentTeamId);
+ if(!teamId||!opponentTeamId||!teamId.endsWith('_NFL')||!opponentTeamId.endsWith('_NFL'))return null;
+ const own=getTeamIdentity('NFL',{id:teamId}).canonicalName,opponent=getTeamIdentity('NFL',{id:opponentTeamId}).canonicalName;
+ const matchup=getMatchupTeams(text(row.publication.matchup));
+ const away=matchup&&getTeamIdentity('NFL',matchup.away).canonicalName,home=matchup&&getTeamIdentity('NFL',matchup.home).canonicalName;
+ if(!own||!opponent||own===opponent||!away||!home||away===home||![away,home].includes(own)||![away,home].includes(opponent))return null;
+ return {contract:'sgo-event-roster-v1',sport:'NFL',eventID:row.event_id,playerID:row.player_id,startsAt:start,teamId,opponentTeamId,position:null,positionSource:null};
+}
+
 export function projectReviewedPicks(rows,{sport='NBA',now=Date.now(),amendments=[]}={}){
  const date=reviewedDay(now),dateWindow=reviewedDateWindow(sport,now),candidates=rows.filter(row=>validRow(row,sport,dateWindow,now));
  const byId=new Map(candidates.map(row=>[id(row.id),row])),removed=new Set(),invalid=new Set();
@@ -64,7 +82,8 @@ export function projectReviewedPicks(rows,{sport='NBA',now=Date.now(),amendments
   marketType:row.market_type,marketScope:row.market_scope,side:row.side,line:row.line??null,book:row.book??null,odds:row.odds??null,decision:row.decision,
   issuedAt:timestamp(row.issued_at),recordedAt:timestamp(row.recorded_at),sourceLabel:historyOnly(row)?'Reported selection':'Manual review',
   historyOnly:historyOnly(row),reportedDecision:historyOnly(row)&&reportedDecisions.has(row.publication.reportedDecision)?row.publication.reportedDecision:null,
-  matchup:text(row.publication.matchup),priceLimit:odds(row.publication.priceLimit),reviewNote:text(row.publication.reviewNote,500),reviewUpdate:reviewUpdate(row,now)
+  matchup:text(row.publication.matchup),priceLimit:odds(row.publication.priceLimit),reviewNote:text(row.publication.reviewNote,500),reviewUpdate:reviewUpdate(row,now),
+  ...(publishedNFLBinding(row,now)?{explanationBinding:publishedNFLBinding(row,now)}:{})
  }));
  return {contract:CONTRACT,generatedAt:new Date(now).toISOString(),date,dateWindow,timezone:'America/Chicago',sport,picks};
 }
