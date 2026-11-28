@@ -93,6 +93,16 @@ control so a slow automated-model request cannot prevent review refreshes.
 
 The NFL menu shortcut is `/nfl.html#reviewed-picks`.
 
+For an upcoming NFL prop, the public `publication.explanationBinding` may contain
+the verified SportsGameOdds `sgo-event-roster-v1` link: `eventID`, `playerID`,
+`startsAt`, `teamId`, and `opponentTeamId`. Copy these exact fields from the quoted
+event roster; never infer a current team from a player's historical name. The
+reader accepts the link only when event, player, start, sport, and both known NFL
+teams match the published selection and matchup. It projects only those identity
+fields. The existing public roster lookup resolves the current position for the
+defense-versus-position panel. Publication does not establish participation or
+model approval, and current identity enrichment is withheld after kickoff.
+
 ## Reviewed games on the Games page
 
 `/research.html?kind=games&sport=NBA#reviewed-games` displays the selected sport's
