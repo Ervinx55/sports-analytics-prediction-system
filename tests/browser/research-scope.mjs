@@ -61,10 +61,16 @@ try{
  await page.locator('[data-kind="games"]').click();await page.locator('#cards > .research-market').first().waitFor();
  request=requests.filter(u=>u.pathname==='/api/board').at(-1);assert.equal(request.searchParams.get('period'),'1h');assert.equal(request.searchParams.get('includeAltLines'),'true');
  await page.locator('#other-league > details > summary').click();await page.locator('#league-code').fill('EPL');await page.locator('#league-form button').click();await page.locator('#research-board').filter({hasText:'EPL Game Markets'}).waitFor();
- assert.equal(await page.locator('#scope-period option[value="1h"]').isDisabled(),true);assert.equal(await page.locator('#scope-period').inputValue(),'game');
+ // isDisabled() follows the wrapping label to its enabled select in
+ // Playwright. Check this option's native state, then prove keyboard input
+ // cannot select the unsupported half while the full-game control stays usable.
+ assert.equal(await page.locator('#scope-period option[value="1h"]').evaluate(option=>option.disabled),true);
+ await page.locator('#scope-period').focus();await page.locator('#scope-period').press('End');
+ assert.equal(await page.locator('#scope-period').inputValue(),'game');
+ await page.locator('#cards > .research-market').first().waitFor();
  for(const width of [390,320]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Scope controls fit ${width}px`);}
  assert.deepEqual(errors,[]);console.log('PASS: visible scope selectors, native 1h/alternate/threes/combo requests, source-backed readiness, no first-half/full-game model mixing, mobile widths. Synthetic quotes only.');
 }catch(error){
- console.error('Research scope failure context',JSON.stringify({pageErrors:errors,requests:requests.map(url=>url.pathname+url.search),...(page?await page.evaluate(()=>({status:document.querySelector('#status')?.textContent??null,cards:document.querySelectorAll('#cards > .research-market').length})).catch(()=>({pageUnavailable:true})):{} )}));
+ console.error('Research scope failure context',JSON.stringify({pageErrors:errors,requests:requests.map(url=>url.pathname+url.search),...(page?await page.evaluate(()=>({status:document.querySelector('#status')?.textContent??null,cards:document.querySelectorAll('#cards > .research-market').length,period:document.querySelector('#scope-period')?.value,firstHalfDisabled:document.querySelector('#scope-period option[value="1h"]')?.disabled})).catch(()=>({pageUnavailable:true})):{} )}));
  throw error;
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
