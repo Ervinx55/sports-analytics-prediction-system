@@ -1,452 +1,100 @@
 {
   "contract": "edge-reviewed-slips-v1",
   "date": "2026-11-29",
-  "publishedAt": "2026-11-29T19:28:17.157Z",
+  "publishedAt": "2026-11-29T23:57:17.019Z",
   "slips": [
     {
-      "id": "2026-11-29-mixed-two-games",
-      "title": "1 · NFL + NBA games",
+      "id": "2026-11-29-evening-nba-props",
+      "title": "Evening \u00b7 NBA assists + rebounds",
       "status": "DRAFT",
-      "book": "draftkings",
+      "book": "fanduel",
       "platformType": "sportsbook",
-      "reviewedAt": "2026-11-29T19:28:17.157Z",
-      "note": "Preferred mixed draft: Washington -2.5 plus Lakers to win. Both events are still upcoming. Washington/Arizona final inactives are pending; check around 1:55 PM CT, and confirm NBA starters before entry. All three mixed drafts share Washington exposure, so treat them as alternatives. The displayed payout is arithmetic from individual DraftKings quotes, not a confirmed parlay offer.",
+      "reviewedAt": "2026-11-29T23:54:17.386Z",
+      "note": "New evening two-leg draft: Lendeborg 7+ rebounds and Acuff 6+ assists in separate games. Expected starting roles still require confirmation. The displayed estimate multiplies the recorded FanDuel single prices; confirm the actual parlay offer and both price limits. Acuff's exact opposing alternate price is unavailable. Historical hit frequencies are not probabilities for tonight, and positive EV has not been established. This draft contains no NFL leg and records no wager.",
       "legs": [
         {
-          "sport": "NFL",
-          "eventID": "Mmk0DUNlM5ZoRus4k9bN",
-          "startsAt": "2026-11-29T21:25:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "spread",
-          "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": -2.5,
-          "book": "draftkings",
-          "odds": -239,
-          "quoteUpdatedAt": "2026-11-29T19:26:56.712Z",
-          "away": "Washington Commanders",
-          "home": "Arizona Cardinals",
-          "reviewNote": "New manual alternate-spread draft: Washington must win by at least 3. Daniels practiced fully Friday with no game designation; Arizona ruled Beck out and named Josh Johnson starter. Moving from -6.5 to -2.5 includes a three-point win, at a substantially higher price. A Washington win by 1 or 2 still loses. This does not establish positive EV or amend the separate -6.5 WATCH. Final inactives are pending; check around 1:55 PM CT before entry.",
-          "journalId": null
-        },
-        {
           "sport": "NBA",
-          "eventID": "bqaWQngmIKlD0Z87mcH2",
-          "startsAt": "2026-11-29T21:00:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "moneyline",
-          "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": null,
-          "book": "draftkings",
-          "odds": -203,
-          "quoteUpdatedAt": "2026-11-29T19:26:41.879Z",
-          "away": "Los Angeles Lakers",
-          "home": "Memphis Grizzlies",
-          "reviewNote": "Manual game-winner draft: Lakers need to win by any margin. Memphis remains without Edey, Grant, Boozer, GG Jackson and Pippen; Stewart remains questionable in the 1:15 PM CT NBA report. This exact DraftKings price is used for the all-DraftKings combination. Injury news may already be priced in. Confirm starters.",
-          "journalId": null
-        }
-      ],
-      "sources": [
-        {
-          "label": "Washington official injury report",
-          "url": "https://www.commanders.com/news/game-status-commanders-cardinals-week-12"
-        },
-        {
-          "label": "Arizona official injury report and starting quarterback",
-          "url": "https://www.azcardinals.com/news/injury-report-week-12-vs-commanders"
-        },
-        {
-          "label": "NBA official injury report · 1:15 PM CT",
-          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-29_02_15PM.pdf"
-        },
-        {
-          "label": "Edge Lab NFL quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/board?view=research&leagues=NFL&period=game&includeAltLines=true&markets=moneyline%2Cspread%2Ctotal&books=draftkings%2Cfanduel%2Cpinnacle%2Ccirca%2Cbookmakereu&limit=8&live=false&startsAfter=2026-11-29T19%3A20%3A00Z&startsBefore=2026-11-30T06%3A00%3A00Z"
-        },
-        {
-          "label": "Edge Lab NBA game quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/board?view=research&leagues=NBA&period=game&includeAltLines=true&markets=moneyline%2Cspread&books=draftkings%2Cfanduel&limit=8&live=false&startsAfter=2026-11-29T20%3A45%3A00Z&startsBefore=2026-11-29T22%3A05%3A00Z"
-        }
-      ]
-    },
-    {
-      "id": "2026-11-29-mixed-three-games",
-      "title": "2 · Three-game mix",
-      "status": "DRAFT",
-      "book": "draftkings",
-      "platformType": "sportsbook",
-      "reviewedAt": "2026-11-29T19:28:17.157Z",
-      "note": "Larger alternative: Washington -2.5, Lakers to win and Suns to win. Adding Phoenix raises the payout and adds another result that must win; it does not make the two-leg option more likely to cash. This shares both Washington and Lakers with the first mixed draft. Final inactives and starters still need checking. Confirm the actual DraftKings parlay offer.",
-      "legs": [
-        {
-          "sport": "NFL",
-          "eventID": "Mmk0DUNlM5ZoRus4k9bN",
-          "startsAt": "2026-11-29T21:25:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "spread",
-          "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": -2.5,
-          "book": "draftkings",
-          "odds": -239,
-          "quoteUpdatedAt": "2026-11-29T19:26:56.712Z",
-          "away": "Washington Commanders",
-          "home": "Arizona Cardinals",
-          "reviewNote": "New manual alternate-spread draft: Washington must win by at least 3. Daniels practiced fully Friday with no game designation; Arizona ruled Beck out and named Josh Johnson starter. Moving from -6.5 to -2.5 includes a three-point win, at a substantially higher price. A Washington win by 1 or 2 still loses. This does not establish positive EV or amend the separate -6.5 WATCH. Final inactives are pending; check around 1:55 PM CT before entry.",
-          "journalId": null
-        },
-        {
-          "sport": "NBA",
-          "eventID": "bqaWQngmIKlD0Z87mcH2",
-          "startsAt": "2026-11-29T21:00:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "moneyline",
-          "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": null,
-          "book": "draftkings",
-          "odds": -203,
-          "quoteUpdatedAt": "2026-11-29T19:26:41.879Z",
-          "away": "Los Angeles Lakers",
-          "home": "Memphis Grizzlies",
-          "reviewNote": "Manual game-winner draft: Lakers need to win by any margin. Memphis remains without Edey, Grant, Boozer, GG Jackson and Pippen; Stewart remains questionable in the 1:15 PM CT NBA report. This exact DraftKings price is used for the all-DraftKings combination. Injury news may already be priced in. Confirm starters.",
-          "journalId": null
-        },
-        {
-          "sport": "NBA",
-          "eventID": "6bfbsumahrEV2U2Vu83Z",
-          "startsAt": "2026-11-29T22:00:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "moneyline",
-          "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": null,
-          "book": "draftkings",
-          "odds": -185,
-          "quoteUpdatedAt": "2026-11-29T19:26:41.879Z",
-          "away": "Phoenix Suns",
-          "home": "Utah Jazz",
-          "reviewNote": "Manual game-winner draft: Phoenix needs to win by any margin. Utah remains without Markkanen and Jaren Jackson Jr. Phoenix is without Mark Williams, whose absence is already part of the recent rotation. A close loss still loses this leg. Confirm starters. This is a third required result in the larger mixed option.",
-          "journalId": null
-        }
-      ],
-      "sources": [
-        {
-          "label": "Washington official injury report",
-          "url": "https://www.commanders.com/news/game-status-commanders-cardinals-week-12"
-        },
-        {
-          "label": "Arizona official injury report and starting quarterback",
-          "url": "https://www.azcardinals.com/news/injury-report-week-12-vs-commanders"
-        },
-        {
-          "label": "NBA official injury report · 1:15 PM CT",
-          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-29_02_15PM.pdf"
-        },
-        {
-          "label": "Edge Lab NFL quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/board?view=research&leagues=NFL&period=game&includeAltLines=true&markets=moneyline%2Cspread%2Ctotal&books=draftkings%2Cfanduel%2Cpinnacle%2Ccirca%2Cbookmakereu&limit=8&live=false&startsAfter=2026-11-29T19%3A20%3A00Z&startsBefore=2026-11-30T06%3A00%3A00Z"
-        },
-        {
-          "label": "Edge Lab NBA game quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/board?view=research&leagues=NBA&period=game&includeAltLines=true&markets=moneyline%2Cspread&books=draftkings%2Cfanduel&limit=8&live=false&startsAfter=2026-11-29T20%3A45%3A00Z&startsBefore=2026-11-29T22%3A05%3A00Z"
-        }
-      ]
-    },
-    {
-      "id": "2026-11-29-mixed-game-prop",
-      "title": "3 · NFL + NBA prop",
-      "status": "DRAFT",
-      "book": "draftkings",
-      "platformType": "sportsbook",
-      "reviewedAt": "2026-11-29T19:28:17.157Z",
-      "note": "Two-leg alternative: Washington -2.5 plus Ighodaro under 5.5 rebounds in a different game. The rebound under is lower confidence. This shares Washington with the other mixed drafts and Ighodaro with the NBA-only prop draft. Final NFL inactives and the NBA starting role still need checking. Confirm the actual DraftKings parlay offer.",
-      "legs": [
-        {
-          "sport": "NFL",
-          "eventID": "Mmk0DUNlM5ZoRus4k9bN",
-          "startsAt": "2026-11-29T21:25:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "spread",
-          "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": -2.5,
-          "book": "draftkings",
-          "odds": -239,
-          "quoteUpdatedAt": "2026-11-29T19:26:56.712Z",
-          "away": "Washington Commanders",
-          "home": "Arizona Cardinals",
-          "reviewNote": "New manual alternate-spread draft: Washington must win by at least 3. Daniels practiced fully Friday with no game designation; Arizona ruled Beck out and named Josh Johnson starter. Moving from -6.5 to -2.5 includes a three-point win, at a substantially higher price. A Washington win by 1 or 2 still loses. This does not establish positive EV or amend the separate -6.5 WATCH. Final inactives are pending; check around 1:55 PM CT before entry.",
-          "journalId": null
-        },
-        {
-          "sport": "NBA",
-          "eventID": "sgo:6bfbsumahrEV2U2Vu83Z",
-          "startsAt": "2026-11-29T22:00:00.000Z",
-          "playerID": "OSO_IGHODARO_1_NBA",
-          "playerName": "Oso Ighodaro",
+          "eventID": "sgo:RnsO6Wr8fScPJOo8yWNa",
+          "startsAt": "2026-11-30T01:30:00.000Z",
+          "playerID": "YAXEL_LENDEBORG_1_NBA",
+          "playerName": "Yaxel Lendeborg",
           "marketType": "rebounds",
           "marketScope": "FULL_GAME",
-          "side": "UNDER",
-          "line": 5.5,
-          "book": "draftkings",
-          "odds": -121,
-          "quoteUpdatedAt": "2026-11-29T19:26:41.879Z",
-          "away": "Phoenix Suns",
-          "home": "Utah Jazz",
+          "side": "OVER",
+          "line": 6.5,
+          "book": "fanduel",
+          "odds": -146,
+          "quoteUpdatedAt": "2026-11-29T23:53:06.319Z",
+          "away": "Los Angeles Clippers",
+          "home": "Golden State Warriors",
+          "reviewNote": "Manual selection: over 6.5 rebounds at -150 or better. Last five rebounds 7, 8, 8, 8, 5; nine of ten exceeded 6.5, with three exactly 7. Last-five minutes averaged 31.6. Counterexample: 4 rebounds in 34 minutes against these Clippers on Nov. 1. Curry's absence is already in the sample. Gui Santos is questionable; confirm the starting role and rotation. Expected starter, not confirmed. Do not transfer this review to 7.5. Historical frequency is not a forecast; no calibrated probability or positive EV is established.",
+          "priceLimit": -150,
+          "journalId": "121777",
           "explanationBinding": {
             "contract": "sgo-event-roster-v1",
-            "eventID": "sgo:6bfbsumahrEV2U2Vu83Z",
-            "playerID": "OSO_IGHODARO_1_NBA",
-            "startsAt": "2026-11-29T22:00:00.000Z",
-            "teamId": "PHOENIX_SUNS_NBA",
-            "opponentTeamId": "UTAH_JAZZ_NBA",
+            "eventID": "sgo:RnsO6Wr8fScPJOo8yWNa",
+            "playerID": "YAXEL_LENDEBORG_1_NBA",
+            "startsAt": "2026-11-30T01:30:00.000Z",
+            "teamId": "GOLDEN_STATE_WARRIORS_NBA",
+            "opponentTeamId": "LA_CLIPPERS_NBA",
             "position": "F",
             "positionSource": "ESPN current team roster"
-          },
-          "reviewNote": "Existing lower-confidence manual prop: Ighodaro under 5.5 rebounds at -125 or better. Last five rebounds: 5, 2, 4, 7, 4; seven of his last ten were under. Williams has been absent since September. Counterargument: 7 rebounds in 27 minutes against Utah on Nov. 20. Ighodaro is an expected starter with no verified minutes restriction. Confirm the role; historical hit frequency is not a forecast.",
-          "priceLimit": -125,
-          "journalId": "121775"
-        }
-      ],
-      "sources": [
-        {
-          "label": "Washington official injury report",
-          "url": "https://www.commanders.com/news/game-status-commanders-cardinals-week-12"
-        },
-        {
-          "label": "Arizona official injury report and starting quarterback",
-          "url": "https://www.azcardinals.com/news/injury-report-week-12-vs-commanders"
-        },
-        {
-          "label": "NBA official injury report · 1:15 PM CT",
-          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-29_02_15PM.pdf"
-        },
-        {
-          "label": "Edge Lab NFL quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/board?view=research&leagues=NFL&period=game&includeAltLines=true&markets=moneyline%2Cspread%2Ctotal&books=draftkings%2Cfanduel%2Cpinnacle%2Ccirca%2Cbookmakereu&limit=8&live=false&startsAfter=2026-11-29T19%3A20%3A00Z&startsBefore=2026-11-30T06%3A00%3A00Z"
-        },
-        {
-          "label": "Edge Lab NBA game quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/board?view=research&leagues=NBA&period=game&includeAltLines=true&markets=moneyline%2Cspread&books=draftkings%2Cfanduel&limit=8&live=false&startsAfter=2026-11-29T20%3A45%3A00Z&startsBefore=2026-11-29T22%3A05%3A00Z"
-        },
-        {
-          "label": "Edge Lab NBA rebound quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/nbaprops?view=research&period=game&includeAltLines=false&markets=rebounds&books=draftkings,fanduel"
-        },
-        {
-          "label": "Ighodaro official-source game log · ESPN",
-          "url": "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4601023/gamelog?season=2027&seasontype=2"
-        }
-      ]
-    },
-    {
-      "id": "2026-11-29-game-winners",
-      "title": "NBA · Game winners",
-      "status": "DRAFT",
-      "book": "fanduel",
-      "platformType": "sportsbook",
-      "reviewedAt": "2026-11-29T19:28:17.157Z",
-      "note": "Both teams to win. This has the least demanding result thresholds of the two Lakers/Suns options; it is not a guarantee or a measured value edge. Choose this or the alternate-spread version. All three NBA-only drafts include the Lakers. The displayed estimate multiplies recorded single odds; confirm the actual FanDuel parlay offer.",
-      "legs": [
-        {
-          "sport": "NBA",
-          "eventID": "bqaWQngmIKlD0Z87mcH2",
-          "startsAt": "2026-11-29T21:00:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "moneyline",
-          "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": null,
-          "book": "fanduel",
-          "odds": -196,
-          "quoteUpdatedAt": "2026-11-29T19:26:40.833Z",
-          "away": "Los Angeles Lakers",
-          "home": "Memphis Grizzlies",
-          "reviewNote": "Manual win-only alternative: Lakers need to win by any margin. Memphis remains without Edey, Grant, Boozer, GG Jackson and Pippen; Stewart is questionable. The price trades the spread payout for a less demanding result. Injury news may already be priced in. No calibrated win probability or positive EV is established. Confirm starters.",
-          "journalId": null
+          }
         },
         {
           "sport": "NBA",
-          "eventID": "6bfbsumahrEV2U2Vu83Z",
-          "startsAt": "2026-11-29T22:00:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "moneyline",
+          "eventID": "sgo:12MYesV58uUvNt9lesHR",
+          "startsAt": "2026-11-30T02:00:00.000Z",
+          "playerID": "DARIUS_ACUFF_1_NBA",
+          "playerName": "Darius Acuff Jr.",
+          "marketType": "assists",
           "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": null,
-          "book": "fanduel",
-          "odds": -198,
-          "quoteUpdatedAt": "2026-11-29T19:25:26.294Z",
-          "away": "Phoenix Suns",
-          "home": "Utah Jazz",
-          "reviewNote": "Manual win-only alternative: Phoenix needs to win by any margin. Utah remains without Markkanen and Jaren Jackson Jr. Phoenix is still without Mark Williams, whose absence already affects its recent rotation. A close loss still loses the moneyline. No calibrated win probability or positive EV is established. Confirm starters.",
-          "journalId": null
-        }
-      ],
-      "sources": [
-        {
-          "label": "NBA official injury report · 1:15 PM CT",
-          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-29_02_15PM.pdf"
-        },
-        {
-          "label": "NBA official daily lineups",
-          "url": "https://stats.nba.com/js/data/leaders/00_daily_lineups_20261129.json"
-        },
-        {
-          "label": "Edge Lab game quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/board?view=research&leagues=NBA&period=game&includeAltLines=true&markets=moneyline%2Cspread&books=draftkings%2Cfanduel&limit=8&live=false&startsAfter=2026-11-29T20%3A45%3A00Z&startsBefore=2026-11-29T22%3A05%3A00Z"
-        }
-      ]
-    },
-    {
-      "id": "2026-11-29-alternate-spreads",
-      "title": "NBA · Alternate spreads",
-      "status": "DRAFT",
-      "book": "fanduel",
-      "platformType": "sportsbook",
-      "reviewedAt": "2026-11-29T19:28:17.157Z",
-      "note": "Both teams must win by 3 or more. Each leg gains two points compared with the original -4.5 selections, in exchange for lower payouts. This is an alternative to the game-winners slip, not independent exposure. No joint win probability is validated. Confirm the actual FanDuel parlay offer.",
-      "legs": [
-        {
-          "sport": "NBA",
-          "eventID": "bqaWQngmIKlD0Z87mcH2",
-          "startsAt": "2026-11-29T21:00:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "spread",
-          "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": -2.5,
-          "book": "fanduel",
-          "odds": -138,
-          "quoteUpdatedAt": "2026-11-29T19:26:40.833Z",
-          "away": "Los Angeles Lakers",
-          "home": "Memphis Grizzlies",
-          "reviewNote": "Manual alternate-line review: Lakers must win by at least 3 points. This gives two points of cushion compared with the reviewed -4.5, at a lower payout. Memphis injury context is unchanged, and Stewart remains questionable. A Lakers win by 1 or 2 still loses. The extra points do not establish positive expected value. Confirm starters.",
-          "journalId": null
-        },
-        {
-          "sport": "NBA",
-          "eventID": "6bfbsumahrEV2U2Vu83Z",
-          "startsAt": "2026-11-29T22:00:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "spread",
-          "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": -2.5,
-          "book": "fanduel",
-          "odds": -150,
-          "quoteUpdatedAt": "2026-11-29T19:25:26.294Z",
-          "away": "Phoenix Suns",
-          "home": "Utah Jazz",
-          "reviewNote": "Manual alternate-line review: Phoenix must win by at least 3 points. This gives two points of cushion compared with the reviewed -4.5, at a lower payout. Utah lacks Markkanen and Jaren Jackson Jr.; Phoenix center depth remains thin. A Phoenix win by 1 or 2 still loses. Confirm starters; no quantified alternate-line value.",
-          "journalId": null
-        }
-      ],
-      "sources": [
-        {
-          "label": "NBA official injury report · 1:15 PM CT",
-          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-29_02_15PM.pdf"
-        },
-        {
-          "label": "NBA official daily lineups",
-          "url": "https://stats.nba.com/js/data/leaders/00_daily_lineups_20261129.json"
-        },
-        {
-          "label": "Edge Lab game quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/board?view=research&leagues=NBA&period=game&includeAltLines=true&markets=moneyline%2Cspread&books=draftkings%2Cfanduel&limit=8&live=false&startsAfter=2026-11-29T20%3A45%3A00Z&startsBefore=2026-11-29T22%3A05%3A00Z"
-        }
-      ]
-    },
-    {
-      "id": "2026-11-29-game-and-prop",
-      "title": "NBA · Game + prop",
-      "status": "DRAFT",
-      "book": "fanduel",
-      "platformType": "sportsbook",
-      "reviewedAt": "2026-11-29T19:28:17.157Z",
-      "note": "Lakers -4.5 plus Ighodaro under 5.5 rebounds in a different game. The rebound under is the lower-confidence leg and needs a starting-role recheck. This shares Lakers exposure with the other NBA-only drafts. Do not add Suns to win as a third leg without separate same-game pricing and correlation review. Confirm the actual FanDuel parlay offer.",
-      "legs": [
-        {
-          "sport": "NBA",
-          "eventID": "bqaWQngmIKlD0Z87mcH2",
-          "startsAt": "2026-11-29T21:00:00.000Z",
-          "playerID": null,
-          "playerName": null,
-          "marketType": "spread",
-          "marketScope": "FULL_GAME",
-          "side": "AWAY",
-          "line": -4.5,
-          "book": "fanduel",
-          "odds": -110,
-          "quoteUpdatedAt": "2026-11-29T19:26:40.833Z",
-          "away": "Los Angeles Lakers",
-          "home": "Memphis Grizzlies",
-          "reviewNote": "Existing manual game selection: Lakers -4.5 at -110 or better. Memphis absences support the matchup preference, but the news can already be priced in. Main risk: a Lakers win by four or fewer does not cover. Do not transfer to -5.5. Confirm starters.",
-          "journalId": "121769",
-          "priceLimit": -110
-        },
-        {
-          "sport": "NBA",
-          "eventID": "sgo:6bfbsumahrEV2U2Vu83Z",
-          "startsAt": "2026-11-29T22:00:00.000Z",
-          "playerID": "OSO_IGHODARO_1_NBA",
-          "playerName": "Oso Ighodaro",
-          "marketType": "rebounds",
-          "marketScope": "FULL_GAME",
-          "side": "UNDER",
+          "side": "OVER",
           "line": 5.5,
           "book": "fanduel",
-          "odds": -118,
-          "quoteUpdatedAt": "2026-11-29T19:25:26.294Z",
-          "away": "Phoenix Suns",
-          "home": "Utah Jazz",
-          "explanationBinding": {
-            "contract": "sgo-event-roster-v1",
-            "eventID": "sgo:6bfbsumahrEV2U2Vu83Z",
-            "playerID": "OSO_IGHODARO_1_NBA",
-            "startsAt": "2026-11-29T22:00:00.000Z",
-            "teamId": "PHOENIX_SUNS_NBA",
-            "opponentTeamId": "UTAH_JAZZ_NBA",
-            "position": "F",
-            "positionSource": "ESPN current team roster"
-          },
-          "reviewNote": "Lower-confidence manual prop: under 5.5 rebounds at -125 or better. Last five rebounds: 5, 2, 4, 7, 4; seven of the last ten were under. Williams has been out since September, so that absence is already in this sample. Counterargument: 7 rebounds in 27 minutes against Utah on Nov. 20. Oso is an expected starter with no verified minutes restriction. Confirm the role; the historical hit rate is not a forecast. This FanDuel quote improves on the earlier DraftKings -121.",
+          "odds": -225,
+          "quoteUpdatedAt": "2026-11-29T23:51:34.709Z",
+          "away": "Minnesota Timberwolves",
+          "home": "Sacramento Kings",
+          "reviewNote": "Manual alternate-line selection: over 5.5 assists (6+) at -225 or better. Last five assists 9, 4, 8, 12, 6; nine of ten reached 6+, versus five of ten at 7+. Four games finished exactly 6. Last-five minutes averaged 36.2. His latest 9-assist game already had LaVine out. Risks: heavy price, Minnesota defense, reduced minutes in a lopsided game and teammate shooting. Expected starter, not confirmed. Exact under-5.5 quote is missing, so no two-sided fair price or positive EV is verified. Do not transfer this review to 6.5.",
+          "priceLimit": -225,
           "journalId": null,
-          "priceLimit": -125
+          "explanationBinding": {
+            "contract": "sgo-event-roster-v1",
+            "eventID": "sgo:12MYesV58uUvNt9lesHR",
+            "playerID": "DARIUS_ACUFF_1_NBA",
+            "startsAt": "2026-11-30T02:00:00.000Z",
+            "teamId": "SACRAMENTO_KINGS_NBA",
+            "opponentTeamId": "MINNESOTA_TIMBERWOLVES_NBA",
+            "position": null,
+            "positionSource": null
+          }
         }
       ],
       "sources": [
         {
-          "label": "NBA official injury report · 1:15 PM CT",
-          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-29_02_15PM.pdf"
+          "label": "Lendeborg regular-season game log \u00b7 ESPN",
+          "url": "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/5175737/gamelog?season=2027&seasontype=2"
+        },
+        {
+          "label": "Acuff regular-season game log \u00b7 ESPN",
+          "url": "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/5142620/gamelog?season=2027&seasontype=2"
+        },
+        {
+          "label": "NBA official injury report \u00b7 5:45 PM CT",
+          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-29_06_45PM.pdf"
         },
         {
           "label": "NBA official daily lineups",
           "url": "https://stats.nba.com/js/data/leaders/00_daily_lineups_20261129.json"
-        },
-        {
-          "label": "Edge Lab game quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/board?view=research&leagues=NBA&period=game&includeAltLines=true&markets=moneyline%2Cspread&books=draftkings%2Cfanduel&limit=8&live=false&startsAfter=2026-11-29T20%3A45%3A00Z&startsBefore=2026-11-29T22%3A05%3A00Z"
         },
         {
           "label": "Edge Lab rebound quotes",
-          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/nbaprops?view=research&period=game&includeAltLines=false&markets=rebounds&books=draftkings,fanduel"
+          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/nbaprops?view=research&period=game&includeAltLines=false&markets=rebounds&books=draftkings%2Cfanduel"
         },
         {
-          "label": "Ighodaro game log · ESPN",
-          "url": "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/4601023/gamelog?season=2027&seasontype=2"
+          "label": "Edge Lab alternate assist quotes",
+          "url": "https://sports-analytics-prediction-system-tau.vercel.app/api/nbaprops?view=research&period=game&includeAltLines=true&markets=assists&books=draftkings%2Cfanduel"
         }
       ]
     }
