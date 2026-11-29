@@ -216,13 +216,25 @@ export function winnerOutcomeRevisions(pending,finals,sources,observedAt){
 // Sequential POST work leaves 2.5 seconds for parsing, inference, and the response.
 // The standalone read has its own budget. Collection still reserves 27.5s for
 // pending + sources + append; a slow healthy status RPC must not use its 2.5s
-// preflight allowance. No retry is made after a potentially committed append.
+// preflight allowance. Only the standalone read retries a transient failure,
+// once with a four-second deadline. A potentially committed append never retries.
 export const WINNER_PHASE_BUDGET_MS=Object.freeze({status:8000,pending:2500,sources:14000,append:11000});
+const transientStatusFailure=error=>['AbortError','TimeoutError'].includes(error?.name)
+ ||(error?.code==='DATABASE_HTTP_ERROR'&&[502,503,504].includes(error.upstreamStatus))
+ ||['ECONNRESET','ETIMEDOUT','EAI_AGAIN','UND_ERR_CONNECT_TIMEOUT','UND_ERR_SOCKET'].includes(error?.cause?.code??error?.code);
 export function createWinnerStore({env=process.env,fetchImpl=fetch,deadlineSignal=AbortSignal.timeout}={}){
  const key=env.EDGE_LAB_SERVICE_ROLE_KEY||env.SUPABASE_SERVICE_ROLE_KEY||env.SUPABASE_SECRET_KEY;
  const base=(env.SUPABASE_URL||'https://yeoxroijaptomomshdii.supabase.co').replace(/\/$/,'');
- const rpc=async(name,phase,args={})=>{const headers={'content-type':'application/json',apikey:key};if(key?.startsWith('eyJ'))headers.authorization='Bearer '+key;const response=await fetchImpl(base+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(args),signal:deadlineSignal(WINNER_PHASE_BUDGET_MS[phase]),redirect:'error'});if(!response.ok)throw Object.assign(Error('DATABASE_UNAVAILABLE'),{code:'DATABASE_HTTP_ERROR',upstreamStatus:response.status});return response.json();};
- return {status:()=>rpc('winner_research_status','status'),pending:()=>rpc('winner_research_pending','pending'),append:payload=>rpc('winner_research_append','append',payload)};
+ const rpc=async(name,phase,args={},timeoutMs=WINNER_PHASE_BUDGET_MS[phase])=>{const headers={'content-type':'application/json',apikey:key};if(key?.startsWith('eyJ'))headers.authorization='Bearer '+key;const response=await fetchImpl(base+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(args),signal:deadlineSignal(timeoutMs),redirect:'error'});if(!response.ok)throw Object.assign(Error('DATABASE_UNAVAILABLE'),{code:'DATABASE_HTTP_ERROR',upstreamStatus:response.status});return response.json();};
+ let inFlightStatus=null;
+ const status=()=>{
+  if(!inFlightStatus)inFlightStatus=(async()=>{
+   try{return await rpc('winner_research_status','status');}
+   catch(error){if(!transientStatusFailure(error))throw error;return rpc('winner_research_status','status',{},4000);}
+  })().finally(()=>{inFlightStatus=null;});
+  return inFlightStatus;
+ };
+ return {status,pending:()=>rpc('winner_research_pending','pending'),append:payload=>rpc('winner_research_append','append',payload)};
 }
 const safeCode=value=>typeof value==='string'&&/^[A-Z][A-Z0-9_]{0,95}$/.test(value);
 const safeTime=value=>typeof value==='string'&&value.length<=35&&Number.isFinite(Date.parse(value));
@@ -314,7 +326,7 @@ export function createWinnerHandler({env=process.env,fetchImpl=fetch,now=Date.no
    // immutable unique keys make a later action retry safe; do not spend another
    // append budget or claim that this request rolled back.
    if(phase==='append')res.setHeader('Retry-After','5');
-   return res.status(503).json({error:phase==='append'?'WINNER_APPEND_UNCONFIRMED':'WINNER_COLLECTION_UNAVAILABLE',phase,appendStatus,retryable:true,...(req.method==='POST'?{retryAction:body.action}:{}),productionEligible:false,productionWeight:0});
+   return res.status(503).json({error:phase==='append'?'WINNER_APPEND_UNCONFIRMED':'WINNER_COLLECTION_UNAVAILABLE',phase,failureCategory:category,appendStatus,retryable:true,...(req.method==='POST'?{retryAction:body.action}:{}),productionEligible:false,productionWeight:0});
   }
  };
 }

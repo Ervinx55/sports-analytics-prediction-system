@@ -5,13 +5,20 @@ import {resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 
-const root=fileURLToPath(new URL('../../sharp-service/',import.meta.url));
+const root=resolve(fileURLToPath(new URL('../../sharp-service/',import.meta.url)));
 const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!path.startsWith(root+sep))throw Error();res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png'})[extname(path)]||'text/plain');res.end(await readFile(path));}catch{res.writeHead(404);res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-let browser;
+const baseUrl=`http://127.0.0.1:${server.address().port}`;
+async function verifyFixtureAssets(){
+ for(const [path,type,pattern] of [['/research.html','text/html',/id="scope-form"/],['/research.js','text/javascript',/configureScopeControls/],['/research-scope.js','text/javascript',/RESEARCH_PROP_MARKETS/]]){
+  const response=await fetch(baseUrl+path);assert.equal(response.status,200,`Fixture must serve ${path}`);assert.match(response.headers.get('content-type')||'',new RegExp(type));assert.match(await response.text(),pattern);
+ }
+}
+let browser,page;const errors=[],requests=[];
 try{
+ await verifyFixtureAssets();
  browser=await chromium.launch({headless:true,...(process.env.EDGE_LAB_CHROMIUM_EXECUTABLE?{executablePath:process.env.EDGE_LAB_CHROMIUM_EXECUTABLE}:{})});
- const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],requests=[];
+ page=await browser.newPage({viewport:{width:390,height:844}});
  page.setDefaultTimeout(4000);page.on('pageerror',e=>errors.push(e.message));
  const stamp=new Date().toISOString(),startsAt=new Date(Date.now()+3600000).toISOString();
  await page.route('**/api/**',async route=>{
@@ -29,7 +36,7 @@ try{
   const player=lineType=>({prop:{playerID:'TEST_PLAYER_1_NBA',playerName:'Test Player',statID:market,periodID:period,lineType,over:{books:{draftkings:quote(lineType==='ALTERNATE'?3.5:2.5)}},under:{books:{draftkings:quote(lineType==='ALTERNATE'?3.5:2.5)}}},context:{features:{recentPlayerAverage:{value:25,gameCount:5},expectedMinutes:{value:30,gameCount:10}},baselineProjection:26},propReadiness:{contract:'nba-prop-readiness-v1',summary:'Official report: QUESTIONABLE. Starting lineup is expected only; participation is not confirmed.',availability:{status:'QUESTIONABLE',sourceName:'NBA official injury report',sourceUrl:'https://ak-static.cms.nba.com/referee/injury/Injury-Report_fixture.pdf',publishedAt:stamp,retrievedAt:stamp,reason:'Fixture availability evidence.'},lineup:{status:'EXPECTED_STARTER',sourceName:'Fixture expected lineup',sourceUrl:'https://www.nba.com/players',retrievedAt:stamp,reason:'Expected starters are not confirmed starters.'}}});
   return route.fulfill({json:{contract:url.pathname==='/api/nflprops'?'nfl-multibook-research-v1':'nba-multibook-research-v1',source:'SportsGameOdds',generatedAt:stamp,candidates:[],bookCoverage:{configured:['draftkings']},events:[{...base,players:[player('MAIN'),...(alt?[player('ALTERNATE')]:[])]}]}});
  });
- await page.goto(`http://127.0.0.1:${server.address().port}/research.html`);
+ const initialResponse=await page.goto(baseUrl+'/research.html');assert.equal(initialResponse.status(),200);
  await page.locator('#cards > .research-market').first().waitFor();
  assert.equal(await page.locator('#scope-form').isVisible(),true,'Collection scope is visible before opening filters');
  assert.equal(await page.locator('#scope-market option[value="threePointersMade"]').count(),1);
@@ -57,4 +64,7 @@ try{
  assert.equal(await page.locator('#scope-period option[value="1h"]').isDisabled(),true);assert.equal(await page.locator('#scope-period').inputValue(),'game');
  for(const width of [390,320]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Scope controls fit ${width}px`);}
  assert.deepEqual(errors,[]);console.log('PASS: visible scope selectors, native 1h/alternate/threes/combo requests, source-backed readiness, no first-half/full-game model mixing, mobile widths. Synthetic quotes only.');
+}catch(error){
+ console.error('Research scope failure context',JSON.stringify({pageErrors:errors,requests:requests.map(url=>url.pathname+url.search),...(page?await page.evaluate(()=>({status:document.querySelector('#status')?.textContent??null,cards:document.querySelectorAll('#cards > .research-market').length})).catch(()=>({pageUnavailable:true})):{} )}));
+ throw error;
 }finally{await browser?.close();await new Promise(r=>server.close(r));}

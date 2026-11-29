@@ -95,11 +95,17 @@ service role; the live endpoint also recovered to HTTP 200 before this repair.
 The exact cause of those earlier intermittent failures was not established.
 
 The standalone read now has an eight-second deadline instead of sharing a
-2.5-second phase allowance. The collection path still reserves 27.5 seconds for
-pending reads, source work and append. A slow healthy local HTTP RPC failed the
-old deadline and passed the new deadline. Failures retain sanitized phase and
-category diagnostics, with an HTTP status where available. An uncertain append
-is never retried inside the exhausted request or represented as rolled back.
+2.5-second phase allowance. After a transient transport failure or HTTP
+502/503/504, it retries once with a separate four-second deadline. Concurrent
+status requests share the pending read; completed results are not cached as
+current readiness. Auth failures and collection reads/writes do not retry.
+The collection path still reserves 27.5 seconds for pending reads, source work
+and append. A slow healthy local HTTP RPC failed the old deadline and passed
+the new deadline. Failures expose a fixed, sanitized category with no upstream
+body; logs also retain an upstream HTTP status where available. An uncertain
+append is never retried inside the exhausted request or represented as rolled
+back. An intermittent failure in the first preview check motivated the bounded
+retry; this improves read resilience without claiming its precise cause is known.
 
 NBA and other non-MLB dashboard views no longer default missing model metadata
 to `MLB-v7-audit` or claim that unobserved weights are frozen. Missing weight
@@ -127,9 +133,18 @@ coverage, not model promotion criteria or BUY eligibility.
 
 ## Verification record
 
-The final integrated code passed 1,023 Node tests; PostgreSQL journal/integrity
+The final integrated code passed 1,025 Node tests; PostgreSQL journal/integrity
 tests passed 16/16 and Python tests passed 154/154. Initial failing
 regressions reproduced the disconnected NBA availability, obsolete NFL source
 status, overly short standalone winner read and incorrect dashboard model
 fallback. Final browser, CI and deployed checks are recorded with the pull
 request. No hosted schema or stored historical decision was changed.
+
+The initial PR preview returned all eight NBA player-market categories with
+official availability evidence (559 market records across 10 events after the
+size cap), current NFL injury data and 109 matched player-report observations,
+and first-half game markets with 192 alternate quote sides across four checked
+events. The DraftKings first-half player-points request returned zero matching
+quotes in that window; the UI reports that coverage gap. These are observations
+from the November 29, 2026 preview, not guarantees that the same markets or
+reports remain available later.

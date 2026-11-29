@@ -41,5 +41,6 @@ test('status timeout reports only a sanitized status phase diagnostic',async()=>
  const logs=[];const handler=createWinnerHandler({env,logger:entry=>logs.push(entry),store:{status:async()=>{throw Object.assign(new Error('database payload'),{name:'AbortError'});}}});
  const res=response();await handler({method:'GET'},res);
  assert.equal(res.code,503);assert.equal(res.body.phase,'status');assert.equal(res.body.appendStatus,'NOT_ATTEMPTED');assert.equal('retryAction' in res.body,false);
+ assert.equal(res.body.failureCategory,'TIMEOUT');assert.equal(JSON.stringify(res.body).includes('payload'),false);
  assert.equal(logs[0].category,'TIMEOUT');assert.equal(JSON.stringify(logs).includes('payload'),false);
 });

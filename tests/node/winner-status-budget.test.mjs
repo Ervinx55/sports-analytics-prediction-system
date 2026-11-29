@@ -28,3 +28,25 @@ test('read-only winner status tolerates a slow healthy RPC without spending a co
     server.close();
   }
 });
+
+test('concurrent standalone status reads share one bounded retry after a transient upstream failure',async()=>{
+ let calls=0;const budgets=[];
+ const store=createWinnerStore({env:{SUPABASE_SERVICE_ROLE_KEY:'test-secret'},deadlineSignal:ms=>{budgets.push(ms);return new AbortController().signal;},fetchImpl:async()=>{
+  const attempt=++calls;await new Promise(resolve=>setTimeout(resolve,10));
+  return attempt===1?new Response('private upstream payload',{status:503}):Response.json({status:'RESEARCH_NOT_CLEARED',productionEligible:false});
+ }});
+ const values=await Promise.all([store.status(),store.status(),store.status()]);
+ assert.equal(calls,2);assert.deepEqual(budgets,[8000,4000]);
+ assert.ok(values.every(value=>value.status==='RESEARCH_NOT_CLEARED'&&value.productionEligible===false));
+ await store.status();assert.equal(calls,3,'a completed status is not retained as current after the request');
+});
+
+test('winner status retries a transport timeout once and never retries auth failures or writes',async()=>{
+ let reads=0;const store=createWinnerStore({env:{SUPABASE_SERVICE_ROLE_KEY:'test-secret'},fetchImpl:async()=>{if(++reads===1)throw Object.assign(new Error('timeout'),{name:'TimeoutError'});return Response.json({status:'RESEARCH_ONLY'});}});
+ assert.equal((await store.status()).status,'RESEARCH_ONLY');assert.equal(reads,2);
+ for(const [method,status] of [['status',403],['append',503],['pending',503]]){
+  let calls=0;const one=createWinnerStore({env:{SUPABASE_SERVICE_ROLE_KEY:'test-secret'},fetchImpl:async()=>{calls++;return new Response('private upstream payload',{status});}});
+  await assert.rejects(()=>one[method]({}),error=>error.code==='DATABASE_HTTP_ERROR'&&error.upstreamStatus===status&&!error.message.includes('private'));
+  assert.equal(calls,1,method+' must not retry');
+ }
+});
