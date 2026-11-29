@@ -876,7 +876,8 @@ function projectPlayerOpportunity({
   const injuryEvidence = nflInjuryEvidence({ data: injuryData, schedule: schedule.rows || [], season,
     homeTeam: normalizeTeam(event?.matchup?.home?.name || event?.matchup?.home?.short),
     awayTeam: normalizeTeam(event?.matchup?.away?.name || event?.matchup?.away?.short),
-    startsAt: event.startsAt, asOf, playerId: identity.id || '', team: identity.team });
+    startsAt: event.startsAt, asOf, playerId: identity.id || '', team: identity.team,
+    playerName: playerNameValue });
 
   const statsPIT = pointInTimeRows(playerStats, {
     cutoff,

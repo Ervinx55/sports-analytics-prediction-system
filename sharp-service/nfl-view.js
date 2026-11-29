@@ -65,11 +65,41 @@ export function marketLabel(row, kind) {
 const injuryEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const injuryTime=value=>typeof value==='string'&&Number.isFinite(Date.parse(value))
   ?new Date(value).toLocaleString('en-US',{timeZone:'America/Chicago',timeZoneName:'short'}):'Not supplied';
+const CBS_INJURY_URL='https://www.cbssports.com/nfl/injuries/';
+// CBS supplies calendar dates, not publication timestamps. Validate and show
+// the date literally so a UTC-midnight conversion cannot move it back a day.
+function injuryDateOnly(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return 'Not supplied';
+  const [year,month,day]=value.split('-').map(Number),leap=year%4===0&&(year%100!==0||year%400===0);
+  const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  return year>0&&month>=1&&month<=12&&day>=1&&day<=days[month-1]?value:'Not supplied';
+}
+const cbsSourceStatus=cbs=>cbs?.source==='CBS_SPORTS'&&cbs.status==='AVAILABLE'?'available'
+  :cbs?.source==='CBS_SPORTS'&&cbs.status==='UNAVAILABLE'?'unavailable':'unverified';
+const cbsReason=reason=>typeof reason==='string'&&reason.trim()?'<p>'+injuryEscape(reason.replaceAll('_',' ').toLowerCase())+'</p>':'';
+
+function cbsInjuryReportHtml(cbs){
+  if(!cbs||typeof cbs!=='object'||Array.isArray(cbs))return '';
+  const status=cbsSourceStatus(cbs),comparisons=Array.isArray(cbs.comparisons)?cbs.comparisons.filter(row=>row&&typeof row==='object'&&!Array.isArray(row)):[];
+  const source=cbs.sourceUrl===CBS_INJURY_URL?'<a href="'+CBS_INJURY_URL+'" target="_blank" rel="noopener noreferrer">CBS Sports NFL injury report</a>':'CBS Sports NFL injury report (source link unverified)';
+  let description;
+  if(status!=='available')description='<p>CBS supplemental report '+status+'.</p>';
+  else if(!comparisons.length)description='<p>No matching CBS player report. A missing report does not confirm health or participation.</p>';
+  else description=comparisons.map(row=>{
+    const exact=row.gameBindingStatus==='EXACT_WEEK_OPPONENT';
+    const binding=exact?'Exact week and opponent match.':row.gameBindingStatus==='CONTEXT_ONLY'?'Context only: exact week and opponent are unverified.':'Game binding unverified.';
+    const comparison=!exact?'Statuses are not compared for this game.':row.comparison==='AGREE'?'Statuses agree.':row.comparison==='DIFFERENT'?'Status discrepancy: CBS and the primary report differ.':'Statuses are not comparable.';
+    return '<div class="cbs-report-entry"><h4>'+injuryEscape(row.playerName||'Player name not supplied')+'</h4><p>CBS status: '+injuryEscape(row.cbsStatus||'Not supplied')+'<br>Primary report status: '+injuryEscape(row.primaryStatus||'No designation reported')+'</p><p>'+comparison+' '+binding+'</p><p>Source date: '+injuryEscape(injuryDateOnly(row.sourceUpdatedDate))+' (date only).</p>'+cbsReason(row.reason)+'</div>';
+  }).join('');
+  return '<section class="muted" aria-label="CBS supplemental injury report"><h3>CBS Sports supplemental report</h3>'+description+cbsReason(cbs.reason)+'<p>Source: '+source+'<br>Retrieved: '+injuryEscape(injuryTime(cbs.fetchedAt))+'<br>Exact publication time: not supplied.</p><p>Supplemental injury context. Final game participation remains unverified. No quantitative injury adjustment applied.</p></section>';
+}
 
 export function injurySourceSummary(evidence) {
   const status=evidence?.status==='AVAILABLE'?'available':evidence?.status==='UNAVAILABLE'?'unavailable':'unverified';
-  return 'Injury report feed: '+status+(Number.isInteger(evidence?.latestWeek)?' · latest reported week '+evidence.latestWeek:'')
+  const primary='Injury report feed: '+status+(Number.isInteger(evidence?.latestWeek)?' · latest reported week '+evidence.latestWeek:'')
     +' · File updated: '+injuryTime(evidence?.sourceUpdatedAt)+' · Retrieved: '+injuryTime(evidence?.fetchedAt)+'.';
+  const cbs=evidence?.cbs;
+  return primary+(!cbs?'':' CBS Sports supplemental feed: '+cbsSourceStatus(cbs)+' · Latest displayed date: '+injuryDateOnly(cbs.latestSourceUpdatedDate)+' (date only) · Retrieved: '+injuryTime(cbs.fetchedAt)+'. Exact publication time: not supplied.');
 }
 
 export function injuryReportHtml(evidence) {
@@ -81,5 +111,5 @@ export function injuryReportHtml(evidence) {
     :'Report unverified'+(evidence.reason?': '+injuryEscape(evidence.reason.replaceAll('_',' ').toLowerCase()):'')+'.';
   const safeUrl=typeof evidence.sourceUrl==='string'&&/^https:\/\/github\.com\/nflverse\/nflverse-data\/releases\/download\/injuries\/injuries_20\d{2}\.csv$/.test(evidence.sourceUrl);
   const source=safeUrl?'<a href="'+injuryEscape(evidence.sourceUrl)+'" target="_blank" rel="noopener noreferrer">nflverse injury/practice CSV</a>':'nflverse injury/practice CSV';
-  return '<section class="muted" aria-label="Injury and practice report"><h3>Injury / practice report</h3><p>'+description+'</p><p>Source: '+source+'<br>File updated: '+injuryEscape(injuryTime(evidence.sourceUpdatedAt))+'<br>Retrieved: '+injuryEscape(injuryTime(evidence.fetchedAt))+'<br>Report publication time: not supplied.</p><p>Final inactives and game participation remain unverified. No quantitative injury adjustment applied.</p></section>';
+  return '<section class="muted" aria-label="Injury and practice report"><h3>Injury / practice report</h3><p>'+description+'</p><p>Source: '+source+'<br>File updated: '+injuryEscape(injuryTime(evidence.sourceUpdatedAt))+'<br>Retrieved: '+injuryEscape(injuryTime(evidence.fetchedAt))+'<br>Report publication time: not supplied.</p><p>Final inactives and game participation remain unverified. No quantitative injury adjustment applied.</p></section>'+cbsInjuryReportHtml(evidence.cbs);
 }

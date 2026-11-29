@@ -192,3 +192,90 @@ test('NFL prop cards display matched injury evidence without treating practice o
   assert.match(get('source').textContent,/Injury report feed: available/);
  }
 });
+
+const primaryInjury=()=>({source:'nflverse_injuries',status:'REPORT_OBSERVED',reportStatus:'Questionable',practiceStatus:'Limited Participation in Practice',sourceUrl:'https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_2026.csv',sourceUpdatedAt:'2026-11-29T14:00:00Z',fetchedAt:'2026-11-29T15:00:00Z'});
+const cbsInjury=()=>({source:'CBS_SPORTS',status:'AVAILABLE',sourceUrl:'https://www.cbssports.com/nfl/injuries/',fetchedAt:'2026-11-29T15:00:00Z',latestSourceUpdatedDate:'2026-11-28',datePrecision:'day',comparisons:[{playerId:'PLAYER_1_NFL',playerName:'Receiver',cbsPlayerId:'123',sourceUpdatedDate:'2026-11-28',sourceUpdatedDateText:'Nov 28, 2026',datePrecision:'day',cbsStatus:'Out',primaryStatus:'Questionable',comparison:'DIFFERENT',gameBindingStatus:'EXACT_WEEK_OPPONENT'}]});
+
+test('CBS discrepancies render separately without replacing the primary injury report',()=>{
+ const primary=primaryInjury(),cbs=cbsInjury(),original=injuryReportHtml(primary),html=injuryReportHtml({...primary,cbs});
+ assert.ok(html.startsWith(original),'The primary report description and provenance must remain unchanged.');
+ assert.match(html,/aria-label="CBS supplemental injury report"/);
+ assert.match(html,/CBS status: Out/);assert.match(html,/Primary report status: Questionable/);
+ assert.match(html,/Status discrepancy/);assert.match(html,/Exact week and opponent match/);
+ assert.match(html,/href="https:\/\/www\.cbssports\.com\/nfl\/injuries\/"[^>]+rel="noopener noreferrer"/);
+ assert.match(html,/Exact publication time: not supplied/);
+ assert.match(html,/No quantitative injury adjustment applied/);
+ cbs.comparisons[0]={...cbs.comparisons[0],comparison:'AGREE',cbsStatus:'Questionable'};
+ assert.match(injuryReportHtml({...primary,cbs}),/Statuses agree/);
+});
+
+test('CBS source dates retain day precision and never pass through a timezone parser',()=>{
+ const parse=Date.parse;
+ Date.parse=value=>{assert.notEqual(value,'2026-11-28','CBS dates cannot be interpreted as UTC timestamps.');return parse(value);};
+ try{
+  const cbs=cbsInjury(),html=injuryReportHtml({...primaryInjury(),cbs});
+  assert.match(html,/Source date: 2026-11-28 \(date only\)/);
+  const summary=injurySourceSummary({status:'AVAILABLE',latestWeek:13,...primaryInjury(),cbs});
+  assert.match(summary,/CBS Sports supplemental feed: available/);
+  assert.match(summary,/Latest displayed date: 2026-11-28 \(date only\)/);
+  assert.match(summary,/Exact publication time: not supplied/);
+  cbs.comparisons[0].sourceUpdatedDate='2026-02-30';
+  assert.match(injuryReportHtml({...primaryInjury(),cbs}),/Source date: Not supplied/);
+ }finally{Date.parse=parse;}
+});
+
+test('absent CBS evidence keeps prior output compatible while unavailable CBS remains explicit',()=>{
+ const primary=primaryInjury();
+ assert.equal(injuryReportHtml({...primary,cbs:undefined}),injuryReportHtml(primary));
+ assert.equal(injurySourceSummary({...primary,cbs:null}),injurySourceSummary(primary));
+ const cbs={...cbsInjury(),status:'UNAVAILABLE',reason:'CBS_SOURCE_UNAVAILABLE',comparisons:[]};
+ const html=injuryReportHtml({...primary,cbs}),summary=injurySourceSummary({status:'AVAILABLE',cbs});
+ assert.match(html,/CBS supplemental report unavailable/);assert.match(html,/cbs source unavailable/i);
+ assert.match(summary,/Injury report feed: available/);assert.match(summary,/CBS Sports supplemental feed: unavailable/);
+ assert.doesNotMatch(html,/confirmed healthy|cleared to play|CBS status: Out/);
+});
+
+test('a usable CBS feed with no matching player report cannot imply player availability',()=>{
+ const cbs={...cbsInjury(),comparisons:[],reason:'CBS_NO_MATCHING_REPORT'};
+ const html=injuryReportHtml({...primaryInjury(),status:'NO_MATCHING_REPORT',cbs});
+ assert.match(html,/No matching CBS player report/);
+ assert.match(html,/A missing report does not confirm health or participation/);
+ assert.doesNotMatch(html,/Player available|confirmed healthy|cleared to play/i);
+});
+
+test('context-only CBS records do not claim an exact-game comparison',()=>{
+ const cbs=cbsInjury();cbs.comparisons[0]={...cbs.comparisons[0],gameBindingStatus:'CONTEXT_ONLY',comparison:'NOT_COMPARABLE'};
+ const html=injuryReportHtml({...primaryInjury(),cbs});
+ assert.match(html,/Context only/);assert.match(html,/exact week and opponent are unverified/);
+ assert.match(html,/Statuses are not compared for this game/);
+ assert.doesNotMatch(html,/Exact week and opponent match|Statuses agree|Status discrepancy/);
+ // An inconsistent comparison flag cannot upgrade an unbound source record.
+ cbs.comparisons[0].comparison='AGREE';
+ assert.doesNotMatch(injuryReportHtml({...primaryInjury(),cbs}),/Statuses agree/);
+});
+
+test('CBS text is escaped and only the fixed CBS injury report URL can become a link',()=>{
+ const cbs=cbsInjury(),attack='<img src=x onerror="alert(1)">';
+ cbs.reason=attack;cbs.sourceUrl='javascript:alert(1)';
+ Object.assign(cbs.comparisons[0],{playerName:attack,cbsStatus:attack,primaryStatus:attack,reason:attack,sourceUpdatedDate:attack,sourceUpdatedDateText:attack,cbsPlayerUrl:'javascript:alert(2)'});
+ const html=injuryReportHtml({...primaryInjury(),cbs});
+ assert.match(html,/&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/);
+ assert.doesNotMatch(html,/<img|javascript:|href="https:\/\/www\.cbssports\.com/);
+ assert.match(html,/Source date: Not supplied/);
+ cbs.sourceUrl='https://www.cbssports.com.evil.test/nfl/injuries/';
+ assert.doesNotMatch(injuryReportHtml({...primaryInjury(),cbs}),/href="https:\/\/www\.cbssports/);
+});
+
+test('NFL default prop view shows CBS source health and discrepancy without changing model numbers',async()=>{
+ const f=nflPropFixture(),startsAt=new Date(Date.now()+3600000).toISOString(),fetchedAt=new Date().toISOString(),cbs={...cbsInjury(),fetchedAt};
+ const injuries={...primaryInjury(),fetchedAt,cbs};
+ const payload={...f.data,generatedAt:fetchedAt,sourceHealth:{injuries:{status:'AVAILABLE',latestWeek:13,fetchedAt,cbs}},candidates:[{...f.row,startsAt}],events:[{...f.event,startsAt,players:[{...f.player,opportunity:{...f.player.opportunity,featureAvailability:{injuries}}}]}]};
+ const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{value:id==='kind'?'props':'',innerHTML:'',textContent:'',disabled:false,addEventListener(){},replaceChildren(){this.innerHTML='';}});return elements.get(id);};
+ const script=fs.readFileSync(new URL('../../sharp-service/nfl.html',import.meta.url),'utf8').match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
+ const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
+ await vm.runInContext(script,context);
+ assert.match(get('source').textContent,/CBS Sports supplemental feed: available/);
+ assert.match(get('cards').innerHTML,/Status discrepancy/);assert.match(get('cards').innerHTML,/Game designation: Questionable/);
+ assert.match(get('cards').innerHTML,/64\.0%/);assert.match(get('cards').innerHTML,/50\.0%/);assert.match(get('cards').innerHTML,/NOT CLEARED/);
+ const [row]=modelRows(payload,'props');assert.equal(row.model,.64);assert.equal(row.market,.5);assert.equal(row.status,'SHADOW');
+});
