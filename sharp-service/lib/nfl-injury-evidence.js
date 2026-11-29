@@ -1,5 +1,7 @@
 // Current nflverse injury reports are evidence only. A practice designation is
 // not a final inactive list, and an absent row is never evidence of good health.
+import { CBS_NFL_INJURIES_URL, loadCbsNflInjuries, cbsNflSourceHealth, reconcileCbsNflInjuries } from './cbs-nfl-injuries.js';
+
 export const nflverseInjuriesUrl = season =>
   `https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_${season}.csv`;
 
@@ -111,7 +113,7 @@ async function boundedText(response) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-export async function loadNflInjuryData(season) {
+async function loadNflverseInjuryData(season) {
   if (!validSeason(season)) return { ...base(season), reason: 'INJURY_SEASON_INVALID' };
   const cache = globalThis.__edgeLabNflInjuryDataCache ||= new Map();
   const at = Date.now(), hit = cache.get(season);
@@ -133,12 +135,27 @@ export async function loadNflInjuryData(season) {
   return result;
 }
 
-export function nflInjurySourceHealth(data) {
-  const { rows, ...health } = data || base(null);
-  return health;
+export async function loadNflInjuryData(season) {
+  // The sources retain independent freshness/cache policies. A secondary-source
+  // failure must neither discard the primary reports nor extend its deadline.
+  const [primary, cbs] = await Promise.all([
+    loadNflverseInjuryData(season),
+    loadCbsNflInjuries(season).catch(() => ({
+      contract: 'cbs-nfl-injury-evidence-v1', source: 'CBS_SPORTS',
+      sourceUrl: CBS_NFL_INJURIES_URL, season, status: 'UNAVAILABLE',
+      reason: 'CBS_SOURCE_UNAVAILABLE', fetchedAt: null, rows: [],
+      publicationTimeKnown: false, productionEligible: false
+    }))
+  ]);
+  return { ...primary, cbs };
 }
 
-export function nflInjuryEvidence({ data, schedule, season, homeTeam, awayTeam, startsAt, asOf, playerId = null, team = null } = {}) {
+export function nflInjurySourceHealth(data) {
+  const { rows, cbs, ...health } = data || base(null);
+  return { ...health, ...(cbs ? { cbs: cbsNflSourceHealth(cbs) } : {}) };
+}
+
+function nflverseInjuryEvidence({ data, schedule, season, homeTeam, awayTeam, startsAt, asOf, playerId = null, team = null } = {}) {
   const result = { source: 'nflverse_injuries', sourceUrl: data?.sourceUrl || null, status: 'UNAVAILABLE',
     reason: data?.reason || 'INJURY_SOURCE_UNAVAILABLE', fetchedAt: data?.fetchedAt || null,
     sourceUpdatedAt: data?.sourceUpdatedAt || null, publicationTimeKnown: false, reports: [],
@@ -169,4 +186,24 @@ export function nflInjuryEvidence({ data, schedule, season, homeTeam, awayTeam, 
     reason: reports.length ? null : 'NO_REPORT_DOES_NOT_CONFIRM_HEALTH', gameId: game.game_id, season, week,
     reports, reportStatus: playerId !== null && reports.length === 1 ? reports[0].reportStatus : null,
     practiceStatus: playerId !== null && reports.length === 1 ? reports[0].practiceStatus : null };
+}
+
+export function nflInjuryEvidence(args = {}) {
+  const primary = nflverseInjuryEvidence(args);
+  if (!args.data?.cbs) return primary;
+  // Only the existing validated primary game may authorize the secondary
+  // crosswalk. All its current reports are supplied so duplicate names cannot
+  // appear unique merely because this caller selected one player's GSIS ID.
+  const games = primary.gameId && Array.isArray(args.schedule)
+    ? args.schedule.filter(game => game.game_id === primary.gameId) : [];
+  const game = games.length === 1 ? games[0] : null;
+  const seasonType = game?.game_type === 'REG' ? 'REG' : 'POST';
+  const teams = game ? [teamCode(game.home_team), teamCode(game.away_team)] : [];
+  const bindingReports = game && Array.isArray(args.data.rows) ? args.data.rows.filter(report =>
+    report.season === primary.season && report.week === primary.week &&
+    report.seasonType === seasonType && teams.includes(report.team)) : [];
+  const cbs = reconcileCbsNflInjuries({ data: args.data.cbs, reports: primary.reports,
+    bindingReports, game, startsAt: args.startsAt, asOf: args.asOf,
+    targetPlayerId: args.playerId ?? null, targetPlayerName: args.playerName ?? null });
+  return { ...primary, cbs };
 }
