@@ -1927,7 +1927,7 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
 
     $("modelState").innerHTML=`
       <div><strong>Model:</strong> ${esc(sys?.modelVersion||"—")}</div>
-      <div><strong>Weights:</strong> ${sys?.frozenWeights?"Frozen for audit":"Adjustable"}</div>
+      <div><strong>Weights:</strong> ${sys?.frozenWeights===true?"Frozen for audit":sys?.frozenWeights===false?"Adjustable":"Not reported"}</div>
       <div><strong>Latest audit:</strong> ${fmtTime(sys?.latestAuditAt)}</div>
       <div><strong>Latest market snapshot:</strong> ${fmtTime(sys?.latestSnapshotAt)}</div>
       <div><strong>Sharp refresh:</strong> every ${sharpHealth?.refreshCadenceMinutes??5} minutes</div>

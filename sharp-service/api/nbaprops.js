@@ -2,8 +2,10 @@ import {enrichQuoteExplanations,explanationSnapshot} from '../lib/nba-explanatio
 import {protectedSportsGameOddsFetch} from '../lib/provider-protection.js';
 import {directSgoProps,NBA_PROP_PAGE_SIZE} from '../lib/nba-direct-props.js';
 import {bookCoverage,bookmakerQuery} from '../lib/bookmakers.js';
-import {researchPropsResponse} from '../lib/nba-research-props.js';
+import {researchPropsResponse,researchScopeQuery} from '../lib/nba-research-props.js';
 import {withNbaPropReadiness} from '../lib/nba-prop-readiness.js';
+import {nbaPlayerEvidenceService} from '../lib/nba-player-evidence.js';
+import {boundResearchResponse} from '../lib/research-response-budget.js';
 import {prizePicksDiagnosticHandler} from '../lib/prizepicks-diagnostic.js';
 function propsBookCoverage(events,requestedBooks,now){
  const quotes=[];
@@ -29,24 +31,36 @@ export async function propsResponse({now=null,key=process.env.SPORTS_ODDS_API_KE
   return {status:200,body:withNbaPropReadiness({...body,bookCoverage:propsBookCoverage(body.events,requestedBooks,evaluatedAt),source:'SportsGameOdds',scope:'NBA DraftKings points/rebounds/assists; up to 32 events within 48 hours; pagination coverage reported',cache:{...cache,fetchedAt:body.generatedAt},productionEligible:false,productionWeight:0},evaluatedAt)};
  }catch{return unavailable();}
 }
-export async function nbaResearchResponse({loadQuotes=researchPropsResponse,loadExplanation=explanationSnapshot,...options}={}){
+export async function nbaResearchResponse({loadQuotes=researchPropsResponse,loadExplanation=explanationSnapshot,loadPlayerEvidence=body=>nbaPlayerEvidenceService.get(body),...options}={}){
  // Start both reads together and handle context failure immediately, including
  // when quote collection fails before the historical read finishes.
  const explanation=Promise.resolve().then(()=>loadExplanation()).catch(()=>null);
  const result=await loadQuotes(options);
  if(result.status!==200)return result;
- const enriched=await enrichQuoteExplanations(result.body,explanation);
- return {...result,body:withNbaPropReadiness(enriched,options.now??Date.now())};
+ const evidence=Promise.resolve().then(()=>loadPlayerEvidence(result.body)).catch(()=>null);
+ const [enriched,snapshot]=await Promise.all([enrichQuoteExplanations(result.body,explanation),evidence]);
+ const evaluatedAt=options.now??Date.now();
+ return {...result,body:boundResearchResponse(withNbaPropReadiness(enriched,evaluatedAt,snapshot),{now:evaluatedAt})};
 }
 export default async function handler(req,res){
  if(req.query?.view==='prizepicks')return prizePicksDiagnosticHandler(req,res);
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'GET required'});}
  if(req.query?.view==='research'){
-  const {status,body}=await nbaResearchResponse({requestedBooks:bookmakerQuery(req.query?.books)});
+  let scope;try{scope=researchScopeQuery(req.query,'NBA');}catch(error){res.setHeader('Cache-Control','no-store');return res.status(400).json({error:'INVALID_RESEARCH_SCOPE',reason:error.message});}
+  const {status,body}=await nbaResearchResponse({requestedBooks:bookmakerQuery(req.query?.books),...scope});
   res.setHeader('Cache-Control','no-store');
   return res.status(status).json(body);
  }
- const explanation=explanationSnapshot();const {status,body}=await propsResponse({requestedBooks:bookmakerQuery(req.query?.books)});const ttl=status===200?Math.max(0,Math.min(30,Math.floor((600000-(Date.now()-Date.parse(body.generatedAt)))/1000))):0;const enriched=status===200?await enrichQuoteExplanations(body,explanation):body;const rows=(enriched.events||[]).flatMap(e=>e.players||[]);const healthy=rows.length>0&&rows.every(p=>p.context?.evidenceRead?.status==='fresh');res.setHeader('Cache-Control',ttl>0&&healthy?`public, max-age=0, s-maxage=${ttl}`:'no-store');return res.status(status).json(enriched);
+ const explanation=explanationSnapshot();
+ const {status,body}=await propsResponse({requestedBooks:bookmakerQuery(req.query?.books)});
+ let enriched=body;
+ if(status===200){
+  const [historical,snapshot]=await Promise.all([enrichQuoteExplanations(body,explanation),nbaPlayerEvidenceService.get(body).catch(()=>null)]);
+  enriched=withNbaPropReadiness(historical,Date.now(),snapshot);
+ }
+ // The shared services cache source reads. Do not extend a player's pregame
+ // report or lineup receipt through a separate response cache at its deadline.
+ res.setHeader('Cache-Control','no-store');return res.status(status).json(enriched);
 }
 
 

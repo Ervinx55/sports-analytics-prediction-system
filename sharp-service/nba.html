@@ -115,6 +115,7 @@ function renderProps(data,now=Date.now()){
   add(article,'p','meta',`${first.away||'Away team unavailable'} @ ${first.home||'Home team unavailable'} · ${date(first.startsAt)}`);
   add(article,'p','market-title',`${label(first.marketType)}${first.period!=='game'?' · '+label(first.period):''}`);
   add(article,'p','selection-reason',shortReason(reasons,'Prediction unavailable'));
+  if(readiness?.availability)add(article,'p','meta',`Official injury status: ${label(readiness.availability.status).toLowerCase()} · Starting role: ${label(readiness.lineup?.status||'unknown').toLowerCase()}`);
   function showQuote(parent,row){
    const box=add(parent,'div','prop-selection'),head=add(box,'div','selection-head');
    add(head,'strong','',`${label(row.side)} ${row.line??'N/A'}`);
@@ -128,10 +129,14 @@ function renderProps(data,now=Date.now()){
   const details=add(article,'details','quote-evidence');add(details,'summary','','Research & matchup details');
   add(details,'p','meta',`PREDICTION UNAVAILABLE · ${comparable} of ${checks.length} quote sides comparable for price comparison.`);
   add(details,'p','meta',`Quote checks assessed ${date(new Date(now).toISOString())}. Refresh to recheck prices.`);
-  add(details,'p','meta',`Provider: ${provider} · Player availability unverified.`);
-  add(details,'p','meta',first.identityStatus==='PROVIDER_ROSTER_MATCHED'?`Provider roster matched for this matchup (${provider}). Injuries and participation remain unverified.`:first.identityStatus==='ROSTER_MATCHED'&&first.verifiedTeam?'Roster matched: '+first.verifiedTeam+' (ESPN). Injuries and participation remain unverified.':'Player roster identity is unverified.');
+  add(details,'p','meta',`Provider: ${provider}.`);
+  add(details,'p','meta',first.identityStatus==='PROVIDER_ROSTER_MATCHED'?`Provider roster matched for this matchup (${provider}). Current official evidence is listed separately below.`:first.identityStatus==='ROSTER_MATCHED'&&first.verifiedTeam?'Roster matched: '+first.verifiedTeam+' (ESPN). Current availability requires separate evidence.':'Player roster identity is unverified.');
   if(first.nameSource==='provider-id')add(details,'p','meta','Display name formatted from provider ID; this does not verify roster identity.');
   add(details,'p','meta',reason);
+  for(const [title,evidence] of [['Injury report',readiness?.availability],['Starting role',readiness?.lineup],['Position',readiness?.positionEvidence]])if(evidence){
+   add(details,'p','meta',`${title}: ${label(evidence.status||evidence.position||'unknown').toLowerCase()}${evidence.reason?' · '+evidence.reason.replaceAll('_',' '):''}`);
+   if(evidence.sourceUrl){try{const url=new URL(evidence.sourceUrl);if(url.protocol==='https:'&&!url.username&&!url.password){const line=add(details,'p','meta'),link=add(line,'a','',evidence.sourceName||title+' source');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';add(line,'span','',` · Published ${date(evidence.publishedAt||evidence.sourceUpdatedAt)} · Retrieved ${date(evidence.retrievedAt)}`);}}catch{/* Invalid external links remain absent. */}}
+  }
   add(details,'p','meta technical-id',`Provider player ID: ${first.playerID||'N/A'} · Event: ${first.eventID||'N/A'}`);
   appendDeepDive(details,{...first,playerName:name.name,context:first.context,propReadiness:readiness,reason,reasons,model:null,modelProbability:null,productionEligible:false,productionWeight:0},{scope:'nba-quotes',presentation:{title:'NOT CLEARED — prediction unavailable',reason:'Bookmaker quotes alone cannot authorize a play.'}});
   for(const row of checks){add(details,'p','meta',`${label(row.side)} ${row.line??'N/A'} · ${bookLabel(row.book)} · observed ${date(row.updatedAt)} · ${row.check.summary}`);if(row.check.reasons.length)add(details,'p','meta',row.check.reasons.join(' '));}

@@ -7,7 +7,7 @@ function subject(row){return text(row.playerID)||text(row.participant)||(!['Play
 export function researchQuoteKey(row) {
  if(!text(row?.sport)||!text(row?.eventID)||!Number.isFinite(Date.parse(row?.startsAt))||!subject(row)||!text(row?.marketType)||!text(row?.side)||!text(row?.book))return null;
  if(numeric(row.line)===null&&!['moneyline','threeWay'].includes(row.marketType))return null;
- return JSON.stringify([row.sport,row.kind||'props',row.provider||'',row.eventID,Date.parse(row.startsAt),subject(row),row.marketType,row.period||'game',row.outcomeStructure||'ou',row.side.toUpperCase(),row.line,canonicalBookmaker(row.book)||row.book]);
+ return JSON.stringify([row.sport,row.kind||'props',row.provider||'',row.eventID,Date.parse(row.startsAt),subject(row),row.marketType,row.period||'game',row.lineType||'MAIN',row.outcomeStructure||'ou',row.side.toUpperCase(),row.line,canonicalBookmaker(row.book)||row.book]);
 }
 export function latestResearchObservations(rows,now=Date.now()) {
  const groups=new Map();

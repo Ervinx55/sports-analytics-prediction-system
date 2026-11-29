@@ -57,7 +57,7 @@ test('missing opposite, wrong lines and stale or future times cannot establish a
  const result=assessPropQuote({book:'bovada',quote,opposite:quote,generatedAt:stamp,now});
  assert.equal(result.marketProbability,.5);assert.ok(Math.abs(result.breakEvenProbability-110/210)<1e-12);
 });
-test('research rejects bad player bindings, started events and unavailable offers; missing books remain explicit',async()=>{
+test('research rejects bad bindings and started events while preserving unavailable quote evidence',async()=>{
  const e=event();delete e.odds[`points-${playerID}-game-ou-under`];
  delete e.odds[`points-${playerID}-game-ou-over`].byBookmaker.bovada;
  e.odds[`points-${playerID}-game-ou-over`].byBookmaker.kalshi.available=false;
@@ -66,8 +66,10 @@ test('research rejects bad player bindings, started events and unavailable offer
  const result=await researchPropsResponse({now,key:'test',requestedBooks:['draftkings','bovada','prizepicks','underdog','kalshi'],fetchPage:page([e,malformed,started])});
  assert.equal(result.body.events.length,1);
  assert.ok(result.body.bookCoverage.missingRequested.includes('bovada'));
- assert.ok(result.body.bookCoverage.missingRequested.includes('kalshi'));
- assert.equal(normalizeResearch(result.body,'NBA',now).length,3);
+ assert.ok(result.body.bookCoverage.observed.includes('kalshi'));
+ assert.equal(result.body.bookCoverage.books.find(book=>book.id==='kalshi').availableQuoteSides,0);
+ const rows=normalizeResearch(result.body,'NBA',now);assert.equal(rows.length,4);
+ assert.equal(rows.find(row=>row.book==='kalshi').available,false);assert.equal(rows.find(row=>row.book==='kalshi').market,null);
 });
 test('research pagination is bounded, deduplicated and honest about partial failures',async()=>{
  let calls=0;const result=await researchPropsResponse({now,key:'test',fetchPage:async()=>{

@@ -19,6 +19,28 @@ test('the exact opponent, position and raw statistic determine the allowance, ne
  assert.ok(result.sources[0].url.startsWith('https://www.fantasypros.com/'));assert.match(result.sources[0].note,/cutoff not published/);
 });
 
+test('native made-threes and combination quote IDs select their individual defensive statistics',()=>{
+ const source=dataset(['points','rebounds','assists','threesMade'].map((metric,index)=>({...allowance,metric,value:index+2})));
+ for(const [marketType,metrics] of Object.entries({threePointersMade:['threesMade'],'points+rebounds':['points','rebounds'],'points+assists':['points','assists'],'rebounds+assists':['rebounds','assists'],'points+rebounds+assists':['points','rebounds','assists']})){
+  const result=build({...row,marketType},source);
+  assert.deepEqual(result.metrics.map(f=>f.metric),metrics);
+  assert.equal(result.publicCount,metrics.length);
+ }
+});
+
+test('first-half quotes retain full-game context with no inferred half-game projection or directional read',()=>{
+ const half={...row,period:'1h',forecastAt:stamp,evidence:{projectedMinutes:32},context:{features:{expectedMinutes:{value:30,gameCount:10,cutoff:stamp}}}};
+ const result=build(half);
+ assert.equal(result.metrics[0].value,allowance.value);
+ assert.equal(result.tone,'neutral');
+ assert.match(result.read,/Full-game.*first-half/i);
+ assert.doesNotMatch(result.usage.join(' '),/projected minutes/);
+ assert.match(result.usage.join(' '),/full-game historical minutes/i);
+ const html=matchupEvidenceHtml(half,{now,dataset:dataset()});
+ assert.match(html,/first-half.*unavailable/i);
+ assert.match(html,/&quot;period&quot;:&quot;1h&quot;/,'hydration retains the exact quoted period');
+});
+
 test('mismatched event, player, scheduled time, sport and conflicting team bindings cannot attach public stats',()=>{
  for(const patch of [{eventID:'different'},{playerID:'OTHER_NBA'},{startsAt:new Date(now+7200000).toISOString()},{sport:'NFL'},{opponentTeamId:'UTAH_JAZZ_NBA'}])assert.equal(build({...row,matchupIdentity:{...identity,...patch}}).publicCount,0);
  assert.equal(build({...row,matchupIdentityStatus:'CONFLICT'}).publicCount,0);

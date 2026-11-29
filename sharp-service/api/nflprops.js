@@ -1,4 +1,4 @@
-import {researchPropsResponse} from '../lib/nba-research-props.js';
+import {researchPropsResponse,researchScopeQuery} from '../lib/nba-research-props.js';
 import {bookmakerQuery} from '../lib/bookmakers.js';
 import {
   leagueBaselines,
@@ -453,8 +453,11 @@ export default async function handler(req, res) {
   }
 
   if (req.query.view === 'research') {
-    const result = await researchPropsResponse({league:'NFL',requestedBooks:bookmakerQuery(req.query.books)});
     res.setHeader('Cache-Control','no-store');
+    let scope;
+    try { scope=researchScopeQuery(req.query,'NFL'); }
+    catch(error) { return res.status(400).json({error:'INVALID_RESEARCH_SCOPE',reason:error.message,events:[],candidates:[],productionEligible:false}); }
+    const result = await researchPropsResponse({league:'NFL',requestedBooks:bookmakerQuery(req.query.books),...scope});
     return res.status(result.status).json(result.body);
   }
   const apiKey = process.env.SPORTS_ODDS_API_KEY;
@@ -590,6 +593,8 @@ export default async function handler(req, res) {
         ngs: playerData.ngs,
         depthCharts: nflData.depthCharts,
         projectionInputIndex,
+        injuryData: nflData.injuryData,
+        asOf: new Date(Date.now()).toISOString(),
         weatherContext
       });
       for (const prop of event.props) {
@@ -717,12 +722,13 @@ export default async function handler(req, res) {
           "PFR snap counts via nflverse",
           "NFL Next Gen Stats via nflverse",
           "timestamped nflverse depth charts",
+          "current-season nflverse injury/practice reports (evidence only; final inactives are separate)",
           "SportsGameOdds sharp/player prop prices",
           "Open-Meteo outdoor forecasts"
         ],
         excludedLiveFeatures: [
           "nflverse participation/route data (postseason-only for 2023+)",
-          "nflverse injuries (source unavailable after 2024)"
+          "quantitative injury adjustments (not validated)"
         ],
         provisionalQualityWeights: {
           A: 0.35,

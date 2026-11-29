@@ -9,6 +9,7 @@ import {applyPlayerPortrait,appendSummaryPortrait} from './player-portraits.js';
 import {appendGameMatchup} from './game-card-view.js';
 
 import {createResearchLoader} from './research-loader.js';
+import {RESEARCH_PROP_MARKETS,RESEARCH_GAME_MARKETS,FIRST_HALF_LEAGUES,researchScopeQuery,researchMarketLabel,researchPeriodLabel} from './research-scope.js';
 import {mountReviewedGames} from './reviewed-picks.js';
 
 import {bookLabel,platformType} from './prop-price-checks.js';
@@ -23,6 +24,7 @@ const $=id=>document.getElementById(id);
 const add=(parent,tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text);if(className)node.className=className;parent.append(node);return node;};
 
 const label=value=>String(value??'').replaceAll('_',' ');
+const quoteScope=row=>researchPeriodLabel(row.period)+' · '+(row.lineType==='ALTERNATE'?'Alternate line':'Main line');
 
 const pct=formatProbability;
 
@@ -67,7 +69,8 @@ function current(row){return refreshResearchRow(row);}
 function liveRows(){return latestResearchObservations(loader.state.rows).map(current);}
 function savedCurrent(row,live){
  const latest=live.get(row.id);if(latest)return latest;
- if(row.sport===loader.state.sport&&(row.kind||'props')===loader.state.kind&&loader.state.status==='ready')return {...row,available:false,model:null,market:null,status:'UNAVAILABLE',reason:'This saved quote is no longer present in the current response.',priceQuote:row.priceQuote?{...row.priceQuote,available:false}:null};
+ const scope=loader.state.scope,inScope=!scope||(row.period||'game')===scope.period&&scope.markets.includes(row.marketType)&&(row.lineType!=='ALTERNATE'||scope.includeAltLines);
+ if(inScope&&row.sport===loader.state.sport&&(row.kind||'props')===loader.state.kind&&loader.state.status==='ready')return {...row,available:false,model:null,market:null,status:'UNAVAILABLE',reason:'This saved quote is no longer present in the current response.',priceQuote:row.priceQuote?{...row.priceQuote,available:false}:null};
  return row;
 }
 function sourceRows(){const rows=liveRows(),live=new Map(rows.map(r=>[r.id,r]));return (shortlist?[...saved.values()].filter(r=>r.sport===loader.state.sport&&(r.kind||'props')===loader.state.kind).map(r=>savedCurrent(r,live)):rows).map(current).filter(r=>Date.parse(r.startsAt)>Date.now());}
@@ -88,14 +91,14 @@ function appendComparison(parent,row,comparison){
 
 }
 
-function populate(){for(const [id,key,title] of [['book','book','All platforms'],['market','marketType','All markets'],['game','eventID','All games']]){const select=$(id),previous=select.value;select.replaceChildren();const first=add(select,'option',title);first.value='';const rows=sourceRows(),configured=id==='book'?(loader.state.bookCoverage?.configured??[]):[];for(const value of [...new Set([...rows.map(r=>r[key]),...configured])].filter(Boolean).sort()){const row=rows.find(r=>r[key]===value);const name=id==='game'?`${row?.away||'Away'} @ ${row?.home||'Home'}`:id==='book'?bookLabel(value):label(value);const opt=add(select,'option',name);opt.value=value;}if([...select.options].some(o=>o.value===previous))select.value=previous;}}
+function populate(){for(const [id,key,title] of [['book','book','All platforms'],['market','marketType','All markets'],['game','eventID','All games']]){const select=$(id),previous=select.value;select.replaceChildren();const first=add(select,'option',title);first.value='';const rows=sourceRows(),configured=id==='book'?(loader.state.bookCoverage?.configured??[]):[];for(const value of [...new Set([...rows.map(r=>r[key]),...configured])].filter(Boolean).sort()){const row=rows.find(r=>r[key]===value);const name=id==='game'?`${row?.away||'Away'} @ ${row?.home||'Home'}`:id==='book'?bookLabel(value):researchMarketLabel(value);const opt=add(select,'option',name);opt.value=value;}if([...select.options].some(o=>o.value===previous))select.value=previous;}}
 function renderCoverage(state,rows){
 
  const target=$('platform-coverage'),expanded=target.querySelector('details')?.open||false;target.replaceChildren();
 
  const books=state.bookCoverage?.configured;if(!Array.isArray(books)||state.status!=='ready'){target.hidden=true;return;}target.hidden=false;
 
- add(target,'h2','Platform coverage & payout checks');add(target,'p','All account-entitled books are requested. This bounded refresh may not contain every market. A fresh line or complete price pair does not clear a play. Both validation models remain frozen.','muted');
+ add(target,'h2','Platform coverage & payout checks');add(target,'p',`${researchPeriodLabel(state.scope?.period||'game')} · ${state.scope?.includeAltLines?'main and alternate lines':'main lines'}. Available books and lines depend on current provider coverage. This refresh may omit games or markets. A fresh line or complete price pair does not clear a play.`,'muted');
 
  const details=add(target,'details');details.open=expanded;add(details,'summary',books.length+' monitored or observed platforms · view coverage');const grid=add(details,'div',undefined,'platform-grid');
 
@@ -137,7 +140,8 @@ function quoteOption(parent,row,comparisons){
  if(isGame)appendGameMatchup(copy,{sport:row.sport,away:{name:row.away||'Away unavailable',id:row.awayID},home:{name:row.home||'Home unavailable',id:row.homeID}});
  else add(copy,'h3',displayPlayerName(row.player,row.playerID).name,'player-name');
  const side=row.kind==='games'&&['HOME','AWAY'].includes(row.side)?row.player:label(row.side).toLowerCase().replace(/^./,c=>c.toUpperCase());
- add(copy,'p',`${side} ${row.line??(row.kind==='games'?'':'N/A')} ${label(row.marketType)}`.replace(/\s+/g,' ').trim(),'selection target-card-selection');
+ add(copy,'p',`${side} ${row.line??(row.kind==='games'?'':'N/A')} ${researchMarketLabel(row.marketType)}`.replace(/\s+/g,' ').trim(),'selection target-card-selection');
+ add(copy,'p',quoteScope(row),'quote-scope');
  add(copy,'p',`${bookLabel(row.book)} · ${unavailable?'Quote unavailable':priceLabel(row)}`,'quote target-card-book');
  const compare=add(option,'div',undefined,'comparison target-card-metrics');
  for(const [name,value,explanation] of [['Model',unavailable?'N/A':pct(row.model),'Experimental model chance; not approved for live plays'],['Market',unavailable?'N/A':pct(row.market),'Market-implied chance with margin removed (no vig)'],['Edge',unavailable?'N/A':difference(row),'Model minus market in percentage points; not expected profit']]){const cell=add(compare,'div');const heading=add(cell,'small',name);heading.title=explanation;add(cell,'strong',value);}
@@ -147,7 +151,7 @@ function quoteOption(parent,row,comparisons){
  const summary=add(research,'summary');summary.dataset.focusKey='research:'+row.id;add(summary,'span','Research & matchup details');icon(summary,'chevron-down','target-research-chevron');
  const content=add(research,'div',undefined,'target-research-content');
  if(row.reason)add(content,'p',row.reason,'research-decision-reason');
- add(content,'p',`${date(row.startsAt)} · ${label(row.period||'game')} · Quote observed ${date(row.updatedAt)}`,'quote-state');
+ add(content,'p',`${date(row.startsAt)} · ${quoteScope(row)} · Quote observed ${date(row.updatedAt)}`,'quote-state');
  if(unavailable)add(content,'p',row.quoteConflict?'Conflicting observations · price withheld':'Latest quote unavailable','quote-state');
  else{
   const comparison=comparisons.get(row.id);
@@ -161,6 +165,8 @@ function quoteOption(parent,row,comparisons){
 }
 function render(){
  const state=loader.state;reviewedGames.update(state);
+ $('apply-scope').disabled=state.status==='loading';
+ $('scope-note').textContent=`${researchPeriodLabel(state.scope?.period||'game')} · ${state.scope?.includeAltLines?'main and alternate quotes':'main quotes'} loaded separately. ${state.scope?.period==='1h'?'First-half estimates are not validated. ':state.kind==='games'?'Full-game and regulation quotes retain their exact period on each selection. ':''}Available markets depend on the quotes returned by each platform.`;
  const all=sourceRows(),comparisons=comparisonIndex();
  const rows=filterResearch(all,{query:$('query').value,book:$('book').value,market:$('market').value,freshness:$('freshness').value,side:$('side').value,game:$('game').value,status:$('research-status').value}).filter(row=>!$('best-prices').checked||comparisons.get(row.id)?.best);
  const allGroups=groupResearchRows(all),groups=sortResearchGroups(groupResearchRows(rows),$('sort').value);
@@ -191,7 +197,7 @@ function render(){
   const identity=row.kind==='games'?heading:add(heading,'span',undefined,'ink-summary-identity');
   if(row.kind!=='games')appendSummaryPortrait(identity,row.playerID);
   const name=row.kind==='games'?appendGameMatchup(heading,{sport:row.sport,away:{name:row.away||'Away unavailable',id:row.awayID},home:{name:row.home||'Home unavailable',id:row.homeID},separator:'at',compact:true,className:'player-row-heading',tag:'span'}):add(identity,'span',displayPlayerName(row.player,row.playerID).name,'player-row-heading');name.setAttribute('role','heading');name.setAttribute('aria-level','3');
-  add(heading,'span',label(row.marketType).replace(/\b\w/g,c=>c.toUpperCase())+(group.period!=='game'?' · '+label(group.period):''),'player-row-market');add(head,'span',row.kind==='games'?'Back to markets':'Back to players','player-row-back');icon(head,'chevron-right','player-row-chevron');
+  add(heading,'span',researchMarketLabel(row.marketType)+' · '+researchPeriodLabel(group.period),'player-row-market');add(head,'span',row.kind==='games'?'Back to markets':'Back to players','player-row-back');icon(head,'chevron-right','player-row-chevron');
   const content=add(card,'div',undefined,'player-market-content');quoteOption(content,row,comparisons);
   if(sorted.length>1){const more=add(content,'details',undefined,'more-quotes');more.dataset.researchGroup='quotes:'+group.key;more.open=expandedGroups.has(more.dataset.researchGroup)||sorted.slice(1).some(quote=>viewedQuotes.has(quote.id));const summary=add(more,'summary',`${sorted.length-1} more quote${sorted.length===2?'':'s'} · books & alternate lines`);summary.dataset.focusKey='quotes:'+group.key;const lines=new Set(sorted.map(r=>r.line)),books=new Set(sorted.map(r=>r.book));add(more,'p',`${books.size} platform${books.size===1?'':'s'} · ${lines.size} line${lines.size===1?'':'s'} · ${row.kind==='games'?'All outcomes and alternate lines':'Over/Under and alternate lines'} grouped together`,'group-summary');const rest=add(more,'div',undefined,'group-quotes');for(const quote of sorted.slice(1))quoteOption(rest,quote,comparisons);}
  }
@@ -243,9 +249,9 @@ function drawDetail(){
 
  const number=v=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(1):null;
 
- const unit=label(row.marketType).replace('receiving receptions','receptions');
+ const unit=researchMarketLabel(row.marketType).toLowerCase().replace('receiving receptions','receptions');
 
- add(body,'p',row.kind==='games'?label(row.marketType)+' · '+row.side+' '+(row.line??'')+' · '+(row.period==='reg'?'Regulation':row.period==='game'?'Full game':'Period unverified'):(row.side==='OVER'?'More than':'Less than')+' '+(row.line??'?')+' '+unit,'selection');
+ add(body,'p',(row.kind==='games'?researchMarketLabel(row.marketType)+' · '+row.side+' '+(row.line??''):(row.side==='OVER'?'More than':'Less than')+' '+(row.line??'?')+' '+unit)+' · '+quoteScope(row),'selection');
 
  add(body,'p',bookLabel(row.book)+' · '+priceLabel(row)+' · '+date(row.startsAt),'muted');
 
@@ -273,6 +279,16 @@ function drawDetail(){
  if(row.kind==='games'){section('Game market rules','Compare only the same period, outcome structure and line. Regulation and full-game markets can settle differently. Provider prices do not confirm identical house rules, limits or account eligibility.');section('Sources and decision status','Source: '+(row.provider||'Unknown')+'. Quote updated '+date(row.updatedAt)+'. Provider fetched '+date(row.generatedAt)+(row.cfbForecast?'. Independent CFB research estimate attached; not approved for PLAY.':'. No game model is attached to these quotes; check the cleared team plays page for current decisions.'));section('Market reference','The reference excludes this book. It uses the median no-vig chance from at least two other sharp books, or at least three other sportsbooks. Books may share information; this is not a validated probability or a count of independent samples.');const technical=add(body,'details',undefined,'source-details');technical.open=expanded;add(technical,'summary','Source identity & quote history');add(technical,'p',`Event ID: ${row.eventID||'N/A'} · Period: ${row.period||'N/A'} · Quote observed ${date(row.updatedAt)}`);if(row.observationHistory?.length)for(const old of row.observationHistory)add(technical,'p',`Historical observation · ${date(old.updatedAt)} · ${bookLabel(old.book)} · ${old.side} ${old.line??''} · ${old.available===false?'unavailable':odds(old.odds)}`);else add(technical,'p','No older observations returned in this response.');return;}
 
  const evidence=[];
+ if(row.propReadiness){
+  const block=section('Player availability and lineup',row.propReadiness.summary);
+  for(const [heading,record] of [['Availability',row.propReadiness.availability],['Lineup',row.propReadiness.lineup]]){
+   if(!record)continue;add(block,'h4',heading+' · '+label(record.status||'UNKNOWN'));if(record.reason)add(block,'p',record.reason);
+   if(record.sourceName)add(block,'p',record.sourceName);
+   if(record.publishedAt||record.retrievedAt)add(block,'small',(record.publishedAt?'Published '+date(record.publishedAt)+'. ':'')+(record.retrievedAt?'Checked '+date(record.retrievedAt)+'.':''));
+   if(typeof record.sourceUrl==='string'&&record.sourceUrl.startsWith('https://')){const link=add(block,'a','View '+heading.toLowerCase()+' source');link.href=record.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';}
+  }
+ }
+ if(row.period==='1h'&&context)section('Full-game historical context','The history below covers full games. It is not a first-half projection and is not scaled into a first-half probability.');
 
  const fact=(title,value,explanation,feature)=>{
 
@@ -294,7 +310,7 @@ function drawDetail(){
 
   fact('Usual playing time',number(f.expectedMinutes?.value)===null?null:number(f.expectedMinutes.value)+' minutes','Average minutes played in the available sample, up to 10 games. Minutes for the next game are not confirmed.',f.expectedMinutes);
 
-  fact('History-based estimate',number(context.baselineProjection)===null?null:number(context.baselineProjection)+' '+unit,'Uses past minutes and production per minute. It does not yet account for confirmed injuries or a validated matchup adjustment.');
+  if(row.period==='game')fact('History-based estimate',number(context.baselineProjection)===null?null:number(context.baselineProjection)+' '+unit,'Uses past minutes and production per minute. It does not yet account for confirmed injuries or a validated matchup adjustment.');
 
   fact('Team recent results',number(f.winRate?.value)===null?null:Math.round(f.winRate.value*100)+'% wins','Win percentage in the available team sample. This is not the chance of winning the next game.',f.winRate);
 
@@ -326,7 +342,7 @@ function drawDetail(){
 
  }else section('Player and matchup history','Not available for this quote yet.');
 
- section('What is still missing','Confirmed injury and playing-time information, complete league rankings, and proof that these matchup adjustments improve predictions on new games. These context numbers do not change PLAY decisions yet.');
+ section('What is still missing',row.propReadiness?.summary?row.propReadiness.summary+' A verified minutes projection and evidence that these adjustments improve new-game predictions are still required.': 'Current injury and playing-time evidence, a verified minutes projection, and proof that these matchup adjustments improve predictions on new games. These context numbers do not change PLAY decisions yet.');
 
  const details=add(body,'details',undefined,'source-details');details.open=expanded;
 
@@ -345,25 +361,38 @@ function drawDetail(){
 
  add(details,'p','EPA means expected points added: estimated scoring value created by a play. Historical publication times are not verified. Context influence remains zero.');
 
- appendDeepDive(details,row,{scope:'research',presentation:{title:'NOT CLEARED — research only',reason:'This estimate has not earned live approval.'}});
+ if(row.period==='game')appendDeepDive(details,row,{scope:'research',presentation:{title:'NOT CLEARED — research only',reason:'This estimate has not earned live approval.'}});
+ else add(details,'p','A first-half model and playing-time projection are not verified. Full-game model analysis is not attached to this selection.');
  section('Saving this prop','Shortlist saves it only while this page stays open. It does not place a bet or record a model prediction.');
 
 }
 
-function changeView(sport,kind){shown=24;shortlist=false;for(const id of ['query','book','market','game','side','research-status','freshness'])$(id).value='';$('best-prices').checked=false;loader.load(sport,kind);}
+function configureScopeControls(sport,kind){
+ const select=$('scope-market'),previous=select.value,markets=kind==='games'?RESEARCH_GAME_MARKETS:RESEARCH_PROP_MARKETS[sport]||[];
+ select.replaceChildren();add(select,'option','All supported markets').value='';for(const market of markets)add(select,'option',researchMarketLabel(market)).value=market;
+ if(markets.includes(previous))select.value=previous;
+ const firstHalf=$('scope-period').querySelector('option[value="1h"]');firstHalf.disabled=!FIRST_HALF_LEAGUES.includes(sport);if(firstHalf.disabled)$('scope-period').value='game';
+ $('scope-period').querySelector('option[value="game"]').textContent=kind==='games'?'Full game / regulation':'Full game';
+}
+function scopeOptions(){const options={period:$('scope-period').value,includeAltLines:$('scope-lines').value==='all'};if($('scope-market').value)options.markets=[$('scope-market').value];return options;}
+function changeView(sport,kind){shown=24;shortlist=false;for(const id of ['query','book','market','game','side','research-status','freshness'])$(id).value='';$('best-prices').checked=false;configureScopeControls(sport,kind);loader.load(sport,kind,scopeOptions());}
 
 for(const tab of document.querySelectorAll('[data-sport]'))tab.onclick=()=>changeView(tab.dataset.sport,loader.state.kind);
 
 for(const tab of document.querySelectorAll('[data-kind]'))tab.onclick=()=>changeView(tab.dataset.kind==='props'&&!['NBA','NFL'].includes(loader.state.sport)?'NBA':loader.state.sport,tab.dataset.kind);
 
 $('league-form').onsubmit=e=>{e.preventDefault();const league=$('league-code').value.trim().toUpperCase();if(/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(league))changeView(league,'games');};
+$('scope-form').onsubmit=e=>{e.preventDefault();changeView(loader.state.sport,loader.state.kind);};
 
 for(const id of ['query','book','market','freshness','best-prices','side','game','research-status','sort'])$(id).addEventListener(id==='query'?'input':'change',()=>{shown=24;render();});
 
 $('research-filter-toggle').addEventListener('click',()=>{const panel=$('research-filters');panel.hidden=!panel.hidden;$('research-filter-toggle').setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)$('query').focus();});
 
-$('refresh').onclick=()=>loader.load(loader.state.sport,loader.state.kind);$('more').onclick=()=>{shown+=24;render();};$('shortlist-toggle').onclick=()=>{shortlist=!shortlist;shown=24;populate();render();};$('close-detail').onclick=()=>{$('detail').close();selected=null;};$('detail').addEventListener('close',()=>{selected=null;});
+$('refresh').onclick=()=>loader.load(loader.state.sport,loader.state.kind,scopeOptions());$('more').onclick=()=>{shown+=24;render();};$('shortlist-toggle').onclick=()=>{shortlist=!shortlist;shown=24;populate();render();};$('close-detail').onclick=()=>{$('detail').close();selected=null;};$('detail').addEventListener('close',()=>{selected=null;});
 
 setInterval(()=>{render();if($('detail').open)drawDetail();},60000);
 const initial=new URLSearchParams(location.search),initialKind=initial.get('kind')==='games'?'games':'props',initialSport=(initial.get('sport')||'NBA').toUpperCase();
-loader.load(initialKind==='games'&&/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(initialSport)||initialKind==='props'&&['NBA','NFL'].includes(initialSport)?initialSport:'NBA',initialKind);
+const sport=initialKind==='games'&&/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(initialSport)||initialKind==='props'&&['NBA','NFL'].includes(initialSport)?initialSport:'NBA';
+configureScopeControls(sport,initialKind);
+try{const requested={};for(const key of ['period','includeAltLines','markets'])if(initial.has(key))requested[key]=initial.get(key);const scope=researchScopeQuery(requested,sport,initialKind);$('scope-period').value=scope.period;$('scope-lines').value=scope.includeAltLines?'all':'main';if(scope.markets.length===1)$('scope-market').value=scope.markets[0];}catch{ /* Invalid URL scope leaves the visible safe defaults. */ }
+loader.load(sport,initialKind,scopeOptions());

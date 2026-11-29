@@ -12,6 +12,18 @@ test('NBA dashboard cannot present the MLB-only prop card or its results as NBA'
  try{const {body,status}=await invoke();assert.equal(status,200);assert.ok(!seen.includes('player-prop-card'));assert.deepEqual(body.playerProps.plays,[]);assert.deepEqual(body.playerProps.recentResults,[]);assert.equal(body.playerProps.availability,'USE_SPORT_RESEARCH');assert.equal(body.playerProps.researchUrl,'/nba.html');}finally{globalThis.fetch=original;}
 });
 
+test('a non-MLB dashboard does not inherit a legacy MLB model version or unobserved frozen weights',async()=>{
+ const original=globalThis.fetch;
+ globalThis.fetch=async()=>Response.json({});
+ try{
+  const nba=await invoke('NBA');
+  assert.equal(nba.body.system.modelVersion,null);
+  assert.equal(nba.body.system.frozenWeights,null);
+  const mlb=await invoke('MLB');
+  assert.equal(mlb.body.system.modelVersion,'MLB-v7-audit');
+ }finally{globalThis.fetch=original;}
+});
+
 test('disabled or missing-probability PLAY rows cannot retain a BUY label in the market list',()=>{
  const rows=[row('disabled',{productionEligible:false}),row('missing-model',{model_probability:null}),row('old',{captured_at:new Date(Date.now()-7200000).toISOString()})];
  const result=currentDecisionCard({sport:'MLB',markets:rows},{sport:'MLB'});

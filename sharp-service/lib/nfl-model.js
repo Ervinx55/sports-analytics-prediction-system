@@ -1,3 +1,5 @@
+import { loadNflInjuryData, nflInjuryEvidence, nflInjurySourceHealth } from './nfl-injury-evidence.js';
+
 const NFLVERSE_GAMES_URL =
   "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv";
 const NFLVERSE_STATS_URL = (season) =>
@@ -1220,6 +1222,7 @@ function projectEvent({
   season,
   weatherContext = null,
   sourceHealth = null,
+  injuryData = null,
   disableAvailabilityAdjustments = false,
   asOf = new Date(Date.now()).toISOString(),
   simulationIterations = 20000
@@ -1314,6 +1317,7 @@ function projectEvent({
     surface: game?.surface || null,
     stadium: game?.stadium || null,
     availability,
+    injuries: nflInjuryEvidence({ data: injuryData, schedule, season, homeTeam: home, awayTeam: away, startsAt: event.startsAt, asOf }),
     weather: weatherContext,
     sourceHealth
   };
@@ -1608,7 +1612,7 @@ function projectEvent({
 }
 
 async function loadNflData(season) {
-  const [gamesText, currentStatsText, previousStatsText, depthResult] =
+  const [gamesText, currentStatsText, previousStatsText, depthResult, injuryData] =
     await Promise.all([
       fetchTextCached(NFLVERSE_GAMES_URL),
       fetchTextCached(NFLVERSE_STATS_URL(season)),
@@ -1618,7 +1622,8 @@ async function loadNflData(season) {
         .catch((error) => ({
           ok: false,
           error: error instanceof Error ? error.message : String(error)
-        }))
+        })),
+      loadNflInjuryData(season)
     ]);
   return {
     schedule: parseCsv(gamesText),
@@ -1627,6 +1632,7 @@ async function loadNflData(season) {
       ...parseCsv(currentStatsText)
     ],
     depthCharts: depthResult.ok ? parseCsv(depthResult.text) : [],
+    injuryData,
     sourceHealth: {
       schedule: { status: "HEALTHY", source: "nflverse" },
       teamStats: { status: "HEALTHY", source: "nflverse" },
@@ -1635,14 +1641,7 @@ async function loadNflData(season) {
         source: "nflverse",
         error: depthResult.ok ? null : depthResult.error
       },
-      injuries: {
-        status: "UNAVAILABLE",
-        source: "nflverse",
-        lastSupportedSeason: 2024,
-        adjustmentApplied: false,
-        reason:
-          "nflverse reports its injury source ended after 2024; stale injury rows are never used."
-      }
+      injuries: nflInjurySourceHealth(injuryData)
     }
   };
 }

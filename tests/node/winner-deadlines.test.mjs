@@ -8,12 +8,12 @@ const request={method:'POST',headers:{authorization:'Bearer test-service-secret'
 const emptySource=()=>({groups:{},sources:[],finals:[],quotes:[],coverage:{}});
 
 test('winner phase budgets reserve an eleven-second append inside the thirty-second request budget',async()=>{
- assert.deepEqual(WINNER_PHASE_BUDGET_MS,{status:2500,pending:2500,sources:14000,append:11000});
+ assert.deepEqual(WINNER_PHASE_BUDGET_MS,{status:8000,pending:2500,sources:14000,append:11000});
  assert.equal(WINNER_PHASE_BUDGET_MS.pending+WINNER_PHASE_BUDGET_MS.sources+WINNER_PHASE_BUDGET_MS.append,27500);
  const budgets=[],calls=[];
  const store=createWinnerStore({env,deadlineSignal:ms=>{budgets.push(ms);return new AbortController().signal;},fetchImpl:async(url,options)=>{calls.push({url,options});return new Response('{}');}});
  await store.status();await store.pending();await store.append({p_sources:[]});
- assert.deepEqual(budgets,[2500,2500,11000]);
+ assert.deepEqual(budgets,[8000,2500,11000]);
  assert.ok(calls.every(c=>c.options.method==='POST'&&c.options.redirect==='error'));
 });
 

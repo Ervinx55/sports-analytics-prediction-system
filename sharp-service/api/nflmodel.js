@@ -133,6 +133,7 @@ export default async function handler(req, res) {
         baseline,
         season,
         weatherContext: weatherByEvent.get(event.eventID) || null,
+        injuryData: nflData.injuryData,
         sourceHealth: nflData.sourceHealth
       });
       return {...projection,teamScoringContext:buildTeamScoringContext({
@@ -203,10 +204,11 @@ export default async function handler(req, res) {
           "nflverse schedule/game data",
           "nflverse weekly team statistics",
           "nflverse daily depth charts",
+          "nflverse current-season injury/practice reports (evidence only)",
           "Open-Meteo outdoor forecasts"
         ],
         injuryPolicy:
-          "No current nflverse injury adjustment is applied because the feed ended after 2024.",
+          "Current-season injury/practice reports are matched by season, week, team and GSIS player ID. No quantitative injury adjustment is applied; final inactives remain unverified.",
         quarterbackReadinessPolicy:
           "Current forecasts require one schedule game matching both teams, season and the America/New_York source date, with the schedule QB and one unambiguous daily depth-chart QB1 agreeing. Dated depth evidence must be at or before both forecast time and kickoff, and no more than 48 hours old at that cutoff. Missing, stale, ambiguous or conflicting evidence blocks the forecast; source agreement does not confirm final actives.",
         calibration:

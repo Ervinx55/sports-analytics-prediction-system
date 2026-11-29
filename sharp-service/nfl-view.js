@@ -61,3 +61,25 @@ export function marketLabel(row, kind) {
  const line=row.line===null||row.line===undefined?'Line unavailable':String(row.line);
  return [row.marketType,row.label,row.marketType==='moneyline'?null:line].filter(v=>v!==null&&v!==undefined).join(' · ');
 }
+
+const injuryEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const injuryTime=value=>typeof value==='string'&&Number.isFinite(Date.parse(value))
+  ?new Date(value).toLocaleString('en-US',{timeZone:'America/Chicago',timeZoneName:'short'}):'Not supplied';
+
+export function injurySourceSummary(evidence) {
+  const status=evidence?.status==='AVAILABLE'?'available':evidence?.status==='UNAVAILABLE'?'unavailable':'unverified';
+  return 'Injury report feed: '+status+(Number.isInteger(evidence?.latestWeek)?' · latest reported week '+evidence.latestWeek:'')
+    +' · File updated: '+injuryTime(evidence?.sourceUpdatedAt)+' · Retrieved: '+injuryTime(evidence?.fetchedAt)+'.';
+}
+
+export function injuryReportHtml(evidence) {
+  if(!evidence||evidence.source!=='nflverse_injuries')return '';
+  const observed=evidence.status==='REPORT_OBSERVED',missing=evidence.status==='NO_MATCHING_REPORT';
+  const description=observed
+    ?'Game designation: '+injuryEscape(evidence.reportStatus||'No designation reported')+'<br>Practice: '+injuryEscape(evidence.practiceStatus||'Not reported')
+    :missing?'No matching report. A missing row does not confirm health or participation.'
+    :'Report unverified'+(evidence.reason?': '+injuryEscape(evidence.reason.replaceAll('_',' ').toLowerCase()):'')+'.';
+  const safeUrl=typeof evidence.sourceUrl==='string'&&/^https:\/\/github\.com\/nflverse\/nflverse-data\/releases\/download\/injuries\/injuries_20\d{2}\.csv$/.test(evidence.sourceUrl);
+  const source=safeUrl?'<a href="'+injuryEscape(evidence.sourceUrl)+'" target="_blank" rel="noopener noreferrer">nflverse injury/practice CSV</a>':'nflverse injury/practice CSV';
+  return '<section class="muted" aria-label="Injury and practice report"><h3>Injury / practice report</h3><p>'+description+'</p><p>Source: '+source+'<br>File updated: '+injuryEscape(injuryTime(evidence.sourceUpdatedAt))+'<br>Retrieved: '+injuryEscape(injuryTime(evidence.fetchedAt))+'<br>Report publication time: not supplied.</p><p>Final inactives and game participation remain unverified. No quantitative injury adjustment applied.</p></section>';
+}

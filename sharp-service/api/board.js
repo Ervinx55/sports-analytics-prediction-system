@@ -1,5 +1,8 @@
 import { bookmakerQuery, boardBookCoverage } from '../lib/bookmakers.js';
 import { providerLeague } from '../league-codes.js';
+import {researchScopeQuery} from '../research-scope.js';
+import {scopedResearchGameMarkets} from '../lib/research-game-markets.js';
+import {boundResearchResponse} from '../lib/research-response-budget.js';
 import {
   optimizeSportsGameOddsObjectLimit,
   protectedSportsGameOddsFetch
@@ -152,7 +155,7 @@ function compactMarket(odd, lineField = null) {
   };
 }
 
-function summarizeEvent(event) {
+export function summarizeEvent(event, researchScope = null) {
   const odds = event.odds || {};
   const home = event.teams?.home || {};
   const away = event.teams?.away || {};
@@ -220,7 +223,7 @@ function summarizeEvent(event) {
     )
   };
 
-  return {
+  const summary = {
     eventID: event.eventID,
     sport: event.sportID ?? null,
     league: event.leagueID ?? null,
@@ -255,6 +258,12 @@ function summarizeEvent(event) {
       threeWay
     }
   };
+  if (researchScope) {
+    const scoped = scopedResearchGameMarkets(event, researchScope, summary.markets);
+    summary.markets = scoped.markets;
+    summary.researchDiagnostics = scoped.diagnostics;
+  }
+  return summary;
 }
 
 function hasUsableEvents(row) {
@@ -294,6 +303,16 @@ export function boardPriority(live, startsBefore, {research = false} = {}) {
   return "normal";
 }
 
+export function researchBoardOddIds(scope = null) {
+  if (!scope) return CORE_ODD_IDS;
+  const bets = {moneyline:'ml',spread:'sp',total:'ou',threeWay:'ml3way'};
+  const wanted = new Set(scope.markets.map(market => bets[market]));
+  const ids = scope.period === '1h'
+    ? CORE_ODD_IDS.filter(id => id.includes('-game-')).map(id => id.replace('-game-', '-1h-'))
+    : CORE_ODD_IDS;
+  return ids.filter(id => wanted.has(id.split('-')[3]));
+}
+
 async function fetchLeague({
   league,
   books,
@@ -304,14 +323,15 @@ async function fetchLeague({
   startsBefore,
   priority,
   objectPolicy,
-  refreshPolicy
+  refreshPolicy,
+  researchScope
 }) {
   const params = new URLSearchParams({
     leagueID: league,
-    oddIDs: CORE_ODD_IDS.join(","),
+    oddIDs: researchBoardOddIds(researchScope).join(","),
     oddsAvailable: "true",
     includeOpenCloseOdds: "true",
-    includeAltLines: "false",
+    includeAltLines: String(researchScope?.includeAltLines === true),
     finalized: "false",
     type: "match",
     limit: String(limit)
@@ -341,7 +361,7 @@ async function fetchLeague({
       league,
       ok: true,
       provider: "SportsGameOdds",
-      events: (result.payload?.data || []).map(summarizeEvent),
+      events: (result.payload?.data || []).map(event => summarizeEvent(event, researchScope)),
       nextCursor: result.payload?.nextCursor ?? null,
       providerFetchedAt: new Date(result.fetchedAt).toISOString(),
       cache: {
@@ -439,6 +459,14 @@ export default async function handler(req, res) {
   const leagues = unique(csv(req.query.leagues, DEFAULT_LEAGUES).map(value => providerLeague(value.toUpperCase())), {
     upper: true
   });
+  let researchScope = null;
+  if (req.query.view === 'research') {
+    try { for (const league of leagues) researchScope = researchScopeQuery(req.query, league, 'games'); }
+    catch (error) { return res.status(400).json({error:'INVALID_RESEARCH_SCOPE',reason:error.message,events:[],productionEligible:false}); }
+  } else if (['period','includeAltLines','markets'].some(key => req.query[key] !== undefined)) {
+    return res.status(400).json({error:'RESEARCH_SCOPE_REQUIRED',reason:'Use view=research for period, alternate-line or market selections.',events:[]});
+  }
+  const fullGameFallbackAllowed = !researchScope || researchScope.period === 'game' && !researchScope.includeAltLines;
   const books = bookmakerQuery(req.query.books);
   const now = Date.now();
   const windowAnchor =
@@ -446,8 +474,8 @@ export default async function handler(req, res) {
     (6 * 60 * 60 * 1000);
   const limitRaw = Number(req.query.limit || 30);
   const requestedLimit = Number.isFinite(limitRaw)
-    ? Math.max(1, Math.min(100, limitRaw))
-    : 30;
+    ? Math.max(1, Math.min(researchScope?.includeAltLines ? 8 : 100, limitRaw))
+    : researchScope?.includeAltLines ? 8 : 30;
   const live = String(req.query.live ?? "");
   const startsAfter = req.query.startsAfter
     ? String(req.query.startsAfter)
@@ -501,7 +529,8 @@ export default async function handler(req, res) {
             startsBefore,
             priority,
             objectPolicy,
-            refreshPolicy
+            refreshPolicy,
+            researchScope
           })
       )
     : leagues.map((league) => ({
@@ -518,7 +547,7 @@ export default async function handler(req, res) {
   );
   const fallbackTargets = primaryResults
     .filter((row) =>
-      shouldFallbackFromPrimary(row, Boolean(sharpApiKey))
+      fullGameFallbackAllowed && shouldFallbackFromPrimary(row, Boolean(sharpApiKey))
     )
     .map((row) => row.league);
 
@@ -738,7 +767,7 @@ export default async function handler(req, res) {
       }))
   ];
 
-  const events = available.flatMap((row) => row.events);
+  const events = available.flatMap((row) => row.events).map(event => researchScope ? {...event,markets:Object.fromEntries(Object.entries(event.markets || {}).filter(([market]) => researchScope.markets.includes(market)))} : event);
   const providerCache = summarizeProviderCache(results);
   const providersUsed = [
     ...new Set(available.map((row) => row.provider).filter(Boolean))
@@ -754,7 +783,7 @@ export default async function handler(req, res) {
     providerCache.circuitOpen ? "OPEN" : "CLOSED"
   );
 
-  return res.status(200).json({
+  const response = {
     fetchedAt: new Date().toISOString(),
     source:
       providersUsed.length === 1
@@ -781,6 +810,15 @@ export default async function handler(req, res) {
     requestedLeagues: leagues,
     books: books.length ? books : "account-entitled bookmakers",
     bookCoverage: boardBookCoverage(events, books),
+    ...(researchScope ? {researchCoverage:{...researchScope,
+      periodScope:researchScope.period === 'game' ? 'Full-game and regulation lines; each quote retains its exact period.' : 'First-half lines only.',
+      eventsComplete:available.every(row => !row.nextCursor),
+      marketsWithoutQuotes:researchScope.markets.filter(market => !events.some(event => Object.values(event.markets?.[market] || {}).some(side => Object.values(side?.books || {}).some(quote => quote.available === true || quote.altLines?.some(alt => alt.available === true))))),
+      alternateQuoteSides:events.reduce((sum,event) => sum + Object.values(event.markets || {}).reduce((n,market) => n + Object.values(market || {}).reduce((m,side) => m + Object.values(side?.books || {}).reduce((total,quote) => total + (quote.altLines?.filter(alt => alt.available === true).length || 0),0),0),0),0),
+      alternateRowsTruncated:events.reduce((sum,event) => sum + (event.researchDiagnostics?.alternateRowsTruncated || 0),0),
+      fallbackScopeSupported:fullGameFallbackAllowed,
+      note:fullGameFallbackAllowed ? 'Returned quote coverage only; missing markets do not establish missing entitlement.' : 'This period/alternate scope uses SportsGameOdds only. Full-game fallback quotes are not substituted.',
+      productionEligible:false}} : {}),
     providerPriority: priority,
     refreshPolicy,
     objectOptimization: {
@@ -800,5 +838,6 @@ export default async function handler(req, res) {
     unavailableLeagues: unavailable,
     eventCount: events.length,
     events
-  });
+  };
+  return res.status(200).json(researchScope ? boundResearchResponse(response,{now}) : response);
 }

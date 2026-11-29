@@ -11,13 +11,13 @@ export function assessGameQuote(row,now=Date.now()){
  if(result.platformType!=='sportsbook')reasons.push('Platform payout or execution terms are not verified sportsbook prices.');
  if(freshness!=='CURRENT')reasons.push('Quote or provider fetch time is stale, missing, invalid, or in the future.');
  if(!validPrice(q))reasons.push('Available American price is missing.');
- if(!['game','reg'].includes(row.period))reasons.push('Provider market period is unverified; these quotes cannot enter an exact-market comparison.');
+ if(!['game','reg','1h'].includes(row.period))reasons.push('Provider market period is unverified; these quotes cannot enter an exact-market comparison.');
  const shape=shapes[row.marketType],pair=row.outcomeQuotes||[];
- if(!shape||pair.length!==shape.sides.length||!shape.sides.every(s=>pair.some(p=>p.side===s&&p.period===row.period&&validPrice(p)&&researchFreshness(p.updatedAt,row.generatedAt,now)==='CURRENT')))reasons.push('Fresh same-book prices for every exact outcome and period are required.');
+ if(!shape||pair.length!==shape.sides.length||!shape.sides.every(s=>pair.some(p=>p.side===s&&p.period===row.period&&(p.lineType||'MAIN')===(row.lineType||'MAIN')&&validPrice(p)&&researchFreshness(p.updatedAt,row.generatedAt,now)==='CURRENT')))reasons.push('Fresh same-book prices for every exact outcome, line scope and period are required.');
  if(row.marketType==='spread'&&(!pair.every(p=>number(p.line)!==null)||pair.reduce((sum,p)=>sum+p.line,0)!==0))reasons.push('Opposing spread lines must be exact negatives.');
  if(row.marketType==='total'&&(!pair.every(p=>number(p.line)!==null&&p.line>=0&&p.line===row.line)))reasons.push('Opposing total lines must match exactly.');
  if(['spread','total'].includes(row.marketType)&&Number.isInteger(row.line))reasons.push('This integer line can push; an unconditional chance requires push modeling.');
- if(row.marketType==='moneyline'&&(row.period==='reg'||row.league==='NFL'||row.sportID==='SOCCER'))reasons.push('A draw or tie can affect this two-way market; an unconditional chance requires settlement and push modeling.');
+ if(row.marketType==='moneyline'&&(row.period==='reg'||row.period==='1h'||row.league==='NFL'||row.sportID==='SOCCER'))reasons.push('A draw or tie can affect this two-way market; an unconditional chance requires settlement and push modeling.');
  if(reasons.length)return {...result,summary:reasons[0]};
  return {...result,status:'COMPARABLE',marketProbability:implied(q.odds)/pair.reduce((sum,p)=>sum+implied(p.odds),0),breakEvenProbability:implied(q.odds),summary:'Fresh complete same-book outcome prices for this exact line and period. Research only.'};
 }
@@ -42,23 +42,30 @@ export function normalizeGameResearch(data,league,now=Date.now()){
     if(fallback&&odd==null)period='unverified';
     else {
      if(typeof odd!=='string'||!odd.startsWith(prefix)||!odd.endsWith(suffix))continue;
-     period=odd.slice(prefix.length,-suffix.length);if(!['game','reg'].includes(period))continue;
+     period=odd.slice(prefix.length,-suffix.length);if(!['game','reg','1h'].includes(period))continue;
     }
     const books=new Map();
-    for(const [native,q] of Object.entries(raw.books??{})){
-     const book=canonicalBookmaker(native);if(!book||!q)continue;
-     if(books.has(book)){const prior=books.get(book);const stamps=[prior.updatedAt,q.updatedAt].map(Date.parse).filter(Number.isFinite);books.set(book,{...prior,available:false,odds:null,quoteConflict:true,updatedAt:stamps.length?new Date(Math.max(...stamps)).toISOString():null});continue;}
-     const line=['spread','total'].includes(marketType)?number(q.line):null;
-     books.set(book,{side,period,line,odds:number(q.odds),available:q.available,updatedAt:q.updatedAt});
+    const aliases=new Map();for(const native of Object.keys(raw.books??{})){const book=canonicalBookmaker(native);aliases.set(book,(aliases.get(book)||0)+1);}
+    for(const [native,main] of Object.entries(raw.books??{})){
+     const book=canonicalBookmaker(native);if(!book||!main)continue;
+     const alternatives=['spread','total'].includes(marketType)&&Array.isArray(main.altLines)?main.altLines.slice(0,40):[];
+     for(const [q,lineType] of [[main,'MAIN'],...alternatives.map(alt=>[alt,'ALTERNATE'])]){
+      if(!q||typeof q!=='object'||Array.isArray(q)||(q.period!==undefined&&q.period!==period))continue;
+      const line=['spread','total'].includes(marketType)?number(q.line):null,key=JSON.stringify([book,lineType,line]);
+      if(lineType==='ALTERNATE'&&line===null)continue;
+      if(books.has(key)){const prior=books.get(key);const stamps=[prior.updatedAt,q.updatedAt].map(Date.parse).filter(Number.isFinite);books.set(key,{...prior,available:false,odds:null,quoteConflict:true,updatedAt:stamps.length?new Date(Math.max(...stamps)).toISOString():null});continue;}
+      const ambiguous=aliases.get(book)>1;
+      books.set(key,{book,side,period,lineType,line,odds:ambiguous?null:number(q.odds),available:ambiguous?false:q.available,updatedAt:q.updatedAt,...(ambiguous?{quoteConflict:true}:{})});
+     }
     }
     // Preserve ambiguous aliases as unavailable observations so older snapshots cannot revive them.
     parsed.set(side,books);
    }
-   for(const [side,books] of parsed)for(const [book,q] of books){
-    const type=platformType(book),outcomeQuotes=shape.sides.map(s=>parsed.get(s)?.get(book)).filter(Boolean);
+   for(const [side,books] of parsed)for(const q of books.values()){
+    const book=q.book,type=platformType(book),outcomeQuotes=shape.sides.map(s=>parsed.get(s)?.get(JSON.stringify([book,q.lineType,marketType==='spread'&&s!==side?-q.line:q.line]))).filter(Boolean);
     const player=side==='home'?home.name:side==='away'?away.name:side==='draw'?'Draw':'Game total';
-    const row={available:q.available===true,quoteConflict:q.quoteConflict===true,kind:'games',sport:league,sportID:event.sport,league,eventID:String(event.eventID),startsAt:event.startsAt,player,playerID:'',participant:side==='home'?home.id:side==='away'?away.id:side,away:away.name,home:home.name,marketType,period:q.period,outcomeStructure:shape.bet,side:side.toUpperCase(),line:q.line,book,platformType:type,odds:type==='sportsbook'?q.odds:null,indicativeOdds:type==='sportsbook'?null:q.odds,updatedAt:q.updatedAt,generatedAt:observation?.fetchedAt??null,provider:eventProvider??observation?.provider??data.source,priceQuote:q,outcomeQuotes,model:null,status:'QUOTE ONLY',reason:'Game quote comparison only. Use the cleared plays page for model decisions.',productionEligible:false};
-    row.id=JSON.stringify(['games',league,row.provider||'',row.eventID,Date.parse(row.startsAt),marketType,row.period,row.side,row.line,book]);
+    const row={available:q.available===true,quoteConflict:q.quoteConflict===true,kind:'games',sport:league,sportID:event.sport,league,eventID:String(event.eventID),startsAt:event.startsAt,player,playerID:'',participant:side==='home'?home.id:side==='away'?away.id:side,away:away.name,home:home.name,marketType,period:q.period,lineType:q.lineType,outcomeStructure:shape.bet,side:side.toUpperCase(),line:q.line,book,platformType:type,odds:type==='sportsbook'?q.odds:null,indicativeOdds:type==='sportsbook'?null:q.odds,updatedAt:q.updatedAt,generatedAt:observation?.fetchedAt??null,provider:eventProvider??observation?.provider??data.source,priceQuote:q,outcomeQuotes,model:null,status:'QUOTE ONLY',reason:'Game quote comparison only. Use the cleared plays page for model decisions.',productionEligible:false};
+    row.id=JSON.stringify(['games',league,row.provider||'',row.eventID,Date.parse(row.startsAt),marketType,row.period,row.lineType,row.side,row.line,book]);
     row.homeID=home.id;row.awayID=away.id;
     row.priceCheck=assessGameQuote(row,now);row.market=row.priceCheck.marketProbability;row.freshness=row.priceCheck.freshness;rows.push(row);
    }

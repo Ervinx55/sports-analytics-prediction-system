@@ -49,6 +49,9 @@ jobs:
           npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
           cd tests/browser && npx playwright install --with-deps chromium
 
+      - name: Research market scope browser regression
+        run: node tests/browser/research-scope.mjs
+
       - name: Verify sharp-book research UI
         run: node tests/browser/sharp-books.mjs
 
