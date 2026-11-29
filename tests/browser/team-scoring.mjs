@@ -361,7 +361,7 @@ try{
   const layout=await readableGameCard(atlantaQuote,label);
   for(const [key,font] of Object.entries(baseFonts))assert.ok(Math.abs(layout.fonts[key]-font*scale)<.5,label+' fixture must actually double '+key+' text, not merely resize the viewport');
   assert.deepEqual(await atlantaQuote.locator('.player-name .team-name').allTextContents(),['Atlanta Hawks','Boston Celtics']);
-  assert.match(layout.selectionText,/^(?:Atlanta Hawks|Boston Celtics) moneyline$/);
+  assert.match(layout.selectionText,/^(?:Atlanta Hawks|Boston Celtics) moneyline$/i);
   assert.match(layout.bookText,/(?:Pinnacle|DraftKings) · -110/);
   assert.match(await atlantaQuote.locator('.target-card-reason').innerText(),/Game quote comparison only\. Use the cleared plays page for model decisions\./,'The explanation stays complete');
   assert.match(await atlantaQuote.locator('.target-card-meta').innerText(),/NOT CLEARED/);

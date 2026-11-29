@@ -83,3 +83,24 @@
  .el-research .board-head h2 { font-size:18px; }
  .el-research .board-head button { padding:8px 10px; font-size:12px; }
 }
+
+/* Dialog and payout inputs must shrink at narrow mobile widths without hiding
+   content or introducing horizontal scrolling. */
+.el-research #detail { min-width:0; max-width:calc(100% - 28px); overflow-wrap:anywhere; }
+.el-research #detail-body,
+.el-research #detail .payout-worksheet,
+.el-research #detail .payout-form,
+.el-research #detail .payout-form label,
+.el-research #detail .payout-form fieldset { min-width:0; max-width:100%; }
+.el-research #detail .payout-form,
+.el-research #detail .payout-form label,
+.el-research #detail .payout-form fieldset { grid-template-columns:minmax(0,1fr); }
+.el-research #detail .payout-form fieldset { margin-inline:0; }
+.el-research #detail .payout-form legend { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.el-research #detail .payout-form button { min-width:0; max-width:100%; white-space:normal; }
+.el-research #detail .payout-form .worksheet-confirmation { display:flex; min-width:0; }
+@media(max-width:350px) {
+ .el-research #detail { padding:12px; }
+ .el-research #detail .payout-worksheet { padding:10px; }
+ .el-research #detail .payout-form fieldset { padding:8px; }
+}

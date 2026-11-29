@@ -129,7 +129,8 @@ try{
  for(const width of [320,390,768]){
   await page.setViewportSize({width,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`page overflow at ${width}px`);
-  assert.ok(await page.locator('#detail').evaluate(e=>e.scrollWidth<=e.clientWidth),`worksheet overflow at ${width}px`);
+  const dialogSize=await page.locator('#detail').evaluate(e=>({client:e.clientWidth,scroll:e.scrollWidth,overflow:[...e.querySelectorAll('*')].filter(n=>n.getBoundingClientRect().right>e.getBoundingClientRect().right||n.scrollWidth>n.clientWidth+1).slice(0,12).map(n=>({tag:n.tagName,cls:n.className,client:n.clientWidth,scroll:n.scrollWidth}))}));
+  assert.ok(dialogSize.scroll<=dialogSize.client,`worksheet overflow at ${width}px: ${JSON.stringify(dialogSize)}`);
  }
  await page.getByLabel('Number of picks (2–8)',{exact:true}).fill('8');
  assert.equal(await page.getByRole('group',{name:'Actual total return by outcome'}).getByRole('spinbutton').count(),9);
