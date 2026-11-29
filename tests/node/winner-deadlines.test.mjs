@@ -8,12 +8,12 @@ const request={method:'POST',headers:{authorization:'Bearer test-service-secret'
 const emptySource=()=>({groups:{},sources:[],finals:[],quotes:[],coverage:{}});
 
 test('winner phase budgets reserve an eleven-second append inside the thirty-second request budget',async()=>{
- assert.deepEqual(WINNER_PHASE_BUDGET_MS,{status:2500,pending:2500,sources:14000,append:11000});
+ assert.deepEqual(WINNER_PHASE_BUDGET_MS,{status:8000,pending:2500,sources:14000,append:11000});
  assert.equal(WINNER_PHASE_BUDGET_MS.pending+WINNER_PHASE_BUDGET_MS.sources+WINNER_PHASE_BUDGET_MS.append,27500);
  const budgets=[],calls=[];
  const store=createWinnerStore({env,deadlineSignal:ms=>{budgets.push(ms);return new AbortController().signal;},fetchImpl:async(url,options)=>{calls.push({url,options});return new Response('{}');}});
  await store.status();await store.pending();await store.append({p_sources:[]});
- assert.deepEqual(budgets,[2500,2500,11000]);
+ assert.deepEqual(budgets,[8000,2500,11000]);
  assert.ok(calls.every(c=>c.options.method==='POST'&&c.options.redirect==='error'));
 });
 
@@ -41,5 +41,6 @@ test('status timeout reports only a sanitized status phase diagnostic',async()=>
  const logs=[];const handler=createWinnerHandler({env,logger:entry=>logs.push(entry),store:{status:async()=>{throw Object.assign(new Error('database payload'),{name:'AbortError'});}}});
  const res=response();await handler({method:'GET'},res);
  assert.equal(res.code,503);assert.equal(res.body.phase,'status');assert.equal(res.body.appendStatus,'NOT_ATTEMPTED');assert.equal('retryAction' in res.body,false);
+ assert.equal(res.body.failureCategory,'TIMEOUT');assert.equal(JSON.stringify(res.body).includes('payload'),false);
  assert.equal(logs[0].category,'TIMEOUT');assert.equal(JSON.stringify(logs).includes('payload'),false);
 });

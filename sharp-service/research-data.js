@@ -7,6 +7,7 @@ const numeric = value => typeof value === 'number' && Number.isFinite(value) ? v
 const probability = value => numeric(value) !== null && value >= 0 && value <= 1 ? value : null;
 const text = value => typeof value === 'string' ? value.trim() : '';
 const positionText=value=>typeof value==='string'&&/^[A-Za-z]{1,3}(?:[-/][A-Za-z]{1,3})?$/.test(value.trim())?value.trim().toUpperCase():null;
+const periodText=value=>({FULL_GAME:'game',FIRST_HALF:'1h'})[value]||text(value)||'game';
 // This binding describes the opponent for explanatory stats only. It never
 // changes quote identity, prices, model estimates or approval decisions.
 function matchupMetadata(player,event,sport){
@@ -23,9 +24,9 @@ function matchupMetadata(player,event,sport){
  const conflict=Boolean(rawBinding&&!binding||rawContext&&!contextual||participantConflict||binding&&contextual&&(binding.teamId!==contextual.teamId||binding.opponentTeamId!==contextual.opponentTeamId));
  const target=conflict?null:binding||contextual;
  const position=target?(positionText(binding?.position)||positionText(contextual?.position)||(!binding?positionText(context?.position):null)):null;
- const explanationBinding=target&&binding?{contract:'sgo-event-roster-v1',eventID,playerID,startsAt,teamId:binding.teamId,opponentTeamId:binding.opponentTeamId,position:positionText(binding.position),positionSource:positionText(binding.position)?'SportsGameOdds event roster':null}:null;
+ const explanationBinding=target&&binding?{contract:'sgo-event-roster-v1',eventID,playerID,startsAt,teamId:binding.teamId,opponentTeamId:binding.opponentTeamId,position:positionText(binding.position),positionSource:positionText(binding.position)?text(binding.positionSource)||'SportsGameOdds event roster':null}:null;
  const matchupIdentity=target?{contract:'edge-matchup-identity-v1',sport,eventID,playerID,startsAt,teamId:target.teamId,opponentTeamId:target.opponentTeamId,position,
-  source:binding?'SportsGameOdds event roster':text(contextual.source)||'Verified event context',positionSource:positionText(binding?.position)?'SportsGameOdds event roster':position?text(contextual?.positionSource)||'Archived roster':null}:null;
+  source:binding?'SportsGameOdds event roster':text(contextual.source)||'Verified event context',positionSource:positionText(binding?.position)?text(binding.positionSource)||'SportsGameOdds event roster':position?text(contextual?.positionSource)||'Archived roster':null}:null;
  return {context:conflict?null:context,explanationBinding,matchupIdentity,matchupIdentityStatus:conflict?'CONFLICT':matchupIdentity?'VERIFIED':'UNVERIFIED',position:conflict?null:position||text(context?.position)||text(player.opportunity?.player?.position)||text(player.position)};
 }
 export function quoteFreshness(stamp, generatedAt, now = Date.now()) {
@@ -62,7 +63,7 @@ export function normalizeResearch(data, sport, now = Date.now(),quoteSport=sport
  if (!data || data.error || !['NBA','NFL'].includes(sport) || !Array.isArray(sport === 'NBA' ? data.events : data.candidates)) throw Error('Research response unavailable or malformed.');
  if(sport==='NFL'&&Array.isArray(data.events)){
   const quotes=normalizeResearch(data,'NBA',now,'NFL');
-  const key=r=>JSON.stringify([r.provider||'',r.eventID,Date.parse(r.startsAt),r.playerID||r.player,r.marketType,r.period||'game',r.side.toUpperCase(),r.line,r.book,r.odds]);
+  const key=r=>JSON.stringify([r.provider||'',r.eventID,Date.parse(r.startsAt),r.playerID||r.player,r.marketType,r.period||'game',r.lineType||'MAIN',r.side.toUpperCase(),r.line,r.book,r.odds]);
   const estimates=normalizeResearch({...data,events:undefined},'NFL',now);
   const index=new Map(estimates.map(r=>[key(r),r]));
   return quotes.map(q=>{
@@ -78,7 +79,8 @@ export function normalizeResearch(data, sport, now = Date.now(),quoteSport=sport
  const add = row => {
   if (!Number.isFinite(Date.parse(row.startsAt)) || Date.parse(row.startsAt) <= now) return;
   row.sport=sport;row.generatedAt=data.generatedAt;row.freshness=row.priceCheck?.freshness??quoteFreshness(row.updatedAt,data.generatedAt,now);
-  row.id=JSON.stringify([sport,row.provider||'',row.eventID,Date.parse(row.startsAt),subject(row)||'unidentified:'+rows.length,row.marketType,row.period||'game',row.side,row.line,row.book]);
+  row.lineType=row.lineType||'MAIN';
+  row.id=JSON.stringify([sport,row.provider||'',row.eventID,Date.parse(row.startsAt),subject(row)||'unidentified:'+rows.length,row.marketType,row.period||'game',row.lineType,row.side,row.line,row.book]);
   row.odds=numeric(row.odds);if(row.odds!==null&&Math.abs(row.odds)<100)row.odds=null;
   rows.push(row);
  };
@@ -93,14 +95,15 @@ export function normalizeResearch(data, sport, now = Date.now(),quoteSport=sport
     for(const [book,quote] of Object.entries(books)){if(!quote||typeof quote!=='object')continue;
      const type=platformType(book),opposite=prop[side==='over'?'under':'over']?.books?.[book];
      const priceCheck=['nba-multibook-research-v1','nfl-multibook-research-v1'].includes(data.contract)?assessPropQuote({book,quote,opposite,generatedAt:data.generatedAt,now}):null;
-     const observation=q=>q?{line:q.line,odds:q.odds,available:q.available,updatedAt:q.updatedAt}:null;
-     add({platformType:type,available:quote.available,priceCheck,priceQuote:observation(quote),oppositeQuote:observation(opposite),...matchup,propReadiness,eventID:text(event.eventID),startsAt:event.startsAt,playerID:text(prop.playerID),player:name.name,nameSource:name.source,marketType:text(prop.statID)||text(prop.marketName)||'Unknown market',period:text(prop.marketScope||prop.market_scope||prop.period||prop.periodID||player.period)||'game',side:side.toUpperCase(),line:numeric(quote.line),book,odds:['dfs','exchange'].includes(type)?null:quote.odds,indicativeOdds:['dfs','exchange'].includes(type)?numeric(quote.indicativeOdds??quote.odds):null,updatedAt:quote.updatedAt,away:text(event.matchup?.away?.name),home:text(event.matchup?.home?.name),awayID:text(event.matchup?.away?.id),homeID:text(event.matchup?.home?.id),provider:text(event.provider)||text(data.oddsProvider)||text(data.source),identityStatus:text(prop.identityStatus),verifiedTeam:text(prop.verifiedTeam),espnPlayerID:text(prop.espnPlayerID),model:null,oppositeUpdatedAt:opposite?.updatedAt??null,market:['dfs','exchange'].includes(type)?null:priceCheck?priceCheck.marketProbability:pairedMarket(quote,opposite,data.generatedAt,now),status:'QUOTE ONLY',reason:text(propReadiness?.summary)||(prop.identityStatus==='ROSTER_MATCHED'?'Player matches a current ESPN roster for this matchup. Injury availability and player prediction remain unverified. No play is cleared.':'Player prediction, identity and availability are not validated. No PLAY/PASS decision is available from this quote.'),quoteState:text(quote.quoteState)});
+     const period=periodText(prop.periodID||prop.period||prop.marketScope||prop.market_scope||player.period),lineType=prop.lineType||quote.lineType||'MAIN';
+     const observation=q=>q?{line:q.line,period:q.period||period,lineType:q.lineType||lineType,odds:q.odds,available:q.available,updatedAt:q.updatedAt}:null;
+     add({platformType:type,available:quote.available,quoteConflict:quote.quoteConflict===true,priceCheck,priceQuote:observation(quote),oppositeQuote:observation(opposite),...matchup,propReadiness,eventID:text(event.eventID),startsAt:event.startsAt,playerID:text(prop.playerID),player:name.name,nameSource:name.source,marketType:text(prop.statID)||text(prop.marketName)||'Unknown market',period,lineType,side:side.toUpperCase(),line:numeric(quote.line),book,odds:['dfs','exchange'].includes(type)?null:quote.odds,indicativeOdds:['dfs','exchange'].includes(type)?numeric(quote.indicativeOdds??quote.odds):null,updatedAt:quote.updatedAt,away:text(event.matchup?.away?.name),home:text(event.matchup?.home?.name),awayID:text(event.matchup?.away?.id),homeID:text(event.matchup?.home?.id),provider:text(event.provider)||text(data.oddsProvider)||text(data.source),identityStatus:text(prop.identityStatus),verifiedTeam:text(prop.verifiedTeam),espnPlayerID:text(prop.espnPlayerID),model:null,oppositeUpdatedAt:opposite?.updatedAt??null,market:['dfs','exchange'].includes(type)?null:priceCheck?priceCheck.marketProbability:pairedMarket(quote,opposite,data.generatedAt,now),status:'QUOTE ONLY',reason:text(propReadiness?.summary)||(prop.identityStatus==='ROSTER_MATCHED'?'Player matches a current ESPN roster for this matchup. Injury availability and player prediction remain unverified. No play is cleared.':'Player prediction, identity and availability are not validated. No PLAY/PASS decision is available from this quote.'),quoteState:text(quote.quoteState)});
     }
    }
   }
  } else for(const row of data.candidates){if(!row||typeof row!=='object')continue;
   const name=displayPlayerName(row.playerName,row.playerID);
-  add({...matchupMetadata(row,row,sport),eventID:text(row.eventID),startsAt:row.startsAt,playerID:text(row.playerID),player:name.name,nameSource:name.source,marketType:text(row.statID)||text(row.marketType)||'Unknown market',period:text(row.period||row.periodID)||'game',side:text(row.side).toUpperCase(),line:numeric(row.line),book:text(row.bestBook)||text(row.book)||'Unavailable',available:row.available,odds:row.bestOdds??row.odds,updatedAt:row.updatedAt,away:text(row.away),home:text(row.home),provider:text(data.oddsProvider)||text(data.source),model:probability(row.rawIndependentProbability),market:probability(row.marketFairProbability),status:'SHADOW',reason:text(row.reason)||'Independent estimate is for research. Production influence has not been earned; live injury adjustments are unavailable.',quoteState:text(row.quoteState)});
+  add({...matchupMetadata(row,row,sport),eventID:text(row.eventID),startsAt:row.startsAt,playerID:text(row.playerID),player:name.name,nameSource:name.source,marketType:text(row.statID)||text(row.marketType)||'Unknown market',period:periodText(row.period||row.periodID),lineType:row.lineType||'MAIN',side:text(row.side).toUpperCase(),line:numeric(row.line),book:text(row.bestBook)||text(row.book)||'Unavailable',available:row.available,odds:row.bestOdds??row.odds,updatedAt:row.updatedAt,away:text(row.away),home:text(row.home),provider:text(data.oddsProvider)||text(data.source),model:probability(row.rawIndependentProbability),market:probability(row.marketFairProbability),status:'SHADOW',reason:text(row.reason)||'Independent estimate is for research. Production influence has not been earned; live injury adjustments are unavailable.',quoteState:text(row.quoteState)});
  }
  const latest=latestResearchObservations(rows,now);
  if(sport!=='NBA')return latest;

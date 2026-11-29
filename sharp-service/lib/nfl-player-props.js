@@ -1,6 +1,7 @@
 import { gunzipSync } from "node:zlib";
 import { normalizeTeam, parseCsv } from "./nfl-model.js";
 import { projectGameScriptScenarios } from "./nfl-game-script.js";
+import { loadNflInjuryData, nflInjuryEvidence, nflInjurySourceHealth } from './nfl-injury-evidence.js';
 
 const NFLVERSE_PLAYER_STATS_URL = (season) =>
   `https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_${season}.csv.gz`;
@@ -152,7 +153,7 @@ function indexSchedule(schedule) {
       if (!byWeekTeam.has(key)) byWeekTeam.set(key, game);
     }
   }
-  return { byId, byWeekTeam };
+  return { byId, byWeekTeam, rows: schedule };
 }
 
 function gameDateForRow(row, schedule) {
@@ -301,18 +302,20 @@ async function optionalCsv(url) {
 async function loadNflPlayerData(season) {
   const current = await fetchCsv(NFLVERSE_PLAYER_STATS_URL(season));
   const prior = await optionalCsv(NFLVERSE_PLAYER_STATS_URL(season - 1));
-  const [snapsCurrent, snapsPrior, ngsPassing, ngsReceiving, ngsRushing] =
+  const [snapsCurrent, snapsPrior, ngsPassing, ngsReceiving, ngsRushing, injuryData] =
     await Promise.all([
       optionalCsv(NFLVERSE_SNAP_COUNTS_URL(season)),
       optionalCsv(NFLVERSE_SNAP_COUNTS_URL(season - 1)),
       optionalCsv(NFLVERSE_NGS_URL("passing")),
       optionalCsv(NFLVERSE_NGS_URL("receiving")),
-      optionalCsv(NFLVERSE_NGS_URL("rushing"))
+      optionalCsv(NFLVERSE_NGS_URL("rushing")),
+      loadNflInjuryData(season)
     ]);
 
   return {
     playerStats: [...current, ...prior.rows],
     snapCounts: [...snapsCurrent.rows, ...snapsPrior.rows],
+    injuryData,
     ngs: {
       passing: ngsPassing.rows,
       receiving: ngsReceiving.rows,
@@ -354,10 +357,7 @@ async function loadNflPlayerData(season) {
         liveAvailable: false,
         adjustmentApplied: false
       },
-      injuries: {
-        status: "UNAVAILABLE",
-        adjustmentApplied: false
-      }
+      injuries: nflInjurySourceHealth(injuryData)
     }
   };
 }
@@ -843,7 +843,9 @@ function projectPlayerOpportunity({
   ngs,
   depthCharts,
   weatherContext = null,
-  opponentSnapshot = null
+  opponentSnapshot = null,
+  injuryData = null,
+  asOf = new Date(Date.now()).toISOString()
 }) {
   schedule = indexSchedule(schedule);
   const cutoff = event.startsAt;
@@ -870,6 +872,11 @@ function projectPlayerOpportunity({
       projections: {}
     };
   }
+
+  const injuryEvidence = nflInjuryEvidence({ data: injuryData, schedule: schedule.rows || [], season,
+    homeTeam: normalizeTeam(event?.matchup?.home?.name || event?.matchup?.home?.short),
+    awayTeam: normalizeTeam(event?.matchup?.away?.name || event?.matchup?.away?.short),
+    startsAt: event.startsAt, asOf, playerId: identity.id || '', team: identity.team });
 
   const statsPIT = pointInTimeRows(playerStats, {
     cutoff,
@@ -1185,12 +1192,14 @@ function projectPlayerOpportunity({
         quality: "HISTORICAL_ONLY",
         liveAvailable: false
       }),
-      injuries: featureEnvelope(null, {
+      injuries: { ...featureEnvelope(injuryEvidence.reportStatus, {
         source: "nflverse_injuries",
-        cutoff,
-        quality: "UNAVAILABLE",
-        liveAvailable: false
-      })
+        sourceTimestamp: injuryEvidence.sourceUpdatedAt,
+        availableAt: injuryEvidence.fetchedAt,
+        cutoff: asOf,
+        quality: injuryEvidence.status === 'REPORT_OBSERVED' ? 'REPORTED' : 'UNAVAILABLE',
+        liveAvailable: injuryEvidence.status === 'REPORT_OBSERVED'
+      }), ...injuryEvidence }
     },
     projections
   };

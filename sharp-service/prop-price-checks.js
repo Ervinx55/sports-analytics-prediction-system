@@ -25,6 +25,7 @@ export function assessPropQuote({book,quote,opposite,generatedAt,now=Date.now()}
  if(type!=='sportsbook')return {...result,summary:'Platform price format is unverified.'};
  const validPrice=q=>num(q?.odds)!==null&&Math.abs(q.odds)>=100;
  if(!validPrice(quote))reasons.push('Valid American price is missing.');
+ if((quote?.period||'game')!==(opposite?.period||'game')||(quote?.lineType||'MAIN')!==(opposite?.lineType||'MAIN'))reasons.push('Opposing prices must use the same period and main or alternate line scope.');
  const oppositeReady=opposite?.available===true&&validPrice(opposite)&&opposite.line===quote?.line&&researchFreshness(opposite.updatedAt,generatedAt,now)==='CURRENT';
  if(!oppositeReady)reasons.push('Fresh opposite-side price at this exact book and line is missing.');
  if(Number.isInteger(quote?.line))reasons.push('This integer line can push; an unconditional win probability requires push modeling.');

@@ -449,9 +449,9 @@ export default async function handler(req, res) {
       latestSnapshotAt:
         sources.results.data?.summary?.latestSnapshotAt || null,
       modelVersion:
-        sources.calibration.data?.modelVersion || "MLB-v7-audit",
+        sources.calibration.data?.modelVersion || (sport==='MLB'?"MLB-v7-audit":null),
       frozenWeights:
-        sources.calibration.data?.frozenWeights ?? true,
+        sources.calibration.data?.frozenWeights ?? (sport==='MLB'?true:null),
     },
   });
 }

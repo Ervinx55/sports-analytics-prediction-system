@@ -30,19 +30,37 @@ try{
  const openResearch=async()=>{const market=page.locator('#cards > .research-market').first();await market.waitFor();if(await market.getAttribute('open')===null)await market.locator(':scope > summary').click();const research=market.locator('.target-research-details').first();if(await research.getAttribute('open')===null)await research.locator(':scope > summary').click();return market;};
  const now=Date.now(),stamp=new Date(now).toISOString(),future=new Date(now+3600000).toISOString();
  const {researchPropsResponse}=await import('../../sharp-service/lib/nba-research-props.js');
- const playerID='PLAYER_NBA',q={overUnder:'20.5',odds:'-110',available:true,lastUpdatedAt:stamp};
- const event={eventID:'fixture',leagueID:'NBA',type:'match',status:{startsAt:future},teams:{home:{teamID:'HOME_NBA'},away:{teamID:'AWAY_NBA'}},players:{[playerID]:{playerID,name:'Fixture Player',teamID:'HOME_NBA'}},odds:{}};
- for(const side of ['over','under'])event.odds[side]={oddID:`points-${playerID}-game-ou-${side}`,playerID,statID:'points',periodID:'game',betTypeID:'ou',sideID:side,byBookmaker:{pinnacle:q,bookmakereu:q,prizepicks:q,fanduel:{...q,odds:'+110'}}};
- const {body:data}=await researchPropsResponse({now,key:'fixture',optimize:async()=>({blocked:false,effectiveLimit:16}),fetchPage:async()=>({payload:{success:true,data:[event]},fetchedAt:now})});
+ const {normalizeResearch}=await import('../../sharp-service/research-data.js');
+ const {normalizeGameResearch}=await import('../../sharp-service/research-comparison.js');
+ const {attachCfbForecasts,currentCfbForecasts}=await import('../../sharp-service/cfb-research.js');
+ const q={overUnder:'20.5',odds:'-110',available:true,lastUpdatedAt:stamp};
+ const propEvent=(league,statID,playerID,name)=>{
+  const event={eventID:league==='NBA'?'fixture':'nfl-fixture',leagueID:league,type:'match',status:{startsAt:future},teams:{home:{teamID:'HOME_'+league,names:{long:'Home Team'}},away:{teamID:'AWAY_'+league,names:{long:'Away Team'}}},players:{[playerID]:{playerID,name,teamID:'HOME_'+league,position:league==='NBA'?'SG':'WR'}},odds:{}};
+  for(const side of ['over','under']){
+   const oddID=`${statID}-${playerID}-game-ou-${side}`;
+   event.odds[oddID]={oddID,playerID,statEntityID:playerID,statID,periodID:'game',betTypeID:'ou',sideID:side,byBookmaker:{pinnacle:q,bookmakereu:q,prizepicks:q,fanduel:{...q,odds:'+110'}}};
+  }
+  return event;
+ };
+ const collect=async(league,event)=>{
+  const result=await researchPropsResponse({league,now,key:'fixture',optimize:async()=>({blocked:false,effectiveLimit:16}),fetchPage:async()=>({payload:{success:true,data:[event]},fetchedAt:now})});
+  assert.equal(result.status,200,league+' fixture collection must succeed');assert.equal(result.body.events.length,1,league+' fixture must survive strict native quote identity checks');
+  const rows=normalizeResearch(result.body,league,now);assert.equal(rows.length,8);assert.equal(new Set(rows.map(row=>row.id)).size,8);
+  assert.ok(rows.filter(row=>row.book==='pinnacle'||row.book==='bookmakereu').every(row=>row.market===.5));assert.ok(rows.filter(row=>row.book==='prizepicks').every(row=>row.market===null));
+  return result.body;
+ };
+ const data=await collect('NBA',propEvent('NBA','points','PLAYER_NBA','Fixture Player'));
  const gameData={fetchedAt:stamp,source:'SportsGameOdds',providerObservations:[{league:'NBA',provider:'SportsGameOdds',fetchedAt:stamp}],events:[{eventID:'fixture',league:'NBA',startsAt:future,status:{},matchup:{home:{id:'HOME_NBA',name:'Home Team'},away:{id:'AWAY_NBA',name:'Away Team'}},markets:{moneyline:Object.fromEntries(['home','away'].map(side=>[side,{oddID:`points-${side}-game-ml-${side}`,books:{pinnacle:{odds:-110,line:null,available:true,updatedAt:stamp},fanduel:{odds:110,line:null,available:true,updatedAt:stamp}}}]))}}]};
- const nflData=structuredClone(data);nflData.contract='nfl-multibook-research-v1';nflData.candidates=[];
- for(const p of nflData.events[0].players)Object.assign(p.prop,{playerID:'RECEIVER_NFL',playerName:'NFL Receiver',statID:'receiving_yards'});
+ const nflData=await collect('NFL',propEvent('NFL','receiving_yards','RECEIVER_NFL','NFL Receiver'));
  const nflModel={oddsProvider:'SportsGameOdds',generatedAt:stamp,candidates:[{eventID:nflData.events[0].eventID,startsAt:future,playerID:'RECEIVER_NFL',playerName:'NFL Receiver',statID:'receiving_yards',side:'over',line:20.5,book:'pinnacle',odds:-110,rawIndependentProbability:.6}]};
+ assert.equal(normalizeResearch({...nflData,candidates:nflModel.candidates},'NFL',now).find(row=>row.book==='pinnacle'&&row.side==='OVER').model,.6,'NFL estimate must match this exact normalized fixture quote');
+ assert.equal(normalizeGameResearch(gameData,'NBA',now).length,4);
  const collegeData=structuredClone(gameData);collegeData.providerObservations[0].league='NCAAF';collegeData.events[0].league='NCAAF';collegeData.events[0].eventID='college-game';
  collegeData.events[0].matchup.home.name='College Home';collegeData.events[0].matchup.away.name='College Away';
  const cfbData={contract:'cfb-research-v1',status:'RESEARCH_NOT_CLEARED',generatedAt:stamp,modelVersion:'cfb-test',evaluation:{holdout:{n:558,brier:.21,accuracy:.668}},forecasts:[{eventID:'college-game',homeID:collegeData.events[0].matchup.home.id,awayID:collegeData.events[0].matchup.away.id,homeName:'College Home',awayName:'College Away',startsAt:future,homeProbability:.6,awayProbability:.4,period:'game',marketType:'moneyline',modelVersion:'cfb-test',inputCutoff:stamp,generatedAt:stamp,homeRating:1550,awayRating:1500,homeAdvantage:35,neutralSite:false,homeCount:20,awayCount:20,latestResultAt:stamp,productionEligible:false}]};
  let releaseNflModel;const nflModelReady=new Promise(resolve=>{releaseNflModel=resolve;});
  cfbData.forecasts.push({...cfbData.forecasts[0],eventID:'schedule-verified',homeID:'HAWAII_NCAAF',awayID:'NORTH_DAKOTA_STATE_NCAAF',homeName:'Hawaii',awayName:'North Dakota State',quoteComparisonEligible:false,providerStartsAt:new Date(Date.parse(future)-3600000).toISOString(),scheduleVerification:{explanation:'Official schedule verified; provider kickoff differs.',reviewedAt:stamp,sources:['https://hawaiiathletics.com/sports/football/schedule/2026']}});
+ assert.equal(currentCfbForecasts(cfbData,now).length,2);assert.equal(attachCfbForecasts(normalizeGameResearch(collegeData,'NCAAF',now),cfbData,now).filter(row=>row.model!==null).length,4);
  await page.route('**/api/**',async r=>{
   const url=new URL(r.request().url());
   if(url.pathname==='/api/matchups')return r.fulfill({json:matchupFixture(url,now)});
@@ -111,7 +129,8 @@ try{
  for(const width of [320,390,768]){
   await page.setViewportSize({width,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`page overflow at ${width}px`);
-  assert.ok(await page.locator('#detail').evaluate(e=>e.scrollWidth<=e.clientWidth),`worksheet overflow at ${width}px`);
+  const dialogSize=await page.locator('#detail').evaluate(e=>({client:e.clientWidth,scroll:e.scrollWidth,overflow:[...e.querySelectorAll('*')].filter(n=>n.getBoundingClientRect().right>e.getBoundingClientRect().right||n.scrollWidth>n.clientWidth+1).slice(0,12).map(n=>({tag:n.tagName,cls:n.className,client:n.clientWidth,scroll:n.scrollWidth}))}));
+  assert.ok(dialogSize.scroll<=dialogSize.client,`worksheet overflow at ${width}px: ${JSON.stringify(dialogSize)}`);
  }
  await page.getByLabel('Number of picks (2–8)',{exact:true}).fill('8');
  assert.equal(await page.getByRole('group',{name:'Actual total return by outcome'}).getByRole('spinbutton').count(),9);

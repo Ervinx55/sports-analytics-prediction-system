@@ -13,6 +13,7 @@ const number=v=>finite(v)?new Intl.NumberFormat('en-US',{maximumFractionDigits:2
 const sportOf=(row,options)=>text(options.sport||row.sport||row.league).toUpperCase().replace(/^NCAAF$/,'CFB');
 const metricNames={points:'Points',rebounds:'Rebounds',assists:'Assists',threesMade:'Threes made',steals:'Steals',blocks:'Blocks',turnovers:'Turnovers',passingYards:'Passing yards',passingTouchdowns:'Passing TDs',interceptions:'Interceptions',rushingAttempts:'Rush attempts',rushingYards:'Rushing yards',rushingTouchdowns:'Rushing TDs',receptions:'Receptions',receivingYards:'Receiving yards',receivingTouchdowns:'Receiving TDs',targets:'Targets'};
 const metricAliases={pts:['points'],points:['points'],reb:['rebounds'],rebounds:['rebounds'],ast:['assists'],assists:['assists'],threes:['threesMade'],three_pointers:['threesMade'],three_pointers_made:['threesMade'],threes_made:['threesMade'],threesMade:['threesMade'],steals:['steals'],blocks:['blocks'],turnovers:['turnovers'],points_assists:['points','assists'],points_rebounds:['points','rebounds'],rebounds_assists:['rebounds','assists'],points_rebounds_assists:['points','rebounds','assists'],pra:['points','rebounds','assists'],passing_yards:['passingYards'],passing_touchdowns:['passingTouchdowns'],passing_interceptions:['interceptions'],interceptions:['interceptions'],rushing_attempts:['rushingAttempts'],rushing_yards:['rushingYards'],rushing_touchdowns:['rushingTouchdowns'],receptions:['receptions'],receiving_receptions:['receptions'],receiving_yards:['receivingYards'],receiving_touchdowns:['receivingTouchdowns'],receiving_targets:['targets'],targets:['targets']};
+const providerMetricAliases={threePointersMade:['threesMade'],'points+rebounds':['points','rebounds'],'points+assists':['points','assists'],'rebounds+assists':['rebounds','assists'],'points+rebounds+assists':['points','rebounds','assists']};
 const sourceGuides={
  NBA:{name:'FantasyPros NBA defense vs position',url:'https://www.fantasypros.com/daily-fantasy/nba/fanduel-defense-vs-position.php',missing:'Position allowance is not linked to this selection yet.'},
  NFL:{name:'nflverse weekly player statistics',url:'https://nflreadr.nflverse.com/articles/dictionary_player_stats.html',missing:'Position allowance is not linked to this selection yet.'},
@@ -181,9 +182,10 @@ function relevantGuide(sport){
 /** Build auditable display facts; never produce a new bet probability. */
 export function buildMatchupEvidence(row={},options={}){
  const now=typeof options.now==='function'?options.now():options.now??Date.now(),sport=sportOf(row,options),market=marketOf(row);
+ const firstHalf=['1h','first_half'].includes(text(row.period||row.periodID||row.marketScope||row.market_scope).toLowerCase());
  const isGame=row.kind==='games'||['moneyline','spread','total','threeWay','ml','sp','ou'].includes(market)&&!playerOf(row);
  const binding=boundIdentity(row,sport),rosterPosition=isGame?null:resolveRosterPosition(row,options.roster,{sport,now}),position=positionScope(sport,binding?.position||rosterPosition?.position),teams=isGame?gameTeams(row,sport):binding?[binding.opponent]:[];
- const metrics=metricAliases[market]||[],start=Date.parse(startsOf(row)),upcoming=Number.isFinite(start)&&start>now;
+ const metrics=metricAliases[market]||providerMetricAliases[market]||[],start=Date.parse(startsOf(row)),upcoming=Number.isFinite(start)&&start>now;
  const data=options.dataset,validData=data?.contract===CONTRACT&&data.sport===sport&&Array.isArray(data.rows)&&data.rows.length<=6000;
  const retrieved=validData?Date.parse(data.fetchedAt):NaN,expires=validData?Date.parse(data.expiresAt):NaN;
  const currentData=validData&&retrieved<=now+5000&&now-retrieved<=CACHE_MS+60000&&expires>now;
@@ -251,12 +253,16 @@ export function buildMatchupEvidence(row={},options={}){
  else if(isGame&&publicCount)read='Team allowance context; no automatic side or total adjustment';
  else if(history.length&&history.every(f=>f.kind==='recorded'))read='Recorded matchup inputs';
  else if(isGame&&history.length)read='Team scoring context; no automatic side or total adjustment';
+ if(firstHalf){
+  read='Full-game matchup context; no first-half directional assessment';tone='neutral';
+  missing.push('First-half defensive splits are unavailable; any displayed defense and usage statistics are full-game context.');
+ }
  const usage=[];
  const f=row.context?.features||{};
  if(row.matchupIdentityStatus!=='CONFLICT'){
-  if(finite(row.evidence?.projectedMinutes)&&eligibleEvidence({cutoff:row.forecastAt},row,now))usage.push(`${number(row.evidence.projectedMinutes)} projected minutes`);
-  else if(finite(f.expectedMinutes?.value)&&eligibleEvidence(f.expectedMinutes,row,now))usage.push(`${number(f.expectedMinutes.value)} historical minutes${finite(f.expectedMinutes.gameCount)?` · ${f.expectedMinutes.gameCount} games`:''}`);
-  if(finite(f.historicalUsage?.value)&&eligibleEvidence(f.historicalUsage,row,now))usage.push(`${number(f.historicalUsage.value)}% historical usage`);
+  if(!firstHalf&&finite(row.evidence?.projectedMinutes)&&eligibleEvidence({cutoff:row.forecastAt},row,now))usage.push(`${number(row.evidence.projectedMinutes)} projected minutes`);
+  else if(finite(f.expectedMinutes?.value)&&eligibleEvidence(f.expectedMinutes,row,now))usage.push(`${number(f.expectedMinutes.value)} ${firstHalf?'full-game ':''}historical minutes${finite(f.expectedMinutes.gameCount)?` · ${f.expectedMinutes.gameCount} games`:''}`);
+  if(finite(f.historicalUsage?.value)&&eligibleEvidence(f.historicalUsage,row,now))usage.push(`${number(f.historicalUsage.value)}% ${firstHalf?'full-game ':''}historical usage`);
  }
  return {sport,isGame,title:isGame||!['NBA','NFL'].includes(sport)?'Opponent matchup':'Defense vs position',identity:identity||'Matchup teams not linked',metrics:available,missing,sources:[...sources.values()],read,tone,usage,publicCount,retrievedAt:publicCount?data.fetchedAt:null,explanationOnly:true};
 }
@@ -268,7 +274,7 @@ function evidenceContent(model){
 // Keep only display evidence in HTML payloads; never serialize a decision's
 // arbitrary metadata, account data, provider credentials, or private notes.
 function payloadRow(row){
- const keys=['sport','league','kind','eventID','eventId','event_id','playerID','playerId','player_id','playerName','player_name','player','nameSource','espnPlayerID','startsAt','starts_at','marketType','market_type','statID','stat_id','side','market_side','side_key','position','away','home','awayTeam','homeTeam','away_team','home_team','matchupIdentityStatus'];
+ const keys=['sport','league','kind','eventID','eventId','event_id','playerID','playerId','player_id','playerName','player_name','player','nameSource','espnPlayerID','startsAt','starts_at','marketType','market_type','statID','stat_id','side','market_side','side_key','position','away','home','awayTeam','homeTeam','away_team','home_team','matchupIdentityStatus','period','periodID','marketScope','market_scope'];
  const scalar=v=>typeof v==='string'||finite(v)||typeof v==='boolean';
  const clean=(value,fields)=>Object.fromEntries(fields.filter(k=>scalar(value?.[k])).map(k=>[k,typeof value[k]==='string'?value[k].slice(0,1800):value[k]]));
  const result=clean(row,keys);

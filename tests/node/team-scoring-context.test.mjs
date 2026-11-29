@@ -5,6 +5,7 @@ import {forecastGames} from '../../sharp-service/lib/cfb-model.js';
 import nbaHandler from '../../sharp-service/lib/edge-vnext-handler.js';
 import nflHandler from '../../sharp-service/api/nflmodel.js';
 import {parseCsv,teamSnapshot,leagueBaselines,projectEvent} from '../../sharp-service/lib/nfl-model.js';
+import {loadNflInjuryData} from '../../sharp-service/lib/nfl-injury-evidence.js';
 import {createCfbHandler} from '../../sharp-service/handlers/cfb-forecasts.js';
 import {normalizeEspnGame} from '../../sharp-service/lib/cfb-sources.js';
 import {buildTeamScoringContext as build} from '../../sharp-service/lib/team-scoring-context.js';
@@ -223,9 +224,10 @@ test('NBA API adds scoring context after inference using the existing scoreboard
 
 test('NFL API exposes the same scoring sample on events and markets without changing forecasts', async t => {
   t.mock.method(Date,'now',()=>Date.parse(cutoffAt));
-  const originalFetch=globalThis.fetch,originalCache=globalThis.__edgeLabNflDataCache;
+  const originalFetch=globalThis.fetch,originalCache=globalThis.__edgeLabNflDataCache,originalInjuryCache=globalThis.__edgeLabNflInjuryDataCache;
   globalThis.__edgeLabNflDataCache=new Map();
-  t.after(()=>{globalThis.fetch=originalFetch;globalThis.__edgeLabNflDataCache=originalCache;});
+  globalThis.__edgeLabNflInjuryDataCache=new Map();
+  t.after(()=>{globalThis.fetch=originalFetch;globalThis.__edgeLabNflDataCache=originalCache;globalThis.__edgeLabNflInjuryDataCache=originalInjuryCache;});
   const schedule=[nflGame(9,'2026-11-08','0','10'),nflGame(10,'2026-11-15','30','10'),nflTarget].map(game=>({...game,location:'Home',roof:'dome',home_qb_name:'Jordan Love',away_qb_name:'Caleb Williams',home_rest:'7',away_rest:'7'}));
   const csv=rows=>{const keys=Object.keys(rows[0]);return [keys.join(','),...rows.map(row=>keys.map(key=>row[key]??'').join(','))].join('\n');};
   const scheduleCsv=csv(schedule);
@@ -246,6 +248,9 @@ test('NFL API exposes the same scoring sample on events and markets without chan
   const response={setHeader(){},status(code){this.code=code;return this;},json(body){this.body=body;return this;}};
   await nflHandler({method:'GET',query:{season:'2026'}},response);
   assert.equal(response.code,200);const actual=response.body.events[0];assert.equal(actual.available,true);
+  assert.match(response.body.methodology.injuryPolicy,/current-season injury\/practice reports/i);
+  assert.match(response.body.methodology.injuryPolicy,/final inactives remain unverified/i);
+  assert.doesNotMatch(response.body.methodology.injuryPolicy,/ended after 2024/i);
   assert.ok(actual.teamScoringContext,'NFL event must include scoring context');
   assert.equal(history(actual.teamScoringContext.home).pointsFor,15);assert.equal(history(actual.teamScoringContext.home).gameCount,2);
   assert.equal(actual.teamScoringContext.observedAt,null);assert.match(actual.teamScoringContext.scope,/current season/i);
@@ -253,6 +258,7 @@ test('NFL API exposes the same scoring sample on events and markets without chan
   for(const market of response.body.markets)assert.deepEqual(market.teamScoringContext,actual.teamScoringContext);
   const parsedSchedule=parseCsv(scheduleCsv),snapshots=new Map(['GB','CHI'].map(team=>[team,teamSnapshot(parsedSchedule,stats,2026,team)]));
   const expected=projectEvent({event,schedule:parsedSchedule,stats,depthCharts,snapshots,baseline:leagueBaselines([...snapshots.values()]),season:2026,
+    injuryData:await loadNflInjuryData(2026),
     weatherContext:{available:true,controlledEnvironment:true,source:'nflverse_roof',roof:'dome',totalAdjustmentPoints:0,warning:null},sourceHealth:response.body.sourceHealth,asOf:'2026-11-17T20:00:00.000Z'});
   const {teamScoringContext,...unchanged}=actual;assert.deepEqual(unchanged,expected);
   assert.equal(response.body.productionEligible,false);

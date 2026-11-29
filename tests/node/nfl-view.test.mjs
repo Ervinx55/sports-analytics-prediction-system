@@ -3,7 +3,7 @@ import {deepDiveHtml} from '../../sharp-service/deep-dive.js';
 import {decisionPresentation,decisionTime} from '../../sharp-service/decision-display.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { modelRows } from '../../sharp-service/nfl-view.js';
+import { modelRows,injurySourceSummary,injuryReportHtml } from '../../sharp-service/nfl-view.js';
 import {buildMatchupEvidence} from '../../sharp-service/matchup-evidence.js';
 const matchupEvidenceHtml=()=>'<section class="test-matchup-panel">Opponent matchup</section>';
 const hydrateMatchupEvidence=()=>{};
@@ -69,7 +69,7 @@ test('failed refresh cannot restore old cards through a filter or timer render',
  const html=fs.readFileSync(new URL('../../sharp-service/nfl.html',import.meta.url),'utf8');
  const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
  const payload={generatedAt:new Date().toISOString(),markets:[{eventID:'one',away:'Away',home:'Home',startsAt:new Date(Date.now()+3600000).toISOString(),marketType:'total',label:'Over',line:44.5,modelProbability:.55,marketFairProbability:.5}]};
- const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
+ const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
  await vm.runInContext(script,context);assert.match(get('cards').innerHTML,/44.5/);assert.match(get('cards').innerHTML,/NOT CLEARED/);assert.match(get('cards').innerHTML,/Decision recorded: Not recorded/);
  context.fetch=async()=>{throw new Error('Upstream unavailable')};await vm.runInContext('load(true)',context);vm.runInContext('render()',context);
  assert.equal(get('cards').innerHTML,'');assert.match(get('status').textContent,/Upstream unavailable/);
@@ -82,7 +82,7 @@ test('NFL rendered cards distinguish market reference from model and show blocke
  const startsAt=new Date(Date.now()+3600000).toISOString();
  const payload={generatedAt:new Date().toISOString(),productionEligible:false,markets:[{eventID:'one',away:'Away',home:'Home',startsAt,marketType:'moneyline',label:'Home',modelProbability:.75,marketFairProbability:.75,probabilitySource:'market_only',independentContributionWeight:0}],events:[{eventID:'two',startsAt,available:false,matchup:{away:{name:'Visitor'},home:{name:'Host'}},reason:'Quarterback sources disagree: scheduled Old & depth New.'}]};
  const hydrationRoots=[];
- const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence:root=>hydrationRoots.push(root),AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
+ const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence:root=>hydrationRoots.push(root),AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
  await vm.runInContext(script,context);
  const cards=get('cards').innerHTML;
  assert.match(cards,/Market prices only; independent model contribution is 0%/);
@@ -157,8 +157,38 @@ test('NFL prop renders retain exact roster binding and hydrate once for the whol
  const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{value:id==='kind'?'props':'',innerHTML:'',textContent:'',disabled:false,addEventListener(){},replaceChildren(){this.innerHTML='';}});return elements.get(id);};
  const script=fs.readFileSync(new URL('../../sharp-service/nfl.html',import.meta.url),'utf8').match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
  const calls=[],hydrationRoots=[];
- const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml:(row,options)=>{calls.push({row,options});return matchupEvidenceHtml();},hydrateMatchupEvidence:root=>hydrationRoots.push(root),AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
+ const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml:(row,options)=>{calls.push({row,options});return matchupEvidenceHtml();},hydrateMatchupEvidence:root=>hydrationRoots.push(root),AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
  await vm.runInContext(script,context);
  assert.equal(calls.length,1);assert.equal(calls[0].row.matchupIdentity.playerID,f.row.playerID);assert.equal(calls[0].options.sport,'NFL');
  assert.deepEqual(hydrationRoots,[get('cards')]);assert.match(get('cards').innerHTML,/test-matchup-panel/);assert.match(get('cards').innerHTML,/NOT CLEARED/);
+});
+
+test('NFL prop cards display matched injury evidence without treating practice or missing reports as final participation',async()=>{
+ const f=nflPropFixture(),startsAt=new Date(Date.now()+3600000).toISOString(),fetchedAt=new Date().toISOString(),sourceUpdatedAt=new Date(Date.now()-3600000).toISOString();
+ const sourceUrl='https://github.com/nflverse/nflverse-data/releases/download/injuries/injuries_2026.csv';
+ for(const evidence of [
+  {status:'REPORT_OBSERVED',reportStatus:'Questionable',practiceStatus:'Limited Participation in Practice'},
+  {status:'REPORT_OBSERVED',reportStatus:null,practiceStatus:'Full Participation in Practice'},
+  {status:'NO_MATCHING_REPORT',reportStatus:null,practiceStatus:null}
+ ]){
+  const injuries={...evidence,source:'nflverse_injuries',sourceUrl,fetchedAt,sourceUpdatedAt,publicationTimeKnown:false,finalInactivesVerified:false,adjustmentApplied:false};
+  const payload={...f.data,generatedAt:fetchedAt,sourceHealth:{injuries:{status:'AVAILABLE',latestWeek:12,sourceUrl,fetchedAt,sourceUpdatedAt}},candidates:[{...f.row,startsAt}],events:[{...f.event,startsAt,players:[{...f.player,opportunity:{...f.player.opportunity,featureAvailability:{injuries}}}]}]};
+  const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{value:id==='kind'?'props':'',innerHTML:'',textContent:'',disabled:false,addEventListener(){},replaceChildren(){this.innerHTML='';}});return elements.get(id);};
+  const script=fs.readFileSync(new URL('../../sharp-service/nfl.html',import.meta.url),'utf8').match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
+  const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
+  await vm.runInContext(script,context);
+  const cards=get('cards').innerHTML;
+  assert.match(cards,/Injury \/ practice report/);
+  assert.match(cards,/Final inactives and game participation remain unverified/);
+  assert.match(cards,/No quantitative injury adjustment applied/);
+  assert.match(cards,/Report publication time: not supplied/);
+  assert.match(cards,/File updated:/);assert.match(cards,/Retrieved:/);
+  assert.ok(cards.includes('href="'+sourceUrl+'"'));
+  if(evidence.status==='REPORT_OBSERVED'){
+   assert.ok(cards.includes('Game designation: '+(evidence.reportStatus||'No designation reported')));
+   assert.ok(cards.includes('Practice: '+evidence.practiceStatus));
+  }else assert.match(cards,/A missing row does not confirm health or participation/);
+  assert.doesNotMatch(cards,/confirmed healthy|confirmed active|cleared to play/i);
+  assert.match(get('source').textContent,/Injury report feed: available/);
+ }
 });

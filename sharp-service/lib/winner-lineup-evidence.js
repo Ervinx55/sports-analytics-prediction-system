@@ -130,10 +130,14 @@ export function lineupReadiness(events,evidence,unavailable,issuedAt){
  const reasonCounts={};for(const row of readiness)if(row.reason)reasonCounts[row.reason]=(reasonCounts[row.reason]??0)+1;
  return {readiness,reasonCounts};
 }
-export function createWinnerLineupCollector({fetchImpl=fetch,now=Date.now,timeoutMs=3500}={}){
+export function createWinnerLineupCollector({fetchImpl=fetch,now=Date.now,timeoutMs=3500,maxSourceTimeoutMs=3500}={}){
+ // Existing winner jobs keep their 3.5-second ceiling. Interactive NBA
+ // evidence may explicitly opt into a longer source read within its own
+ // overall deadline; this never changes the winner job phase budgets.
+ const sourceTimeout=Math.max(1,Math.min(Number(timeoutMs)||3500,Math.max(1,Math.min(Number(maxSourceTimeoutMs)||3500,8000))));
  return async({events=[],signal=new AbortController().signal}={})=>{
   const issuedAt=new Date(now()).toISOString(),pregame=events.filter(e=>validEvent(e,issuedAt)).slice(0,40),nba=pregame.filter(e=>e.sport==='NBA'&&time(e.startsAt)-time(issuedAt)<=86400000),nfl=pregame.filter(e=>e.sport==='NFL'&&time(e.startsAt)-time(issuedAt)<=3*3600000),sources=[],lineupEvidence=[],unavailable=[];
-  const get=async url=>{try{const row=await fetchSnapshot(url,{fetchImpl,now,signal,timeoutMs:Math.max(1,Math.min(timeoutMs,3500))});sources.push(row);return row;}catch{unavailable.push({source:url,reason:'LINEUP_SOURCE_UNAVAILABLE'});return null;}};
+  const get=async url=>{try{const row=await fetchSnapshot(url,{fetchImpl,now,signal,timeoutMs:sourceTimeout});sources.push(row);return row;}catch{unavailable.push({source:url,reason:'LINEUP_SOURCE_UNAVAILABLE'});return null;}};
   const dates=[...new Set(nba.map(e=>day(e.startsAt)))].sort().slice(0,2);
   await Promise.all([
    ...dates.map(async date=>{const scoped=nba.filter(e=>day(e.startsAt)===date),[scheduleSource,lineupSource]=await Promise.all([get('https://www.nba.com/games?date='+date),get(`https://stats.nba.com/js/data/leaders/00_daily_lineups_${date.replaceAll('-','')}.json`)]);if(!scheduleSource||!lineupSource)return;try{const result=nbaOfficialLineupEvidence({events:scoped,scheduleHtml:scheduleSource.body.rawText,scheduleSource,lineupPayload:JSON.parse(lineupSource.body.rawText),lineupSource,issuedAt:new Date(now()).toISOString()});lineupEvidence.push(...result.evidence);for(const item of result.unavailable)unavailable.push(...(typeof item==='string'?scoped.map(e=>({eventID:e.eventID,reason:item})):[item]));}catch{unavailable.push(...scoped.map(e=>({eventID:e.eventID,reason:'OFFICIAL_LINEUP_PARSE_UNAVAILABLE'})));}}),
