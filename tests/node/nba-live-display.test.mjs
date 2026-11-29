@@ -5,7 +5,7 @@ import {buildDeepDive} from '../../sharp-service/deep-dive.js';
 import {appendMatchupEvidence} from '../../sharp-service/matchup-evidence.js';
 import {formatCentralTime,formatProbability,formatNumber,shortReason} from '../../sharp-service/ui-format.js';
 import {bookLabel} from '../../sharp-service/prop-price-checks.js';
-import {applyPlayerPortrait,PLAYER_PORTRAIT_FALLBACK} from '../../sharp-service/player-portraits.js';
+import {applyPlayerPortrait,appendSummaryPortrait,PLAYER_PORTRAIT_FALLBACK} from '../../sharp-service/player-portraits.js';
 import {setNbaQuoteNames,groupLiveDecisions,groupLiveCards,livePlayerName,scopeOf} from '../../sharp-service/nba-live.js';
 import handler from '../../sharp-service/handlers/nba-live-decisions.js';
 
@@ -54,8 +54,8 @@ async function widget(initial){
  const appendDeepDive=(parent,record,options)=>{deep.push(record);const node=new Element('details',document);node.textContent=buildDeepDive(record,options).sections.map(section=>section.text).join('\n');parent.append(node);};
  class Clock extends Date{static now(){return clock;}}
  setNbaQuoteNames(null,clock);
- const mount=new Function('document','appendDeepDive','appendMatchupEvidence','preserveDeepDives','formatCentralTime','formatProbability','formatNumber','shortReason','bookLabel','applyPlayerPortrait','fetch','setInterval','setTimeout','clearTimeout','AbortController','Date',source+'\nreturn mountLiveBoard;')(
-  document,appendDeepDive,(parent,row,options)=>appendMatchupEvidence(parent,row,{...options,now:()=>clock}),()=>{},formatCentralTime,formatProbability,formatNumber,shortReason,bookLabel,applyPlayerPortrait,
+ const mount=new Function('document','appendDeepDive','appendMatchupEvidence','preserveDeepDives','formatCentralTime','formatProbability','formatNumber','shortReason','bookLabel','applyPlayerPortrait','appendSummaryPortrait','fetch','setInterval','setTimeout','clearTimeout','AbortController','Date',source+'\nreturn mountLiveBoard;')(
+  document,appendDeepDive,(parent,row,options)=>appendMatchupEvidence(parent,row,{...options,now:()=>clock}),()=>{},formatCentralTime,formatProbability,formatNumber,shortReason,bookLabel,applyPlayerPortrait,appendSummaryPortrait,
   async()=>{calls++;if(response.error)throw Error('Synthetic unavailable response');return {ok:response.ok,json:async()=>response.body};},
   (fn,ms)=>{timers.push({fn,ms});},()=>0,()=>{},AbortController,Clock
  );

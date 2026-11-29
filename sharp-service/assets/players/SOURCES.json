@@ -1199,6 +1199,2037 @@
       "officialName": "Zion Williamson",
       "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/3/roster",
       "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4395628.png"
+    },
+    {
+      "playerID": "AARON_JONES_1_NFL",
+      "providerName": "Aaron Jones Sr.",
+      "espnAthleteID": "3042519",
+      "officialName": "Aaron Jones Sr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/min/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3042519.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ADONAI_MITCHELL_1_NFL",
+      "providerName": "Adonai Mitchell",
+      "espnAthleteID": "4597500",
+      "officialName": "Adonai Mitchell",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyj/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4597500.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "AJ_BARNER_1_NFL",
+      "providerName": "AJ Barner",
+      "espnAthleteID": "4576297",
+      "officialName": "AJ Barner",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4576297.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ALVIN_KAMARA_1_NFL",
+      "providerName": "Alvin Kamara",
+      "espnAthleteID": "3054850",
+      "officialName": "Alvin Kamara",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/no/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3054850.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "AMEER_ABDULLAH_1_NFL",
+      "providerName": "Ameer Abdullah",
+      "espnAthleteID": "2576336",
+      "officialName": "Ameer Abdullah",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/2576336.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ANDREW_OGLETREE_1_NFL",
+      "providerName": "Drew Ogletree",
+      "espnAthleteID": "4722908",
+      "officialName": "Drew Ogletree",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ind/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4722908.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ANTHONY_GOULD_1_NFL",
+      "providerName": "Anthony Gould",
+      "espnAthleteID": "4429684",
+      "officialName": "Anthony Gould",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ind/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4429684.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ANTHONY_RICHARDSON_1_NFL",
+      "providerName": "Anthony Richardson Sr.",
+      "espnAthleteID": "4429084",
+      "officialName": "Anthony Richardson Sr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ind/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4429084.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ANTONIO_WILLIAMS_1_NFL",
+      "providerName": "Antonio Williams",
+      "espnAthleteID": "5081432",
+      "officialName": "Antonio Williams",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/wsh/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/5081432.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ASHTON_DULIN_1_NFL",
+      "providerName": "Ashton Dulin",
+      "espnAthleteID": "4061956",
+      "officialName": "Ashton Dulin",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ind/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4061956.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ASHTON_JEANTY_1_NFL",
+      "providerName": "Ashton Jeanty",
+      "espnAthleteID": "4890973",
+      "officialName": "Ashton Jeanty",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lv/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4890973.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "AUSTIN_EKELER_1_NFL",
+      "providerName": "Austin Ekeler",
+      "espnAthleteID": "3068267",
+      "officialName": "Austin Ekeler",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/wsh/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3068267.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BAKER_MAYFIELD_1_NFL",
+      "providerName": "Baker Mayfield",
+      "espnAthleteID": "3052587",
+      "officialName": "Baker Mayfield",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/tb/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3052587.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BEAUX_COLLINS_1_NFL",
+      "providerName": "Beaux Collins",
+      "espnAthleteID": "4431210",
+      "officialName": "Beaux Collins",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/atl/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4431210.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BEN_SINNOTT_1_NFL",
+      "providerName": "Ben Sinnott",
+      "espnAthleteID": "4690923",
+      "officialName": "Ben Sinnott",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/wsh/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4690923.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BIJAN_ROBINSON_1_NFL",
+      "providerName": "Bijan Robinson",
+      "espnAthleteID": "4430807",
+      "officialName": "Bijan Robinson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/atl/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4430807.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BLAKE_WHITEHEART_1_NFL",
+      "providerName": "Blake Whiteheart",
+      "espnAthleteID": "4362018",
+      "officialName": "Blake Whiteheart",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cle/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4362018.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BO_NIX_1_NFL",
+      "providerName": "Bo Nix",
+      "espnAthleteID": "4426338",
+      "officialName": "Bo Nix",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/den/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4426338.png",
+      "verifyMethod": "review history; unique matching athlete on listed matchup roster"
+    },
+    {
+      "playerID": "BRAELON_ALLEN_1_NFL",
+      "providerName": "Braelon Allen",
+      "espnAthleteID": "4685247",
+      "officialName": "Braelon Allen",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyj/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4685247.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BREECE_HALL_1_NFL",
+      "providerName": "Breece Hall",
+      "espnAthleteID": "4427366",
+      "officialName": "Breece Hall",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyj/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4427366.png",
+      "verifyMethod": "event-bound reviewed prop"
+    },
+    {
+      "playerID": "BRENTON_STRANGE_1_NFL",
+      "providerName": "Brenton Strange",
+      "espnAthleteID": "4430539",
+      "officialName": "Brenton Strange",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4430539.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BRIAN_THOMAS_1_NFL",
+      "providerName": "Brian Thomas Jr.",
+      "espnAthleteID": "4432773",
+      "officialName": "Brian Thomas Jr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4432773.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BROCK_BOWERS_1_NFL",
+      "providerName": "Brock Bowers",
+      "espnAthleteID": "4432665",
+      "officialName": "Brock Bowers",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lv/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4432665.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BROCK_PURDY_1_NFL",
+      "providerName": "Brock Purdy",
+      "espnAthleteID": "4361741",
+      "officialName": "Brock Purdy",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4361741.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BRYCE_YOUNG_1_NFL",
+      "providerName": "Bryce Young",
+      "espnAthleteID": "4685720",
+      "officialName": "Bryce Young",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/car/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4685720.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "BUCKY_IRVING_1_NFL",
+      "providerName": "Bucky Irving",
+      "espnAthleteID": "4596448",
+      "officialName": "Bucky Irving",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/tb/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4596448.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CADE_OTTON_1_NFL",
+      "providerName": "Cade Otton",
+      "espnAthleteID": "4243331",
+      "officialName": "Cade Otton",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/tb/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4243331.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CALEB_DOUGLAS_1_NFL",
+      "providerName": "Caleb Douglas",
+      "espnAthleteID": "4869645",
+      "officialName": "Caleb Douglas",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/mia/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4869645.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CALVIN_RIDLEY_1_NFL",
+      "providerName": "Calvin Ridley",
+      "espnAthleteID": "3925357",
+      "officialName": "Calvin Ridley",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ten/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3925357.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CAMERON_SKATTEBO_1_NFL",
+      "providerName": "Cam Skattebo",
+      "espnAthleteID": "4696981",
+      "officialName": "Cam Skattebo",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyg/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4696981.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CAMERON_WARD_1_NFL",
+      "providerName": "Cam Ward",
+      "espnAthleteID": "4688380",
+      "officialName": "Cam Ward",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ten/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4688380.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CARNELL_TATE_1_NFL",
+      "providerName": "Carnell Tate",
+      "espnAthleteID": "4871023",
+      "officialName": "Carnell Tate",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ten/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4871023.png",
+      "verifyMethod": "event-bound reviewed prop"
+    },
+    {
+      "playerID": "CHARLIE_KOLAR_1_NFL",
+      "providerName": "Charlie Kolar",
+      "espnAthleteID": "4241263",
+      "officialName": "Charlie Kolar",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lac/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4241263.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CHASE_BROWN_1_NFL",
+      "providerName": "Chase Brown",
+      "espnAthleteID": "4362238",
+      "officialName": "Chase Brown",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cin/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4362238.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CHIGOZIEM_OKONOKWO_1_NFL",
+      "providerName": "Chig Okonkwo",
+      "espnAthleteID": "4360635",
+      "officialName": "Chig Okonkwo",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/wsh/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4360635.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CHIMERE_DIKE_1_NFL",
+      "providerName": "Chimere Dike",
+      "espnAthleteID": "4431268",
+      "officialName": "Chimere Dike",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ten/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4431268.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CHRISTIAN_MCCAFFREY_1_NFL",
+      "providerName": "Christian McCaffrey",
+      "espnAthleteID": "3117251",
+      "officialName": "Christian McCaffrey",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3117251.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CHRIS_BELL_1_NFL",
+      "providerName": "Chris Bell",
+      "espnAthleteID": "4869961",
+      "officialName": "Chris Bell",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/mia/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4869961.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CHRIS_GODWIN_1_NFL",
+      "providerName": "Chris Godwin Jr.",
+      "espnAthleteID": "3116165",
+      "officialName": "Chris Godwin Jr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/tb/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3116165.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CHRIS_OLAVE_1_NFL",
+      "providerName": "Chris Olave",
+      "espnAthleteID": "4361370",
+      "officialName": "Chris Olave",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/no/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4361370.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CHRIS_RODRIGUEZ_JR_1_NFL",
+      "providerName": "Chris Rodriguez Jr.",
+      "espnAthleteID": "4362619",
+      "officialName": "Chris Rodriguez Jr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4362619.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CHUBA_HUBBARD_1_NFL",
+      "providerName": "Chuba Hubbard",
+      "espnAthleteID": "4241416",
+      "officialName": "Chuba Hubbard",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/car/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4241416.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CJ_STROUD_1_NFL",
+      "providerName": "C.J. Stroud",
+      "espnAthleteID": "4432577",
+      "officialName": "C.J. Stroud",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4432577.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "CJ_WILLIAMS_1_NFL",
+      "providerName": "CJ Williams",
+      "espnAthleteID": "5085024",
+      "officialName": "CJ Williams",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/5085024.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "COOPER_KUPP_1_NFL",
+      "providerName": "Cooper Kupp",
+      "espnAthleteID": "2977187",
+      "officialName": "Cooper Kupp",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/2977187.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "COREY_KINER_1_NFL",
+      "providerName": "Corey Kiner",
+      "espnAthleteID": "4431431",
+      "officialName": "Corey Kiner",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ne/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4431431.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DALTON_SCHULTZ_1_NFL",
+      "providerName": "Dalton Schultz",
+      "espnAthleteID": "3117256",
+      "officialName": "Dalton Schultz",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3117256.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DANIEL_BELLINGER_1_NFL",
+      "providerName": "Daniel Bellinger",
+      "espnAthleteID": "4361516",
+      "officialName": "Daniel Bellinger",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ten/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4361516.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DARNELL_MOONEY_1_NFL",
+      "providerName": "Darnell Mooney",
+      "espnAthleteID": "4040655",
+      "officialName": "Darnell Mooney",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyg/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4040655.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DARREN_WALLER_1_NFL",
+      "providerName": "Darren Waller",
+      "espnAthleteID": "2576925",
+      "officialName": "Darren Waller",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/car/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/2576925.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DAVID_MONTGOMERY_1_NFL",
+      "providerName": "David Montgomery",
+      "espnAthleteID": "4035538",
+      "officialName": "David Montgomery",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4035538.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DEEBO_SAMUEL_1_NFL",
+      "providerName": "Deebo Samuel Sr.",
+      "espnAthleteID": "3126486",
+      "officialName": "Deebo Samuel Sr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3126486.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DEION_BURKS_1_NFL",
+      "providerName": "Deion Burks",
+      "espnAthleteID": "4683151",
+      "officialName": "Deion Burks",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ind/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4683151.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DEMARIO_DOUGLAS_1_NFL",
+      "providerName": "DeMario Douglas",
+      "espnAthleteID": "4427095",
+      "officialName": "DeMario Douglas",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ne/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4427095.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DENZEL_BOSTON_1_NFL",
+      "providerName": "Denzel Boston",
+      "espnAthleteID": "4832800",
+      "officialName": "Denzel Boston",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cle/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4832800.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DERRICK_HENRY_1_NFL",
+      "providerName": "Derrick Henry",
+      "espnAthleteID": "3043078",
+      "officialName": "Derrick Henry",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/bal/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3043078.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DESHAUN_WATSON_1_NFL",
+      "providerName": "Deshaun Watson",
+      "espnAthleteID": "3122840",
+      "officialName": "Deshaun Watson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cle/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3122840.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DEVAUGHN_VELE_1_NFL",
+      "providerName": "Devaughn Vele",
+      "espnAthleteID": "4569559",
+      "officialName": "Devaughn Vele",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/no/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4569559.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DEVIN_SINGLETARY_1_NFL",
+      "providerName": "Devin Singletary",
+      "espnAthleteID": "4040761",
+      "officialName": "Devin Singletary",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyg/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4040761.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DJ_UIAGALELEI_1_NFL",
+      "providerName": "DJ Uiagalelei",
+      "espnAthleteID": "4429020",
+      "officialName": "DJ Uiagalelei",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lac/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4429020.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DRAKE_LONDON_1_NFL",
+      "providerName": "Drake London",
+      "espnAthleteID": "4426502",
+      "officialName": "Drake London",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/atl/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4426502.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DREW_SAMPLE_1_NFL",
+      "providerName": "Drew Sample",
+      "espnAthleteID": "3127310",
+      "officialName": "Drew Sample",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cin/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3127310.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "DYLAN_SAMPSON_1_NFL",
+      "providerName": "Dylan Sampson",
+      "espnAthleteID": "5081397",
+      "officialName": "Dylan Sampson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cle/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/5081397.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "EFTON_CHISM_III_1_NFL",
+      "providerName": "Efton Chism III",
+      "espnAthleteID": "4695193",
+      "officialName": "Efton Chism III",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ne/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4695193.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ELIC_AYOMANOR_1_NFL",
+      "providerName": "Elic Ayomanor",
+      "espnAthleteID": "4883647",
+      "officialName": "Elic Ayomanor",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ten/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4883647.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ELIJAH_HIGGINS_1_NFL",
+      "providerName": "Elijah Higgins",
+      "espnAthleteID": "4426844",
+      "officialName": "Elijah Higgins",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ari/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4426844.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ELI_RARIDON_1_NFL",
+      "providerName": "Eli Raridon",
+      "espnAthleteID": "4831959",
+      "officialName": "Eli Raridon",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ne/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4831959.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "EMARI_DEMERCADO_1_NFL",
+      "providerName": "Emari Demercado",
+      "espnAthleteID": "4362478",
+      "officialName": "Emari Demercado",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4362478.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "EMEKA_EGBUKA_1_NFL",
+      "providerName": "Emeka Egbuka",
+      "espnAthleteID": "4567750",
+      "officialName": "Emeka Egbuka",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/tb/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4567750.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "FERNANDO_MENDOZA_1_NFL",
+      "providerName": "Fernando Mendoza",
+      "espnAthleteID": "4837248",
+      "officialName": "Fernando Mendoza",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lv/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4837248.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "FOSTER_MOREAU_1_NFL",
+      "providerName": "Foster Moreau",
+      "espnAthleteID": "3843945",
+      "officialName": "Foster Moreau",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3843945.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "GARRETT_WILSON_1_NFL",
+      "providerName": "Garrett Wilson",
+      "espnAthleteID": "4569618",
+      "officialName": "Garrett Wilson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyj/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4569618.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "GENO_SMITH_1_NFL",
+      "providerName": "Geno Smith",
+      "espnAthleteID": "15864",
+      "officialName": "Geno Smith",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyj/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/15864.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "GEORGE_KITTLE_1_NFL",
+      "providerName": "George Kittle",
+      "espnAthleteID": "3040151",
+      "officialName": "George Kittle",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3040151.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "GREG_DULCICH_1_NFL",
+      "providerName": "Greg Dulcich",
+      "espnAthleteID": "4367209",
+      "officialName": "Greg Dulcich",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/mia/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4367209.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "GUNNAR_HELM_1_NFL",
+      "providerName": "Gunnar Helm",
+      "espnAthleteID": "4686728",
+      "officialName": "Gunnar Helm",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ten/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4686728.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "HAROLD_FANNIN_JR_1_NFL",
+      "providerName": "Harold Fannin Jr.",
+      "espnAthleteID": "5083076",
+      "officialName": "Harold Fannin Jr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cle/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/5083076.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "HARRISON_WALLACE_III_1_NFL",
+      "providerName": "Harrison Wallace III",
+      "espnAthleteID": "4699354",
+      "officialName": "Harrison Wallace III",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ari/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4699354.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "HUNTER_HENRY_1_NFL",
+      "providerName": "Hunter Henry",
+      "espnAthleteID": "3046439",
+      "officialName": "Hunter Henry",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ne/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3046439.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "HUNTER_LONG_1_NFL",
+      "providerName": "Hunter Long",
+      "espnAthleteID": "4239944",
+      "officialName": "Hunter Long",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ari/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4239944.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ISAIAH_LIKELY_1_NFL",
+      "providerName": "Isaiah Likely",
+      "espnAthleteID": "4361050",
+      "officialName": "Isaiah Likely",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyg/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4361050.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ISAIAH_WILLIAMS_1_NFL",
+      "providerName": "Isaiah Williams",
+      "espnAthleteID": "4569371",
+      "officialName": "Isaiah Williams",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyj/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4569371.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JACK_BECH_1_NFL",
+      "providerName": "Jack Bech",
+      "espnAthleteID": "4603186",
+      "officialName": "Jack Bech",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lv/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4603186.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JACK_ENDRIES_1_NFL",
+      "providerName": "Jack Endries",
+      "espnAthleteID": "5085189",
+      "officialName": "Jack Endries",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cin/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/5085189.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JACOBY_BRISSETT_1_NFL",
+      "providerName": "Jacoby Brissett",
+      "espnAthleteID": "2578570",
+      "officialName": "Jacoby Brissett",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/bal/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/2578570.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JACORY_MERRITT_1_NFL",
+      "providerName": "Jacory Croskey-Merritt",
+      "espnAthleteID": "4575131",
+      "officialName": "Jacory Croskey-Merritt",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/wsh/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4575131.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JADARIAN_PRICE_1_NFL",
+      "providerName": "Jadarian Price",
+      "espnAthleteID": "4685512",
+      "officialName": "Jadarian Price",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4685512.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JAHAN_DOTSON_1_NFL",
+      "providerName": "Jahan Dotson",
+      "espnAthleteID": "4361409",
+      "officialName": "Jahan Dotson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/atl/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4361409.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JAKOBI_LANE_1_NFL",
+      "providerName": "Ja'Kobi Lane",
+      "espnAthleteID": "4870847",
+      "officialName": "Ja'Kobi Lane",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/bal/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4870847.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JAKOBI_MEYERS_1_NFL",
+      "providerName": "Jakobi Meyers",
+      "espnAthleteID": "3916433",
+      "officialName": "Jakobi Meyers",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3916433.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JALEN_COKER_1_NFL",
+      "providerName": "Jalen Coker",
+      "espnAthleteID": "4695883",
+      "officialName": "Jalen Coker",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/car/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4695883.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JALEN_NAILOR_1_NFL",
+      "providerName": "Jalen Nailor",
+      "espnAthleteID": "4382466",
+      "officialName": "Jalen Nailor",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lv/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4382466.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JAMARR_CHASE_1_NFL",
+      "providerName": "Ja'Marr Chase",
+      "espnAthleteID": "4362628",
+      "officialName": "Ja'Marr Chase",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cin/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4362628.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JAMEIS_WINSTON_1_NFL",
+      "providerName": "Jameis Winston",
+      "espnAthleteID": "2969939",
+      "officialName": "Jameis Winston",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyg/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/2969939.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JAUAN_JENNINGS_1_NFL",
+      "providerName": "Jauan Jennings",
+      "espnAthleteID": "3886598",
+      "officialName": "Jauan Jennings",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/min/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3886598.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JAXON_SMITHNJIGBA_1_NFL",
+      "providerName": "Jaxon Smith-Njigba",
+      "espnAthleteID": "4430878",
+      "officialName": "Jaxon Smith-Njigba",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4430878.png",
+      "verifyMethod": "event-bound reviewed prop"
+    },
+    {
+      "playerID": "JAYDEN_DANIELS_1_NFL",
+      "providerName": "Jayden Daniels",
+      "espnAthleteID": "4426348",
+      "officialName": "Jayden Daniels",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/wsh/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4426348.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JAYLEN_WARREN_1_NFL",
+      "providerName": "Jaylen Warren",
+      "espnAthleteID": "4569987",
+      "officialName": "Jaylen Warren",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/pit/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4569987.png",
+      "verifyMethod": "review history; unique matching athlete on listed matchup roster"
+    },
+    {
+      "playerID": "JAYLEN_WRIGHT_1_NFL",
+      "providerName": "Jaylen Wright",
+      "espnAthleteID": "4682745",
+      "officialName": "Jaylen Wright",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/mia/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4682745.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JERRY_JEUDY_1_NFL",
+      "providerName": "Jerry Jeudy",
+      "espnAthleteID": "4241463",
+      "officialName": "Jerry Jeudy",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cle/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4241463.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JJ_MCCARTHY_1_NFL",
+      "providerName": "J.J. McCarthy",
+      "espnAthleteID": "4433970",
+      "officialName": "J.J. McCarthy",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyg/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4433970.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JOE_BURROW_1_NFL",
+      "providerName": "Joe Burrow",
+      "espnAthleteID": "3915511",
+      "officialName": "Joe Burrow",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cin/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3915511.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JOHN_METCHIE_III_1_NFL",
+      "providerName": "John Metchie III",
+      "espnAthleteID": "4567096",
+      "officialName": "John Metchie III",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/car/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4567096.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JONATHAN_TAYLOR_1_NFL",
+      "providerName": "Jonathan Taylor",
+      "espnAthleteID": "4242335",
+      "officialName": "Jonathan Taylor",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ind/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4242335.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JOQUAVIOUS_MARKS_1_NFL",
+      "providerName": "Woody Marks",
+      "espnAthleteID": "4429059",
+      "officialName": "Woody Marks",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4429059.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JORDAN_MASON_1_NFL",
+      "providerName": "Jordan Mason",
+      "espnAthleteID": "4360569",
+      "officialName": "Jordan Mason",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/min/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4360569.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JORDYN_TYSON_1_NFL",
+      "providerName": "Jordyn Tyson",
+      "espnAthleteID": "4880281",
+      "officialName": "Jordyn Tyson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/no/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4880281.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JOSH_CAMERON_1_NFL",
+      "providerName": "Josh Cameron",
+      "espnAthleteID": "4879194",
+      "officialName": "Josh Cameron",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4879194.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JOSH_CUEVAS_1_NFL",
+      "providerName": "Josh Cuevas",
+      "espnAthleteID": "4876132",
+      "officialName": "Josh Cuevas",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/bal/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4876132.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JOSH_JOHNSON_1_NFL",
+      "providerName": "Josh Johnson",
+      "espnAthleteID": "11394",
+      "officialName": "Josh Johnson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ari/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/11394.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JUSTICE_HILL_1_NFL",
+      "providerName": "Justice Hill",
+      "espnAthleteID": "4038441",
+      "officialName": "Justice Hill",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/bal/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4038441.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "JUSTIN_JEFFERSON_1_NFL",
+      "providerName": "Justin Jefferson",
+      "espnAthleteID": "4262921",
+      "officialName": "Justin Jefferson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/min/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4262921.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KAELON_BLACK_1_NFL",
+      "providerName": "Kaelon Black",
+      "espnAthleteID": "4696044",
+      "officialName": "Kaelon Black",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4696044.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KEENAN_ALLEN_1_NFL",
+      "providerName": "Keenan Allen",
+      "espnAthleteID": "15818",
+      "officialName": "Keenan Allen",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/15818.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KENNETH_GAINWELL_1_NFL",
+      "providerName": "Kenny Gainwell",
+      "espnAthleteID": "4371733",
+      "officialName": "Kenny Gainwell",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/tb/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4371733.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KENYON_SADIQ_1_NFL",
+      "providerName": "Kenyon Sadiq",
+      "espnAthleteID": "5083315",
+      "officialName": "Kenyon Sadiq",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyj/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/5083315.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KHALIL_HERBERT_1_NFL",
+      "providerName": "Khalil Herbert",
+      "espnAthleteID": "4035886",
+      "officialName": "Khalil Herbert",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/atl/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4035886.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KIMANI_VIDAL_1_NFL",
+      "providerName": "Kimani Vidal",
+      "espnAthleteID": "4430968",
+      "officialName": "Kimani Vidal",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lac/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4430968.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KIRK_COUSINS_1_NFL",
+      "providerName": "Kirk Cousins",
+      "espnAthleteID": "14880",
+      "officialName": "Kirk Cousins",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/min/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/14880.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KYLE_JUSZCZYK_1_NFL",
+      "providerName": "Kyle Juszczyk",
+      "espnAthleteID": "16002",
+      "officialName": "Kyle Juszczyk",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/16002.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KYLE_MCCORD_1_NFL",
+      "providerName": "Kyle McCord",
+      "espnAthleteID": "4433971",
+      "officialName": "Kyle McCord",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/mia/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4433971.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KYLE_PITTS_1_NFL",
+      "providerName": "Kyle Pitts Sr.",
+      "espnAthleteID": "4360248",
+      "officialName": "Kyle Pitts Sr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/atl/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4360248.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "KYLE_WILLIAMS_1_NFL",
+      "providerName": "Kyle Williams",
+      "espnAthleteID": "4613202",
+      "officialName": "Kyle Williams",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ne/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4613202.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "LADD_MCCONKEY_1_NFL",
+      "providerName": "Ladd McConkey",
+      "espnAthleteID": "4612826",
+      "officialName": "Ladd McConkey",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lac/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4612826.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "LAQUON_TREADWELL_1_NFL",
+      "providerName": "Laquon Treadwell",
+      "espnAthleteID": "3051889",
+      "officialName": "Laquon Treadwell",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ind/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3051889.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "LEQUINT_ALLEN_1_NFL",
+      "providerName": "LeQuint Allen Jr.",
+      "espnAthleteID": "4911851",
+      "officialName": "LeQuint Allen Jr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4911851.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MACK_HOLLINS_1_NFL",
+      "providerName": "Mack Hollins",
+      "espnAthleteID": "2991662",
+      "officialName": "Mack Hollins",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ne/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/2991662.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MAC_JONES_1_NFL",
+      "providerName": "Mac Jones",
+      "espnAthleteID": "4241464",
+      "officialName": "Mac Jones",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4241464.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MALACHI_FIELDS_1_NFL",
+      "providerName": "Malachi Fields",
+      "espnAthleteID": "4682648",
+      "officialName": "Malachi Fields",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyg/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4682648.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MALIK_NABERS_1_NFL",
+      "providerName": "Malik Nabers",
+      "espnAthleteID": "4595348",
+      "officialName": "Malik Nabers",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyg/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4595348.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MALIK_WASHINGTON_1_NFL",
+      "providerName": "Malik Washington",
+      "espnAthleteID": "4569603",
+      "officialName": "Malik Washington",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/mia/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4569603.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MARK_ANDREWS_1_NFL",
+      "providerName": "Mark Andrews",
+      "espnAthleteID": "3116365",
+      "officialName": "Mark Andrews",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/bal/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3116365.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MARLIN_KLEIN_1_NFL",
+      "providerName": "Marlin Klein",
+      "espnAthleteID": "4695705",
+      "officialName": "Marlin Klein",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4695705.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MARVIN_HARRISON_JR_1_NFL",
+      "providerName": "Marvin Harrison Jr.",
+      "espnAthleteID": "4432708",
+      "officialName": "Marvin Harrison Jr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4432708.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MASON_TAYLOR_1_NFL",
+      "providerName": "Mason Taylor",
+      "espnAthleteID": "4808766",
+      "officialName": "Mason Taylor",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyj/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4808766.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MATTHEW_HIBNER_1_NFL",
+      "providerName": "Matt Hibner",
+      "espnAthleteID": "4432260",
+      "officialName": "Matt Hibner",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/bal/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4432260.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MICHAEL_MAYER_1_NFL",
+      "providerName": "Michael Mayer",
+      "espnAthleteID": "4429086",
+      "officialName": "Michael Mayer",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lv/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4429086.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MICHAEL_PENIX_JR_1_NFL",
+      "providerName": "Michael Penix Jr.",
+      "espnAthleteID": "4360423",
+      "officialName": "Michael Penix Jr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/atl/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4360423.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MIKE_EVANS_1_NFL",
+      "providerName": "Mike Evans",
+      "espnAthleteID": "16737",
+      "officialName": "Mike Evans",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sf/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/16737.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MIKE_GESICKI_1_NFL",
+      "providerName": "Mike Gesicki",
+      "espnAthleteID": "3116164",
+      "officialName": "Mike Gesicki",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cin/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3116164.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "MITCHELL_EVANS_1_NFL",
+      "providerName": "Mitchell Evans",
+      "espnAthleteID": "4683243",
+      "officialName": "Mitchell Evans",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/car/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4683243.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "NATE_BOERKIRCHER_1_NFL",
+      "providerName": "Nate Boerkircher",
+      "espnAthleteID": "4686248",
+      "officialName": "Nate Boerkircher",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4686248.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "NICO_COLLINS_1_NFL",
+      "providerName": "Nico Collins",
+      "espnAthleteID": "4258173",
+      "officialName": "Nico Collins",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4258173.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "NIKKO_REMIGIO_1_NFL",
+      "providerName": "Nikko Remigio",
+      "espnAthleteID": "4372716",
+      "officialName": "Nikko Remigio",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4372716.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "NOAH_FANT_1_NFL",
+      "providerName": "Noah Fant",
+      "espnAthleteID": "4036131",
+      "officialName": "Noah Fant",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/no/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4036131.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "OLAMIDE_ZACCHEAUS_1_NFL",
+      "providerName": "Olamide Zaccheaus",
+      "espnAthleteID": "3917914",
+      "officialName": "Olamide Zaccheaus",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/atl/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3917914.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "OLLIE_GORDON_1_NFL",
+      "providerName": "Ollie Gordon II",
+      "espnAthleteID": "4711533",
+      "officialName": "Ollie Gordon II",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/mia/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4711533.png",
+      "verifyMethod": "event-bound reviewed prop"
+    },
+    {
+      "playerID": "OMARION_HAMPTON_1_NFL",
+      "providerName": "Omarion Hampton",
+      "espnAthleteID": "4685382",
+      "officialName": "Omarion Hampton",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lac/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4685382.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "PARKER_WASHINGTON_1_NFL",
+      "providerName": "Parker Washington",
+      "espnAthleteID": "4432620",
+      "officialName": "Parker Washington",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4432620.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "QUENTIN_JOHNSTON_1_NFL",
+      "providerName": "Quentin Johnston",
+      "espnAthleteID": "4429025",
+      "officialName": "Quentin Johnston",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lac/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4429025.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "QUINSHON_JUDKINS_1_NFL",
+      "providerName": "Quinshon Judkins",
+      "espnAthleteID": "4685702",
+      "officialName": "Quinshon Judkins",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cle/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4685702.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "RACHAAD_WHITE_1_NFL",
+      "providerName": "Rachaad White",
+      "espnAthleteID": "4697815",
+      "officialName": "Rachaad White",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/wsh/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4697815.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "RASHID_SHAHEED_1_NFL",
+      "providerName": "Rashid Shaheed",
+      "espnAthleteID": "4032473",
+      "officialName": "Rashid Shaheed",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4032473.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "RASHOD_BATEMAN_1_NFL",
+      "providerName": "Rashod Bateman",
+      "espnAthleteID": "4360939",
+      "officialName": "Rashod Bateman",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/bal/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4360939.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "RHAMONDRE_STEVENSON_1_NFL",
+      "providerName": "Rhamondre Stevenson",
+      "espnAthleteID": "4569173",
+      "officialName": "Rhamondre Stevenson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ne/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4569173.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "SAMAJE_PERINE_1_NFL",
+      "providerName": "Samaje Perine",
+      "espnAthleteID": "3116389",
+      "officialName": "Samaje Perine",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cin/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3116389.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "SAM_DARNOLD_1_NFL",
+      "providerName": "Sam Darnold",
+      "espnAthleteID": "3912547",
+      "officialName": "Sam Darnold",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3912547.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "SIMI_FEHOKO_1_NFL",
+      "providerName": "Simi Fehoko",
+      "espnAthleteID": "4360739",
+      "officialName": "Simi Fehoko",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ari/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4360739.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "STEFON_DIGGS_1_NFL",
+      "providerName": "Stefon Diggs",
+      "espnAthleteID": "2976212",
+      "officialName": "Stefon Diggs",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/wsh/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/2976212.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TAI_FELTON_1_NFL",
+      "providerName": "Tai Felton",
+      "espnAthleteID": "4565185",
+      "officialName": "Tai Felton",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/min/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4565185.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TANK_DELL_1_NFL",
+      "providerName": "Tank Dell",
+      "espnAthleteID": "4366031",
+      "officialName": "Tank Dell",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4366031.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TED_HURST_1_NFL",
+      "providerName": "Ted Hurst III",
+      "espnAthleteID": "5220680",
+      "officialName": "Ted Hurst III",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/tb/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/5220680.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TEE_HIGGINS_1_NFL",
+      "providerName": "Tee Higgins",
+      "espnAthleteID": "4239993",
+      "officialName": "Tee Higgins",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/cin/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4239993.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TETAIROA_MCMILLAN_1_NFL",
+      "providerName": "Tetairoa McMillan",
+      "espnAthleteID": "4685472",
+      "officialName": "Tetairoa McMillan",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/car/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4685472.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TEZ_JOHNSON_1_NFL",
+      "providerName": "Tez Johnson",
+      "espnAthleteID": "4608810",
+      "officialName": "Tez Johnson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/tb/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4608810.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "THEO_JOHNSON_1_NFL",
+      "providerName": "Theo Johnson",
+      "espnAthleteID": "4429148",
+      "officialName": "Theo Johnson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/nyg/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4429148.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TJ_HOCKENSON_1_NFL",
+      "providerName": "T.J. Hockenson",
+      "espnAthleteID": "4036133",
+      "officialName": "T.J. Hockenson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/min/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4036133.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TOMMY_DEVITO_1_NFL",
+      "providerName": "Tommy DeVito",
+      "espnAthleteID": "4240391",
+      "officialName": "Tommy DeVito",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ne/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4240391.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TOMMY_TREMBLE_1_NFL",
+      "providerName": "Tommy Tremble",
+      "espnAthleteID": "4372780",
+      "officialName": "Tommy Tremble",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/car/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4372780.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TONY_POLLARD_1_NFL",
+      "providerName": "Tony Pollard",
+      "espnAthleteID": "3916148",
+      "officialName": "Tony Pollard",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ten/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3916148.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TORY_HORTON_1_NFL",
+      "providerName": "Tory Horton",
+      "espnAthleteID": "4597703",
+      "officialName": "Tory Horton",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4597703.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TRAVIS_ETIENNE_JR_1_NFL",
+      "providerName": "Travis Etienne Jr.",
+      "espnAthleteID": "4239996",
+      "officialName": "Travis Etienne Jr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/no/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4239996.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TRAVIS_HUNTER_1_NFL",
+      "providerName": "Travis Hunter",
+      "espnAthleteID": "4685415",
+      "officialName": "Travis Hunter",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4685415.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TREVOR_LAWRENCE_1_NFL",
+      "providerName": "Trevor Lawrence",
+      "espnAthleteID": "4360310",
+      "officialName": "Trevor Lawrence",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/jax/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4360310.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TREYLON_BURKS_1_NFL",
+      "providerName": "Treylon Burks",
+      "espnAthleteID": "4567156",
+      "officialName": "Treylon Burks",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/wsh/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4567156.png",
+      "verifyMethod": "event-bound reviewed prop"
+    },
+    {
+      "playerID": "TREY_MCBRIDE_1_NFL",
+      "providerName": "Trey McBride",
+      "espnAthleteID": "4361307",
+      "officialName": "Trey McBride",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ari/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4361307.png",
+      "verifyMethod": "event-bound reviewed prop"
+    },
+    {
+      "playerID": "TRE_HARRIS_1_NFL",
+      "providerName": "Tre' Harris",
+      "espnAthleteID": "4686612",
+      "officialName": "Tre' Harris",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lac/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4686612.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TRE_TUCKER_1_NFL",
+      "providerName": "Tre Tucker",
+      "espnAthleteID": "4428718",
+      "officialName": "Tre Tucker",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/lv/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4428718.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TYLER_ALLGEIER_1_NFL",
+      "providerName": "Tyler Allgeier",
+      "espnAthleteID": "4373626",
+      "officialName": "Tyler Allgeier",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ari/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4373626.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "TYLER_SHOUGH_1_NFL",
+      "providerName": "Tyler Shough",
+      "espnAthleteID": "4360689",
+      "officialName": "Tyler Shough",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/no/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4360689.png",
+      "verifyMethod": "event-bound reviewed prop"
+    },
+    {
+      "playerID": "TYLER_WARREN_1_NFL",
+      "providerName": "Tyler Warren",
+      "espnAthleteID": "4431459",
+      "officialName": "Tyler Warren",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ind/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4431459.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "VAN_JEFFERSON_1_NFL",
+      "providerName": "Van Jefferson",
+      "espnAthleteID": "3930066",
+      "officialName": "Van Jefferson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/wsh/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3930066.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "WILL_KACMAREK_1_NFL",
+      "providerName": "Will Kacmarek",
+      "espnAthleteID": "4880236",
+      "officialName": "Will Kacmarek",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/mia/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4880236.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "XAVIER_HUTCHINSON_1_NFL",
+      "providerName": "Xavier Hutchinson",
+      "espnAthleteID": "4686422",
+      "officialName": "Xavier Hutchinson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/hou/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4686422.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "XAVIER_RESTREPO_1_NFL",
+      "providerName": "Xavier Restrepo",
+      "espnAthleteID": "4431353",
+      "officialName": "Xavier Restrepo",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ten/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4431353.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ZACH_CHARBONNET_1_NFL",
+      "providerName": "Zach Charbonnet",
+      "espnAthleteID": "4426385",
+      "officialName": "Zach Charbonnet",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/sea/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4426385.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ZAY_FLOWERS_1_NFL",
+      "providerName": "Zay Flowers",
+      "espnAthleteID": "4429615",
+      "officialName": "Zay Flowers",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/bal/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4429615.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ZAY_JONES_1_NFL",
+      "providerName": "Zay Jones",
+      "espnAthleteID": "3059722",
+      "officialName": "Zay Jones",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ari/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/3059722.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ZONOVAN_KNIGHT_1_NFL",
+      "providerName": "Bam Knight",
+      "espnAthleteID": "4427728",
+      "officialName": "Bam Knight",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/ari/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nfl/players/full/4427728.png",
+      "verifyMethod": "event-bound public prop"
+    },
+    {
+      "playerID": "ANTHONY_BLACK_1_NBA",
+      "providerName": "Anthony Black",
+      "espnAthleteID": "4712849",
+      "officialName": "Anthony Black",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/19/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4712849.png"
+    },
+    {
+      "playerID": "BRANDON_WILLIAMS_1_NBA",
+      "providerName": "Brandon Williams",
+      "espnAthleteID": "4397040",
+      "officialName": "Brandon Williams",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/9/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4397040.png"
+    },
+    {
+      "playerID": "DEANDRE_HUNTER_1_NBA",
+      "providerName": "De'Andre Hunter",
+      "espnAthleteID": "4065732",
+      "officialName": "De'Andre Hunter",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/23/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4065732.png"
+    },
+    {
+      "playerID": "DESMOND_BANE_1_NBA",
+      "providerName": "Desmond Bane",
+      "espnAthleteID": "4066320",
+      "officialName": "Desmond Bane",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/19/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4066320.png"
+    },
+    {
+      "playerID": "DOMANTAS_SABONIS_1_NBA",
+      "providerName": "Domantas Sabonis",
+      "espnAthleteID": "3155942",
+      "officialName": "Domantas Sabonis",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/23/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/3155942.png"
+    },
+    {
+      "playerID": "DONOVAN_MITCHELL_1_NBA",
+      "providerName": "Donovan Mitchell",
+      "espnAthleteID": "3908809",
+      "officialName": "Donovan Mitchell",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/5/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/3908809.png"
+    },
+    {
+      "playerID": "DYLAN_HARPER_1_NBA",
+      "providerName": "Dylan Harper",
+      "espnAthleteID": "5037871",
+      "officialName": "Dylan Harper",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/24/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/5037871.png"
+    },
+    {
+      "playerID": "FRANZ_WAGNER_1_NBA",
+      "providerName": "Franz Wagner",
+      "espnAthleteID": "4566434",
+      "officialName": "Franz Wagner",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/19/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4566434.png"
+    },
+    {
+      "playerID": "HUGO_GONZALEZ_1_NBA",
+      "providerName": "Hugo Gonzalez",
+      "espnAthleteID": "5175647",
+      "officialName": "Hugo Gonzalez",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/2/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/5175647.png"
+    },
+    {
+      "playerID": "ISAIAH_STEWART_1_NBA",
+      "providerName": "Isaiah Stewart",
+      "espnAthleteID": "4432810",
+      "officialName": "Isaiah Stewart",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/29/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4432810.png"
+    },
+    {
+      "playerID": "JALEN_SUGGS_1_NBA",
+      "providerName": "Jalen Suggs",
+      "espnAthleteID": "4432165",
+      "officialName": "Jalen Suggs",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/19/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4432165.png"
+    },
+    {
+      "playerID": "JAMES_HARDEN_1_NBA",
+      "providerName": "James Harden",
+      "espnAthleteID": "3992",
+      "officialName": "James Harden",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/5/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/3992.png"
+    },
+    {
+      "playerID": "JARRETT_ALLEN_1_NBA",
+      "providerName": "Jarrett Allen",
+      "espnAthleteID": "4066328",
+      "officialName": "Jarrett Allen",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/5/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4066328.png"
+    },
+    {
+      "playerID": "JAYLON_TYSON_1_NBA",
+      "providerName": "Jaylon Tyson",
+      "espnAthleteID": "4683747",
+      "officialName": "Jaylon Tyson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/5/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4683747.png"
+    },
+    {
+      "playerID": "JA_MORANT_1_NBA",
+      "providerName": "Ja Morant",
+      "espnAthleteID": "4279888",
+      "officialName": "Ja Morant",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/22/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4279888.png"
+    },
+    {
+      "playerID": "KEATON_WAGLER_1_NBA",
+      "providerName": "Keaton Wagler",
+      "espnAthleteID": "5254165",
+      "officialName": "Keaton Wagler",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/12/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/5254165.png"
+    },
+    {
+      "playerID": "KEEGAN_MURRAY_1_NBA",
+      "providerName": "Keegan Murray",
+      "espnAthleteID": "4594327",
+      "officialName": "Keegan Murray",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/23/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4594327.png"
+    },
+    {
+      "playerID": "KELDON_JOHNSON_1_NBA",
+      "providerName": "Keldon Johnson",
+      "espnAthleteID": "4395723",
+      "officialName": "Keldon Johnson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/24/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4395723.png"
+    },
+    {
+      "playerID": "KHAMAN_MALUACH_1_NBA",
+      "providerName": "Khaman Maluach",
+      "espnAthleteID": "5203685",
+      "officialName": "Khaman Maluach",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/21/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/5203685.png"
+    },
+    {
+      "playerID": "LUKE_KENNARD_1_NBA",
+      "providerName": "Luke Kennard",
+      "espnAthleteID": "3913174",
+      "officialName": "Luke Kennard",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/21/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/3913174.png"
+    },
+    {
+      "playerID": "MELEEK_THOMAS_1_NBA",
+      "providerName": "Meleek Thomas",
+      "espnAthleteID": "5041951",
+      "officialName": "Meleek Thomas",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/5/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/5041951.png"
+    },
+    {
+      "playerID": "OG_ANUNOBY_1_NBA",
+      "providerName": "OG Anunoby",
+      "espnAthleteID": "3934719",
+      "officialName": "OG Anunoby",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/18/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/3934719.png"
+    },
+    {
+      "playerID": "PEYTON_WATSON_1_NBA",
+      "providerName": "Peyton Watson",
+      "espnAthleteID": "4576087",
+      "officialName": "Peyton Watson",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/5/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4576087.png"
+    },
+    {
+      "playerID": "PRECIOUS_ACHIUWA_1_NBA",
+      "providerName": "Precious Achiuwa",
+      "espnAthleteID": "4431679",
+      "officialName": "Precious Achiuwa",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/23/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4431679.png"
+    },
+    {
+      "playerID": "ROBERT_WILLIAMS_III_1_NBA",
+      "providerName": "Robert Williams III",
+      "espnAthleteID": "4066211",
+      "officialName": "Robert Williams III",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/22/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4066211.png"
+    },
+    {
+      "playerID": "RYAN_CONWELL_1_NBA",
+      "providerName": "Ryan Conwell",
+      "espnAthleteID": "5107157",
+      "officialName": "Ryan Conwell",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/14/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/5107157.png"
+    },
+    {
+      "playerID": "SAM_MERRILL_1_NBA",
+      "providerName": "Sam Merrill",
+      "espnAthleteID": "4066757",
+      "officialName": "Sam Merrill",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/5/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4066757.png"
+    },
+    {
+      "playerID": "SVI_MYKHAILIUK_1_NBA",
+      "providerName": "Svi Mykhailiuk",
+      "espnAthleteID": "3133602",
+      "officialName": "Svi Mykhailiuk",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/26/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/3133602.png"
+    },
+    {
+      "playerID": "TAYLOR_HENDRICKS_1_NBA",
+      "providerName": "Taylor Hendricks",
+      "espnAthleteID": "4684806",
+      "officialName": "Taylor Hendricks",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/29/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4684806.png"
+    },
+    {
+      "playerID": "TRISTAN_DA_SILVA_1_NBA",
+      "providerName": "Tristan da Silva",
+      "espnAthleteID": "4702382",
+      "officialName": "Tristan da Silva",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/19/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4702382.png"
+    },
+    {
+      "playerID": "TYRESE_PROCTOR_1_NBA",
+      "providerName": "Tyrese Proctor",
+      "espnAthleteID": "5023693",
+      "officialName": "Tyrese Proctor",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/5/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/5023693.png"
+    },
+    {
+      "playerID": "WENDELL_CARTER_JR_1_NBA",
+      "providerName": "Wendell Carter Jr.",
+      "espnAthleteID": "4277847",
+      "officialName": "Wendell Carter Jr.",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/19/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4277847.png"
+    },
+    {
+      "playerID": "WILL_RICHARD_1_NBA",
+      "providerName": "Will Richard",
+      "espnAthleteID": "4897262",
+      "officialName": "Will Richard",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/9/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4897262.png"
+    },
+    {
+      "playerID": "ZACH_LAVINE_1_NBA",
+      "providerName": "Zach LaVine",
+      "espnAthleteID": "3064440",
+      "officialName": "Zach LaVine",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/23/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/3064440.png"
+    },
+    {
+      "playerID": "ZIAIRE_WILLIAMS_1_NBA",
+      "providerName": "Ziaire Williams",
+      "espnAthleteID": "4433137",
+      "officialName": "Ziaire Williams",
+      "officialRosterSource": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/13/roster",
+      "portraitSource": "https://a.espncdn.com/i/headshots/nba/players/full/4433137.png"
     }
-  ]
+  ],
+  "nflSnapshot": {
+    "retrievedAt": "2026-11-29",
+    "providerSources": [
+      "https://sports-analytics-prediction-system-tau.vercel.app/api/nflprops?view=research",
+      "https://sports-analytics-prediction-system-tau.vercel.app/api/dashboard?reviewedPicks=1&sport=NFL"
+    ],
+    "officialTeamDirectory": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams?limit=40",
+    "method": "Exact provider ID and named athlete from public prop rows, corroborated with a unique ESPN full or display name on the event roster. Older review-only rows without a binding use a unique cross-roster match on a team named in the actual matchup. The photo lookup is not event/team/availability evidence."
+  },
+  "nbaAdditionalSnapshot": {
+    "retrievedAt": "2026-11-29",
+    "providerSource": "https://sports-analytics-prediction-system-tau.vercel.app/api/nbaprops?view=research",
+    "newIDs": [
+      "ANTHONY_BLACK_1_NBA",
+      "BRANDON_WILLIAMS_1_NBA",
+      "DEANDRE_HUNTER_1_NBA",
+      "DESMOND_BANE_1_NBA",
+      "DOMANTAS_SABONIS_1_NBA",
+      "DONOVAN_MITCHELL_1_NBA",
+      "DYLAN_HARPER_1_NBA",
+      "FRANZ_WAGNER_1_NBA",
+      "HUGO_GONZALEZ_1_NBA",
+      "ISAIAH_STEWART_1_NBA",
+      "JALEN_SUGGS_1_NBA",
+      "JAMES_HARDEN_1_NBA",
+      "JARRETT_ALLEN_1_NBA",
+      "JAYLON_TYSON_1_NBA",
+      "JA_MORANT_1_NBA",
+      "KEATON_WAGLER_1_NBA",
+      "KEEGAN_MURRAY_1_NBA",
+      "KELDON_JOHNSON_1_NBA",
+      "KHAMAN_MALUACH_1_NBA",
+      "LUKE_KENNARD_1_NBA",
+      "MELEEK_THOMAS_1_NBA",
+      "OG_ANUNOBY_1_NBA",
+      "PEYTON_WATSON_1_NBA",
+      "PRECIOUS_ACHIUWA_1_NBA",
+      "ROBERT_WILLIAMS_III_1_NBA",
+      "RYAN_CONWELL_1_NBA",
+      "SAM_MERRILL_1_NBA",
+      "SVI_MYKHAILIUK_1_NBA",
+      "TAYLOR_HENDRICKS_1_NBA",
+      "TRISTAN_DA_SILVA_1_NBA",
+      "TYRESE_PROCTOR_1_NBA",
+      "WENDELL_CARTER_JR_1_NBA",
+      "WILL_RICHARD_1_NBA",
+      "ZACH_LAVINE_1_NBA",
+      "ZIAIRE_WILLIAMS_1_NBA"
+    ]
+  }
 }

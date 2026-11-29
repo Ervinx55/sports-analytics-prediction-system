@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { getPlayerPortrait, applyPlayerPortrait, PLAYER_PORTRAIT_FALLBACK } from '../../sharp-service/player-portraits.js';
+import { getPlayerPortrait, applyPlayerPortrait, appendSummaryPortrait, PLAYER_PORTRAIT_FALLBACK } from '../../sharp-service/player-portraits.js';
 
 test('the design players resolve to their verified real portraits', () => {
   for (const [id, name, file] of [
@@ -22,9 +22,11 @@ test('every exact-ID mapping agrees with its recorded official athlete source', 
   for (const entry of portraits) {
     assert.ok(!seen.has(entry.playerID), `Duplicate provider ID: ${entry.playerID}`);
     seen.add(entry.playerID);
-    const official = `https://a.espncdn.com/i/headshots/nba/players/full/${entry.espnAthleteID}.png`;
+    const league = entry.playerID.endsWith("_NFL") ? "nfl" : "nba";
+    const official = `https://a.espncdn.com/i/headshots/${league}/players/full/${entry.espnAthleteID}.png`;
     assert.equal(entry.portraitSource, official);
-    assert.match(entry.officialRosterSource, /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/basketball\/nba\/teams\/(?:\d+|bos)\/roster$/);
+    if (league === "nfl") assert.match(entry.officialRosterSource, /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/football\/nfl\/teams\/[a-z]{2,3}\/roster$/);
+    else assert.match(entry.officialRosterSource, /^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/basketball\/nba\/teams\/(?:\d+|bos)\/roster$/);
     assert.equal(getPlayerPortrait(entry.playerID).src, entry.bundledPath || official);
     assert.equal(getPlayerPortrait(entry.playerID).alt, `${entry.officialName} portrait`);
     assert.equal(getPlayerPortrait(entry.playerID, official).src, official);
@@ -116,4 +118,25 @@ test('reusing an image replaces prior identity and restores its correct load han
   assert.equal(image.alt, 'Jayson Tatum portrait');
   assert.equal(image.dataset.portraitSource, 'espn');
   assert.equal(typeof image.onerror, 'function');
+});
+
+test('verified NFL portraits cannot be borrowed with a similar ID or an NBA URL',()=>{
+ const player='BREECE_HALL_1_NFL';
+ const src='https://a.espncdn.com/i/headshots/nfl/players/full/4427366.png';
+ assert.equal(getPlayerPortrait(player).src,src);
+ assert.equal(getPlayerPortrait(player,'https://a.espncdn.com/i/headshots/nba/players/full/4427366.png').src,src);
+ assert.equal(getPlayerPortrait('BREECE_HALL_2_NFL',src).source,'fallback');
+ assert.equal(getPlayerPortrait('BREECE_HALL_1_NBA',src).source,'fallback');
+});
+
+test('a compact portrait is decorative even when the verified image fails',()=>{
+ const parent={children:[],ownerDocument:{createElement:()=>({dataset:{}})},append(node){this.children.push(node);}};
+ const image=appendSummaryPortrait(parent,'BREECE_HALL_1_NFL');
+ assert.equal(parent.children[0],image);
+ assert.equal(image.width,36);
+ assert.equal(image.alt,'');
+ image.onerror();
+ assert.equal(image.src,PLAYER_PORTRAIT_FALLBACK);
+ assert.equal(image.alt,'');
+ assert.equal(image.onerror,null);
 });

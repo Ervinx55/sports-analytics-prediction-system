@@ -119,9 +119,10 @@ try{
  await page.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.origin!==origin){
-   // Known remote NFL logos are the only external image requests in this fixture.
+   // Only known NFL logos and the two NFL portrait fixture IDs may request images.
    // Fail them deliberately to exercise the shipped text fallback, without network.
    if(url.origin==='https://a.espncdn.com'&&/^\/i\/teamlogos\/nfl\/(?:500|500-dark)\/[a-z0-9]+\.png$/.test(url.pathname))return route.abort();
+   if(url.origin==='https://a.espncdn.com'&&/^\/i\/headshots\/nfl\/players\/full\/(4426338|4569987)\.png$/.test(url.pathname))return route.abort();
    unexpectedRequests.push(url.href);return route.abort();
   }
   if(url.href===failedTeamLogo)return route.fulfill({status:404,body:''});
@@ -248,6 +249,11 @@ try{
   assert.equal(await reviews.locator('[data-reviewed-pick]').count(),2);
   assert.equal(await reviews.locator('.reviewed-active-count').innerText(),'2 saved reviews · 0 upcoming BUYs');
   assert.equal(await reviews.locator('.reviewed-buy').count(),0,'Reported history cannot imply current BUY clearance');
+  const closedNix=reviews.locator('[data-reviewed-pick="history-nix"] > summary .ink-summary-portrait');
+  await closedNix.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector('[data-reviewed-pick="history-nix"] > summary .ink-summary-portrait')?.dataset.portraitSource==='fallback');
+  assert.equal(await closedNix.getAttribute('src'),'/assets/icons/user.svg');
+  assert.equal(await closedNix.getAttribute('alt'),'');
   for(const pick of nflReviews.picks){
    const row=reviews.locator(`[data-reviewed-pick="${pick.id}"]`);
    assert.equal(await row.locator('.player-row-heading').innerText(),pick.playerName);
@@ -394,6 +400,14 @@ try{
  // the second. A fix to the shared identity selector must not remove headshots.
  await page.goto(origin+'/research.html?kind=props&sport=NBA');
  const propMarket=page.locator('#cards > .research-market').first();await propMarket.waitFor();
+ const closedPhoto=propMarket.locator(':scope > summary .ink-summary-portrait');
+ assert.equal(await closedPhoto.getAttribute('src'),'/assets/players/derrick-white.png');
+ assert.equal(await closedPhoto.getAttribute('alt'),'');
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});await closedPhoto.scrollIntoViewIfNeeded();
+  assert.equal(Math.round((await closedPhoto.boundingBox()).width),36);
+  await noOverflow('Closed player row with headshot '+width);
+ }
  await propMarket.locator(':scope > summary').click();
  const propCard=propMarket.locator('.quote-option').first(),portrait=propCard.locator('.target-player-portrait');
  assert.equal(await portrait.getAttribute('src'),'/assets/players/derrick-white.png');

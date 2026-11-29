@@ -5,7 +5,7 @@ import {appendMatchupEvidence} from './matchup-evidence.js';
 
 import {filterResearch,refreshResearchRow,latestResearchObservations,groupResearchRows,sortResearchGroups} from './research-data.js';
 import {formatCentralTime,formatProbability,displayPlayerName,shortReason} from './ui-format.js';
-import {applyPlayerPortrait} from './player-portraits.js';
+import {applyPlayerPortrait,appendSummaryPortrait} from './player-portraits.js';
 import {appendGameMatchup} from './game-card-view.js';
 
 import {createResearchLoader} from './research-loader.js';
@@ -188,7 +188,9 @@ function render(){
   const row=sorted[0],card=add(target,'details',undefined,'player-market-row research-market');card.dataset.marketKey=group.key;card.dataset.researchGroup='market:'+group.key;card.open=expandedGroups.has(card.dataset.researchGroup);
   const head=add(card,'summary',undefined,'player-row-summary');head.dataset.focusKey='market:'+group.key;
   const heading=add(head,'span',undefined,'player-row-copy');
-  const name=row.kind==='games'?appendGameMatchup(heading,{sport:row.sport,away:{name:row.away||'Away unavailable',id:row.awayID},home:{name:row.home||'Home unavailable',id:row.homeID},separator:'at',compact:true,className:'player-row-heading',tag:'span'}):add(heading,'span',displayPlayerName(row.player,row.playerID).name,'player-row-heading');name.setAttribute('role','heading');name.setAttribute('aria-level','3');
+  const identity=row.kind==='games'?heading:add(heading,'span',undefined,'ink-summary-identity');
+  if(row.kind!=='games')appendSummaryPortrait(identity,row.playerID);
+  const name=row.kind==='games'?appendGameMatchup(heading,{sport:row.sport,away:{name:row.away||'Away unavailable',id:row.awayID},home:{name:row.home||'Home unavailable',id:row.homeID},separator:'at',compact:true,className:'player-row-heading',tag:'span'}):add(identity,'span',displayPlayerName(row.player,row.playerID).name,'player-row-heading');name.setAttribute('role','heading');name.setAttribute('aria-level','3');
   add(heading,'span',label(row.marketType).replace(/\b\w/g,c=>c.toUpperCase())+(group.period!=='game'?' · '+label(group.period):''),'player-row-market');add(head,'span',row.kind==='games'?'Back to markets':'Back to players','player-row-back');icon(head,'chevron-right','player-row-chevron');
   const content=add(card,'div',undefined,'player-market-content');quoteOption(content,row,comparisons);
   if(sorted.length>1){const more=add(content,'details',undefined,'more-quotes');more.dataset.researchGroup='quotes:'+group.key;more.open=expandedGroups.has(more.dataset.researchGroup)||sorted.slice(1).some(quote=>viewedQuotes.has(quote.id));const summary=add(more,'summary',`${sorted.length-1} more quote${sorted.length===2?'':'s'} · books & alternate lines`);summary.dataset.focusKey='quotes:'+group.key;const lines=new Set(sorted.map(r=>r.line)),books=new Set(sorted.map(r=>r.book));add(more,'p',`${books.size} platform${books.size===1?'':'s'} · ${lines.size} line${lines.size===1?'':'s'} · ${row.kind==='games'?'All outcomes and alternate lines':'Over/Under and alternate lines'} grouped together`,'group-summary');const rest=add(more,'div',undefined,'group-quotes');for(const quote of sorted.slice(1))quoteOption(rest,quote,comparisons);}
