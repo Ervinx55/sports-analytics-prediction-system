@@ -59,6 +59,25 @@ async function widget(initial){
  return {mount,requests,get text(){return mount.textContent;},get cards(){return mount.querySelectorAll('[data-reviewed-slip]');},tick(value){time=value;for(const timer of timers)if(timer.ms===1000)timer.fn();},async refresh(next=response,error=false){response=next;failed=error;await controller.refresh();}};
 }
 
+test('FanDuel NBA game and prop drafts render exact prices while retaining book guards',async()=>{
+ const game={sport:'NBA',eventID:'lakers-memphis',startsAt:'2026-11-28T22:00:00Z',marketType:'spread',marketScope:'FULL_GAME',side:'AWAY',line:-4.5,book:'fanduel',odds:-110,quoteUpdatedAt:at(-60000),away:'Los Angeles Lakers',home:'Memphis Grizzlies',reviewNote:'Manual spread review.',journalId:'201'};
+ const player=prop({eventID:'phoenix-utah',startsAt:'2026-11-29T01:00:00Z',playerID:'OSO_IGHODARO_1_NBA',playerName:'Oso Ighodaro',side:'UNDER',line:5.5,book:'fanduel',odds:-118,away:'Phoenix Suns',home:'Utah Jazz',explanationBinding:{contract:'sgo-event-roster-v1',eventID:'phoenix-utah',playerID:'OSO_IGHODARO_1_NBA',startsAt:'2026-11-29T01:00:00Z',teamId:'PHOENIX_SUNS_NBA',opponentTeamId:'UTAH_JAZZ_NBA',position:'F'},reviewNote:'Manual rebound review; confirm the starting role.',journalId:'202'});
+ const slip=draft({id:'nba-game-prop',title:'NBA game and prop draft',book:'fanduel',legs:[game,player],note:'Separate-game manual review; confirm the entry-screen price.'});
+ const feed=snapshot([slip]);
+ assert.equal(validateReviewedSlips(feed,NOW).slips.length,1);
+ const estimate=draftPriceEstimate(slip);
+ assert.ok(Math.abs(estimate.decimal-3.5269645608628657)<1e-12);assert.equal(estimate.american,253);
+ const view=await widget(feed);
+ assert.equal(view.cards.length,1);assert.equal(view.mount.querySelector('.reviewed-slip-book').textContent,'FanDuel');
+ assert.match(view.text,/Los Angeles Lakers -4\.5/);assert.match(view.text,/Oso Ighodaro · Under 5\.5 rebounds/);
+ assert.match(view.text,/Recorded -110 · FanDuel/);assert.match(view.text,/Recorded -118 · FanDuel/);
+ assert.match(view.text,/Recorded-price estimate: \+253 \(3\.53 decimal\)/);
+ const mixed={...slip,legs:[game,{...player,book:'draftkings'}]};
+ assert.throws(()=>validateReviewedSlips(snapshot([mixed]),NOW),/draft leg identity/);assert.equal(draftPriceEstimate(mixed),null);
+ assert.throws(()=>validateReviewedSlips(snapshot([{...slip,book:'betmgm',legs:slip.legs.map(leg=>({...leg,book:'betmgm'}))}]),NOW),/Invalid published draft/);
+ assert.throws(()=>validateReviewedSlips(snapshot([{...slip,platformType:'dfs'}]),NOW),/Invalid published draft/);
+});
+
 test('draft cards preserve exact selections, per-leg matchup evidence and DFS payout uncertainty',async()=>{
  const feed=snapshot([draft(),dfs()]),before=JSON.stringify(feed),view=await widget(feed);
  assert.equal(view.cards.length,2);assert.equal(view.mount.querySelectorAll('.matchup-evidence').length,4);

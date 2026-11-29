@@ -21,7 +21,7 @@ export function validateReviewedSlips(body,now=Date.now()){
  if(!object(body)||JSON.stringify(body).length>131072||body.contract!==CONTRACT||!/^\d{4}-\d{2}-\d{2}$/.test(body.date)||!Number.isFinite(stamp(body.publishedAt))||stamp(body.publishedAt)>now||reviewedDay(body.publishedAt)!==body.date||!Array.isArray(body.slips)||body.slips.length>12)throw Error('Invalid published draft snapshot');
  const ids=new Set();
  for(const slip of body.slips){
-  if(!object(slip)||!text(slip.id,100)||ids.has(slip.id)||!text(slip.title,120)||slip.status!=='DRAFT'||!['draftkings','prizepicks'].includes(slip.book)||!['sportsbook','dfs'].includes(slip.platformType)||(slip.book==='prizepicks')!==(slip.platformType==='dfs')||!Number.isFinite(stamp(slip.reviewedAt))||stamp(slip.reviewedAt)>stamp(body.publishedAt)||!text(slip.note,1200)||!Array.isArray(slip.legs)||slip.legs.length<2||slip.legs.length>8||!Array.isArray(slip.sources)||slip.sources.length>16)throw Error('Invalid published draft');
+  if(!object(slip)||!text(slip.id,100)||ids.has(slip.id)||!text(slip.title,120)||slip.status!=='DRAFT'||!['draftkings','fanduel','prizepicks'].includes(slip.book)||!['sportsbook','dfs'].includes(slip.platformType)||(slip.book==='prizepicks')!==(slip.platformType==='dfs')||!Number.isFinite(stamp(slip.reviewedAt))||stamp(slip.reviewedAt)>stamp(body.publishedAt)||!text(slip.note,1200)||!Array.isArray(slip.legs)||slip.legs.length<2||slip.legs.length>8||!Array.isArray(slip.sources)||slip.sources.length>16)throw Error('Invalid published draft');
   ids.add(slip.id);
   const selections=new Set();
   for(const leg of slip.legs){
