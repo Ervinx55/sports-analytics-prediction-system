@@ -225,7 +225,7 @@ test('NFL history displays a reported prior BUY with missing original terms and 
  assert.match(summary,/Reported prior BUY/i);assert.match(summary,/Game started/i);assert.match(summary,/Original book and price unavailable/);
  assert.match(summary,/Later review: AVOID at changed terms/);assert.match(view.text,/Original review time unavailable/);assert.match(view.text,/Captured Nov 27, 2026/);
  assert.match(view.text,/199\.5–202\.5/);assert.match(view.count,/1 saved review · 0 upcoming BUYs/);assert.equal(view.mount.querySelectorAll('.reviewed-buy').length,0);
- assert.equal(view.mount.querySelectorAll('.target-player-portrait').length,0);assert.equal(view.mount.querySelectorAll('.target-card-metrics').length,0);
+ assert.equal(view.mount.querySelector('.target-player-portrait').alt,'Bo Nix portrait');assert.equal(view.mount.querySelectorAll('.target-card-metrics').length,0);
  assert.doesNotMatch(view.text,/REVIEWED BUY|Recorded decision: BUY|Original review: AVOID|REPORTED_SELECTION/);assert.equal(JSON.stringify(source),before);
 });
 
@@ -233,7 +233,7 @@ test('NFL shows Sunday records in its window but only complete future BUY review
  const sunday='2026-11-29T18:00:00Z',source=nflFeed([reported({id:'future-history',startsAt:sunday}),reported({id:'future-complete',playerId:'JAYLEN_WARREN_1_NFL',playerName:'Jaylen Warren',marketType:'receiving_yards',side:'OVER',line:16.5,startsAt:sunday,historyOnly:false,reportedDecision:null,sourceLabel:'Manual review',decision:'BUY',issuedAt:new Date(now-600000).toISOString(),book:'draftkings',odds:-110,reviewUpdate:null})]);
  const view=await widget(source,{sport:'NFL'});assert.equal(view.rows.length,2);assert.match(view.count,/2 saved reviews · 1 upcoming BUY/);
  const historical=view.rows.find(row=>row.getAttribute('data-reviewed-pick')==='future-history');assert.match(historical.querySelector('summary').textContent,/Nov 29, 2026/);assert.match(historical.textContent,/Reported prior BUY/i);assert.doesNotMatch(historical.textContent,/REVIEWED BUY|GAME STARTED/);
- assert.equal(view.mount.querySelectorAll('.reviewed-buy').length,1);assert.equal(view.mount.querySelectorAll('.target-player-portrait').length,0);
+ assert.equal(view.mount.querySelectorAll('.reviewed-buy').length,1);assert.equal(view.mount.querySelectorAll('.target-player-portrait').length,2);
 });
 
 test('NFL saved history remains after errors and ages out at its Chicago calendar window boundary',async()=>{
@@ -272,4 +272,16 @@ test('NFL landing mounts review history above automated models and scopes resear
  const html=readFileSync(new URL('../../sharp-service/nfl.html',import.meta.url),'utf8'),nav=readFileSync(new URL('../../sharp-service/edge-navigation.js',import.meta.url),'utf8');
  assert.match(html,/id="reviewed-picks"[^>]*data-reviewed-picks-mount[^>]*data-reviewed-sport="NFL"/);assert.ok(html.indexOf('data-reviewed-picks-mount')<html.indexOf('NFL models</h2>'));assert.match(html,/src="\/reviewed-picks\.js"/);
  assert.match(html,/No automated NFL recommendations are enabled/);assert.doesNotMatch(html,/Research only · no cleared NFL plays|No NFL recommendations are enabled/);assert.match(nav,/NFL reviewed picks','\/nfl\.html#reviewed-picks/);
+});
+
+test('NFL prop summaries and details show the exact portrait but games do not',async()=>{
+ const view=await widget(nflFeed([reported(),reported({id:'unknown-player',playerId:'UNKNOWN_1_NFL'}),gamePick({id:'nfl-game',sport:'NFL',startsAt:'2026-11-28T20:00:00Z'})]),{sport:'NFL'});
+ const cards=Object.fromEntries(view.rows.map(row=>[row.getAttribute('data-reviewed-pick'),row]));
+ const summary=cards['review-1'].querySelector('.ink-summary-portrait');
+ assert.ok(summary,'closed NFL prop has a compact headshot');
+ assert.equal(summary.src,'https://a.espncdn.com/i/headshots/nfl/players/full/4426338.png');
+ assert.equal(summary.alt,'');
+ assert.equal(cards['review-1'].querySelector('.target-player-portrait').src,summary.src);
+ assert.equal(cards['unknown-player'].querySelector('.ink-summary-portrait').src,'/assets/icons/user.svg');
+ assert.equal(cards['nfl-game'].querySelectorAll('.ink-summary-portrait,.target-player-portrait').length,0);
 });

@@ -1,3 +1,5 @@
+import { NFL_PORTRAITS } from './nfl-portrait-identities.js';
+
 // Exact provider IDs paired with official ESPN roster identities on 2026-11-27.
 // See assets/players/SOURCES.json for the paired sources. Photos are presentation
 // only: this module does not verify event eligibility, team, injury, or decisions.
@@ -151,6 +153,42 @@ const VERIFIED_PORTRAITS = Object.freeze({
   "ZACCHARIE_RISACHER_1_NBA": Object.freeze(["5211175", "Zaccharie Risacher"]),
   "ZACH_EDEY_1_NBA": Object.freeze(["4600663", "Zach Edey"]),
   "ZION_WILLIAMSON_1_NBA": Object.freeze(["4395628", "Zion Williamson"]),
+  // Additional verified NBA roster identities on 2026-11-29.
+  "ANTHONY_BLACK_1_NBA": Object.freeze(["4712849", "Anthony Black"]),
+  "BRANDON_WILLIAMS_1_NBA": Object.freeze(["4397040", "Brandon Williams"]),
+  "DEANDRE_HUNTER_1_NBA": Object.freeze(["4065732", "De'Andre Hunter"]),
+  "DESMOND_BANE_1_NBA": Object.freeze(["4066320", "Desmond Bane"]),
+  "DOMANTAS_SABONIS_1_NBA": Object.freeze(["3155942", "Domantas Sabonis"]),
+  "DONOVAN_MITCHELL_1_NBA": Object.freeze(["3908809", "Donovan Mitchell"]),
+  "DYLAN_HARPER_1_NBA": Object.freeze(["5037871", "Dylan Harper"]),
+  "FRANZ_WAGNER_1_NBA": Object.freeze(["4566434", "Franz Wagner"]),
+  "HUGO_GONZALEZ_1_NBA": Object.freeze(["5175647", "Hugo Gonzalez"]),
+  "ISAIAH_STEWART_1_NBA": Object.freeze(["4432810", "Isaiah Stewart"]),
+  "JALEN_SUGGS_1_NBA": Object.freeze(["4432165", "Jalen Suggs"]),
+  "JAMES_HARDEN_1_NBA": Object.freeze(["3992", "James Harden"]),
+  "JARRETT_ALLEN_1_NBA": Object.freeze(["4066328", "Jarrett Allen"]),
+  "JAYLON_TYSON_1_NBA": Object.freeze(["4683747", "Jaylon Tyson"]),
+  "JA_MORANT_1_NBA": Object.freeze(["4279888", "Ja Morant"]),
+  "KEATON_WAGLER_1_NBA": Object.freeze(["5254165", "Keaton Wagler"]),
+  "KEEGAN_MURRAY_1_NBA": Object.freeze(["4594327", "Keegan Murray"]),
+  "KELDON_JOHNSON_1_NBA": Object.freeze(["4395723", "Keldon Johnson"]),
+  "KHAMAN_MALUACH_1_NBA": Object.freeze(["5203685", "Khaman Maluach"]),
+  "LUKE_KENNARD_1_NBA": Object.freeze(["3913174", "Luke Kennard"]),
+  "MELEEK_THOMAS_1_NBA": Object.freeze(["5041951", "Meleek Thomas"]),
+  "OG_ANUNOBY_1_NBA": Object.freeze(["3934719", "OG Anunoby"]),
+  "PEYTON_WATSON_1_NBA": Object.freeze(["4576087", "Peyton Watson"]),
+  "PRECIOUS_ACHIUWA_1_NBA": Object.freeze(["4431679", "Precious Achiuwa"]),
+  "ROBERT_WILLIAMS_III_1_NBA": Object.freeze(["4066211", "Robert Williams III"]),
+  "RYAN_CONWELL_1_NBA": Object.freeze(["5107157", "Ryan Conwell"]),
+  "SAM_MERRILL_1_NBA": Object.freeze(["4066757", "Sam Merrill"]),
+  "SVI_MYKHAILIUK_1_NBA": Object.freeze(["3133602", "Svi Mykhailiuk"]),
+  "TAYLOR_HENDRICKS_1_NBA": Object.freeze(["4684806", "Taylor Hendricks"]),
+  "TRISTAN_DA_SILVA_1_NBA": Object.freeze(["4702382", "Tristan da Silva"]),
+  "TYRESE_PROCTOR_1_NBA": Object.freeze(["5023693", "Tyrese Proctor"]),
+  "WENDELL_CARTER_JR_1_NBA": Object.freeze(["4277847", "Wendell Carter Jr."]),
+  "WILL_RICHARD_1_NBA": Object.freeze(["4897262", "Will Richard"]),
+  "ZACH_LAVINE_1_NBA": Object.freeze(["3064440", "Zach LaVine"]),
+  "ZIAIRE_WILLIAMS_1_NBA": Object.freeze(["4433137", "Ziaire Williams"]),
 });
 
 const LOCAL_PORTRAITS = Object.freeze({
@@ -165,8 +203,9 @@ export const PLAYER_PORTRAIT_FALLBACK = '/assets/icons/user.svg';
  * verified portrait (or its bundled copy). Unknown IDs cannot claim a portrait.
  */
 export function getPlayerPortrait(playerID, suppliedUrl = null) {
-  const known = typeof playerID === 'string' &&
-    Object.prototype.hasOwnProperty.call(VERIFIED_PORTRAITS, playerID);
+  const league = typeof playerID === 'string' && playerID.endsWith('_NFL') ? 'nfl' : 'nba';
+  const catalog = league === 'nfl' ? NFL_PORTRAITS : VERIFIED_PORTRAITS;
+  const known = typeof playerID === 'string' && Object.hasOwn(catalog, playerID);
   if (!known) return {
     src: PLAYER_PORTRAIT_FALLBACK,
     alt: 'Player portrait unavailable',
@@ -174,8 +213,8 @@ export function getPlayerPortrait(playerID, suppliedUrl = null) {
     playerID: typeof playerID === 'string' ? playerID : null,
     fallbackSrc: PLAYER_PORTRAIT_FALLBACK,
   };
-  const [athleteID, name] = VERIFIED_PORTRAITS[playerID];
-  const officialSrc = `https://a.espncdn.com/i/headshots/nba/players/full/${athleteID}.png`;
+  const [athleteID, name] = catalog[playerID];
+  const officialSrc = `https://a.espncdn.com/i/headshots/${league}/players/full/${athleteID}.png`;
   const localSrc = LOCAL_PORTRAITS[playerID];
   const verifiedSupplied = typeof suppliedUrl === 'string' &&
     (suppliedUrl === officialSrc || suppliedUrl === localSrc);
@@ -204,4 +243,17 @@ export function applyPlayerPortrait(image, playerID, suppliedUrl = null) {
   };
   image.src = portrait.src;
   return portrait;
+}
+
+/** The player's name is already visible in a summary; its thumbnail is decorative. */
+export function appendSummaryPortrait(parent, playerID) {
+  const image = parent.ownerDocument.createElement('img');
+  image.className = 'ink-summary-portrait';
+  image.width = image.height = 36;
+  applyPlayerPortrait(image, playerID);
+  image.alt = '';
+  const fallback = image.onerror;
+  if (fallback) image.onerror = () => { fallback(); image.alt = ''; };
+  parent.append(image);
+  return image;
 }

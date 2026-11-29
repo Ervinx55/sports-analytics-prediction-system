@@ -1,7 +1,7 @@
 import {appendDeepDive,preserveDeepDives} from './deep-dive.js';
 import {formatCentralTime,formatProbability,formatNumber,shortReason} from './ui-format.js';
 import {bookLabel} from './prop-price-checks.js';
-import {applyPlayerPortrait} from './player-portraits.js';
+import {applyPlayerPortrait,appendSummaryPortrait} from './player-portraits.js';
 import {appendMatchupEvidence} from './matchup-evidence.js';
 
 const text=value=>typeof value==='string'&&value.trim()?value.trim():null;
@@ -125,7 +125,7 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
   for(const cardGroup of visibleCards){
    const rows=cardGroup.selections.flatMap(g=>g.rows),name=livePlayerName(rows),row=cardGroup.row;
    const article=disclosure(list,'',cardGroup.key+':market');article.className='player-market-row prop-card';article.setAttribute('data-player-market',cardGroup.key);
-   const summary=article.querySelector('summary');summary.className='player-row-summary';const rowLabel=add(summary,'span',undefined,'player-row-label');add(rowLabel,'h3',name.name,'player-row-heading');add(rowLabel,'span',`${label(row.market)}${scopeOf(row)!=='game'?' · '+label(scopeOf(row)):''}`,'player-row-market');if(currentBuy(cardGroup))add(rowLabel,'span','BUY','reviewed-row-status reviewed-buy');add(summary,'span','Back to players','player-row-back');const arrow=add(summary,'img',undefined,'player-row-chevron');arrow.src='/assets/icons/chevron-right.svg';arrow.alt='';
+   const summary=article.querySelector('summary');summary.className='player-row-summary';const rowLabel=add(summary,'span',undefined,'player-row-label');const identity=add(rowLabel,'span',undefined,'ink-summary-identity');appendSummaryPortrait(identity,name.conflicting?null:row.playerID);add(identity,'h3',name.name,'player-row-heading');add(rowLabel,'span',`${label(row.market)}${scopeOf(row)!=='game'?' · '+label(scopeOf(row)):''}`,'player-row-market');if(currentBuy(cardGroup))add(rowLabel,'span','BUY','reviewed-row-status reviewed-buy');add(summary,'span','Back to players','player-row-back');const arrow=add(summary,'img',undefined,'player-row-chevron');arrow.src='/assets/icons/chevron-right.svg';arrow.alt='';
    const contents=add(article,'div',undefined,'player-market-content');
    const ordered=[...cardGroup.selections].sort((a,b)=>Number(b.status==='BUY')-Number(a.status==='BUY')||a.representative.line-b.representative.line||String(a.representative.side).localeCompare(String(b.representative.side))||String(a.representative.book).localeCompare(String(b.representative.book)));
    if(ordered.length)selection(contents,ordered[0],name);

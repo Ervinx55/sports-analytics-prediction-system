@@ -1,7 +1,7 @@
 import {reviewedRisk,reviewedPlayerTeam,appendReviewedPlayerTeam} from './ink-mint-display.js';
 import {displayPlayerName,formatCentralTime} from './ui-format.js';
 import {bookLabel} from './book-catalog.js';
-import {applyPlayerPortrait} from './player-portraits.js';
+import {applyPlayerPortrait,appendSummaryPortrait} from './player-portraits.js';
 import {appendGameMatchup} from './game-card-view.js';
 import {getMatchupTeams} from './team-identity.js';
 import {appendMatchupEvidence} from './matchup-evidence.js';
@@ -116,7 +116,8 @@ export function mountReviewedPicks({
    const row=disclosure(list,pick.id,'player-market-row prop-card reviewed-pick-row');row.setAttribute('data-reviewed-pick',pick.id);
    const top=summary(row,undefined,pick.id,'player-row-summary'),copy=add(top,'span',undefined,'player-row-label');
    if(teams)appendGameMatchup(copy,{sport,...teams,compact:true,className:'player-row-heading'});
-   else {const nameRow=add(copy,'div',undefined,'ink-player-heading');add(nameRow,'h3',name,'player-row-heading');appendReviewedPlayerTeam(nameRow,ownTeam);}
+   else if(isTeam)add(copy,'h3',name,'player-row-heading');
+   else {const strip=add(copy,'span',undefined,'ink-summary-identity');appendSummaryPortrait(strip,pick.playerId);const nameRow=add(strip,'span',undefined,'ink-player-heading');add(nameRow,'h3',name,'player-row-heading');appendReviewedPlayerTeam(nameRow,ownTeam);}
    add(copy,'span',selection(pick),'player-row-market');
    if(sport==='NFL')add(copy,'span',formatCentralTime(pick.startsAt),'reviewed-row-date');
    add(copy,'span',recordedPrice(pick),'reviewed-row-price');
@@ -128,7 +129,7 @@ export function mountReviewedPicks({
    const meta=add(card,'div',undefined,'target-card-meta');
    const game=add(meta,'span',[sport,isTeam?null:matchup,sport==='NFL'?formatCentralTime(pick.startsAt):centralTime.format(timestamp(pick.startsAt))+' CT'].filter(Boolean).join(' · '),'target-card-game');game.setAttribute('title',formatCentralTime(pick.startsAt));
    add(meta,'span',badge,'badge '+(buy?'good':'neutral'));
-   const showPortrait=!isTeam&&sport==='NBA',identity=add(card,'div',undefined,'target-player-identity'+(!showPortrait?' reviewed-game-identity':''));
+   const showPortrait=!isTeam,identity=add(card,'div',undefined,'target-player-identity'+(!showPortrait?' reviewed-game-identity':''));
    if(showPortrait){const portrait=add(identity,'img',undefined,'target-player-portrait');applyPlayerPortrait(portrait,pick.playerId);}
    const player=add(identity,'div',undefined,'target-player-copy');
    if(teams)appendGameMatchup(player,{sport,...teams});else {const nameRow=add(player,'div',undefined,'ink-player-heading');add(nameRow,'h3',name,'player-name');appendReviewedPlayerTeam(nameRow,ownTeam);}

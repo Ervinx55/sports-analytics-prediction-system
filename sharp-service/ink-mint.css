@@ -67,3 +67,9 @@ body.el-theme,body.el-theme.edge-shell-page,body.ink-lab-page {background:var(--
   border-block-start:1px solid var(--line);padding:.65rem 0;margin:.6rem 0 .3rem;font-size:.94rem;color:var(--text)}
 .ink-risk strong {color:var(--red)}
 @media (max-width:355px) {.ink-risk{grid-template-columns:1fr;gap:.18rem}}
+
+/* Keep the closed prop list readable, with a fixed-size, decorative thumbnail. */
+.ink-summary-identity {display:flex;align-items:center;gap:.6rem;min-width:0}
+.ink-summary-identity > :not(img) {min-width:0}
+.el-theme .ink-summary-portrait {display:block;flex:0 0 36px;width:36px;height:36px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;object-fit:cover;background:var(--panel2)}
+.el-theme .ink-summary-portrait[data-portrait-source="fallback"] {padding:7px;background:var(--accent)}
