@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111419">
+<title>Edge Lab · Paper Comparison</title>
+<link rel="icon" href="/assets/edge-lab/cut-edge-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/edge-theme.css">
+<link rel="stylesheet" href="/ink-mint.css">
+<link rel="stylesheet" href="/paper-compare.css">
+</head>
+<body class="el-theme">
+<main class="paper">
+<header class="paper-nav">
+<a href="/nba.html"><img src="/assets/edge-lab/cut-edge-wordmark.svg" width="148" height="43" alt="Edge Lab"></a>
+<nav aria-label="Edge Lab"><a href="/dashboard#plays">Parlays</a><a href="/slip-archive.html">Graded archive</a></nav>
+</header>
+<p class="paper-tag">PAPER RESEARCH</p>
+<h1>Core + Add-on</h1>
+<p class="paper-lede">Track what an easier line or one extra leg changes. Compare the exact prices you saw before the game, then grade both versions at equal paper cost.</p>
+<p>No wagers or live feeds. Entries stay in this browser and do not count toward the two-leg trial or graded archive. Times use this device’s time zone. Keep a separate copy of your quote evidence.</p>
+<form id="capture" class="paper-card">
+<h2>Log a pregame comparison</h2>
+<div class="paper-grid">
+<label>Comparison <select name="mode"><option value="alt">Regular line vs. easier line</option><option value="combo">Core slip vs. core + add-on</option></select></label>
+<label>Platform / book <input name="platform" placeholder="e.g. Kalshi" maxlength="60" required></label>
+<label class="paper-wide">Event or slate <input name="event" placeholder="Teams and slate date" maxlength="160" required></label>
+<label class="paper-wide"><span id="core-label">Exact player, stat and period</span> <textarea name="core" rows="2" maxlength="2500" required></textarea></label>
+</div>
+<fieldset id="alt-fields" class="paper-grid">
+<legend>Prop thresholds</legend>
+<p class="paper-wide">For inclusive whole-count lines only, like 7+ rebounds. Don’t use this mode for lines that can push at the threshold.</p>
+<label>Direction <select name="side"><option value="over">At least (e.g. 7+)</option><option value="under">At most (e.g. 7 or fewer)</option></select></label>
+<label>Regular threshold <input name="standard" type="number" min="0" step="1" required></label>
+<label>Easier threshold <input name="easier" type="number" min="0" step="1" required></label>
+</fieldset>
+<fieldset id="combo-fields" class="paper-grid" hidden disabled>
+<legend>One extra leg</legend>
+<label class="paper-wide">Exact add-on (event, period, line and side) <input name="addon" maxlength="300" required></label>
+<label>Shares a game with the core? <select name="sameGame"><option value="unknown">Not checked</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+</fieldset>
+<div class="paper-grid">
+<label>First event starts <input name="start" type="datetime-local" required></label>
+<label>Time both prices were checked <input name="quoted" type="datetime-local" required></label>
+<label>Regular / core full payout (× cost) <input name="base" type="number" inputmode="decimal" step="any" min="1" placeholder="Blank if unavailable"></label>
+<label>Alternative full payout (× cost) <input name="variant" type="number" inputmode="decimal" step="any" min="1" placeholder="Blank if unavailable"></label>
+</div>
+<p id="quote-help">Use total offered payout divided by total cost (including fees). For combos, enter the exact offers, not multiplied leg prices. Leave a missing quote blank.</p>
+<label class="paper-check"><input type="checkbox" name="confirmed" required> I checked these exact prices together, or recorded a missing quote.</label>
+<button type="submit">Save pregame comparison</button>
+</form>
+<p role="status" id="status"></p>
+<section aria-labelledby="journal-title">
+<div class="paper-heading"><h2 id="journal-title">Paper journal</h2><button type="button" id="export" disabled>Export JSON</button></div>
+<div id="summary"></div>
+<div id="records"></div>
+</section>
+<noscript>Enable JavaScript to use the paper journal.</noscript>
+</main>
+<script type="module" src="/paper-compare.js"></script>
+</body>
+</html>
