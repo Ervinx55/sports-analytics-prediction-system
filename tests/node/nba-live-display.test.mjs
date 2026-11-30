@@ -358,3 +358,12 @@ test('the live read handler preserves distinct model records, status and probabi
   assert.equal(JSON.stringify(data),before);
  }finally{globalThis.fetch=saved.fetch;if(saved.key===undefined)delete process.env.SUPABASE_SECRET_KEY;else process.env.SUPABASE_SECRET_KEY=saved.key;}
 });
+
+test('expired price and no model approval stay distinct',async()=>{
+ const late=Date.parse('2026-11-23T18:17:00Z');
+ const g=groupLiveDecisions({...body(),generatedAt:new Date(late).toISOString()},late)[0];
+ const view=await widget(body());view.tick(late);
+ assert.equal(g.status,'UNVERIFIED');
+ assert.match(view.text,/No approved model/i);
+ assert.match(view.text,/Recorded price expired/i);
+});

@@ -121,7 +121,7 @@ function renderProps(data,now=Date.now()){
   add(article,'p','meta',`${first.away||'Away team unavailable'} @ ${first.home||'Home team unavailable'} · ${date(first.startsAt)}`);
   add(article,'p','market-title',`${label(first.marketType)}${first.period!=='game'?' · '+label(first.period):''}`);
   add(article,'p','selection-reason',shortReason(reasons,'Prediction unavailable'));
-  if(readiness?.availability)add(article,'p','meta',`Official injury status: ${label(readiness.availability.status).toLowerCase()} · Starting role: ${label(readiness.lineup?.status||'unknown').toLowerCase()}`);
+  if(readiness?.availability)add(article,'p','meta',readiness.availability.status==='STARTER_VERIFIED'?'Confirmed starter · No conflicting injury designation':`Official injury status: ${label(readiness.availability.status).toLowerCase()} · Starting role: ${label(readiness.lineup?.status||'unknown').toLowerCase()}`);
   function showQuote(parent,row){
    const box=add(parent,'div','prop-selection'),head=add(box,'div','selection-head');
    add(head,'strong','',`${label(row.side)} ${row.line??'N/A'}`);
@@ -139,7 +139,7 @@ function renderProps(data,now=Date.now()){
   add(details,'p','meta',first.identityStatus==='PROVIDER_ROSTER_MATCHED'?`Provider roster matched for this matchup (${provider}). Current official evidence is listed separately below.`:first.identityStatus==='ROSTER_MATCHED'&&first.verifiedTeam?'Roster matched: '+first.verifiedTeam+' (ESPN). Current availability requires separate evidence.':'Player roster identity is unverified.');
   if(first.nameSource==='provider-id')add(details,'p','meta','Display name formatted from provider ID; this does not verify roster identity.');
   add(details,'p','meta',reason);
-  for(const [title,evidence] of [['Injury report',readiness?.availability],['Starting role',readiness?.lineup],['Position',readiness?.positionEvidence]])if(evidence){
+  for(const [title,evidence] of [['Availability',readiness?.availability],['Starting role',readiness?.lineup],['Position',readiness?.positionEvidence]])if(evidence){
    add(details,'p','meta',`${title}: ${label(evidence.status||evidence.position||'unknown').toLowerCase()}${evidence.reason?' · '+evidence.reason.replaceAll('_',' '):''}`);
    if(evidence.sourceUrl){try{const url=new URL(evidence.sourceUrl);if(url.protocol==='https:'&&!url.username&&!url.password){const line=add(details,'p','meta'),link=add(line,'a','',evidence.sourceName||title+' source');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';add(line,'span','',` · Published ${date(evidence.publishedAt||evidence.sourceUpdatedAt)} · Retrieved ${date(evidence.retrievedAt)}`);}}catch{/* Invalid external links remain absent. */}}
   }

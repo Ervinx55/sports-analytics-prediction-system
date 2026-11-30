@@ -35,9 +35,20 @@ export function nbaOfficialLineupEvidence({events=[],scheduleHtml,scheduleSource
   for(const side of ['home','away']){
    const team=game[side+'Team'],official=card[side+'Team'];
    if(!id(team?.teamId)||String(team.teamId)!==String(official.teamId)||nbaAlias(team.teamAbbreviation)!==event[side].abbreviation||!Array.isArray(team.players)||team.players.length>30){valid=false;break;}
-   const seen=new Set();
+   const byId=new Map();
    for(const p of team.players){
-    if(!id(p.personId)||String(p.teamId)!==String(team.teamId)||seen.has(String(p.personId))){valid=false;break;}seen.add(String(p.personId));
+    if(!id(p.personId)||String(p.teamId)!==String(team.teamId)){valid=false;break;}
+    const key=String(p.personId),entries=byId.get(key)??[];
+    entries.push(p);byId.set(key,entries);
+   }
+   if(!valid)break;
+   for(const entries of byId.values()){
+    const positioned=entries.find(p=>POSITIONS.includes(p.position));
+    const rosterMarker=entries.find(p=>p.position==='');
+    // The same official ID can have a blank-position roster entry alongside
+    // its starting-position entry. Never borrow a roster marker's status.
+    if(entries.length!==1&&(entries.length!==2||!positioned||!rosterMarker||rosterMarker.lineupStatus!=='Confirmed'||rosterMarker.rosterStatus!==positioned.rosterStatus||normalized(rosterMarker.playerName)!==normalized(positioned.playerName))){valid=false;break;}
+    const p=positioned??entries[0];
     rows.push({side,team:team.teamAbbreviation,officialTeamId:String(team.teamId),playerId:String(p.personId),playerName:typeof p.playerName==='string'&&p.playerName.length<=120?p.playerName:null,position:p.position,lineupStatus:p.lineupStatus,rosterStatus:p.rosterStatus,sourceTimestampRaw:typeof p.timestamp==='string'?p.timestamp:null});
    }
    const five=rows.filter(p=>p.side===side&&POSITIONS.includes(p.position));
