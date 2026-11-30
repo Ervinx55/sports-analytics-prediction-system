@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {gradeLeg,gradeDraft,validateSlipReviews} from '../../sharp-service/slip-postgame.js';
+import {gradeLeg,gradeDraft,validateSlipReviews,combineArchivedDrafts} from '../../sharp-service/slip-postgame.js';
 const source='https://www.nba.com/game/orl-vs-was-0022600297/box-score';
 test('full game sides use exact line and respective score, not game winner alone',()=>{
  const result={home:112,away:105,source};
@@ -27,4 +27,25 @@ test('public history uses validated results, no private settlement, no duplicate
  const bad=structuredClone(data);bad.drafts[0].legs[0].result.source='javascript:alert(1)';
  assert.throws(()=>validateSlipReviews(bad));
  assert.throws(()=>validateSlipReviews({...data,drafts:[...data.drafts,data.drafts[0]]}));
+});
+
+test('only the dedicated archive mounts historical grades',()=>{
+ const html=fs.readFileSync(new URL('../../sharp-service/slip-archive.html',import.meta.url),'utf8');
+ assert.match(html,/data-slip-archive-mount/);
+ for(const route of ['nba.html','dashboard.html']){
+  const page=fs.readFileSync(new URL('../../sharp-service/'+route,import.meta.url),'utf8');
+  assert.doesNotMatch(page,/data-slip-archive-mount/);
+ }
+});
+test('recent started drafts appear as pending while already archived IDs and future games do not duplicate',()=>{
+ const archive=JSON.parse(fs.readFileSync(new URL('../../sharp-service/slip-postgame.json',import.meta.url)));
+ const snapshot=JSON.parse(fs.readFileSync(new URL('../../sharp-service/reviewed-slips.json',import.meta.url)));
+ const clone=structuredClone(snapshot.slips[0]);clone.id='new-example';
+ const feed={...snapshot,slips:[...snapshot.slips,clone]};
+ const pre=combineArchivedDrafts(archive.drafts,feed,Date.parse('2026-11-30T01:15:00Z'));
+ assert.equal(pre.length,archive.drafts.length);
+ const after=combineArchivedDrafts(archive.drafts,feed,Date.parse('2026-11-30T01:30:00Z'));
+ assert.equal(after.length,archive.drafts.length+1);
+ assert.equal(gradeDraft(after.find(d=>d.id===clone.id)),'PENDING');
+ assert.equal(gradeDraft(after.find(d=>d.id===snapshot.slips[0].id)),'LOSS');
 });
