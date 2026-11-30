@@ -72,6 +72,7 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
  const refreshButton=add(head,'button','Refresh drafts','reviewed-slips-refresh');refreshButton.type='button';
  const archive=add(head,'a','Graded slip archive','reviewed-slips-archive-link');archive.href='/slip-archive.html';
  const paper=add(head,'a','Core + Add-on paper lab','reviewed-slips-archive-link');paper.href='/paper-compare.html';
+ const watch=add(head,'a','Nov 30 Research Watchlist','reviewed-slips-archive-link');watch.href='/alt-watchlist-2026-11-30.html';
  add(mount,'p','Manual review · Drafts, no entry placed · Recorded prices','reviewed-slips-caption');
  const status=add(mount,'p','Loading published drafts…','reviewed-slips-status');status.setAttribute('role','status');
  const list=add(mount,'div',undefined,'reviewed-slips-list');
