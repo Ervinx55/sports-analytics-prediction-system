@@ -1,7 +1,7 @@
 {
   "contract": "edge-reviewed-slips-v1",
   "date": "2026-11-29",
-  "publishedAt": "2026-11-29T23:57:17.019Z",
+  "publishedAt": "2026-11-30T00:03:35.268Z",
   "slips": [
     {
       "id": "2026-11-29-evening-nba-props",
@@ -9,8 +9,8 @@
       "status": "DRAFT",
       "book": "fanduel",
       "platformType": "sportsbook",
-      "reviewedAt": "2026-11-29T23:54:17.386Z",
-      "note": "New evening two-leg draft: Lendeborg 7+ rebounds and Acuff 6+ assists in separate games. Expected starting roles still require confirmation. The displayed estimate multiplies the recorded FanDuel single prices; confirm the actual parlay offer and both price limits. Acuff's exact opposing alternate price is unavailable. Historical hit frequencies are not probabilities for tonight, and positive EV has not been established. This draft contains no NFL leg and records no wager.",
+      "reviewedAt": "2026-11-30T00:02:14.775Z",
+      "note": "New evening two-leg draft: Lendeborg 7+ rebounds and Acuff 6+ assists in separate games. Gui Santos is available; both expected starting roles still require confirmation. The displayed estimate multiplies the recorded FanDuel single prices; confirm the actual parlay offer and both price limits. Acuff's exact opposing alternate price is unavailable. Historical hit frequencies are not probabilities for tonight, and positive EV has not been established. This draft contains no NFL leg and records no wager.",
       "legs": [
         {
           "sport": "NBA",
@@ -24,12 +24,12 @@
           "line": 6.5,
           "book": "fanduel",
           "odds": -146,
-          "quoteUpdatedAt": "2026-11-29T23:53:06.319Z",
+          "quoteUpdatedAt": "2026-11-30T00:00:47.037Z",
           "away": "Los Angeles Clippers",
           "home": "Golden State Warriors",
-          "reviewNote": "Manual selection: over 6.5 rebounds at -150 or better. Last five rebounds 7, 8, 8, 8, 5; nine of ten exceeded 6.5, with three exactly 7. Last-five minutes averaged 31.6. Counterexample: 4 rebounds in 34 minutes against these Clippers on Nov. 1. Curry's absence is already in the sample. Gui Santos is questionable; confirm the starting role and rotation. Expected starter, not confirmed. Do not transfer this review to 7.5. Historical frequency is not a forecast; no calibrated probability or positive EV is established.",
+          "reviewNote": "Over 6.5 rebounds at -150 or better. Last five: 7, 8, 8, 8, 5; nine of ten cleared 6.5, three exactly 7. Last-five minutes averaged 31.6. Counterexample: 4 rebounds in 34 minutes vs the Clippers Nov. 1. Gui Santos is AVAILABLE; he played in all ten sample games, so no absence boost is assumed. Expected starter, not confirmed; recheck the rotation. Do not transfer to 7.5. Historical frequency is not a forecast; no calibrated probability or positive EV is established.",
           "priceLimit": -150,
-          "journalId": "121777",
+          "journalId": "121780",
           "explanationBinding": {
             "contract": "sgo-event-roster-v1",
             "eventID": "sgo:RnsO6Wr8fScPJOo8yWNa",
@@ -52,13 +52,13 @@
           "side": "OVER",
           "line": 5.5,
           "book": "fanduel",
-          "odds": -225,
-          "quoteUpdatedAt": "2026-11-29T23:51:34.709Z",
+          "odds": -215,
+          "quoteUpdatedAt": "2026-11-30T00:00:45.371Z",
           "away": "Minnesota Timberwolves",
           "home": "Sacramento Kings",
           "reviewNote": "Manual alternate-line selection: over 5.5 assists (6+) at -225 or better. Last five assists 9, 4, 8, 12, 6; nine of ten reached 6+, versus five of ten at 7+. Four games finished exactly 6. Last-five minutes averaged 36.2. His latest 9-assist game already had LaVine out. Risks: heavy price, Minnesota defense, reduced minutes in a lopsided game and teammate shooting. Expected starter, not confirmed. Exact under-5.5 quote is missing, so no two-sided fair price or positive EV is verified. Do not transfer this review to 6.5.",
           "priceLimit": -225,
-          "journalId": null,
+          "journalId": "121781",
           "explanationBinding": {
             "contract": "sgo-event-roster-v1",
             "eventID": "sgo:12MYesV58uUvNt9lesHR",
@@ -81,8 +81,8 @@
           "url": "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/5142620/gamelog?season=2027&seasontype=2"
         },
         {
-          "label": "NBA official injury report \u00b7 5:45 PM CT",
-          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-29_06_45PM.pdf"
+          "label": "NBA official injury report \u00b7 6:00 PM CT",
+          "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-11-29_07_00PM.pdf"
         },
         {
           "label": "NBA official daily lineups",
