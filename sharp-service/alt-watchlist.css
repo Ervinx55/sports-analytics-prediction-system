@@ -1,0 +1,15 @@
+.watch{max-width:1140px}
+.watch section{margin:25px 0;scroll-margin-top:18px}
+.watch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.watch-card{margin:0}
+.watch-card details summary{font-weight:700;color:#cae7d6}
+.watch-meta{font-size:.85rem;letter-spacing:.01em}
+.watch-card h3{font-size:1.28rem}
+.watch-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.watch-prices div{min-width:0;padding:9px;border:1px solid #455f54;border-radius:8px;background:#121b17}
+.watch-prices dt{color:#bbcac3;font-size:.8rem}
+.watch-prices dd{margin:0;font-weight:700}
+.watch-prices small{font-weight:500;color:#c0d2c9}
+.watch-jump{display:flex;gap:8px 18px;flex-wrap:wrap}
+.watch-sources{font-size:.85rem}
+@media(max-width:700px){.watch-grid{grid-template-columns:1fr}}
