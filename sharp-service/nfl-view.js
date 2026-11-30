@@ -14,6 +14,31 @@ function propMatchupIdentity(row,event,player){
     source:'SportsGameOdds event roster',positionSource:position?'SportsGameOdds event roster':null};
 }
 
+/** Display only: expose the existing independent scoring baseline as a
+ * research snapshot. Do not promote market-only probabilities to forecasts. */
+export function researchGameForecasts(data,now=Date.now()){
+ const generated=Date.parse(data?.generatedAt);
+ if(data?.productionEligible!==false||data.productionWeight!==0||!Number.isFinite(generated)||
+   generated>now||now-generated>10*60_000||!Array.isArray(data.events))return [];
+ const seen=new Set();
+ return data.events.flatMap(event=>{
+  const readiness=event.forecastReadiness, model=event.model;
+  const start=Date.parse(event.startsAt),asOf=Date.parse(readiness?.asOf);
+  const home=event.matchup?.home?.name,away=event.matchup?.away?.name;
+  const margin=model?.independentHomeMargin,total=model?.independentTotal,id=event.eventID;
+  if(event.available!==true||readiness?.available!==true||readiness.historicalReplay!==false||
+    readiness.scope!=='quarterback_source_agreement'||model?.productionEligible!==false||
+    typeof id!=='string'||!id||seen.has(id)||!Number.isFinite(start)||start<=now||
+    !Number.isFinite(asOf)||asOf>generated||now-asOf>10*60_000||
+    typeof home!=='string'||typeof away!=='string'||!home||!away||home===away||
+    ![margin,total].every(Number.isFinite)||total<=0||total>150||Math.abs(margin)>total)return [];
+  seen.add(id);
+  return [{id,home,away,startsAt:event.startsAt,asOf:readiness.asOf,margin,total,
+   homeQB:event.gameContext?.homeQB,awayQB:event.gameContext?.awayQB,
+   homeScore:Math.round((total+margin)/2),awayScore:Math.round((total-margin)/2)}];
+ }).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
+}
+
 export function modelRows(data, kind, now = Date.now()) {
   const generated = Date.parse(data.generatedAt || '');
   const stale = !Number.isFinite(generated) || generated > now || now - generated > 10 * 60_000;
