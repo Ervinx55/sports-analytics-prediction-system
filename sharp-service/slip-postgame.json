@@ -427,7 +427,10 @@
           "side": "OVER",
           "line": 6.5,
           "odds": -146,
-          "result": null
+          "result": {
+            "actual": 8,
+            "source": "https://www.nba.com/game/lac-vs-gsw-0022600310/box-score"
+          }
         },
         {
           "eventId": "sgo:12MYesV58uUvNt9lesHR",
@@ -440,7 +443,10 @@
           "side": "OVER",
           "line": 5.5,
           "odds": -215,
-          "result": null
+          "result": {
+            "actual": 5,
+            "source": "https://www.nba.com/game/min-vs-sac-0022600311/box-score"
+          }
         }
       ]
     }
