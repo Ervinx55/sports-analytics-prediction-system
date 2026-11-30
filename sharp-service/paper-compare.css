@@ -1,0 +1,28 @@
+.paper{max-width:850px;margin:auto;padding:clamp(16px,4vw,38px);color:#edf4f2;line-height:1.55;overflow-wrap:anywhere}
+.paper *{box-sizing:border-box}
+.paper h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.12;margin:.1em 0 .36em}
+.paper h2,.paper h3{margin:.1em 0 .5em;line-height:1.25}
+.paper p{margin:.5em 0 1em;color:#bdcbc7}
+.paper .paper-lede{font-size:1.12rem;color:#edf4f2}
+.paper-tag{font-size:.79rem;font-weight:700;letter-spacing:.1em;color:#abd9be!important}
+.paper-nav,.paper-heading,.paper-nav nav{display:flex;gap:12px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.paper-nav{margin-bottom:32px}
+.paper-nav img{display:block;width:148px;height:auto;max-width:100%}
+.paper a{color:#b8e3cb;text-underline-offset:3px}
+.paper-card{margin:18px 0;padding:clamp(14px,4vw,24px);border:1px solid #3c5148;background:#17211e;border-radius:16px;min-width:0}
+.paper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:12px 0}
+.paper-wide{grid-column:1/-1}
+.paper label{display:grid;gap:4px;font-size:.9rem;font-weight:650;min-width:0}
+.paper input:not([type=checkbox]),.paper select,.paper textarea{width:100%;min-width:0;color:#edf4f2;background:#101815;border:1px solid #577065;border-radius:8px;padding:9px 10px;font:inherit;color-scheme:dark}
+.paper textarea{resize:vertical}
+.paper button{font:inherit;font-weight:700;padding:9px 14px;border-radius:9px;border:1px solid #94c9a8;color:#14251a;background:#a8dab9;cursor:pointer;margin:4px 0}
+.paper button:disabled{opacity:.55;cursor:default}
+.paper :focus-visible{outline:3px solid #beeacd;outline-offset:3px}
+.paper .paper-check{display:flex;align-items:flex-start;gap:8px;margin:12px 0}
+.paper fieldset{min-width:0;border:1px solid #40564c;border-radius:10px;padding:10px 12px}
+.paper [hidden]{display:none}
+.paper legend{padding:0 4px;color:#d8ebe1}
+.paper .warn{color:#ff9c9f}
+.paper details summary{cursor:pointer;min-height:30px}
+.paper .keep-lines{white-space:pre-wrap}
+@media(max-width:560px){.paper-grid{grid-template-columns:1fr}}
