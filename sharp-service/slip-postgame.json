@@ -1,0 +1,448 @@
+{
+  "contract": "edge-slip-postgame-v1",
+  "drafts": [
+    {
+      "id": "2026-11-28-prop-slip",
+      "date": "2026-11-28",
+      "title": "1 · Prop slip",
+      "book": "draftkings",
+      "reviewedAt": "2026-11-28T21:08:12.584Z",
+      "snapshotCommit": "4121538",
+      "legs": [
+        {
+          "eventId": "sgo:0M6whFgg6Ww5QFa8LO0e",
+          "playerId": "FRANZ_WAGNER_1_NBA",
+          "startsAt": "2026-11-28T22:00:00.000Z",
+          "away": "Orlando Magic",
+          "home": "Washington Wizards",
+          "selection": "Franz Wagner Over 6.5 rebounds",
+          "market": "rebounds",
+          "side": "OVER",
+          "line": 6.5,
+          "odds": -103,
+          "result": {
+            "actual": 4,
+            "source": "https://www.nba.com/game/orl-vs-was-0022600297/box-score"
+          }
+        },
+        {
+          "eventId": "sgo:ow6DqBRlaAjxydNHhF88",
+          "playerId": "SHAI_GILGEOUSALEXANDER_1_NBA",
+          "startsAt": "2026-11-29T01:00:00.000Z",
+          "away": "Oklahoma City Thunder",
+          "home": "Milwaukee Bucks",
+          "selection": "Shai Gilgeous-Alexander Over 31.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 31.5,
+          "odds": -116,
+          "result": {
+            "actual": 31,
+            "source": "https://www.nba.com/game/okc-vs-mil-0022600300/box-score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-28-game-winners",
+      "date": "2026-11-28",
+      "title": "2 · Game winners",
+      "book": "draftkings",
+      "reviewedAt": "2026-11-28T21:08:12.584Z",
+      "snapshotCommit": "4121538",
+      "legs": [
+        {
+          "eventId": "esJImS5Puz5YMJWO6MDi",
+          "playerId": null,
+          "startsAt": "2026-11-29T01:30:00.000Z",
+          "away": "Philadelphia 76ers",
+          "home": "Houston Rockets",
+          "selection": "Houston Rockets moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": -620,
+          "result": {
+            "away": 93,
+            "home": 131,
+            "source": "https://www.nba.com/game/phi-vs-hou-0022600301/box-score"
+          }
+        },
+        {
+          "eventId": "KTaYFLdzPUg0fOJDgFqU",
+          "playerId": null,
+          "startsAt": "2026-11-29T02:00:00.000Z",
+          "away": "Nevada",
+          "home": "UNLV",
+          "selection": "UNLV moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": -205,
+          "result": {
+            "away": 14,
+            "home": 34,
+            "source": "https://unlvrebels.com/sports/football/stats/2026/unr/boxscore/17836"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-28-prizepicks-alternative",
+      "date": "2026-11-28",
+      "title": "3 · PrizePicks alternative",
+      "book": "prizepicks",
+      "reviewedAt": "2026-11-28T21:08:12.584Z",
+      "snapshotCommit": "4121538",
+      "legs": [
+        {
+          "eventId": "sgo:0M6whFgg6Ww5QFa8LO0e",
+          "playerId": "FRANZ_WAGNER_1_NBA",
+          "startsAt": "2026-11-28T22:00:00.000Z",
+          "away": "Orlando Magic",
+          "home": "Washington Wizards",
+          "selection": "Franz Wagner Over 6.5 rebounds",
+          "market": "rebounds",
+          "side": "OVER",
+          "line": 6.5,
+          "odds": null,
+          "result": {
+            "actual": 4,
+            "source": "https://www.nba.com/game/orl-vs-was-0022600297/box-score"
+          }
+        },
+        {
+          "eventId": "sgo:esJImS5Puz5YMJWO6MDi",
+          "playerId": "ALPEREN_SENGUN_1_NBA",
+          "startsAt": "2026-11-29T01:30:00.000Z",
+          "away": "Philadelphia 76ers",
+          "home": "Houston Rockets",
+          "selection": "Alperen Sengun Over 6.5 assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 6.5,
+          "odds": null,
+          "result": {
+            "actual": 4,
+            "source": "https://www.nba.com/game/phi-vs-hou-0022600301/box-score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-mixed-two-games",
+      "date": "2026-11-29",
+      "title": "1 · NFL + NBA games",
+      "book": "draftkings",
+      "reviewedAt": "2026-11-29T19:28:17.157Z",
+      "snapshotCommit": "f6612d0",
+      "legs": [
+        {
+          "eventId": "Mmk0DUNlM5ZoRus4k9bN",
+          "playerId": null,
+          "startsAt": "2026-11-29T21:25:00.000Z",
+          "away": "Washington Commanders",
+          "home": "Arizona Cardinals",
+          "selection": "Washington Commanders -2.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": -2.5,
+          "odds": -239,
+          "result": {
+            "away": 27,
+            "home": 17,
+            "source": "https://www.azcardinals.com/news/defense-doesn-t-rest-but-cardinals-can-t-overcome-commanders"
+          }
+        },
+        {
+          "eventId": "bqaWQngmIKlD0Z87mcH2",
+          "playerId": null,
+          "startsAt": "2026-11-29T21:00:00.000Z",
+          "away": "Los Angeles Lakers",
+          "home": "Memphis Grizzlies",
+          "selection": "Los Angeles Lakers moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": -203,
+          "result": {
+            "away": 103,
+            "home": 95,
+            "source": "https://www.nba.com/game/lal-vs-mem-0022600302/box-score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-mixed-three-games",
+      "date": "2026-11-29",
+      "title": "2 · Three-game mix",
+      "book": "draftkings",
+      "reviewedAt": "2026-11-29T19:28:17.157Z",
+      "snapshotCommit": "f6612d0",
+      "legs": [
+        {
+          "eventId": "Mmk0DUNlM5ZoRus4k9bN",
+          "playerId": null,
+          "startsAt": "2026-11-29T21:25:00.000Z",
+          "away": "Washington Commanders",
+          "home": "Arizona Cardinals",
+          "selection": "Washington Commanders -2.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": -2.5,
+          "odds": -239,
+          "result": {
+            "away": 27,
+            "home": 17,
+            "source": "https://www.azcardinals.com/news/defense-doesn-t-rest-but-cardinals-can-t-overcome-commanders"
+          }
+        },
+        {
+          "eventId": "bqaWQngmIKlD0Z87mcH2",
+          "playerId": null,
+          "startsAt": "2026-11-29T21:00:00.000Z",
+          "away": "Los Angeles Lakers",
+          "home": "Memphis Grizzlies",
+          "selection": "Los Angeles Lakers moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": -203,
+          "result": {
+            "away": 103,
+            "home": 95,
+            "source": "https://www.nba.com/game/lal-vs-mem-0022600302/box-score"
+          }
+        },
+        {
+          "eventId": "6bfbsumahrEV2U2Vu83Z",
+          "playerId": null,
+          "startsAt": "2026-11-29T22:00:00.000Z",
+          "away": "Phoenix Suns",
+          "home": "Utah Jazz",
+          "selection": "Phoenix Suns moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": -185,
+          "result": {
+            "away": 105,
+            "home": 112,
+            "source": "https://www.nba.com/game/phx-vs-uta-0022600304/box-score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-mixed-game-prop",
+      "date": "2026-11-29",
+      "title": "3 · NFL + NBA prop",
+      "book": "draftkings",
+      "reviewedAt": "2026-11-29T19:28:17.157Z",
+      "snapshotCommit": "f6612d0",
+      "legs": [
+        {
+          "eventId": "Mmk0DUNlM5ZoRus4k9bN",
+          "playerId": null,
+          "startsAt": "2026-11-29T21:25:00.000Z",
+          "away": "Washington Commanders",
+          "home": "Arizona Cardinals",
+          "selection": "Washington Commanders -2.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": -2.5,
+          "odds": -239,
+          "result": {
+            "away": 27,
+            "home": 17,
+            "source": "https://www.azcardinals.com/news/defense-doesn-t-rest-but-cardinals-can-t-overcome-commanders"
+          }
+        },
+        {
+          "eventId": "sgo:6bfbsumahrEV2U2Vu83Z",
+          "playerId": "OSO_IGHODARO_1_NBA",
+          "startsAt": "2026-11-29T22:00:00.000Z",
+          "away": "Phoenix Suns",
+          "home": "Utah Jazz",
+          "selection": "Oso Ighodaro Under 5.5 rebounds",
+          "market": "rebounds",
+          "side": "UNDER",
+          "line": 5.5,
+          "odds": -121,
+          "result": {
+            "actual": 6,
+            "source": "https://www.nba.com/game/phx-vs-uta-0022600304/box-score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-game-winners",
+      "date": "2026-11-29",
+      "title": "NBA · Game winners",
+      "book": "fanduel",
+      "reviewedAt": "2026-11-29T19:28:17.157Z",
+      "snapshotCommit": "f6612d0",
+      "legs": [
+        {
+          "eventId": "bqaWQngmIKlD0Z87mcH2",
+          "playerId": null,
+          "startsAt": "2026-11-29T21:00:00.000Z",
+          "away": "Los Angeles Lakers",
+          "home": "Memphis Grizzlies",
+          "selection": "Los Angeles Lakers moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": -196,
+          "result": {
+            "away": 103,
+            "home": 95,
+            "source": "https://www.nba.com/game/lal-vs-mem-0022600302/box-score"
+          }
+        },
+        {
+          "eventId": "6bfbsumahrEV2U2Vu83Z",
+          "playerId": null,
+          "startsAt": "2026-11-29T22:00:00.000Z",
+          "away": "Phoenix Suns",
+          "home": "Utah Jazz",
+          "selection": "Phoenix Suns moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": -198,
+          "result": {
+            "away": 105,
+            "home": 112,
+            "source": "https://www.nba.com/game/phx-vs-uta-0022600304/box-score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-alternate-spreads",
+      "date": "2026-11-29",
+      "title": "NBA · Alternate spreads",
+      "book": "fanduel",
+      "reviewedAt": "2026-11-29T19:28:17.157Z",
+      "snapshotCommit": "f6612d0",
+      "legs": [
+        {
+          "eventId": "bqaWQngmIKlD0Z87mcH2",
+          "playerId": null,
+          "startsAt": "2026-11-29T21:00:00.000Z",
+          "away": "Los Angeles Lakers",
+          "home": "Memphis Grizzlies",
+          "selection": "Los Angeles Lakers -2.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": -2.5,
+          "odds": -138,
+          "result": {
+            "away": 103,
+            "home": 95,
+            "source": "https://www.nba.com/game/lal-vs-mem-0022600302/box-score"
+          }
+        },
+        {
+          "eventId": "6bfbsumahrEV2U2Vu83Z",
+          "playerId": null,
+          "startsAt": "2026-11-29T22:00:00.000Z",
+          "away": "Phoenix Suns",
+          "home": "Utah Jazz",
+          "selection": "Phoenix Suns -2.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": -2.5,
+          "odds": -150,
+          "result": {
+            "away": 105,
+            "home": 112,
+            "source": "https://www.nba.com/game/phx-vs-uta-0022600304/box-score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-game-and-prop",
+      "date": "2026-11-29",
+      "title": "NBA · Game + prop",
+      "book": "fanduel",
+      "reviewedAt": "2026-11-29T19:28:17.157Z",
+      "snapshotCommit": "f6612d0",
+      "legs": [
+        {
+          "eventId": "bqaWQngmIKlD0Z87mcH2",
+          "playerId": null,
+          "startsAt": "2026-11-29T21:00:00.000Z",
+          "away": "Los Angeles Lakers",
+          "home": "Memphis Grizzlies",
+          "selection": "Los Angeles Lakers -4.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": -4.5,
+          "odds": -110,
+          "result": {
+            "away": 103,
+            "home": 95,
+            "source": "https://www.nba.com/game/lal-vs-mem-0022600302/box-score"
+          }
+        },
+        {
+          "eventId": "sgo:6bfbsumahrEV2U2Vu83Z",
+          "playerId": "OSO_IGHODARO_1_NBA",
+          "startsAt": "2026-11-29T22:00:00.000Z",
+          "away": "Phoenix Suns",
+          "home": "Utah Jazz",
+          "selection": "Oso Ighodaro Under 5.5 rebounds",
+          "market": "rebounds",
+          "side": "UNDER",
+          "line": 5.5,
+          "odds": -118,
+          "result": {
+            "actual": 6,
+            "source": "https://www.nba.com/game/phx-vs-uta-0022600304/box-score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-29-evening-nba-props",
+      "date": "2026-11-29",
+      "title": "Evening · NBA assists + rebounds",
+      "book": "fanduel",
+      "reviewedAt": "2026-11-30T00:02:14.775Z",
+      "snapshotCommit": "b0e430c",
+      "legs": [
+        {
+          "eventId": "sgo:RnsO6Wr8fScPJOo8yWNa",
+          "playerId": "YAXEL_LENDEBORG_1_NBA",
+          "startsAt": "2026-11-30T01:30:00.000Z",
+          "away": "Los Angeles Clippers",
+          "home": "Golden State Warriors",
+          "selection": "Yaxel Lendeborg Over 6.5 rebounds",
+          "market": "rebounds",
+          "side": "OVER",
+          "line": 6.5,
+          "odds": -146,
+          "result": null
+        },
+        {
+          "eventId": "sgo:12MYesV58uUvNt9lesHR",
+          "playerId": "DARIUS_ACUFF_1_NBA",
+          "startsAt": "2026-11-30T02:00:00.000Z",
+          "away": "Minnesota Timberwolves",
+          "home": "Sacramento Kings",
+          "selection": "Darius Acuff Jr. Over 5.5 assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 5.5,
+          "odds": -215,
+          "result": null
+        }
+      ]
+    }
+  ]
+}

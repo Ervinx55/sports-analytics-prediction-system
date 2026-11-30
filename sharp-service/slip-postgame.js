@@ -1,0 +1,88 @@
+import {bookLabel} from './book-catalog.js';
+
+const markets=new Set(['moneyline','spread','total','points','rebounds','assists','threes','points_assists','points_rebounds','rebounds_assists','points_rebounds_assists','pra','rushing_yards','receiving_yards','passing_yards','receptions','passing_attempts','rushing_attempts']);
+const team=new Set(['moneyline','spread','total']);
+const books=new Set(['draftkings','fanduel','prizepicks']);
+const txt=(v,max=160)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
+const count=v=>Number.isSafeInteger(v)&&v>=0;
+const allowed=new Set(['www.nba.com','www.nfl.com','www.azcardinals.com','unlvrebels.com','www.espn.com','site.api.espn.com']);
+function sourceURL(value){
+ try{const u=new URL(value);return txt(value,500)&&u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&allowed.has(u.hostname)?u.href:null;}catch{return null;}
+}
+export function gradeLeg(leg){
+ const r=leg.result;if(!r)return 'PENDING';
+ if(r.didNotPlay)return 'DNP';
+ let delta;
+ if(leg.market==='moneyline'||leg.market==='spread'){
+  delta=(leg.side==='HOME'?r.home-r.away:r.away-r.home)+(leg.line??0);
+ }else{
+  const actual=leg.market==='total'?r.home+r.away:r.actual;
+  delta=leg.side==='UNDER'?leg.line-actual:actual-leg.line;
+ }
+ return delta===0?'PUSH':delta>0?'WIN':'LOSS';
+}
+export function gradeDraft(draft){
+ const grades=draft.legs.map(gradeLeg);
+ if(grades.includes('PENDING'))return 'PENDING';
+ if(grades.some(g=>g==='DNP'||g==='PUSH'))return 'RULES NEEDED';
+ return grades.includes('LOSS')?'LOSS':'WIN';
+}
+export function validateSlipReviews(body){
+ const invalid=()=>{throw Error('Invalid historical draft review');};
+ if(!body||body.contract!=='edge-slip-postgame-v1'||!Array.isArray(body.drafts)||body.drafts.length>100||JSON.stringify(body).length>200000)invalid();
+ const ids=new Set();
+ for(const s of body.drafts){
+  if(!s||!txt(s.id,100)||ids.has(s.id)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!txt(s.title,120)||!books.has(s.book)||!/^[0-9a-f]{7,40}$/.test(s.snapshotCommit)||!Number.isFinite(Date.parse(s.reviewedAt))||!Array.isArray(s.legs)||s.legs.length<2||s.legs.length>8)invalid();
+  ids.add(s.id);
+  for(const leg of s.legs){
+   if(!leg||!txt(leg.eventId)||!txt(leg.selection)||!txt(leg.away)||!txt(leg.home)||!markets.has(leg.market)||(team.has(leg.market)?leg.playerId!==null:!txt(leg.playerId))||!Number.isFinite(Date.parse(leg.startsAt))||Date.parse(leg.startsAt)<=Date.parse(s.reviewedAt))invalid();
+   if(!(leg.market==='moneyline'?leg.line===null:Number.isFinite(leg.line))||!(['moneyline','spread'].includes(leg.market)?['HOME','AWAY']:['OVER','UNDER']).includes(leg.side))invalid();
+   if(s.book==='prizepicks'?leg.odds!==null:!Number.isInteger(leg.odds)||Math.abs(leg.odds)<100)invalid();
+   const r=leg.result;
+   if(r!==null&&(!r||!sourceURL(r.source)||(team.has(leg.market)?!count(r.away)||!count(r.home):r.didNotPlay===true?r.actual!=null:!count(r.actual))))invalid();
+  }
+ }
+ return body;
+}
+export async function mountSlipPostgame({document:doc=globalThis.document,mount,fetchImpl=globalThis.fetch}={}){
+ if(!mount)return;
+ const add=(parent,tag,value,cl)=>{const x=doc.createElement(tag);if(value!=null)x.textContent=value;if(cl)x.className=cl;parent.append(x);return x;};
+ mount.className='reviewed-slips-board';mount.setAttribute('aria-label','Postgame slip review');
+ const head=add(mount,'div',null,'reviewed-slips-head');add(head,'h2','Postgame slip review');
+ add(mount,'p','Paper drafts only. Hit rate is not profit. No wagers, payouts or account results are tracked here.','reviewed-slips-caption');
+ const report=add(mount,'p','Loading draft grades…','reviewed-slips-status');report.setAttribute('role','status');
+ let data;
+ try{
+  const response=await fetchImpl('/slip-postgame.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error('Unavailable');
+  data=validateSlipReviews(await response.json());
+ }catch{
+  report.textContent='Postgame grades are unavailable right now.';return;
+ }
+ const labels={WIN:'Hit',LOSS:'Miss',PENDING:'Pending',PUSH:'Push',DNP:'Did not play','RULES NEEDED':'Needs entry rules'};
+ const counts=Object.fromEntries(Object.keys(labels).map(key=>[key,0]));
+ for(const draft of data.drafts)counts[gradeDraft(draft)]++;
+ report.textContent=`${counts.WIN} hit · ${counts.LOSS} missed · ${counts.PENDING} pending${counts['RULES NEEDED']?` · ${counts['RULES NEEDED']} need entry rules`:''}`;
+ const list=add(mount,'div',null,'reviewed-slips-list');
+ for(const draft of [...data.drafts].reverse()){
+  const row=add(list,'details',null,'reviewed-slip-card');row.setAttribute('data-postgame-slip',draft.id);
+  add(row,'summary',`${labels[gradeDraft(draft)]} · ${draft.title}`,'reviewed-slip-heading');
+  add(row,'p',`${draft.date} CT · ${bookLabel(draft.book)} · Paper draft`,'reviewed-slip-book');
+  const legs=add(row,'ol',null,'reviewed-slip-legs');
+  for(const leg of draft.legs){
+   const item=add(legs,'li',null,'reviewed-slip-leg');const r=leg.result;
+   add(item,'h4',`${labels[gradeLeg(leg)]} · ${leg.selection}`);
+   const price=leg.odds===null?'No entry payout recorded':`Recorded single price ${leg.odds>0?'+':''}${leg.odds}`;
+   add(item,'p',`${leg.away} at ${leg.home} · ${price}`,'reviewed-slip-matchup');
+   if(r){
+    add(item,'p',r.didNotPlay?'No playing time recorded':team.has(leg.market)?`Final: ${leg.away} ${r.away}, ${leg.home} ${r.home}`:`Final stat: ${r.actual}`,'reviewed-slip-price');
+    const link=add(item,'a','Final result source');link.href=sourceURL(r.source);link.rel='noopener noreferrer';link.target='_blank';
+   }
+  }
+ }
+}
+if(typeof document!=='undefined'){
+ for(const anchor of document.querySelectorAll('[data-reviewed-slips-mount]')){
+  const mount=document.createElement('section');anchor.after(mount);mountSlipPostgame({mount});
+ }
+}

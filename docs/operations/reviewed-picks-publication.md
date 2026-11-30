@@ -141,3 +141,17 @@ prices, review times, and count against the explicit publication records. Confir
 the automatic count remains separate. Test an expanded card and the header
 refresh at a mobile width. Follow the master-based frontend release path and
 record the final production URL and commit in the release PR.
+
+### Postgame draft history
+
+The Postgame slip review on the dashboard and NBA page is separate from the
+rolling draft feed. Keep the public draft's ID, originating Git commit,
+review time, player/event identity, exact line and recorded single quote.
+Keep superseded revisions in Git; do not count quote refreshes as new drafts.
+Only populate final results from exact event and player matches, citing the
+league or team final box score. Use null until final; a blank stat is not a
+zero, and official DNP is recorded explicitly. A full slip containing a push
+or DNP needs its platform's entry rules; do not infer a payout from draft prices.
+The public history accepts at most 100 rows; before reaching that, date-partition
+archives and expose earlier pages rather than truncating silently. Never include
+private tickets, financial data, or implied official settlements in this feed.
