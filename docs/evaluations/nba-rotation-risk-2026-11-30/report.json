@@ -1,0 +1,48 @@
+{
+  "contract": "nba-rotation-risk-development-v1",
+  "productionEligible": false,
+  "trainingThrough": "2026-11-02",
+  "assumptions": {
+    "priorPlayerAppearances": 5,
+    "minPriorMeanMinutes": 24,
+    "wideRatingGap": 6,
+    "rating": "up to 10 earlier-date final score margins, capped at +/-25 and shrunk with 5 zero-margin priors",
+    "participants": "actual positive minutes; DNP excluded, not modelled",
+    "minimumFitGamesPerGroup": 5
+  },
+  "fitted": {
+    "wideGames": 8,
+    "narrowGames": 17,
+    "wideMinusNarrowResidualMinutes": -0.7768549801233621,
+    "wideExpectedMinutesDelta": -0.16354841686807622
+  },
+  "samples": {
+    "inputGames": 151,
+    "trainingPlayerGames": 215,
+    "validation": {
+      "games": 47,
+      "all": {
+        "games": 47,
+        "playerGames": 453,
+        "baselineMAE": 4.2985679926850136,
+        "candidateMAE": 4.291957885218208,
+        "baselineOverprojectionBy4Rate": 0.2801179907562886,
+        "candidateOverprojectionBy4Rate": 0.2777539245624352
+      },
+      "wide": {
+        "games": 20,
+        "playerGames": 187,
+        "baselineMAE": 4.48049500037,
+        "candidateMAE": 4.464961247823007,
+        "baselineOverprojectionBy4Rate": 0.2843883893883894,
+        "candidateOverprojectionBy4Rate": 0.27883283383283386
+      }
+    }
+  },
+  "status": "DEVELOPMENT_ONLY",
+  "limitations": [
+    "Retrospective diagnostic, not a prospectively registered comparison. Baseline is a simple trailing mean, not the live model.",
+    "No betting prices, player prop forecasts, availability effects, or profitability estimated. No same-day inputs used.",
+    "Coverage gaps may change which appearances qualify; game-balanced rates do not make games or days independent."
+  ]
+}
