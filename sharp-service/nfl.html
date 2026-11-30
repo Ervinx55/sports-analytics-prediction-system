@@ -21,6 +21,8 @@
 <section id="nfl-research-forecast" class="card" aria-labelledby="forecast-title" hidden>
 <h2 id="forecast-title">Independent game forecast</h2>
 <p class="muted">Research only · Automatic BUYs are off. These are score estimates from the independent model, not a market win probability.</p>
+<p id="forecast-status" class="muted" role="status">Loading the independent forecast…</p>
+<button id="forecast-refresh" type="button" disabled>Refresh models</button>
 <div id="forecast-games"></div>
 </section>
 <h2 class="edge-page-heading">NFL models</h2>
@@ -37,16 +39,28 @@ const $=id=>document.getElementById(id);
 const state={teams:null,props:null};let sequence=0,controller;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=value=>value===null?'Unavailable':(value*100).toFixed(1)+'%';
+const forecastTime=value=>new Date(value).toLocaleString('en-US',{timeZone:'America/Chicago',timeZoneName:'short'});
 function render(){
  const kind=$('kind').value,data=state[kind];if(!data)return;
  const all=modelRows(data,kind),query=$('search').value.toLowerCase(),game=$('game').value;
  const rows=all.filter(r=>(!game||r.eventID===game)&&[r.away,r.home,r.playerName,r.label,r.marketType,r.line,r.statID,r.side].join(' ').replaceAll('_',' ').toLowerCase().includes(query));
- const forecasts=kind==='teams'?researchGameForecasts(data).filter(r=>(!game||r.id===game)&&[r.away,r.home,r.homeQB,r.awayQB].join(' ').toLowerCase().includes(query)):[];
- $('nfl-research-forecast').hidden=!forecasts.length;
+ const isTeams=kind==='teams',now=Date.now();
+ const matches=r=>(!game||r.id===game)&&[r.away,r.home,r.homeQB,r.awayQB].join(' ').toLowerCase().includes(query);
+ const forecasts=isTeams?researchGameForecasts(data,now).filter(matches):[];
+ $('nfl-research-forecast').hidden=!isTeams;
+ if(isTeams){
+  const generated=Date.parse(data.generatedAt);
+  const expired=forecasts.length||!Number.isFinite(generated)||generated>now?null:researchGameForecasts(data,generated)
+   .filter(r=>matches(r)&&Date.parse(r.startsAt)>now&&now-Date.parse(r.asOf)>10*60_000)
+   .sort((a,b)=>Date.parse(b.asOf)-Date.parse(a.asOf))[0];
+  $('forecast-status').textContent=forecasts.length?'':expired?'Last eligible forecast expired. Snapshot: '+forecastTime(expired.asOf)+'. Refresh for a current estimate.':
+   game||query?'No eligible pregame forecasts match these filters.':'No eligible pregame forecasts are available.';
+  $('forecast-refresh').hidden=forecasts.length>0;
+ }
  $('forecast-games').innerHTML=forecasts.map(r=>{
   const margin=r.margin===0?'Projected margin: even':'Projected margin: '+esc(r.margin>0?r.home:r.away)+' by '+Math.abs(r.margin).toFixed(1);
   const qb=r.homeQB&&r.awayQB?'<p class="muted">QB sources agree: '+esc(r.awayQB)+' / '+esc(r.homeQB)+'. Not a final inactive check.</p>':'';
-  return '<article class="forecast-row"><h3>'+esc(r.away)+' '+r.awayScore+' · '+esc(r.home)+' '+r.homeScore+'</h3><p>'+margin+' · Projected total '+r.total.toFixed(1)+'</p><p class="muted">Pregame estimate · '+esc(new Date(r.asOf).toLocaleString('en-US',{timeZone:'America/Chicago',timeZoneName:'short'}))+'. No quantitative injury adjustment.</p>'+qb+'</article>';
+  return '<article class="forecast-row"><h3>'+esc(r.away)+' '+r.awayScore+' · '+esc(r.home)+' '+r.homeScore+'</h3><p>'+margin+' · Projected total '+r.total.toFixed(1)+'</p><p class="muted">Pregame estimate · '+esc(forecastTime(r.asOf))+'. No quantitative injury adjustment.</p>'+qb+'</article>';
  }).join('');
  $('status').className='';$('status').textContent=rows.length+' of '+all.length+' upcoming markets and forecast checks · '+(data.generatedAt?'Updated '+new Date(data.generatedAt).toLocaleString():'Update time unavailable');
  $('source').textContent=(data.oddsProvider?'Odds provider: '+data.oddsProvider+'. ':'')+'No automated NFL recommendations are enabled. Estimates older than 10 minutes are marked stale. '+injurySourceSummary(data.sourceHealth?.injuries);
@@ -66,16 +80,19 @@ function render(){
 }
 async function load(force=false){
  const kind=$('kind').value,request=++sequence;controller?.abort();
- if(state[kind]&&!force){populate();render();$('refresh').disabled=false;return;}
- state[kind]=null;$('nfl-research-forecast').hidden=true;controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),60000);
+ if(state[kind]&&!force){populate();render();$('refresh').disabled=false;$('forecast-refresh').disabled=false;return;}
+ state[kind]=null;$('nfl-research-forecast').hidden=kind!=='teams';
+ $('forecast-games').replaceChildren();$('forecast-status').textContent='Loading the independent forecast…';
+ $('forecast-refresh').hidden=false;$('forecast-refresh').disabled=true;controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),60000);
  $('refresh').disabled=true;$('status').className='';$('status').textContent='Loading NFL '+(kind==='teams'?'team markets':'player props')+'… Cold requests can take up to a minute.';$('cards').replaceChildren();$('source').textContent='';
  try{
   const response=await fetch('/api/'+(kind==='teams'?'nflmodel':'nflprops'),{signal:controller.signal,cache:'no-store'});
   const data=await response.json();if(!response.ok||data.error)throw new Error(data.error||'API returned '+response.status);
   if(request!==sequence)return;state[kind]=data;populate();render();
- }catch(error){if(request!==sequence)return;$('status').className='error';$('status').textContent=error.name==='AbortError'?'The model request timed out. Use Refresh models to retry.':'Model unavailable: '+error.message;$('cards').replaceChildren();}
- finally{clearTimeout(timeout);if(request===sequence)$('refresh').disabled=false;}
+ }catch(error){if(request!==sequence)return;$('status').className='error';$('status').textContent=error.name==='AbortError'?'The model request timed out. Use Refresh models to retry.':'Model unavailable: '+error.message;$('cards').replaceChildren();
+  if(kind==='teams')$('forecast-status').textContent='Could not load the forecast. Use Refresh models to retry.';
+ }finally{clearTimeout(timeout);if(request===sequence){$('refresh').disabled=false;$('forecast-refresh').disabled=false;}}
 }
 function populate(){const selected=$('game').value;const games=new Map(modelRows(state[$('kind').value],$('kind').value).map(r=>[r.eventID,r.away+' @ '+r.home]));$('game').innerHTML='<option value="">All games</option>'+[...games].map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join('');if(games.has(selected))$('game').value=selected;}
-$('kind').addEventListener('change',()=>load());$('refresh').addEventListener('click',()=>load(true));$('search').addEventListener('input',render);$('game').addEventListener('change',render);setInterval(()=>{if(!$('refresh').disabled)render();},60000);load();
+$('kind').addEventListener('change',()=>load());$('refresh').addEventListener('click',()=>load(true));$('forecast-refresh').addEventListener('click',()=>load(true));$('search').addEventListener('input',render);$('game').addEventListener('change',render);setInterval(()=>{if(!$('refresh').disabled)render();},60000);load();
 </script></body></html>
