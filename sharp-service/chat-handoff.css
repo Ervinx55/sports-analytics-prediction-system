@@ -1,0 +1,12 @@
+.handoff-steps{padding-inline-start:1.3rem;color:#bdcbc7}
+.handoff-steps li{margin:.4rem 0}
+#packet-form{margin-top:1rem}
+.handoff-tags,.handoff-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.handoff-tag{border:1px solid #577065;border-radius:99px;padding:.15rem .55rem;font-size:.76rem;font-weight:750;color:#d5ece0}
+.handoff-review{color:#f3d7a5}
+.handoff-status{min-height:1.5rem}
+.handoff-card h3{margin-top:.65rem}
+.handoff-card .subdued{background:none;color:#c6dfd2;border-color:#577065}
+.handoff-card .warn{margin:.3rem 0}
+#past-wrap{margin-top:1rem}
+#prompt-text,#packet,#export-text{font-size:16px}

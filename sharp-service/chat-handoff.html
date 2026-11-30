@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111419">
+<title>Edge Lab · Chat Review Queue</title>
+<link rel="icon" href="/assets/edge-lab/cut-edge-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/edge-theme.css">
+<link rel="stylesheet" href="/ink-mint.css">
+<link rel="stylesheet" href="/paper-compare.css">
+<link rel="stylesheet" href="/chat-handoff.css">
+</head>
+<body class="el-theme">
+<main class="paper">
+<header class="paper-nav"><a href="/nba.html"><img src="/assets/edge-lab/cut-edge-wordmark.svg" width="148" height="43" alt="Edge Lab"></a>
+<nav aria-label="Edge Lab"><a href="/nba.html">Live board</a><a href="/research.html">Research</a><a href="/paper-compare.html">Paper lab</a></nav></header>
+<p class="paper-tag">WORKSPACE · RESEARCH ONLY</p>
+<h1>Chat Review Queue</h1>
+<p class="paper-lede">Bring candidates from ChatGPT into Edge Lab without mixing them into live model picks.</p>
+<p>Entries and manual labels stay in this browser. They do not sync, publish, or authorize wagers. Only copy the data you want to share back into a chat.</p>
+<section class="paper-card" aria-labelledby="handoff-title">
+<h2 id="handoff-title">Bring in research</h2>
+<ol class="handoff-steps"><li>Copy the handoff prompt into the ChatGPT conversation that has your research.</li><li>Paste its JSON reply below. Only exact quoted lines with a book and pregame timestamp are treated as recorded prices.</li><li>Review the candidates here. A newer price returns the candidate to review.</li></ol>
+<button id="prompt-copy" type="button">Copy ChatGPT prompt</button>
+<details><summary>View prompt</summary><label for="prompt-text">Prompt to give ChatGPT</label><textarea id="prompt-text" readonly rows="7" spellcheck="false"></textarea></details>
+<form id="packet-form">
+<label for="packet">Paste the JSON reply</label><textarea id="packet" rows="6" maxlength="130000" placeholder="Paste the research packet here" spellcheck="false" required></textarea>
+<button type="submit">Import into review queue</button>
+</form>
+</section>
+<p id="handoff-status" class="handoff-status" role="status" aria-live="polite"></p>
+<section aria-labelledby="queue-title">
+<div class="paper-heading"><h2 id="queue-title">Review queue</h2><button id="export-copy" type="button" disabled>Copy review for ChatGPT</button></div>
+<div id="queue"></div>
+<details id="past-wrap" hidden><summary id="past-title">Past events</summary><div id="past"></div></details>
+<details id="export-fallback" hidden><summary>Copy review manually</summary><label for="export-text">Review packet</label><textarea id="export-text" rows="7" readonly spellcheck="false"></textarea></details>
+</section>
+</main>
+<script type="module" src="/chat-handoff.js"></script>
+</body>
+</html>
