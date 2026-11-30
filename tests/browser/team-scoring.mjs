@@ -244,10 +244,14 @@ try{
   assert.match(await blockedCard.innerText(),/FORECAST UNAVAILABLE/);
   assert.match(await blockedCard.innerText(),/Conflicting starter evidence/);
   assert.equal(await blockedCard.locator('.stats').count(),0,'Context cannot restore a blocked forecast');
+  const upcoming=page.locator('#reviewed-picks');
+  await upcoming.getByText('No upcoming NFL reviews.',{exact:true}).waitFor();
+  assert.equal(await upcoming.locator('[data-reviewed-pick]').count(),0);
+  await upcoming.getByRole('link',{name:'NFL review history',exact:true}).click();
   const reviews=page.locator('#reviewed-picks');
   await reviews.locator('[data-reviewed-pick="history-warren"]').waitFor();
   assert.equal(await reviews.locator('[data-reviewed-pick]').count(),2);
-  assert.equal(await reviews.locator('.reviewed-active-count').innerText(),'2 saved reviews · 0 upcoming BUYs');
+  assert.equal(await reviews.locator('.reviewed-active-count').innerText(),'2 archived reviews');
   assert.equal(await reviews.locator('.reviewed-buy').count(),0,'Reported history cannot imply current BUY clearance');
   const closedNix=reviews.locator('[data-reviewed-pick="history-nix"] > summary .ink-summary-portrait');
   await closedNix.scrollIntoViewIfNeeded();
@@ -268,11 +272,11 @@ try{
   assert.match(await savedReview.innerText(),/Original review time unavailable/);
   assert.match(await savedReview.innerText(),/Later review: AVOID at changed terms/);
   assert.match(await savedReview.innerText(),/Later review avoided changed terms/);
-  await reviews.getByRole('button',{name:'Refresh NFL reviewed picks',exact:true}).click();
+  await reviews.getByRole('button',{name:'Refresh NFL review history',exact:true}).click();
   await reviews.locator('[data-reviewed-refresh][aria-busy="false"]').waitFor();
   assert.equal(await savedReview.getAttribute('open'),'');
   assert.equal(await savedReview.locator('.target-research-details').getAttribute('open'),'');
-  assert.equal(await reviews.locator('.reviewed-active-count').innerText(),'2 saved reviews · 0 upcoming BUYs');
+  assert.equal(await reviews.locator('.reviewed-active-count').innerText(),'2 archived reviews');
   await noOverflow('NFL '+width);
   await screenshot('nfl-'+width);
 
