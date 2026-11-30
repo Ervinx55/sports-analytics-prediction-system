@@ -18,6 +18,11 @@
   <nav class="edge-view-nav" aria-label="Board view"><a href="/nfl.html" aria-current="page">Games</a><a href="/research.html?kind=props&amp;sport=NFL">Props</a><a href="/research.html?kind=games&amp;sport=NFL">Alt Lines</a><a href="/dashboard#plays">Parlays</a></nav>
 </div>
 <section id="reviewed-picks" data-reviewed-picks-mount data-reviewed-sport="NFL" aria-label="NFL reviewed picks"></section>
+<section id="nfl-research-forecast" class="card" aria-labelledby="forecast-title" hidden>
+<h2 id="forecast-title">Independent game forecast</h2>
+<p class="muted">Research only · Automatic BUYs are off. These are score estimates from the independent model, not a market win probability.</p>
+<div id="forecast-games"></div>
+</section>
 <h2 class="edge-page-heading">NFL models</h2>
 <div class="notice"><strong>Automated models · research only</strong><br>Winner and spread probabilities currently come from market prices alone. Totals may blend market prices with an unvalidated model contribution, shown on each card. Player props show the independent research estimate separately. A market favorite is not a validated model prediction. Conflicting or missing starter evidence blocks team forecasts. Current-season injury and practice reports are shown where matched. Quantitative injury adjustments are not validated; final inactives remain unverified. NFL settlement tracking is not connected to this view.</div>
 <div class="controls"><select id="kind" aria-label="Market type"><option value="teams">Team markets</option><option value="props">Player props</option></select><input id="search" aria-label="Filter teams or players" placeholder="Filter team, player or market"><select id="game" aria-label="Game"><option value="">All games</option></select></div>
@@ -25,7 +30,7 @@
 </main><script type="module" src="/reviewed-picks.js"></script><script type="module">
 import {decisionPresentation,decisionTime} from './decision-display.js';
 import {deepDiveHtml,preserveDeepDives} from './deep-dive.js';
-import {modelRows,marketLabel,injurySourceSummary,injuryReportHtml} from './nfl-view.js';
+import {modelRows,marketLabel,injurySourceSummary,injuryReportHtml,researchGameForecasts} from './nfl-view.js';
 import {teamScoringHtml} from './team-scoring-view.js';
 import {matchupEvidenceHtml,hydrateMatchupEvidence} from './matchup-evidence.js';
 const $=id=>document.getElementById(id);
@@ -36,6 +41,13 @@ function render(){
  const kind=$('kind').value,data=state[kind];if(!data)return;
  const all=modelRows(data,kind),query=$('search').value.toLowerCase(),game=$('game').value;
  const rows=all.filter(r=>(!game||r.eventID===game)&&[r.away,r.home,r.playerName,r.label,r.marketType,r.line,r.statID,r.side].join(' ').replaceAll('_',' ').toLowerCase().includes(query));
+ const forecasts=kind==='teams'?researchGameForecasts(data).filter(r=>(!game||r.id===game)&&[r.away,r.home,r.homeQB,r.awayQB].join(' ').toLowerCase().includes(query)):[];
+ $('nfl-research-forecast').hidden=!forecasts.length;
+ $('forecast-games').innerHTML=forecasts.map(r=>{
+  const margin=r.margin===0?'Projected margin: even':'Projected margin: '+esc(r.margin>0?r.home:r.away)+' by '+Math.abs(r.margin).toFixed(1);
+  const qb=r.homeQB&&r.awayQB?'<p class="muted">QB sources agree: '+esc(r.awayQB)+' / '+esc(r.homeQB)+'. Not a final inactive check.</p>':'';
+  return '<article class="forecast-row"><h3>'+esc(r.away)+' '+r.awayScore+' · '+esc(r.home)+' '+r.homeScore+'</h3><p>'+margin+' · Projected total '+r.total.toFixed(1)+'</p><p class="muted">Pregame estimate · '+esc(new Date(r.asOf).toLocaleString('en-US',{timeZone:'America/Chicago',timeZoneName:'short'}))+'. No quantitative injury adjustment.</p>'+qb+'</article>';
+ }).join('');
  $('status').className='';$('status').textContent=rows.length+' of '+all.length+' upcoming markets and forecast checks · '+(data.generatedAt?'Updated '+new Date(data.generatedAt).toLocaleString():'Update time unavailable');
  $('source').textContent=(data.oddsProvider?'Odds provider: '+data.oddsProvider+'. ':'')+'No automated NFL recommendations are enabled. Estimates older than 10 minutes are marked stale. '+injurySourceSummary(data.sourceHealth?.injuries);
  if(!all.length){$('cards').innerHTML='<div class="card">No upcoming '+(kind==='teams'?'team markets':'player props')+' were returned. There may be no priced games in the provider window; an empty response does not mean every game was graded PASS.</div>';return;}
@@ -55,7 +67,7 @@ function render(){
 async function load(force=false){
  const kind=$('kind').value,request=++sequence;controller?.abort();
  if(state[kind]&&!force){populate();render();$('refresh').disabled=false;return;}
- state[kind]=null;controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),60000);
+ state[kind]=null;$('nfl-research-forecast').hidden=true;controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),60000);
  $('refresh').disabled=true;$('status').className='';$('status').textContent='Loading NFL '+(kind==='teams'?'team markets':'player props')+'… Cold requests can take up to a minute.';$('cards').replaceChildren();$('source').textContent='';
  try{
   const response=await fetch('/api/'+(kind==='teams'?'nflmodel':'nflprops'),{signal:controller.signal,cache:'no-store'});

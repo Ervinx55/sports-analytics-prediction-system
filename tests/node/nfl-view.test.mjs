@@ -3,7 +3,7 @@ import {deepDiveHtml} from '../../sharp-service/deep-dive.js';
 import {decisionPresentation,decisionTime} from '../../sharp-service/decision-display.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { modelRows,injurySourceSummary,injuryReportHtml } from '../../sharp-service/nfl-view.js';
+import { modelRows,injurySourceSummary,injuryReportHtml,researchGameForecasts } from '../../sharp-service/nfl-view.js';
 import {buildMatchupEvidence} from '../../sharp-service/matchup-evidence.js';
 const matchupEvidenceHtml=()=>'<section class="test-matchup-panel">Opponent matchup</section>';
 const hydrateMatchupEvidence=()=>{};
@@ -69,7 +69,7 @@ test('failed refresh cannot restore old cards through a filter or timer render',
  const html=fs.readFileSync(new URL('../../sharp-service/nfl.html',import.meta.url),'utf8');
  const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
  const payload={generatedAt:new Date().toISOString(),markets:[{eventID:'one',away:'Away',home:'Home',startsAt:new Date(Date.now()+3600000).toISOString(),marketType:'total',label:'Over',line:44.5,modelProbability:.55,marketFairProbability:.5}]};
- const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
+ const context=vm.createContext({document:{getElementById:get},teamScoringHtml,researchGameForecasts,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
  await vm.runInContext(script,context);assert.match(get('cards').innerHTML,/44.5/);assert.match(get('cards').innerHTML,/NOT CLEARED/);assert.match(get('cards').innerHTML,/Decision recorded: Not recorded/);
  context.fetch=async()=>{throw new Error('Upstream unavailable')};await vm.runInContext('load(true)',context);vm.runInContext('render()',context);
  assert.equal(get('cards').innerHTML,'');assert.match(get('status').textContent,/Upstream unavailable/);
@@ -82,7 +82,7 @@ test('NFL rendered cards distinguish market reference from model and show blocke
  const startsAt=new Date(Date.now()+3600000).toISOString();
  const payload={generatedAt:new Date().toISOString(),productionEligible:false,markets:[{eventID:'one',away:'Away',home:'Home',startsAt,marketType:'moneyline',label:'Home',modelProbability:.75,marketFairProbability:.75,probabilitySource:'market_only',independentContributionWeight:0}],events:[{eventID:'two',startsAt,available:false,matchup:{away:{name:'Visitor'},home:{name:'Host'}},reason:'Quarterback sources disagree: scheduled Old & depth New.'}]};
  const hydrationRoots=[];
- const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence:root=>hydrationRoots.push(root),AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
+ const context=vm.createContext({document:{getElementById:get},teamScoringHtml,researchGameForecasts,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence:root=>hydrationRoots.push(root),AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
  await vm.runInContext(script,context);
  const cards=get('cards').innerHTML;
  assert.match(cards,/Market prices only; independent model contribution is 0%/);
@@ -157,7 +157,7 @@ test('NFL prop renders retain exact roster binding and hydrate once for the whol
  const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{value:id==='kind'?'props':'',innerHTML:'',textContent:'',disabled:false,addEventListener(){},replaceChildren(){this.innerHTML='';}});return elements.get(id);};
  const script=fs.readFileSync(new URL('../../sharp-service/nfl.html',import.meta.url),'utf8').match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
  const calls=[],hydrationRoots=[];
- const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml:(row,options)=>{calls.push({row,options});return matchupEvidenceHtml();},hydrateMatchupEvidence:root=>hydrationRoots.push(root),AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
+ const context=vm.createContext({document:{getElementById:get},teamScoringHtml,researchGameForecasts,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml:(row,options)=>{calls.push({row,options});return matchupEvidenceHtml();},hydrateMatchupEvidence:root=>hydrationRoots.push(root),AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
  await vm.runInContext(script,context);
  assert.equal(calls.length,1);assert.equal(calls[0].row.matchupIdentity.playerID,f.row.playerID);assert.equal(calls[0].options.sport,'NFL');
  assert.deepEqual(hydrationRoots,[get('cards')]);assert.match(get('cards').innerHTML,/test-matchup-panel/);assert.match(get('cards').innerHTML,/NOT CLEARED/);
@@ -175,7 +175,7 @@ test('NFL prop cards display matched injury evidence without treating practice o
   const payload={...f.data,generatedAt:fetchedAt,sourceHealth:{injuries:{status:'AVAILABLE',latestWeek:12,sourceUrl,fetchedAt,sourceUpdatedAt}},candidates:[{...f.row,startsAt}],events:[{...f.event,startsAt,players:[{...f.player,opportunity:{...f.player.opportunity,featureAvailability:{injuries}}}]}]};
   const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{value:id==='kind'?'props':'',innerHTML:'',textContent:'',disabled:false,addEventListener(){},replaceChildren(){this.innerHTML='';}});return elements.get(id);};
   const script=fs.readFileSync(new URL('../../sharp-service/nfl.html',import.meta.url),'utf8').match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
-  const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
+  const context=vm.createContext({document:{getElementById:get},teamScoringHtml,researchGameForecasts,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
   await vm.runInContext(script,context);
   const cards=get('cards').innerHTML;
   assert.match(cards,/Injury \/ practice report/);
@@ -272,10 +272,28 @@ test('NFL default prop view shows CBS source health and discrepancy without chan
  const payload={...f.data,generatedAt:fetchedAt,sourceHealth:{injuries:{status:'AVAILABLE',latestWeek:13,fetchedAt,cbs}},candidates:[{...f.row,startsAt}],events:[{...f.event,startsAt,players:[{...f.player,opportunity:{...f.player.opportunity,featureAvailability:{injuries}}}]}]};
  const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,{value:id==='kind'?'props':'',innerHTML:'',textContent:'',disabled:false,addEventListener(){},replaceChildren(){this.innerHTML='';}});return elements.get(id);};
  const script=fs.readFileSync(new URL('../../sharp-service/nfl.html',import.meta.url),'utf8').match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
- const context=vm.createContext({document:{getElementById:get},teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
+ const context=vm.createContext({document:{getElementById:get},teamScoringHtml,researchGameForecasts,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(){},fetch:async()=>({ok:true,json:async()=>payload})});
  await vm.runInContext(script,context);
  assert.match(get('source').textContent,/CBS Sports supplemental feed: available/);
  assert.match(get('cards').innerHTML,/Status discrepancy/);assert.match(get('cards').innerHTML,/Game designation: Questionable/);
  assert.match(get('cards').innerHTML,/64\.0%/);assert.match(get('cards').innerHTML,/50\.0%/);assert.match(get('cards').innerHTML,/NOT CLEARED/);
  const [row]=modelRows(payload,'props');assert.equal(row.model,.64);assert.equal(row.market,.5);assert.equal(row.status,'SHADOW');
+});
+
+test('NFL research scoreboard shows independent points, not market-only or blended inputs',()=>{
+ const time=Date.parse('2026-11-30T21:30:00Z');
+ const e={eventID:'kick',available:true,startsAt:'2026-12-01T01:15:00Z',
+  matchup:{home:{name:'Tampa Bay Buccaneers'},away:{name:'Carolina Panthers'}},
+  forecastReadiness:{available:true,asOf:'2026-11-30T21:28:00Z',scope:'quarterback_source_agreement',historicalReplay:false},
+  model:{version:'NFL Team Markets v3-shadow',productionEligible:false,independentHomeMargin:2.627,independentTotal:45.294,projectedHomeMargin:3.5,projectedTotal:43.5},
+  gameContext:{homeQB:'Baker Mayfield',awayQB:'Bryce Young'}};
+ const rows=researchGameForecasts({generatedAt:'2026-11-30T21:28:01Z',productionEligible:false,productionWeight:0,events:[e]},time);
+ assert.equal(rows.length,1);
+ assert.deepEqual([rows[0].homeScore,rows[0].awayScore,rows[0].margin,rows[0].total],[24,21,2.627,45.294]);
+ assert.match(rows[0].homeQB,/Mayfield/);
+ for(const bad of [{...e,available:false},{...e,startsAt:new Date(time).toISOString()},{...e,forecastReadiness:{...e.forecastReadiness,historicalReplay:true}},{...e,forecastReadiness:{...e.forecastReadiness,asOf:'2026-11-30T21:32:00Z'}},{...e,model:{...e.model,independentTotal:null}}]){
+  const data={generatedAt:'2026-11-30T21:28:01Z',productionEligible:false,productionWeight:0,events:[bad]};
+  assert.deepEqual(researchGameForecasts(data,time),[]);
+ }
+ assert.deepEqual(researchGameForecasts({generatedAt:'2026-11-30T21:28:01Z',productionEligible:false,productionWeight:0,events:[e]},time+12*60_000),[]);
 });
