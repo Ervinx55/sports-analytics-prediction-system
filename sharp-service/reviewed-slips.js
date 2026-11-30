@@ -55,7 +55,7 @@ export function reviewedSlipState(slip,{date,now=Date.now()}={}){
  return {status:'DRAFT',quotesNeedRecheck:slip.legs.some(leg=>now-stamp(leg.quoteUpdatedAt)>QUOTE_AGE_MS)};
 }
 
-function selection(leg,platformType){
+export function selection(leg,platformType){
  const isGame=teamMarkets.has(leg.marketType),side=leg.side==='OVER'?(platformType==='dfs'?'More':'Over'):leg.side==='UNDER'?(platformType==='dfs'?'Less':'Under'):leg.side;
  if(!isGame)return `${leg.playerName} · ${side} ${leg.line} ${marketLabel(leg.marketType)}`;
  const team=leg.side==='HOME'?leg.home:leg.away;
@@ -70,6 +70,7 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
  mount.replaceChildren();mount.className='reviewed-slips-board';mount.setAttribute('aria-label','Reviewed draft slips');
  const head=add(mount,'div',undefined,'reviewed-slips-head');add(head,'h2','Reviewed draft slips');
  const refreshButton=add(head,'button','Refresh drafts','reviewed-slips-refresh');refreshButton.type='button';
+ const archive=add(head,'a','Graded slip archive','reviewed-slips-archive-link');archive.href='/slip-archive.html';
  add(mount,'p','Manual review · Drafts, no entry placed · Recorded prices','reviewed-slips-caption');
  const status=add(mount,'p','Loading published drafts…','reviewed-slips-status');status.setAttribute('role','status');
  const list=add(mount,'div',undefined,'reviewed-slips-list');
@@ -85,13 +86,13 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
   else status.textContent='Loading published drafts…';
   if(!data){if(failed)add(list,'p','Published draft slips are unavailable. Try Refresh drafts.','reviewed-slips-empty');lastFingerprint=fingerprint();return;}
   if(data.date!==reviewedDay(time)){add(list,'p','No published draft slips for today. Earlier snapshots are no longer current.','reviewed-slips-empty');lastFingerprint=fingerprint();return;}
-  if(!data.slips.length)add(list,'p','No published draft slips for today.','reviewed-slips-empty');
-  for(const slip of data.slips){
-   const state=reviewedSlipState(slip,{date:data.date,now:time}),started=state.status==='STARTED',card=add(list,'article',undefined,'reviewed-slip-card');card.setAttribute('data-reviewed-slip',slip.id);
-   const top=add(card,'div',undefined,'reviewed-slip-heading');add(top,'h3',slip.title);add(top,'span',started?'Started':failed?'Saved draft':'Draft','reviewed-slip-badge');
+  const upcoming=data.slips.filter(slip=>reviewedSlipState(slip,{date:data.date,now:time}).status==='DRAFT');
+  if(!upcoming.length)add(list,'p',data.slips.length?'No upcoming draft slips. Started slips move to the graded archive.':'No published draft slips for today.','reviewed-slips-empty');
+  for(const slip of upcoming){
+   const state=reviewedSlipState(slip,{date:data.date,now:time}),card=add(list,'article',undefined,'reviewed-slip-card');card.setAttribute('data-reviewed-slip',slip.id);
+   const top=add(card,'div',undefined,'reviewed-slip-heading');add(top,'h3',slip.title);add(top,'span',failed?'Saved draft':'Draft','reviewed-slip-badge');
    add(card,'p',bookLabel(slip.book),'reviewed-slip-book');
-   if(started)add(card,'p','An included game has started. This pregame draft is no longer actionable.','reviewed-slip-recheck');
-   else if(failed||state.quotesNeedRecheck)add(card,'p','Recorded quotes are over 5 minutes old or need a refresh. Recheck the exact lines, prices, and availability.','reviewed-slip-recheck');
+   if(failed||state.quotesNeedRecheck)add(card,'p','Recorded quotes are over 5 minutes old or need a refresh. Recheck the exact lines, prices, and availability.','reviewed-slip-recheck');
    else add(card,'p','Quotes recorded within 5 minutes. Confirm the exact lines and prices in the entry screen.','reviewed-slip-quote-note');
    const estimate=draftPriceEstimate(slip);
    add(card,'p',slip.platformType==='dfs'?'Payout: check PrizePicks entry screen':`Recorded-price estimate: ${odds(estimate.american)} (${estimate.decimal.toFixed(2)} decimal)`,'reviewed-slip-estimate');

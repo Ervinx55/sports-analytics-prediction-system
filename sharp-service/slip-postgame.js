@@ -1,4 +1,5 @@
 import {bookLabel} from './book-catalog.js';
+import {selection,validateReviewedSlips} from './reviewed-slips.js';
 
 const markets=new Set(['moneyline','spread','total','points','rebounds','assists','threes','points_assists','points_rebounds','rebounds_assists','points_rebounds_assists','pra','rushing_yards','receiving_yards','passing_yards','receptions','passing_attempts','rushing_attempts']);
 const team=new Set(['moneyline','spread','total']);
@@ -44,29 +45,48 @@ export function validateSlipReviews(body){
  }
  return body;
 }
-export async function mountSlipPostgame({document:doc=globalThis.document,mount,fetchImpl=globalThis.fetch}={}){
+export function combineArchivedDrafts(archived,snapshot,now=Date.now()){
+ const ids=new Set(archived.map(draft=>draft.id));
+ const waiting=(snapshot?.slips??[]).filter(slip=>!ids.has(slip.id)&&
+  slip.legs.some(leg=>Date.parse(leg.startsAt)<=now)).map(slip=>({
+  id:slip.id,date:snapshot.date,title:slip.title,reviewedAt:slip.reviewedAt,book:slip.book,
+  legs:slip.legs.map(leg=>({selection:selection(leg,slip.platformType),
+   market:leg.marketType,away:leg.away,home:leg.home,odds:leg.odds,result:null}))
+ }));
+ return [...archived,...waiting].sort((a,b)=>Date.parse(b.reviewedAt)-Date.parse(a.reviewedAt));
+}
+
+export async function mountSlipPostgame({document:doc=globalThis.document,mount,fetchImpl=globalThis.fetch,now=Date.now}={}){
  if(!mount)return;
  const add=(parent,tag,value,cl)=>{const x=doc.createElement(tag);if(value!=null)x.textContent=value;if(cl)x.className=cl;parent.append(x);return x;};
  mount.className='reviewed-slips-board';mount.setAttribute('aria-label','Postgame slip review');
- const head=add(mount,'div',null,'reviewed-slips-head');add(head,'h2','Postgame slip review');
+ const head=add(mount,'div',null,'reviewed-slips-head');add(head,'h2','Slip grades');
  add(mount,'p','Paper drafts only. Hit rate is not profit. No wagers, payouts or account results are tracked here.','reviewed-slips-caption');
  const report=add(mount,'p','Loading draft grades…','reviewed-slips-status');report.setAttribute('role','status');
- let data;
- try{
-  const response=await fetchImpl('/slip-postgame.json',{cache:'no-store',signal:AbortSignal.timeout(12000)});
+ const get=async url=>{
+  const response=await fetchImpl(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(!response.ok)throw Error('Unavailable');
-  data=validateSlipReviews(await response.json());
- }catch{
-  report.textContent='Postgame grades are unavailable right now.';return;
+  return response.json();
+ };
+ const [history,latest]=await Promise.allSettled([
+  get('/slip-postgame.json').then(validateSlipReviews),
+  get('/reviewed-slips.json').then(body=>validateReviewedSlips(body,now()))
+ ]);
+ if(history.status!=='fulfilled'&&latest.status!=='fulfilled'){
+  report.textContent='Past slips are unavailable right now.';return;
  }
+ const drafts=combineArchivedDrafts(history.value?.drafts??[],latest.value,now());
+ if(history.status!=='fulfilled')add(mount,'p','Historical grades are unavailable. Showing only recent starts.','reviewed-slips-caption');
+ else if(latest.status!=='fulfilled')add(mount,'p','Recent starts are unavailable. Showing saved grades.','reviewed-slips-caption');
  const labels={WIN:'Hit',LOSS:'Miss',PENDING:'Pending',PUSH:'Push',DNP:'Did not play','RULES NEEDED':'Needs entry rules'};
  const counts=Object.fromEntries(Object.keys(labels).map(key=>[key,0]));
- for(const draft of data.drafts)counts[gradeDraft(draft)]++;
+ for(const draft of drafts)counts[gradeDraft(draft)]++;
  report.textContent=`${counts.WIN} hit · ${counts.LOSS} missed · ${counts.PENDING} pending${counts['RULES NEEDED']?` · ${counts['RULES NEEDED']} need entry rules`:''}`;
+ if(!drafts.length)add(mount,'p','No past slips to show yet.','reviewed-slips-empty');
  const list=add(mount,'div',null,'reviewed-slips-list');
- for(const draft of [...data.drafts].reverse()){
+ for(const draft of drafts){
   const row=add(list,'details',null,'reviewed-slip-card');row.setAttribute('data-postgame-slip',draft.id);
-  add(row,'summary',`${labels[gradeDraft(draft)]} · ${draft.title}`,'reviewed-slip-heading');
+  add(row,'summary',`${labels[gradeDraft(draft)]} · ${draft.title}`,'slip-archive-summary');
   add(row,'p',`${draft.date} CT · ${bookLabel(draft.book)} · Paper draft`,'reviewed-slip-book');
   const legs=add(row,'ol',null,'reviewed-slip-legs');
   for(const leg of draft.legs){
@@ -82,7 +102,5 @@ export async function mountSlipPostgame({document:doc=globalThis.document,mount,
  }
 }
 if(typeof document!=='undefined'){
- for(const anchor of document.querySelectorAll('[data-reviewed-slips-mount]')){
-  const mount=document.createElement('section');anchor.after(mount);mountSlipPostgame({mount});
- }
+ for(const mount of document.querySelectorAll('[data-slip-archive-mount]'))mountSlipPostgame({mount});
 }

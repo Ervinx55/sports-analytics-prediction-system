@@ -92,7 +92,8 @@ test('draft cards preserve exact selections, per-leg matchup evidence and DFS pa
 test('open drafts age visibly, stop at game start, and disappear after Chicago date rollover',async()=>{
  const view=await widget(snapshot());const details=view.mount.querySelector('[data-slip-details]');details.open=true;
  view.tick(NOW+240001);assert.match(view.text,/over 5 minutes old/);assert.equal(view.mount.querySelector('[data-slip-details]').open,true);
- view.tick(Date.parse('2026-11-28T22:00:00Z'));assert.match(view.text,/Started/);assert.match(view.text,/no longer actionable/);
+ view.tick(Date.parse('2026-11-28T22:00:00Z'));assert.equal(view.cards.length,0);assert.match(view.text,/No upcoming draft slips/);
+ assert.equal(view.mount.querySelector('a').href,'/slip-archive.html');
  view.tick(Date.parse('2026-11-29T06:00:00Z'));assert.equal(view.cards.length,0);assert.match(view.text,/No published draft slips for today/);
 });
 
