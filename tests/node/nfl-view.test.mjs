@@ -297,3 +297,48 @@ test('NFL research scoreboard shows independent points, not market-only or blend
  }
  assert.deepEqual(researchGameForecasts({generatedAt:'2026-11-30T21:28:01Z',productionEligible:false,productionWeight:0,events:[e]},time+12*60_000),[]);
 });
+
+test('NFL page keeps a stale forecast anchor and refreshes only on request',async()=>{
+ const clock=Date.parse('2026-11-30T21:33:00Z');
+ let now=clock,requests=0,tick,fail=false;
+ class FixedDate extends Date {static now(){return now;}}
+ const elements=new Map(),get=id=>{
+  if(!elements.has(id))elements.set(id,{value:id==='kind'?'teams':'',innerHTML:'',textContent:'',hidden:true,disabled:false,
+   handlers:{},addEventListener(type,handler){this.handlers[type]=handler;},replaceChildren(){this.innerHTML='';}});
+  return elements.get(id);
+ };
+ const script=fs.readFileSync(new URL('../../sharp-service/nfl.html',import.meta.url),'utf8').match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
+ const fixture=()=>({generatedAt:new Date(now).toISOString(),productionEligible:false,productionWeight:0,events:[{
+  eventID:'kick',available:true,startsAt:'2026-12-01T01:15:00Z',
+  matchup:{home:{name:'Tampa Bay Buccaneers'},away:{name:'Carolina Panthers'}},
+  forecastReadiness:{available:true,asOf:new Date(now).toISOString(),scope:'quarterback_source_agreement',historicalReplay:false},
+  model:{productionEligible:false,independentHomeMargin:2.627,independentTotal:45.294}}]});
+ const context=vm.createContext({document:{getElementById:get},Date:FixedDate,teamScoringHtml,modelRows,marketLabel,injurySourceSummary,injuryReportHtml,
+  researchGameForecasts:(data,at=now)=>researchGameForecasts(data,at),decisionPresentation,decisionTime,deepDiveHtml,preserveDeepDives(){},
+  matchupEvidenceHtml,hydrateMatchupEvidence,AbortController,setTimeout,clearTimeout,setInterval(fn){tick=fn;},
+  fetch:async url=>{assert.equal(url,'/api/nflmodel');requests++;if(fail)throw new Error('offline');return {ok:true,json:async()=>fixture()};}});
+ await vm.runInContext(script,context);
+ assert.equal(get('nfl-research-forecast').hidden,false);
+ assert.match(get('forecast-games').innerHTML,/Buccaneers 24/);
+ now+=10*60_000;tick();
+ assert.match(get('forecast-games').innerHTML,/Buccaneers 24/);
+ now++;tick();
+ assert.equal(get('nfl-research-forecast').hidden,false,'forecast link target must survive expiry');
+ assert.equal(get('forecast-games').innerHTML,'','stale scores must not remain visible');
+ assert.match(get('forecast-status').textContent,/Last eligible forecast expired.*3:33.*PM/);
+ assert.equal(get('forecast-refresh').hidden,false);
+ assert.equal(requests,1,'timer must not make an API request');
+ await get('forecast-refresh').handlers.click();
+ assert.equal(requests,2);
+ assert.match(get('forecast-games').innerHTML,/Buccaneers 24/);
+ assert.equal(get('forecast-refresh').hidden,true);
+ get('search').value='not a team';tick();
+ assert.match(get('forecast-status').textContent,/No eligible pregame forecasts match/);
+ get('search').value='';now=Date.parse('2026-12-01T01:15:00Z');tick();
+ assert.match(get('forecast-status').textContent,/No eligible pregame forecasts/);
+ assert.doesNotMatch(get('forecast-status').textContent,/expired/);
+ fail=true;await get('forecast-refresh').handlers.click();
+ assert.equal(get('nfl-research-forecast').hidden,false);
+ assert.match(get('forecast-status').textContent,/Could not load/);
+ assert.equal(get('forecast-refresh').disabled,false);
+});
