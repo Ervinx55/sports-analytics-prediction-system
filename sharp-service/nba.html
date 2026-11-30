@@ -30,6 +30,12 @@
 <section id="reviewed-slips" data-reviewed-slips-mount aria-label="Reviewed draft slips"></section>
 <div data-edge-status-mount data-edge-status-sport="NBA"></div>
 <div data-nba-live-mount></div>
+<section class="card" id="nba-research-forecast" aria-labelledby="nba-forecast-title">
+ <div class="section-head"><h2 id="nba-forecast-title">Independent game forecast</h2><button type="button" id="nba-forecast-refresh">Refresh forecasts</button></div>
+ <p class="muted">Research only. Projects the scoring margin without sportsbook odds. No final score or total is forecast, injuries and rotations are not included, and automatic BUYs are off for this forecast.</p>
+ <p class="status" id="nba-forecast-status" role="status">Select Refresh forecasts to load the current slate.</p>
+ <div class="cards" id="nba-forecast-games"></div>
+</section>
 <section aria-labelledby="team-title"><div class="section-head"><div><h2 id="team-title">Team markets</h2><p class="muted">Model versus exact-book, same-line market probability. Difference is in percentage points (pp).</p></div></div><div id="team-status" class="status" role="status" aria-live="polite">Loading team estimates…</div><div id="team-metrics" class="metrics" hidden></div><div id="team-cards" class="cards"></div><button id="more-team" type="button" hidden></button><h3 class="subhead">Modeled, without a current paired quote</h3><div id="unpriced-cards" class="cards"></div><h3 class="subhead">Unavailable event estimates</h3><div id="unavailable-cards" class="cards"></div></section>
 <details class="quote-observations"><summary>Market quotes & matchup research</summary><section aria-labelledby="props-title"><div class="section-head"><div><h2 id="props-title">Player prop observations</h2><p class="muted">One card per player and market, with individual books and lines. Quotes do not clear a play.</p></div></div><div class="board-filters"><label>Find a player<input id="props-query" type="search" placeholder="Player, team, or market"></label></div><div id="props-status" class="status" role="status" aria-live="polite">Loading player markets…</div><div id="props-metrics" class="metrics" hidden></div><div id="props-cards" class="cards"></div><button id="more-props" type="button" hidden></button></section></details>
 </main><script type="module" src="/reviewed-picks.js"></script><script type="module" src="/reviewed-slips.js"></script><script type="module">
@@ -154,4 +160,4 @@ let controller;
 async function refresh(){controller?.abort();controller=new AbortController();const current=controller;const button=$('refresh');button.disabled=true;const timer=setTimeout(()=>current.abort(),45000);try{await Promise.all([Promise.resolve().then(()=>{$('team-title').closest('section').hidden=true;$('team-status').textContent='Legacy team estimates are not published by this production API. Reviewed player decisions and current quotes are shown on this page.';}),request('/api/nbaprops','props',current.signal)]);}finally{clearTimeout(timer);if(controller===current)button.disabled=false;}}
 $('props-query').addEventListener('input',()=>{if(lastProps)renderProps(lastProps);});
 $('refresh').addEventListener('click',refresh);refresh();
-</script><script type="module" src="/nba-live.js"></script></body></html>
+</script><script type="module" src="/nba-live.js"></script><script type="module" src="/nba-forecast-view.js"></script></body></html>
