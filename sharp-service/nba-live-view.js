@@ -70,7 +70,13 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
    const cell=add(metrics,'div');add(cell,'small',title);add(cell,'strong',value);
   }
   const reasons=group.latest.flatMap(r=>Array.isArray(r.reasons)?r.reasons:[]);
-  const reason=clear?'Current approval for this exact quote.':group.conflicting?'Conflicting records require verification.':group.status==='UNVERIFIED'?'Decision expired or not verified.':reasons.includes('MODEL_NOT_APPROVED')&&reasons.some(r=>['EXPLICIT_AVAILABILITY_REQUIRED','AVAILABILITY_UNVERIFIED'].includes(r))?'Model approval and availability unverified.':shortReason(reasons,'No current production clearance');
+  const now=Date.now(),expiredPrice=[row.quoteAt,row.oppositeQuoteAt].some(at=>Number.isFinite(Date.parse(at))&&now-Date.parse(at)>=600000);
+  const noApproval=reasons.includes('MODEL_NOT_APPROVED'),oldAvailability=reasons.some(r=>['EXPLICIT_AVAILABILITY_REQUIRED','AVAILABILITY_UNVERIFIED'].includes(r));
+  const reason=clear?'Current approval for this exact quote.':group.conflicting?'Conflicting records require verification.':[
+   noApproval?'No approved model for this play.':null,
+   expiredPrice?'Recorded price expired.':group.status==='UNVERIFIED'?'Decision expired or not verified.':null,
+   !noApproval&&!expiredPrice&&group.status!=='UNVERIFIED'?shortReason(reasons,'No current production clearance'):null
+  ].filter(Boolean).join(' ');
   add(selection,'p',reason,'selection-reason target-card-reason');
   appendMatchupEvidence(selection,{...row,playerName:!name.conflicting&&name.source==='supplied'?name.name:null,matchupIdentityStatus:name.lookup?.matchupIdentityStatus==='CONFLICT'?'CONFLICT':row.matchupIdentityStatus,matchupIdentity:name.conflicting?row.matchupIdentity:name.lookup?.matchupIdentity??row.matchupIdentity,explanationBinding:name.conflicting?row.explanationBinding:name.lookup?.explanationBinding??row.explanationBinding},{sport:'NBA'});
   const details=disclosure(selection,'Research & matchup details',group.key);details.className='target-research-details';
@@ -78,6 +84,7 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
   add(details,'p',name.source==='provider-id'?'Display name formatted from provider ID; roster identity is unverified.':name.source==='supplied'?'Name from the supplied event records. Name matching does not establish player availability.':'Player name unavailable.');
   if(name.conflicting)add(details,'p','Conflicting supplied names; formatted ID is shown for display only.');
   add(details,'p',`Provider player ID: ${text(row.playerID)||'N/A'} · Event: ${text(row.eventID)||'N/A'}`,'meta technical-id');
+  if(oldAvailability)add(details,'p','The saved evaluation did not verify availability. Check the current injury and lineup evidence under Market quotes.','meta');
   add(details,'p',`Price observed: ${formatCentralTime(row.quoteAt,{seconds:true})} · Opposite price: ${odds(row.oppositeOdds)} · ${formatCentralTime(row.oppositeQuoteAt,{seconds:true})}`,'meta');
   for(const record of group.latest){
    const current=group.current.has(record),key=JSON.stringify([group.key,record.modelHash,record.decisionId,record.issuedAt]);

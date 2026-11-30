@@ -191,3 +191,15 @@ test('a malformed daily feed is diagnosed only for its own slate date',async()=>
  assert.equal(result.coverage.readiness.find(r=>r.eventID===second.eventID).reason,'OFFICIAL_LINEUP_PARSE_UNAVAILABLE');
  assert.equal(result.coverage.nbaExpectedGames,1);assert.equal(result.coverage.nbaConfirmedGames,0);
 });
+
+test('a duplicate blank-position roster marker cannot erase or promote the same positioned starter',()=>{
+ for(const status of ['Expected','Confirmed']){
+  const a=status==='Confirmed'?confirm(args()):args();
+  const player=a.lineupPayload.games[0].homeTeam.players[0];
+  a.lineupPayload.games[0].homeTeam.players.unshift({...player,position:'',lineupStatus:'Confirmed'});
+  const [e]=nbaOfficialLineupEvidence(a).evidence;
+  assert.equal(e?.kind,status==='Confirmed'?'CONFIRMED_STARTERS':'EXPECTED_STARTERS');
+  assert.equal(e.rows.filter(row=>row.playerId===String(player.personId)).length,1);
+  assert.equal(e.rows.find(row=>row.playerId===String(player.personId)).lineupStatus,status);
+ }
+});

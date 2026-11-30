@@ -168,3 +168,35 @@ test('the final NBA response stays bounded after readiness and optional context 
  assert.equal(result.body.propReadiness.availabilityCounts.AVAILABLE,retained.length);
  assert.ok(retained.every(player=>player.prop.over&&player.prop.under&&player.propReadiness.availability.status==='AVAILABLE'));
 });
+
+test('a confirmed starting five and fresh submitted non-conflicting report verify availability without approving a prop',()=>{
+ const s=snapshot();s.lineupEvidence[0].rows[0].player='Other,Player';
+ s.lineupEvidence.push(lineup('Confirmed'));
+ const r=readiness(body(),s);
+ assert.equal(r.availability.status,'STARTER_VERIFIED');
+ assert.equal(r.availability.injuryReportStatus,'NOT_LISTED');
+ assert.equal(r.availability.participationConfirmed,false);
+ assert.ok(!r.reasons.includes('PLAYER_NOT_LISTED_PARTICIPATION_UNCONFIRMED'));
+ assert.ok(r.reasons.includes('PROP_CALIBRATION_UNVALIDATED'));
+ assert.ok(r.reasons.includes('PROJECTED_MINUTES_UNAVAILABLE'));
+ assert.equal(r.modelProbability,null);
+ assert.equal(r.productionEligible,false);
+});
+
+test('expected, partial, stale, conflicting or unsubmitted evidence cannot verify availability',()=>{
+ for(const change of [
+  s=>s.lineupEvidence[1]=lineup('Expected'),
+  s=>s.lineupEvidence[1].rows.pop(),
+  s=>s.lineupEvidence[1].rows[0].position='',
+  s=>s.lineupEvidence[1].rows[0].lineupStatus='Expected',
+  s=>s.lineupEvidence[1].rows[0].playerId=s.lineupEvidence[1].rows[1].playerId,
+  s=>s.lineupEvidence[1].fetchedAt='2026-11-29T15:00:00Z',
+  s=>s.lineupEvidence[0].publishedAt='2026-11-29T13:00:00Z',
+  s=>s.lineupEvidence[0].rows[0].submission='NOT_YET_SUBMITTED',
+  s=>s.lineupEvidence[0].rows[0].submission='UNKNOWN',
+  ...['Out','Doubtful','Questionable','Probable','UNKNOWN'].map(status=>s=>Object.assign(s.lineupEvidence[0].rows[0],{player:'Antetokounmpo,Giannis',status}))
+ ]){
+  const s=snapshot();s.lineupEvidence[0].rows[0].player='Other,Player';s.lineupEvidence.push(lineup('Confirmed'));change(s);
+  assert.notEqual(readiness(body(),s).availability.status,'STARTER_VERIFIED');
+ }
+});

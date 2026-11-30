@@ -59,6 +59,7 @@ function availabilityFor(bound,snapshot,now){
  if(!teamRows.length)return {...base,status:'UNKNOWN',reason:'TEAM_REPORT_GAME_NOT_FOUND'};
  const unsubmitted=teamRows.some(row=>row.submission==='NOT_YET_SUBMITTED');
  if(unsubmitted)return {...base,status:teamRows.some(row=>row.submission==='SUBMITTED')?'SOURCE_CONFLICT':'NOT_SUBMITTED',reason:'TEAM_REPORT_NOT_SUBMITTED'};
+ if(!teamRows.every(row=>row.submission==='SUBMITTED'))return {...base,status:'UNKNOWN',reason:'TEAM_REPORT_SUBMISSION_UNVERIFIED'};
  const players=teamRows.filter(row=>row.submission==='SUBMITTED'&&reportName(row.player)===bound.name);
  if(players.length>1)return {...base,status:'SOURCE_CONFLICT',reason:'AMBIGUOUS_OFFICIAL_PLAYER_STATUS'};
  if(!players.length)return {...base,status:'NOT_LISTED',reason:'NOT_LISTED_DOES_NOT_CONFIRM_PARTICIPATION'};
@@ -99,8 +100,19 @@ export function nbaPlayerEvidence(event,player,snapshot,now=Date.now()){
  const bound=boundPlayer(event,player,now);
  if(!bound)return base;
  if(snapshot?.contract!==NBA_PLAYER_EVIDENCE_CONTRACT||!fresh(snapshot.fetchedAt,now,LINEUP_MAX_AGE_MS)||!(stamp(snapshot.expiresAt)>now))return {...base,availability:empty(snapshot?'STALE':'UNKNOWN',snapshot?'PLAYER_EVIDENCE_EXPIRED':'PLAYER_INJURY_CLEARANCE_UNVERIFIED')};
- const availability=availabilityFor(bound,snapshot,now),lineup=lineupFor(bound,snapshot,now),matched=currentRoster(snapshot.rosters?.[bound.team.id],bound,now);
+ let availability=availabilityFor(bound,snapshot,now);
+ const lineup=lineupFor(bound,snapshot,now),matched=currentRoster(snapshot.rosters?.[bound.team.id],bound,now);
  if(availability.status==='OUT'&&lineup.status==='CONFIRMED_STARTER')availability.status='SOURCE_CONFLICT',availability.reason='OFFICIAL_INJURY_AND_LINEUP_CONFLICT';
+ if(availability.status==='NOT_LISTED'&&lineup.status==='CONFIRMED_STARTER'){
+  const evidence=snapshot.lineupEvidence.find(e=>e.eventID===bound.event.eventID&&e.kind==='CONFIRMED_STARTERS');
+  const rows=evidence?.rows??[],starters=rows.filter(row=>EXACT_POSITIONS.includes(row.position));
+  const complete=starters.length===10&&new Set(starters.map(row=>row.playerId)).size===10&&
+   starters.every(row=>/^\d+$/.test(String(row.playerId)))&&['home','away'].every(side=>{
+    const five=starters.filter(row=>row.side===side&&officialAlias(row.team)===bound.event[side].abbreviation&&String(row.officialTeamId)===String(evidence.identityEvidence?.[side]?.officialId));
+    return five.length===5&&new Set(five.map(row=>row.position)).size===5&&five.every(row=>row.lineupStatus==='Confirmed'&&row.rosterStatus==='Active');
+   });
+  if(complete)availability={...availability,status:'STARTER_VERIFIED',reason:'CONFIRMED_STARTER_NO_INJURY_REPORT_CONFLICT',injuryReportStatus:'NOT_LISTED',lineupSourceUrl:lineup.sourceUrl,lineupRetrievedAt:lineup.retrievedAt};
+ }
  let positionEvidence=matched?{position:matched.player.position,scope:EXACT_POSITIONS.includes(matched.player.position)?'EXACT':'BROAD',sourceName:matched.roster.sourceName,sourceUrl:matched.roster.sourceUrl,sourceUpdatedAt:matched.roster.sourceUpdatedAt,retrievedAt:matched.roster.fetchedAt,matchMethod:'Unique full name on current verified team roster'}:null;
  if(lineup.status==='CONFIRMED_STARTER')positionEvidence={position:lineup.position,scope:'EXACT',sourceName:'NBA official confirmed lineup',sourceUrl:lineup.sourceUrl,sourceUpdatedAt:null,retrievedAt:lineup.retrievedAt,matchMethod:lineup.matchMethod};
  return {availability,lineup,positionEvidence};
