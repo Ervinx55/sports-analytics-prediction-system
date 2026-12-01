@@ -69,3 +69,7 @@ jobs:
       - name: Verify NBA statistical scenarios and mobile layout
         if: ${{ !cancelled() && steps.browser_dependencies.outcome == 'success' }}
         run: node tests/browser/nba-scenarios.mjs
+
+      - name: Verify paper slip comparisons and grading
+        if: ${{ !cancelled() && steps.browser_dependencies.outcome == 'success' }}
+        run: node tests/browser/paper-compare.mjs

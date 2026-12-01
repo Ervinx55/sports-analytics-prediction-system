@@ -200,3 +200,27 @@ test('expected, partial, stale, conflicting or unsubmitted evidence cannot verif
   assert.notEqual(readiness(body(),s).availability.status,'STARTER_VERIFIED');
  }
 });
+
+test('pregame evidence is rechecked at 30, 10 and 2 minutes, without multiplying concurrent reads',async()=>{
+ let tick,calls=0;
+ const service=createNbaPlayerEvidenceService({now:()=>tick,collectLineups:async()=>{calls++;return {lineupEvidence:[],sources:[]};},rosterService:{get:async()=>null}});
+ for(const mark of [30,10,2]){
+  tick=Date.parse(start)-mark*60_000-5_000;
+  const before=await service.get(body());
+  assert.equal(Date.parse(before.expiresAt),Date.parse(start)-mark*60_000);
+  tick+=5_000;
+  const old=calls,[a,b]=await Promise.all([service.get(body()),service.get(body())]);
+  assert.equal(a,b);assert.notEqual(a,before);assert.equal(calls,old+1);
+  await service.get(body());assert.equal(calls,old+1);
+ }
+});
+
+test('a collection started before the final checkpoint is not cached as a post-checkpoint attempt',async()=>{
+ let tick=Date.parse(start)-125_000,calls=0;
+ const service=createNbaPlayerEvidenceService({now:()=>tick,collectLineups:async()=>{if(++calls===1)tick+=6_000;return {lineupEvidence:[],sources:[]};},rosterService:{get:async()=>null}});
+ const a=await service.get(body());
+ assert.ok(Date.parse(a.expiresAt)<=tick);
+ const b=await service.get(body());
+ assert.notEqual(a,b);assert.equal(calls,2);
+ assert.equal(readiness(body(),b,tick).evidenceCheckedAt,b.fetchedAt);
+});

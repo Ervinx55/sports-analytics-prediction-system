@@ -11,6 +11,7 @@ from urllib.parse import urlsplit, parse_qs
 from official_inactive import fetch_final, validate_query
 
 _cache={}
+_REPORT_CACHE_SECONDS=60
 _lock=threading.Lock()
 
 def report_response(now=None,load=fetch_report):
@@ -18,7 +19,7 @@ def report_response(now=None,load=fetch_report):
     now=now or datetime.now(timezone.utc)
     with _lock:
         cached=_cache.get('report')
-        if cached and 0 <= now.timestamp()-_cache['at'] < 300 and 0 <= (now-datetime.fromisoformat(cached['publishedAt'])).total_seconds() <= 5400:
+        if cached and 0 <= now.timestamp()-_cache['at'] < _REPORT_CACHE_SECONDS and 0 <= (now-datetime.fromisoformat(cached['publishedAt'])).total_seconds() <= 5400:
             return 200,cached
         try:
             report,_=load()
@@ -36,7 +37,11 @@ def report_response(now=None,load=fetch_report):
 def cache_seconds(report,now=None):
     now=now or datetime.now(timezone.utc)
     age=(now-datetime.fromisoformat(report['publishedAt'])).total_seconds()
-    return max(0,min(300,int(5400-age))) if age>=0 else 0
+    try:
+        receipt_age=(now-datetime.fromisoformat(report['retrievedAt'])).total_seconds()
+    except (KeyError,TypeError,ValueError):
+        return 0
+    return max(0,int(min(_REPORT_CACHE_SECONDS-receipt_age,5400-age))) if age>=0 and receipt_age>=0 else 0
 
 _final_cache={}
 _final_lock=threading.Lock()
