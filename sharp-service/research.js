@@ -281,6 +281,7 @@ function drawDetail(){
  const evidence=[];
  if(row.propReadiness){
   const block=section('Player availability and lineup',row.propReadiness.summary);
+  if(row.propReadiness.evidenceCheckedAt)add(block,'small','Last evidence check: '+date(row.propReadiness.evidenceCheckedAt)+'. Official sources may publish later.');
   for(const [heading,record] of [['Availability',row.propReadiness.availability],['Lineup',row.propReadiness.lineup]]){
    if(!record)continue;add(block,'h4',heading+' · '+label(record.status||'UNKNOWN'));if(record.reason)add(block,'p',record.reason);
    if(record.sourceName)add(block,'p',record.sourceName);

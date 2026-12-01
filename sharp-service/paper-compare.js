@@ -97,9 +97,12 @@ function render(){
  for(const [mode,title] of [['alt','Easier lines'],['combo','Core + add-on']]){
   const items=rows.filter(p=>p.mode===mode);if(!items.length)continue;
   const s=summarize(items);
-  elem('p',title+': '+s.matched+'/'+s.observations+' had both quotes · '+s.graded+' graded with both prices'
+  elem('h3',title,summary);
+  elem('p',s.matched+'/'+s.observations+' had both quotes · '+s.graded+' graded with both prices'
     +(mode==='alt'?' · '+s.rescued+' regular misses turned into hits (includes missing quotes)':'')
     +(s.delta===null?'':' · '+signed(s.delta)+' average paper units vs. the base'),summary);
+  if(s.binary.pairs)elem('p','Full hits on paired win/loss grades: '+s.binary.baseWins+'/'+s.binary.pairs+' regular/core vs. '+s.binary.variantWins+'/'+s.binary.pairs+' alternative.',summary);
+  if(s.graded)elem('p','Net paper return at one unit per entry: '+signed(s.baseNet)+' regular/core vs. '+signed(s.variantNet)+' alternative'+(s.adjusted?' · '+s.adjusted+' adjusted pair(s) included in net return only.':'.'),summary);
  }
  for(const row of [...rows].reverse()){
   const card=elem('article','',list);card.className='paper-card';
@@ -118,6 +121,11 @@ function render(){
   const m=quoteMetrics(row);
   elem('p','Regular / core payout: '+multiple(row.base)+' · Alternative: '+multiple(row.variant),card);
   elem('p','Full-hit break-even (full payout or zero): '+pct(m.baseBreakEven)+' vs. '+pct(m.variantBreakEven)+'. Not a forecast.',card);
+  if(row.estimates){
+   elem('p','Your paper estimates: '+pct(row.estimates.base)+' regular/core vs. '+pct(row.estimates.variant)+' alternative.',card);
+   elem('p','Estimated net per unit (full payout or zero): '+(m.baseExpectedNet===null?'Unavailable':signed(m.baseExpectedNet))+' vs. '+(m.variantExpectedNet===null?'Unavailable':signed(m.variantExpectedNet))+'.',card);
+   if(m.estimatedConditional!==null)elem('p','Your estimated add-on hit chance when the core hits: '+pct(m.estimatedConditional)+'.',card);
+  }
   if(m.requiredConditional!==null)elem('p',m.requiredConditional>=1
     ?'At these prices the extra leg cannot improve full-pay-or-zero expected return.'
     :'The add-on must hit more than '+pct(m.requiredConditional)+' of the times the core hits to improve full-pay-or-zero expected return.',card);

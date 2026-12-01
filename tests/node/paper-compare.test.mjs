@@ -16,7 +16,7 @@ test('captures incomplete quote coverage without inventing a price',()=>{
  const p=capture({...input,variant:''},t);
  assert.equal(p.variant,null);
  assert.equal(quoteMetrics(p).requiredConditional,null);
- assert.deepEqual(summarize([p]),{observations:1,matched:0,graded:0,rescued:0,delta:null});
+ assert.deepEqual(summarize([p]),{observations:1,matched:0,graded:0,rescued:0,delta:null,binary:{pairs:0,baseWins:0,variantWins:0},adjusted:0,baseNet:null,variantNet:null});
 });
 test('enforces future start, current simultaneous quote check and easier direction',()=>{
  assert.throws(()=>capture({...input,start:t},t),/before/);
@@ -44,5 +44,32 @@ test('partial and refund amounts are used as entered and unpaired observations s
  assert.throws(()=>grade(p,{baseReturn:0,variantReturn:0,source:'Exact terms'},t),/after/);
  const missing=capture({...alt,base:''},t);
  const ng=grade(missing,{actual:7,source:'Official box score'},t+400000);
- assert.deepEqual(summarize([{...missing,result:ng}]),{observations:1,matched:0,graded:0,rescued:1,delta:null});
+ assert.deepEqual(summarize([{...missing,result:ng}]),{observations:1,matched:0,graded:0,rescued:1,delta:null,binary:{pairs:0,baseWins:0,variantWins:0},adjusted:0,baseNet:null,variantNet:null});
+});
+
+test('compares independent paper estimates with exact break-even without multiplying leg chances',()=>{
+ const p=capture({...input,base:4,variant:6,baseChancePct:30,variantChancePct:18},t);
+ const m=quoteMetrics(p);
+ assert.equal(m.baseBreakEven,.25);
+ assert.ok(Math.abs(m.baseExpectedNet-.2)<1e-10);
+ assert.ok(Math.abs(m.variantExpectedNet-.08)<1e-10);
+ assert.ok(Math.abs(m.estimatedConditional-.6)<1e-10);
+ assert.throws(()=>capture({...input,baseChancePct:20,variantChancePct:21},t),/exceed/i);
+ assert.throws(()=>capture({...alt,baseChancePct:30,variantChancePct:29},t),/easier/i);
+ assert.throws(()=>capture({...input,baseChancePct:20},t),/both/i);
+ assert.equal(quoteMetrics(capture(input,t)).baseExpectedNet,null);
+ assert.equal(quoteMetrics(capture({...input,base:'',baseChancePct:30,variantChancePct:18},t)).baseExpectedNet,null);
+});
+
+test('reports paired hit counts separately from exact net returns and special settlements',()=>{
+ const p=capture(alt,t);
+ const regular=grade(p,{actual:8,source:'Final box'},t+400000);
+ const rescue=grade(p,{actual:7,source:'Final box'},t+400000);
+ const refund=grade(p,{special:true,baseReturn:1,variantReturn:0.5,source:'Settlement'},t+400000);
+ const s=summarize([regular,rescue,refund].map(result=>({...p,result})));
+ assert.deepEqual(s.binary,{pairs:2,baseWins:1,variantWins:2});
+ assert.deepEqual(s.adjusted,1);
+ assert.ok(Math.abs(s.baseNet-0)<1e-10);
+ assert.ok(Math.abs(s.variantNet-.7)<1e-10);
+ assert.ok(Math.abs(s.delta-.7/3)<1e-10);
 });

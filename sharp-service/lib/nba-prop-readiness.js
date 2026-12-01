@@ -26,6 +26,7 @@ function readinessForPlayer(event, player, now, snapshot) {
  const lineupText={CONFIRMED_STARTER:'Official starting role is confirmed.',EXPECTED_STARTER:'Listed as an expected starter; official confirmation is pending.',NOT_DUE:'Official starting lineup is not yet due.',NOT_LISTED:'The official feed does not establish this player’s starting role.',SOURCE_CONFLICT:'Official lineup identity is ambiguous.',UNKNOWN:'Current starting role is unverified.'}[lineup.status];
  return {
   contract:'nba-prop-readiness-v1',status:'AVOID_UNVERIFIED',
+  evidenceCheckedAt:snapshot?.fetchedAt??null,
   identityStatus:identity?'PROVIDER_ROSTER_MATCHED':'UNVERIFIED',
   projectedMinutes:null,modelProbability:null,expectedValue:null,
   productionEligible:false,productionWeight:0,reasons,availability,lineup,positionEvidence,

@@ -47,6 +47,12 @@
 <label>Alternative full payout (× cost) <input name="variant" type="number" inputmode="decimal" step="any" min="1" placeholder="Blank if unavailable"></label>
 </div>
 <p id="quote-help">Use total offered payout divided by total cost (including fees). For combos, enter the exact offers, not multiplied leg prices. Leave a missing quote blank.</p>
+<fieldset class="paper-grid">
+<legend>Optional paper estimates</legend>
+<p class="paper-wide">Enter your estimate for each exact line or whole slip. Include how the legs interact. Leave both blank if you don't have an estimate. These are not Edge Lab model predictions.</p>
+<label>Regular / core chance (%) <input name="baseChancePct" type="number" inputmode="decimal" step="any" min="0" max="100"></label>
+<label>Alternative chance (%) <input name="variantChancePct" type="number" inputmode="decimal" step="any" min="0" max="100"></label>
+</fieldset>
 <label class="paper-check"><input type="checkbox" name="confirmed" required> I checked these exact prices together, or recorded a missing quote.</label>
 <button type="submit">Save pregame comparison</button>
 </form>

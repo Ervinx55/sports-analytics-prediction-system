@@ -6,6 +6,7 @@ import {TEAM_REGISTRY} from '../team-registry.js';
 // starter supplies projected minutes, a hit probability, or betting approval.
 export const NBA_PLAYER_EVIDENCE_CONTRACT='nba-player-evidence-snapshot-v1';
 const CACHE_MS=60000,FAILURE_MS=30000,REPORT_MAX_AGE_MS=90*60000,LINEUP_MAX_AGE_MS=10*60000;
+const PREGAME_CHECKPOINTS_MS=[30,10,2,0].map(minutes=>minutes*60_000);
 const EXACT_POSITIONS=['PG','SG','SF','PF','C'];
 const POSITIONS=[...EXACT_POSITIONS,'G','F'];
 const normalize=value=>String(value??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -149,7 +150,7 @@ export function createNbaPlayerEvidenceService({fetchImpl=(...args)=>fetch(...ar
    catch{return {status:'UNAVAILABLE',teamId:team.id,officialTeamId:id,sourceUrl,retrievedAt:new Date(now()).toISOString(),players:[]};}
   })().then(value=>{if(officialCache.size>=40)officialCache.delete(officialCache.keys().next().value);officialCache.set(key,{until:now()+(value.status==='AVAILABLE'?3600000:FAILURE_MS),value});return value;}).finally(()=>officialPending.delete(key));officialPending.set(key,request);return request;
  }
- async function refresh(events){
+ async function refresh(events,started){
   const teams=[...new Map(events.flatMap(event=>[event.home,event.away]).map(team=>[team.id,team])).values()].slice(0,30);
   const controller=new AbortController(),began=performance.now(),rosterRows=new Map(teams.map(team=>[team.id,null])),official=new Map();
   let timer,result={lineupEvidence:[],sources:[],coverage:{readiness:[]}};
@@ -166,11 +167,16 @@ export function createNbaPlayerEvidenceService({fetchImpl=(...args)=>fetch(...ar
    for(const observation of result.lineupEvidence??[]){if(!['CONFIRMED_STARTERS','EXPECTED_STARTERS'].includes(observation.kind))continue;const event=events.find(event=>event.eventID===observation.eventID&&stamp(event.startsAt)===stamp(observation.startsAt));if(!event)continue;for(const side of ['home','away'])if(observation.rows?.some(row=>row.side===side&&!nameKey(row.playerName)))officialTeams.set(event[side].id,{team:event[side],officialTeamId:observation.identityEvidence?.[side]?.officialId});}
    const remainingMs=Math.max(0,Math.floor(totalTimeout-(performance.now()-began)));
    if(!controller.signal.aborted&&remainingMs>0)await Promise.race([deadline,Promise.all([...officialTeams.values()].map(async item=>official.set(item.team.id,await officialRoster(item.team,item.officialTeamId,{signal:controller.signal,remainingMs}))))]);
-   const fetched=now();let reportStatus={status:'UNKNOWN',reason:'OFFICIAL_REPORT_UNAVAILABLE'};
+   const fetched=now();
+   // Preserve the original attempt's side of each checkpoint even if its
+   // source requests finish later. Begin the next read on the next demand.
+   const boundaries=events.flatMap(event=>PREGAME_CHECKPOINTS_MS.map(offset=>stamp(event.startsAt)-offset)).filter(at=>at>started);
+   const expires=Math.min(fetched+CACHE_MS,...boundaries);
+   let reportStatus={status:'UNKNOWN',reason:'OFFICIAL_REPORT_UNAVAILABLE'};
    for(const source of result.sources??[])if(source.source_url==='https://sports-analytics-prediction-system-tau.vercel.app/api/nbaavailability'){
     try{const report=JSON.parse(source.body.rawText);reportStatus=report.status==='UNAVAILABLE'?{status:'UNKNOWN',reason:'OFFICIAL_REPORT_UNAVAILABLE_OR_STALE'}:fresh(report.publishedAt,fetched,REPORT_MAX_AGE_MS)?{status:'AVAILABLE',reason:'OFFICIAL_REPORT_GAME_NOT_FOUND'}:{status:'STALE',reason:'OFFICIAL_REPORT_STALE_OR_FUTURE'};}catch{/* Invalid public context cannot erase provider quotes. */}
    }
-   return {contract:NBA_PLAYER_EVIDENCE_CONTRACT,fetchedAt:new Date(fetched).toISOString(),expiresAt:new Date(fetched+CACHE_MS).toISOString(),lineupEvidence:result.lineupEvidence??[],coverage:result.coverage??{readiness:[]},rosters:Object.fromEntries(rosterRows),officialRosters:Object.fromEntries(official),reportStatus};
+   return {contract:NBA_PLAYER_EVIDENCE_CONTRACT,fetchedAt:new Date(fetched).toISOString(),expiresAt:new Date(expires).toISOString(),lineupEvidence:result.lineupEvidence??[],coverage:result.coverage??{readiness:[]},rosters:Object.fromEntries(rosterRows),officialRosters:Object.fromEntries(official),reportStatus};
   }finally{clearTimeout(timer);controller.abort();}
  }
  return {async get(body){
@@ -179,7 +185,7 @@ export function createNbaPlayerEvidenceService({fetchImpl=(...args)=>fetch(...ar
   const key=JSON.stringify(events.map(e=>[e.eventID,e.startsAt,e.home.id,e.away.id]).sort((a,b)=>a[0].localeCompare(b[0]))),old=cache.get(key);
   if(old&&stamp(old.expiresAt)>checked)return old;
   if(pending.has(key))return pending.get(key);
-  const request=refresh(events).then(result=>{if(cache.size>=8)cache.delete(cache.keys().next().value);cache.set(key,result);return result;}).finally(()=>pending.delete(key));pending.set(key,request);return request;
+  const request=refresh(events,checked).then(result=>{if(cache.size>=8)cache.delete(cache.keys().next().value);cache.set(key,result);return result;}).finally(()=>pending.delete(key));pending.set(key,request);return request;
  }};
 }
 export const nbaPlayerEvidenceService=createNbaPlayerEvidenceService();
