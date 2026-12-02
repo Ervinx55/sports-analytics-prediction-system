@@ -13,7 +13,35 @@
 <div id="edge-shell-menu" class="edge-menu" hidden><nav data-edge-menu-links class="edge-menu-links" aria-label="Edge Lab menu"></nav></div>
 <div class="edge-sport-nav" role="group" aria-label="Sport"><button data-sport="NBA" aria-pressed="true">NBA</button><button data-sport="NFL" aria-pressed="false">NFL</button><button data-sport="NHL" hidden>NHL</button><button data-sport="MLB" hidden>MLB</button><button data-sport="NCAAF" hidden>CFB</button></div>
 <nav class="edge-view-nav" aria-label="Research view"><button data-kind="games" aria-pressed="false">Games</button><a href="/nba.html" id="reviewed-props-link">Props</a><button data-kind="props" aria-pressed="true">Alt Lines</button><a href="/dashboard#plays">Parlays</a></nav>
-<p class="muted"><a href="/alt-watchlist-2026-11-30.html">Nov 30 Watchlist</a></p>
+<p id="daily-chat-slate" class="muted" hidden><a>Today’s Chat Slate · Regular Lines &amp; Extra Cushion</a></p>
+<script type="module">
+const shortcut = document.getElementById('daily-chat-slate');
+const chicagoDate = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' });
+const dayKey = () => {
+  const parts = Object.fromEntries(chicagoDate.formatToParts(new Date()).map(({type, value}) => [type, value]));
+  return parts.year + '-' + parts.month + '-' + parts.day;
+};
+let verifiedDay = '', pendingDay = '';
+async function refreshSlateShortcut() {
+  const day = dayKey();
+  if (verifiedDay === day || pendingDay === day) return;
+  shortcut.hidden = true;
+  shortcut.firstElementChild.removeAttribute('href');
+  pendingDay = day;
+  const path = '/chat-slate-' + day + '.html';
+  try {
+    const response = await fetch(path, { method: 'HEAD', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(6000) });
+    if (dayKey() !== day || !response.ok || !response.headers.get('content-type')?.toLowerCase().includes('text/html')) return;
+    shortcut.firstElementChild.href = path;
+    shortcut.hidden = false;
+    verifiedDay = day;
+  } catch { /* A missing or unavailable slate must not point at yesterday. */ }
+  finally { if (pendingDay === day) pendingDay = ''; }
+}
+refreshSlateShortcut();
+setInterval(refreshSlateShortcut, 30000);
+window.addEventListener('pageshow', refreshSlateShortcut);
+</script>
 </div>
 <section id="reviewed-games" aria-label="Reviewed game picks" hidden></section>
 <div id="other-league" hidden><details><summary>Other game leagues · soccer and tennis</summary><form id="league-form"><label for="league-code">Provider league code (one league)</label><input id="league-code" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}" placeholder="e.g. EPL, ATP, WTA" required><button type="submit">Load league</button></form><p class="muted">Coverage depends on your API account and the provider’s current leagues. Empty results do not confirm full league coverage.</p></details></div>
