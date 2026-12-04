@@ -68,3 +68,18 @@ test('backfilled paper drafts preserve exact legs and do not masquerade as publi
  const bad=structuredClone(data);bad.drafts.find(s=>s.supersededBy).supersededBy='missing';
  assert.throws(()=>validateSlipReviews(bad));
 });
+
+test('older quoted and unpriced research drafts grade without inventing a book or odds',()=>{
+ const data=validateSlipReviews(JSON.parse(fs.readFileSync(new URL('../../sharp-service/slip-postgame.json',import.meta.url))));
+ for(const [key,book,won,total] of [
+  ['27-chat-game-and-rebounds','draftkings',1,2],['27-chat-lower-prop-thresholds','draftkings',0,2],['27-chat-underdog-spreads','draftkings',2,2],
+  ['25-chat-cup-mixed',null,3,3],['25-chat-cup-game-lines',null,3,3],['25-chat-cup-late-games',null,3,3],
+  ['20-chat-mixed-two',null,1,2],['20-chat-mixed-four',null,3,4],['20-chat-mixed-six',null,4,6]
+ ]){
+  const s=data.drafts.find(x=>x.id==='2026-11-'+key);assert.equal(s.book,book);
+  assert.equal(s.legs.length,total);assert.equal(s.legs.map(gradeLeg).filter(x=>x==='WIN').length,won);
+  assert.ok(s.legs.every(l=>book===null?l.odds===null:Number.isInteger(l.odds)));
+ }
+ const bad=structuredClone(data);bad.drafts.find(x=>x.book===null).legs[0].odds=-110;
+ assert.throws(()=>validateSlipReviews(bad));
+});
