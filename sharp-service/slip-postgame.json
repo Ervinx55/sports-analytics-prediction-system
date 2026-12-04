@@ -449,6 +449,422 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-12-03-chat-nba-pair",
+      "date": "2026-12-03",
+      "title": "NBA · Points + rebounds",
+      "book": "prizepicks",
+      "reviewedAt": "2026-12-03T21:36:12.874Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:0022600337",
+          "playerId": "nba:203507",
+          "startsAt": "2026-12-04T00:30:00Z",
+          "away": "Washington Wizards",
+          "home": "Miami Heat",
+          "selection": "Giannis Antetokounmpo More 21.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 21.5,
+          "odds": null,
+          "result": {
+            "actual": 29,
+            "source": "https://statsdmz.nba.com/pdfs/20261203/20261203_WASMIA.pdf"
+          }
+        },
+        {
+          "eventId": "nba:0022600340",
+          "playerId": "nba:1642270",
+          "startsAt": "2026-12-04T03:00:00Z",
+          "away": "Utah Jazz",
+          "home": "Portland Trail Blazers",
+          "selection": "Donovan Clingan More 8.5 rebounds",
+          "market": "rebounds",
+          "side": "OVER",
+          "line": 8.5,
+          "odds": null,
+          "result": {
+            "actual": 14,
+            "source": "https://statsdmz.nba.com/pdfs/20261203/20261203_UTAPOR.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-chat-mixed-pair",
+      "date": "2026-12-03",
+      "title": "NBA + NFL · Mixed alternative",
+      "book": "prizepicks",
+      "reviewedAt": "2026-12-03T21:36:12.874Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:0022600337",
+          "playerId": "nba:203507",
+          "startsAt": "2026-12-04T00:30:00Z",
+          "away": "Washington Wizards",
+          "home": "Miami Heat",
+          "selection": "Giannis Antetokounmpo More 21.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 21.5,
+          "odds": null,
+          "result": {
+            "actual": 29,
+            "source": "https://statsdmz.nba.com/pdfs/20261203/20261203_WASMIA.pdf"
+          }
+        },
+        {
+          "eventId": "nfl:2026-reg-13:KC-LAR",
+          "playerId": "nfl:KELCE",
+          "startsAt": "2026-12-04T01:15:00Z",
+          "away": "Kansas City Chiefs",
+          "home": "Los Angeles Rams",
+          "selection": "Travis Kelce More 48.5 receiving yards",
+          "market": "receiving_yards",
+          "side": "OVER",
+          "line": 48.5,
+          "odds": null,
+          "result": {
+            "actual": 14,
+            "source": "https://static.www.nfl.com/image/upload/v1796357386/gamecenter/abdfe9fb-4feb-11f1-abca-2c54536568a9.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-chat-earlier-nba-pair",
+      "date": "2026-12-03",
+      "title": "NBA · Earlier points pair",
+      "book": "prizepicks",
+      "reviewedAt": "2026-12-03T18:38:48.432Z",
+      "reviewSource": "chat-paper",
+      "supersededBy": "2026-12-03-chat-nba-pair",
+      "legs": [
+        {
+          "eventId": "nba:0022600337",
+          "playerId": "nba:203507",
+          "startsAt": "2026-12-04T00:30:00Z",
+          "away": "Washington Wizards",
+          "home": "Miami Heat",
+          "selection": "Giannis Antetokounmpo More 21.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 21.5,
+          "odds": null,
+          "result": {
+            "actual": 29,
+            "source": "https://statsdmz.nba.com/pdfs/20261203/20261203_WASMIA.pdf"
+          }
+        },
+        {
+          "eventId": "nba:0022600338",
+          "playerId": "nba:1628378",
+          "startsAt": "2026-12-04T01:00:00Z",
+          "away": "Cleveland Cavaliers",
+          "home": "Chicago Bulls",
+          "selection": "Donovan Mitchell More 19.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 19.5,
+          "odds": null,
+          "result": {
+            "actual": 22,
+            "source": "https://www.nba.com/game/cle-vs-chi-0022600338"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-01-chat-six-nba",
+      "date": "2026-12-01",
+      "title": "NBA · Six alternate spreads",
+      "book": "draftkings",
+      "reviewedAt": "2026-12-02T00:09:23.432Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261201:ATLMIA",
+          "playerId": null,
+          "startsAt": "2026-12-02T00:30:00Z",
+          "away": "Atlanta Hawks",
+          "home": "Miami Heat",
+          "selection": "Atlanta Hawks +7.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 7.5,
+          "odds": -198,
+          "result": {
+            "away": 100,
+            "home": 105,
+            "source": "https://statsdmz.nba.com/pdfs/20261201/20261201_ATLMIA_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261201:NYKCHI",
+          "playerId": null,
+          "startsAt": "2026-12-02T01:00:00Z",
+          "away": "New York Knicks",
+          "home": "Chicago Bulls",
+          "selection": "New York Knicks −3.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": -3.5,
+          "odds": -214,
+          "result": {
+            "away": 117,
+            "home": 123,
+            "source": "https://statsdmz.nba.com/pdfs/20261201/20261201_NYKCHI_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261201:TORHOU",
+          "playerId": null,
+          "startsAt": "2026-12-02T01:30:00Z",
+          "away": "Toronto Raptors",
+          "home": "Houston Rockets",
+          "selection": "Houston Rockets −2.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": -2.5,
+          "odds": -179,
+          "result": {
+            "away": 114,
+            "home": 119,
+            "source": "https://statsdmz.nba.com/pdfs/20261201/20261201_TORHOU_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261201:LACPHX",
+          "playerId": null,
+          "startsAt": "2026-12-02T02:00:00Z",
+          "away": "Los Angeles Clippers",
+          "home": "Phoenix Suns",
+          "selection": "Phoenix Suns −2.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": -2.5,
+          "odds": -200,
+          "result": {
+            "away": 104,
+            "home": 94,
+            "source": "https://statsdmz.nba.com/pdfs/20261201/20261201_LACPHX_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261201:UTAGSW",
+          "playerId": null,
+          "startsAt": "2026-12-02T03:00:00Z",
+          "away": "Utah Jazz",
+          "home": "Golden State Warriors",
+          "selection": "Golden State Warriors −1.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": -1.5,
+          "odds": -172,
+          "result": {
+            "away": 114,
+            "home": 110,
+            "source": "https://statsdmz.nba.com/pdfs/20261201/20261201_UTAGSW_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261201:MINPOR",
+          "playerId": null,
+          "startsAt": "2026-12-02T04:00:00Z",
+          "away": "Minnesota Timberwolves",
+          "home": "Portland Trail Blazers",
+          "selection": "Portland Trail Blazers +3.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": 3.5,
+          "odds": -205,
+          "result": {
+            "away": 113,
+            "home": 104,
+            "source": "https://statsdmz.nba.com/pdfs/20261201/20261201_MINPOR_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-30-chat-ten-mixed",
+      "date": "2026-11-30",
+      "title": "Mixed sports · Ten-leg draft",
+      "book": "draftkings",
+      "reviewedAt": "2026-11-30T23:57:12.522Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261130:WASCHA",
+          "playerId": null,
+          "startsAt": "2026-12-01T00:00:00Z",
+          "away": "Washington Wizards",
+          "home": "Charlotte Hornets",
+          "selection": "Washington Wizards +4.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 4.5,
+          "odds": -123,
+          "result": {
+            "away": 103,
+            "home": 115,
+            "source": "https://statsdmz.nba.com/pdfs/20261130/20261130_WASCHA_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261130:DENDET",
+          "playerId": "nba:203999",
+          "startsAt": "2026-12-01T00:00:00Z",
+          "away": "Denver Nuggets",
+          "home": "Detroit Pistons",
+          "selection": "Nikola Jokić 12+ rebounds",
+          "market": "rebounds",
+          "side": "OVER",
+          "line": 11.5,
+          "odds": -109,
+          "result": {
+            "actual": 18,
+            "source": "https://statsdmz.nba.com/pdfs/20261130/20261130_DENDET_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261130:OKCBKN",
+          "playerId": null,
+          "startsAt": "2026-12-01T00:30:00Z",
+          "away": "Oklahoma City Thunder",
+          "home": "Brooklyn Nets",
+          "selection": "Brooklyn Nets +10.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": 10.5,
+          "odds": -131,
+          "result": {
+            "away": 109,
+            "home": 101,
+            "source": "https://statsdmz.nba.com/pdfs/20261130/20261130_OKCBKN_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261130:LALHOU",
+          "playerId": null,
+          "startsAt": "2026-12-01T00:30:00Z",
+          "away": "Los Angeles Lakers",
+          "home": "Houston Rockets",
+          "selection": "Houston Rockets −4.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": -4.5,
+          "odds": -129,
+          "result": {
+            "away": 105,
+            "home": 110,
+            "source": "https://statsdmz.nba.com/pdfs/20261130/20261130_LALHOU_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261130:BOSDAL",
+          "playerId": "nba:COOPER_FLAGG",
+          "startsAt": "2026-12-01T01:00:00Z",
+          "away": "Boston Celtics",
+          "home": "Dallas Mavericks",
+          "selection": "Cooper Flagg 6+ rebounds",
+          "market": "rebounds",
+          "side": "OVER",
+          "line": 5.5,
+          "odds": -153,
+          "result": {
+            "actual": 7,
+            "source": "https://statsdmz.nba.com/pdfs/20261130/20261130_BOSDAL_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261130:SASMIL",
+          "playerId": null,
+          "startsAt": "2026-12-01T01:00:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Milwaukee Bucks",
+          "selection": "San Antonio Spurs −6.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": -6.5,
+          "odds": -131,
+          "result": {
+            "away": 125,
+            "home": 132,
+            "source": "https://statsdmz.nba.com/pdfs/20261130/20261130_SASMIL_book.pdf"
+          }
+        },
+        {
+          "eventId": "ncaa:20261130:12585",
+          "playerId": null,
+          "startsAt": "2026-12-01T01:00:00Z",
+          "away": "Chicago State",
+          "home": "Evansville",
+          "selection": "Over 133.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 133.5,
+          "odds": -114,
+          "result": {
+            "away": 81,
+            "home": 85,
+            "source": "https://gopurpleaces.com/sports/mens-basketball/stats/2026-27/chicago-state/boxscore/12585"
+          }
+        },
+        {
+          "eventId": "ncaa:20261130:6735",
+          "playerId": null,
+          "startsAt": "2026-12-01T01:00:00Z",
+          "away": "Western Illinois",
+          "home": "Houston Christian",
+          "selection": "Over 136.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 136.5,
+          "odds": -108,
+          "result": {
+            "away": 65,
+            "home": 80,
+            "source": "https://hcuhuskies.com/boxscore.aspx?id=6735&path=mbball"
+          }
+        },
+        {
+          "eventId": "nfl:2026-reg-12:CAR-TB",
+          "playerId": "nfl:EGBUKA",
+          "startsAt": "2026-12-01T01:15:00Z",
+          "away": "Carolina Panthers",
+          "home": "Tampa Bay Buccaneers",
+          "selection": "Emeka Egbuka 40+ receiving yards",
+          "market": "receiving_yards",
+          "side": "OVER",
+          "line": 39.5,
+          "odds": -112,
+          "result": {
+            "actual": 74,
+            "source": "https://www.buccaneers.com/news/bucs-lose-carolina-panthers-week-12-2026-score-38-20"
+          }
+        },
+        {
+          "eventId": "nba:20261130:NOPSAC",
+          "playerId": null,
+          "startsAt": "2026-12-01T03:00:00Z",
+          "away": "New Orleans Pelicans",
+          "home": "Sacramento Kings",
+          "selection": "Sacramento Kings +2.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": 2.5,
+          "odds": -123,
+          "result": {
+            "away": 113,
+            "home": 105,
+            "source": "https://statsdmz.nba.com/pdfs/20261130/20261130_NOPSAC_book.pdf"
+          }
+        }
+      ]
     }
   ]
 }

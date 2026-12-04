@@ -6,7 +6,7 @@ const team=new Set(['moneyline','spread','total']);
 const books=new Set(['draftkings','fanduel','prizepicks']);
 const txt=(v,max=160)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const count=v=>Number.isSafeInteger(v)&&v>=0;
-const allowed=new Set(['www.nba.com','www.nfl.com','www.azcardinals.com','unlvrebels.com','www.espn.com','site.api.espn.com']);
+const allowed=new Set(['www.nba.com','www.nfl.com','www.azcardinals.com','unlvrebels.com','www.espn.com','site.api.espn.com','statsdmz.nba.com','static.www.nfl.com','www.buccaneers.com','gopurpleaces.com','hcuhuskies.com']);
 function sourceURL(value){
  try{const u=new URL(value);return txt(value,500)&&u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&allowed.has(u.hostname)?u.href:null;}catch{return null;}
 }
@@ -31,10 +31,11 @@ export function gradeDraft(draft){
 export function validateSlipReviews(body){
  const invalid=()=>{throw Error('Invalid historical draft review');};
  if(!body||body.contract!=='edge-slip-postgame-v1'||!Array.isArray(body.drafts)||body.drafts.length>100||JSON.stringify(body).length>200000)invalid();
- const ids=new Set();
+ const ids=new Map();
  for(const s of body.drafts){
-  if(!s||!txt(s.id,100)||ids.has(s.id)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!txt(s.title,120)||!books.has(s.book)||!/^[0-9a-f]{7,40}$/.test(s.snapshotCommit)||!Number.isFinite(Date.parse(s.reviewedAt))||!Array.isArray(s.legs)||s.legs.length<2||s.legs.length>8)invalid();
-  ids.add(s.id);
+  if(!s||!txt(s.id,100)||ids.has(s.id)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!txt(s.title,120)||!books.has(s.book)||!(s.reviewSource==='chat-paper'?s.snapshotCommit===undefined:s.reviewSource===undefined&&/^[0-9a-f]{7,40}$/.test(s.snapshotCommit))||!Number.isFinite(Date.parse(s.reviewedAt))||!Array.isArray(s.legs)||s.legs.length<2||s.legs.length>(s.reviewSource==='chat-paper'?10:8))invalid();
+  if(s.supersededBy!==undefined&&(s.reviewSource!=='chat-paper'||!txt(s.supersededBy,100)))invalid();
+  ids.set(s.id,s);
   for(const leg of s.legs){
    if(!leg||!txt(leg.eventId)||!txt(leg.selection)||!txt(leg.away)||!txt(leg.home)||!markets.has(leg.market)||(team.has(leg.market)?leg.playerId!==null:!txt(leg.playerId))||!Number.isFinite(Date.parse(leg.startsAt))||Date.parse(leg.startsAt)<=Date.parse(s.reviewedAt))invalid();
    if(!(leg.market==='moneyline'?leg.line===null:Number.isFinite(leg.line))||!(['moneyline','spread'].includes(leg.market)?['HOME','AWAY']:['OVER','UNDER']).includes(leg.side))invalid();
@@ -42,6 +43,11 @@ export function validateSlipReviews(body){
    const r=leg.result;
    if(r!==null&&(!r||!sourceURL(r.source)||(team.has(leg.market)?!count(r.away)||!count(r.home):r.didNotPlay===true?r.actual!=null:!count(r.actual))))invalid();
   }
+ }
+ for(const s of ids.values()){
+  if(s.supersededBy===undefined)continue;
+  const next=ids.get(s.supersededBy);
+  if(!next||next.reviewSource!=='chat-paper'||next.date!==s.date||next.book!==s.book||next.supersededBy!==undefined||Date.parse(next.reviewedAt)<=Date.parse(s.reviewedAt))invalid();
  }
  return body;
 }
@@ -61,7 +67,7 @@ export async function mountSlipPostgame({document:doc=globalThis.document,mount,
  const add=(parent,tag,value,cl)=>{const x=doc.createElement(tag);if(value!=null)x.textContent=value;if(cl)x.className=cl;parent.append(x);return x;};
  mount.className='reviewed-slips-board';mount.setAttribute('aria-label','Postgame slip review');
  const head=add(mount,'div',null,'reviewed-slips-head');add(head,'h2','Slip grades');
- add(mount,'p','Paper drafts only. Hit rate is not profit. No wagers, payouts or account results are tracked here.','reviewed-slips-caption');
+ add(mount,'p','Paper drafts only. Drafts may share legs, and a hit does not establish profit. No wagers, payouts or account results are tracked here.','reviewed-slips-caption');
  const report=add(mount,'p','Loading draft grades…','reviewed-slips-status');report.setAttribute('role','status');
  const get=async url=>{
   const response=await fetchImpl(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});
@@ -80,14 +86,19 @@ export async function mountSlipPostgame({document:doc=globalThis.document,mount,
  else if(latest.status!=='fulfilled')add(mount,'p','Recent starts are unavailable. Showing saved grades.','reviewed-slips-caption');
  const labels={WIN:'Hit',LOSS:'Miss',PENDING:'Pending',PUSH:'Push',DNP:'Did not play','RULES NEEDED':'Needs entry rules'};
  const counts=Object.fromEntries(Object.keys(labels).map(key=>[key,0]));
- for(const draft of drafts)counts[gradeDraft(draft)]++;
- report.textContent=`${counts.WIN} hit · ${counts.LOSS} missed · ${counts.PENDING} pending${counts['RULES NEEDED']?` · ${counts['RULES NEEDED']} need entry rules`:''}`;
+ const earlier=drafts.filter(draft=>draft.supersededBy).length;
+ for(const draft of drafts)if(!draft.supersededBy)counts[gradeDraft(draft)]++;
+ report.textContent=`${counts.WIN} hit · ${counts.LOSS} missed · ${counts.PENDING} pending${counts['RULES NEEDED']?` · ${counts['RULES NEEDED']} need entry rules`:''}${earlier?` · ${earlier} earlier ${earlier===1?'version':'versions'}`:''}`;
  if(!drafts.length)add(mount,'p','No past slips to show yet.','reviewed-slips-empty');
  const list=add(mount,'div',null,'reviewed-slips-list');
  for(const draft of drafts){
   const row=add(list,'details',null,'reviewed-slip-card');row.setAttribute('data-postgame-slip',draft.id);
-  add(row,'summary',`${labels[gradeDraft(draft)]} · ${draft.title}`,'slip-archive-summary');
-  add(row,'p',`${draft.date} CT · ${bookLabel(draft.book)} · Paper draft`,'reviewed-slip-book');
+  const legGrades=draft.legs.map(gradeLeg);
+  const covered=legGrades.filter(grade=>grade==='WIN').length;
+  add(row,'summary',`${draft.supersededBy?'Earlier version · ':''}${labels[gradeDraft(draft)]} · ${draft.title}${legGrades.includes('PENDING')?'':` · ${covered}/${draft.legs.length} hit`}`,'slip-archive-summary');
+  const origin=draft.reviewSource==='chat-paper'?'Chat paper draft':'Published paper draft';
+  add(row,'p',`${draft.date} CT · ${bookLabel(draft.book)} · ${origin}`,'reviewed-slip-book');
+  if(draft.supersededBy)add(row,'p','Replaced before tipoff. Not counted as a separate slip in the totals.','reviewed-slips-caption');
   const legs=add(row,'ol',null,'reviewed-slip-legs');
   for(const leg of draft.legs){
    const item=add(legs,'li',null,'reviewed-slip-leg');const r=leg.result;

@@ -49,3 +49,22 @@ test('recent started drafts appear as pending while already archived IDs and fut
  assert.equal(gradeDraft(after.find(d=>d.id===clone.id)),'PENDING');
  assert.equal(gradeDraft(after.find(d=>d.id===snapshot.slips[0].id)),'LOSS');
 });
+
+
+test('backfilled paper drafts preserve exact legs and do not masquerade as published snapshots',()=>{
+ const data=validateSlipReviews(JSON.parse(fs.readFileSync(new URL('../../sharp-service/slip-postgame.json',import.meta.url))));
+ const draft=id=>data.drafts.find(s=>s.id===id);
+ for(const [id,grade,hits] of [
+  ['2026-11-30-chat-ten-mixed','LOSS',7],
+  ['2026-12-01-chat-six-nba','LOSS',2],
+  ['2026-12-03-chat-nba-pair','WIN',2],
+  ['2026-12-03-chat-mixed-pair','LOSS',1],
+  ['2026-12-03-chat-earlier-nba-pair','WIN',2]
+ ]){
+  const s=draft(id);assert.equal(s.reviewSource,'chat-paper');assert.equal(s.snapshotCommit,undefined);
+  assert.equal(gradeDraft(s),grade);assert.equal(s.legs.map(gradeLeg).filter(g=>g==='WIN').length,hits);
+ }
+ assert.equal(draft('2026-12-03-chat-earlier-nba-pair').supersededBy,'2026-12-03-chat-nba-pair');
+ const bad=structuredClone(data);bad.drafts.find(s=>s.supersededBy).supersededBy='missing';
+ assert.throws(()=>validateSlipReviews(bad));
+});
