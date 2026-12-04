@@ -1517,6 +1517,49 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-11-19-chat-knicks-towns",
+      "date": "2026-11-19",
+      "title": "NBA · Knicks and Towns mixed-source research",
+      "book": null,
+      "reviewedAt": "2026-11-19T22:09:56.420Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261119:NYKMIN",
+          "startsAt": "2026-11-20T01:00:00Z",
+          "away": "New York Knicks",
+          "home": "Minnesota Timberwolves",
+          "playerId": null,
+          "selection": "New York Knicks moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 102,
+            "home": 99,
+            "source": "https://statsdmz.nba.com/pdfs/20261119/20261119_NYKMIN_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261119:NYKMIN",
+          "startsAt": "2026-11-20T01:00:00Z",
+          "away": "New York Knicks",
+          "home": "Minnesota Timberwolves",
+          "playerId": "nba:1626157",
+          "selection": "Karl-Anthony Towns Over 3.5 assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 3.5,
+          "odds": null,
+          "result": {
+            "actual": 4,
+            "source": "https://statsdmz.nba.com/pdfs/20261119/20261119_NYKMIN_book.pdf"
+          }
+        }
+      ]
     }
   ]
 }
