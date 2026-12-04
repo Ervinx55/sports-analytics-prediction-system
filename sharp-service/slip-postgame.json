@@ -865,6 +865,542 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-11-27-chat-game-and-rebounds",
+      "date": "2026-11-27",
+      "title": "NBA · Spread + rebounds",
+      "book": "draftkings",
+      "reviewedAt": "2026-11-27T23:59:23.627Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261127:DALPHX",
+          "playerId": "nba:1629023",
+          "startsAt": "2026-11-28T02:00:00Z",
+          "away": "Dallas Mavericks",
+          "home": "Phoenix Suns",
+          "selection": "P.J. Washington Under 5.5 rebounds",
+          "market": "rebounds",
+          "side": "UNDER",
+          "line": 5.5,
+          "odds": -105,
+          "result": {
+            "actual": 6,
+            "source": "https://statsdmz.nba.com/pdfs/20261127/20261127_DALPHX_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261127:DENUTA",
+          "playerId": null,
+          "startsAt": "2026-11-28T02:30:00Z",
+          "away": "Denver Nuggets",
+          "home": "Utah Jazz",
+          "selection": "Denver Nuggets −9.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": -9.5,
+          "odds": -108,
+          "result": {
+            "away": 120,
+            "home": 107,
+            "source": "https://statsdmz.nba.com/pdfs/20261127/20261127_DENUTA_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-27-chat-lower-prop-thresholds",
+      "date": "2026-11-27",
+      "title": "NBA · Lower-threshold props",
+      "book": "draftkings",
+      "reviewedAt": "2026-11-27T23:59:23.627Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261127:PHIIND",
+          "playerId": "nba:1630700",
+          "startsAt": "2026-11-28T00:30:00Z",
+          "away": "Philadelphia 76ers",
+          "home": "Indiana Pacers",
+          "selection": "Andrew Nembhard 20+ points + assists",
+          "market": "points_assists",
+          "side": "OVER",
+          "line": 19.5,
+          "odds": -315,
+          "result": {
+            "actual": 17,
+            "source": "https://statsdmz.nba.com/pdfs/20261127/20261127_PHIIND_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261127:MEMMIN",
+          "playerId": "nba:1630183",
+          "startsAt": "2026-11-28T01:30:00Z",
+          "away": "Memphis Grizzlies",
+          "home": "Minnesota Timberwolves",
+          "selection": "Jaden McDaniels 15+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 14.5,
+          "odds": -366,
+          "result": {
+            "actual": 13,
+            "source": "https://statsdmz.nba.com/pdfs/20261127/20261127_MEMMIN_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-27-chat-underdog-spreads",
+      "date": "2026-11-27",
+      "title": "NBA · Underdogs with extra points",
+      "book": "draftkings",
+      "reviewedAt": "2026-11-27T23:59:23.627Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261127:ATLBOS",
+          "playerId": null,
+          "startsAt": "2026-11-28T01:00:00Z",
+          "away": "Atlanta Hawks",
+          "home": "Boston Celtics",
+          "selection": "Atlanta Hawks +12.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 12.5,
+          "odds": -168,
+          "result": {
+            "away": 87,
+            "home": 86,
+            "source": "https://statsdmz.nba.com/pdfs/20261127/20261127_ATLBOS_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261127:LALSAS",
+          "playerId": null,
+          "startsAt": "2026-11-28T02:30:00Z",
+          "away": "Los Angeles Lakers",
+          "home": "San Antonio Spurs",
+          "selection": "Los Angeles Lakers +9.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 9.5,
+          "odds": -177,
+          "result": {
+            "away": 96,
+            "home": 99,
+            "source": "https://statsdmz.nba.com/pdfs/20261127/20261127_LALSAS_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-25-chat-cup-mixed",
+      "date": "2026-11-25",
+      "title": "NBA Cup · Moneyline + two props",
+      "book": null,
+      "reviewedAt": "2026-11-25T23:32:29.987Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261125:PHXHOU",
+          "playerId": null,
+          "startsAt": "2026-11-26T01:30:00Z",
+          "away": "Phoenix Suns",
+          "home": "Houston Rockets",
+          "selection": "Houston Rockets moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 104,
+            "home": 116,
+            "source": "https://statsdmz.nba.com/pdfs/20261125/20261125_PHXHOU_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261125:MINOKC",
+          "playerId": "nba:1628983",
+          "startsAt": "2026-11-26T00:30:00Z",
+          "away": "Minnesota Timberwolves",
+          "home": "Oklahoma City Thunder",
+          "selection": "Shai Gilgeous-Alexander 25+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 24.5,
+          "odds": null,
+          "result": {
+            "actual": 32,
+            "source": "https://statsdmz.nba.com/pdfs/20261125/20261125_MINOKC_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261125:CHICHA",
+          "playerId": "nba:1630581",
+          "startsAt": "2026-11-26T00:00:00Z",
+          "away": "Chicago Bulls",
+          "home": "Charlotte Hornets",
+          "selection": "Josh Giddey 6+ assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 5.5,
+          "odds": null,
+          "result": {
+            "actual": 7,
+            "source": "https://statsdmz.nba.com/pdfs/20261125/20261125_CHICHA_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-25-chat-cup-game-lines",
+      "date": "2026-11-25",
+      "title": "NBA Cup · Game lines",
+      "book": null,
+      "reviewedAt": "2026-11-25T23:32:29.987Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261125:LACMEM",
+          "playerId": null,
+          "startsAt": "2026-11-26T01:00:00Z",
+          "away": "Los Angeles Clippers",
+          "home": "Memphis Grizzlies",
+          "selection": "Memphis Grizzlies moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 97,
+            "home": 115,
+            "source": "https://statsdmz.nba.com/pdfs/20261125/20261125_LACMEM_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261125:MINOKC",
+          "playerId": null,
+          "startsAt": "2026-11-26T00:30:00Z",
+          "away": "Minnesota Timberwolves",
+          "home": "Oklahoma City Thunder",
+          "selection": "Minnesota Timberwolves +5.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 5.5,
+          "odds": null,
+          "result": {
+            "away": 113,
+            "home": 106,
+            "source": "https://statsdmz.nba.com/pdfs/20261125/20261125_MINOKC_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261125:CLENYK",
+          "playerId": null,
+          "startsAt": "2026-11-26T00:30:00Z",
+          "away": "Cleveland Cavaliers",
+          "home": "New York Knicks",
+          "selection": "New York Knicks +4.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "away": 102,
+            "home": 121,
+            "source": "https://statsdmz.nba.com/pdfs/20261125/20261125_CLENYK_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-25-chat-cup-late-games",
+      "date": "2026-11-25",
+      "title": "NBA Cup · Late games",
+      "book": null,
+      "reviewedAt": "2026-11-25T23:32:29.987Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261125:SACGSW",
+          "playerId": null,
+          "startsAt": "2026-11-26T03:00:00Z",
+          "away": "Sacramento Kings",
+          "home": "Golden State Warriors",
+          "selection": "Golden State Warriors moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 110,
+            "home": 129,
+            "source": "https://statsdmz.nba.com/pdfs/20261125/20261125_SACGSW_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261125:PHXHOU",
+          "playerId": "nba:201142",
+          "startsAt": "2026-11-26T01:30:00Z",
+          "away": "Phoenix Suns",
+          "home": "Houston Rockets",
+          "selection": "Kevin Durant 15+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 14.5,
+          "odds": null,
+          "result": {
+            "actual": 20,
+            "source": "https://statsdmz.nba.com/pdfs/20261125/20261125_PHXHOU_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261125:PHXHOU",
+          "playerId": "nba:1626164",
+          "startsAt": "2026-11-26T01:30:00Z",
+          "away": "Phoenix Suns",
+          "home": "Houston Rockets",
+          "selection": "Devin Booker 15+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 14.5,
+          "odds": null,
+          "result": {
+            "actual": 25,
+            "source": "https://statsdmz.nba.com/pdfs/20261125/20261125_PHXHOU_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-20-chat-mixed-two",
+      "date": "2026-11-20",
+      "title": "NBA · Two-leg mixed research",
+      "book": null,
+      "reviewedAt": "2026-11-20T23:49:52.236Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261120:TORDET",
+          "playerId": null,
+          "startsAt": "2026-11-21T00:30:00Z",
+          "away": "Toronto Raptors",
+          "home": "Detroit Pistons",
+          "selection": "Detroit Pistons moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 105,
+            "home": 102,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_TORDET_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:ORLBKN",
+          "playerId": "nba:1630532",
+          "startsAt": "2026-11-21T00:30:00Z",
+          "away": "Orlando Magic",
+          "home": "Brooklyn Nets",
+          "selection": "Franz Wagner More than 24.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 24.5,
+          "odds": null,
+          "result": {
+            "actual": 35,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_ORLBKN_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-20-chat-mixed-four",
+      "date": "2026-11-20",
+      "title": "NBA · Four-leg mixed research",
+      "book": null,
+      "reviewedAt": "2026-11-20T23:49:52.236Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261120:NOPOKC",
+          "playerId": null,
+          "startsAt": "2026-11-21T01:00:00Z",
+          "away": "New Orleans Pelicans",
+          "home": "Oklahoma City Thunder",
+          "selection": "Oklahoma City Thunder moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 120,
+            "home": 126,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_NOPOKC_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:ORLBKN",
+          "playerId": null,
+          "startsAt": "2026-11-21T00:30:00Z",
+          "away": "Orlando Magic",
+          "home": "Brooklyn Nets",
+          "selection": "Orlando Magic moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 113,
+            "home": 111,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_ORLBKN_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:CHAATL",
+          "playerId": "nba:1630552",
+          "startsAt": "2026-11-21T00:00:00Z",
+          "away": "Charlotte Hornets",
+          "home": "Atlanta Hawks",
+          "selection": "Jalen Johnson More than 7.5 assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 7.5,
+          "odds": null,
+          "result": {
+            "actual": 6,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_CHAATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:HOUDEN",
+          "playerId": "nba:203999",
+          "startsAt": "2026-11-21T03:00:00Z",
+          "away": "Houston Rockets",
+          "home": "Denver Nuggets",
+          "selection": "Nikola Jokić More than 8.5 assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 8.5,
+          "odds": null,
+          "result": {
+            "actual": 11,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_HOUDEN_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-20-chat-mixed-six",
+      "date": "2026-11-20",
+      "title": "NBA · Six-leg mixed research",
+      "book": null,
+      "reviewedAt": "2026-11-20T23:49:52.236Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261120:TORDET",
+          "playerId": null,
+          "startsAt": "2026-11-21T00:30:00Z",
+          "away": "Toronto Raptors",
+          "home": "Detroit Pistons",
+          "selection": "Detroit Pistons moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 105,
+            "home": 102,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_TORDET_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:NOPOKC",
+          "playerId": null,
+          "startsAt": "2026-11-21T01:00:00Z",
+          "away": "New Orleans Pelicans",
+          "home": "Oklahoma City Thunder",
+          "selection": "Oklahoma City Thunder moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 120,
+            "home": 126,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_NOPOKC_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:INDCLE",
+          "playerId": null,
+          "startsAt": "2026-11-21T00:30:00Z",
+          "away": "Indiana Pacers",
+          "home": "Cleveland Cavaliers",
+          "selection": "Cleveland Cavaliers moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 119,
+            "home": 128,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_INDCLE_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:ORLBKN",
+          "playerId": "nba:1630532",
+          "startsAt": "2026-11-21T00:30:00Z",
+          "away": "Orlando Magic",
+          "home": "Brooklyn Nets",
+          "selection": "Franz Wagner More than 24.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 24.5,
+          "odds": null,
+          "result": {
+            "actual": 35,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_ORLBKN_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:CHAATL",
+          "playerId": "nba:1630552",
+          "startsAt": "2026-11-21T00:00:00Z",
+          "away": "Charlotte Hornets",
+          "home": "Atlanta Hawks",
+          "selection": "Jalen Johnson More than 7.5 assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 7.5,
+          "odds": null,
+          "result": {
+            "actual": 6,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_CHAATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:HOUDEN",
+          "playerId": "nba:203999",
+          "startsAt": "2026-11-21T03:00:00Z",
+          "away": "Houston Rockets",
+          "home": "Denver Nuggets",
+          "selection": "Nikola Jokić More than 8.5 assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 8.5,
+          "odds": null,
+          "result": {
+            "actual": 11,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_HOUDEN_book.pdf"
+          }
+        }
+      ]
     }
   ]
 }
