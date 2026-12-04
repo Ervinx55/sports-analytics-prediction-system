@@ -125,6 +125,10 @@ try{
    if(url.origin==='https://a.espncdn.com'&&/^\/i\/headshots\/nfl\/players\/full\/(4426338|4569987)\.png$/.test(url.pathname))return route.abort();
    unexpectedRequests.push(url.href);return route.abort();
   }
+  // This suite exercises the board even on dates without a published chat slate.
+  if(route.request().method()==='HEAD'&&url.pathname===`/chat-slate-${reviewedDay(Date.now())}.html`){
+   return route.fulfill({status:404,body:''});
+  }
   if(url.href===failedTeamLogo)return route.fulfill({status:404,body:''});
   if(url.pathname.startsWith('/api/')){
    let data;
