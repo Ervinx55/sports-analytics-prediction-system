@@ -1401,6 +1401,122 @@
           }
         }
       ]
+    },
+    {
+      "date": "2026-11-20",
+      "book": "prizepicks",
+      "reviewedAt": "2026-11-20T22:58:26.781694Z",
+      "reviewSource": "chat-paper",
+      "id": "2026-11-20-prizepicks-two-watch",
+      "title": "NBA · Two-leg PrizePicks watch draft",
+      "legs": [
+        {
+          "eventId": "nba:20261120:ORLBKN",
+          "playerId": "nba:1630532",
+          "startsAt": "2026-11-21T00:30:00Z",
+          "away": "Orlando Magic",
+          "home": "Brooklyn Nets",
+          "selection": "Franz Wagner More than 24.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 24.5,
+          "odds": null,
+          "result": {
+            "actual": 35,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_ORLBKN_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:CHAATL",
+          "playerId": "nba:1630552",
+          "startsAt": "2026-11-21T00:00:00Z",
+          "away": "Charlotte Hornets",
+          "home": "Atlanta Hawks",
+          "selection": "Jalen Johnson More than 7.5 assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 7.5,
+          "odds": null,
+          "result": {
+            "actual": 6,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_CHAATL_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-11-20",
+      "book": "prizepicks",
+      "reviewedAt": "2026-11-20T22:58:26.781694Z",
+      "reviewSource": "chat-paper",
+      "id": "2026-11-20-prizepicks-four-watch",
+      "title": "NBA · Four-leg PrizePicks watch draft",
+      "legs": [
+        {
+          "eventId": "nba:20261120:ORLBKN",
+          "playerId": "nba:1630532",
+          "startsAt": "2026-11-21T00:30:00Z",
+          "away": "Orlando Magic",
+          "home": "Brooklyn Nets",
+          "selection": "Franz Wagner More than 24.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 24.5,
+          "odds": null,
+          "result": {
+            "actual": 35,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_ORLBKN_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:CHAATL",
+          "playerId": "nba:1630552",
+          "startsAt": "2026-11-21T00:00:00Z",
+          "away": "Charlotte Hornets",
+          "home": "Atlanta Hawks",
+          "selection": "Jalen Johnson More than 7.5 assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 7.5,
+          "odds": null,
+          "result": {
+            "actual": 6,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_CHAATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:HOUDEN",
+          "playerId": "nba:203999",
+          "startsAt": "2026-11-21T03:00:00Z",
+          "away": "Houston Rockets",
+          "home": "Denver Nuggets",
+          "selection": "Nikola Jokić More than 8.5 assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 8.5,
+          "odds": null,
+          "result": {
+            "actual": 11,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_HOUDEN_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261120:CHAATL",
+          "playerId": "nba:1629638",
+          "startsAt": "2026-11-21T00:00:00Z",
+          "away": "Charlotte Hornets",
+          "home": "Atlanta Hawks",
+          "selection": "Nickeil Alexander-Walker Less than 21.5 points",
+          "market": "points",
+          "side": "UNDER",
+          "line": 21.5,
+          "odds": null,
+          "result": {
+            "actual": 17,
+            "source": "https://statsdmz.nba.com/pdfs/20261120/20261120_CHAATL_book.pdf"
+          }
+        }
+      ]
     }
   ]
 }
