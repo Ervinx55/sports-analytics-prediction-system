@@ -107,3 +107,20 @@ test('Dec 4 paper drafts keep first-quarter stats and platform rule review disti
   assert.throws(()=>validateSlipReviews(copy));
  }
 });
+
+test('original Kalshi paper drafts preserve 8 and 30 legs, with linked overlap and no quote',()=>{
+ const data=validateSlipReviews(JSON.parse(fs.readFileSync(new URL('../../sharp-service/slip-postgame.json',import.meta.url))));
+ const d=id=>data.drafts.find(row=>row.id==='2026-12-04-chat-kalshi-'+id);
+ const short=d('eight'),long=d('thirty');
+ assert.equal(long.includesDraft,short.id);
+ assert.equal(gradeDraft(short),'LOSS');
+ assert.equal(gradeDraft(long),'LOSS');
+ assert.equal(short.legs.length,8);
+ assert.equal(long.legs.length,30);
+ assert.equal(short.legs.filter(l=>gradeLeg(l)==='WIN').length,7);
+ assert.equal(long.legs.filter(l=>gradeLeg(l)==='WIN').length,28);
+ assert.deepEqual(long.legs.slice(0,8),short.legs);
+ assert.ok(long.legs.every(l=>l.odds===null));
+ assert.throws(()=>validateSlipReviews({...data,drafts:data.drafts.map(row=>row.id===long.id?{...row,legs:row.legs.slice(1)}:row)}));
+ assert.throws(()=>validateSlipReviews({...data,drafts:data.drafts.map(row=>row.id===long.id?{...row,legs:[...row.legs,row.legs[0]]}:row)}));
+});
