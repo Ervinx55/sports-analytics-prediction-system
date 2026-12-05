@@ -32,12 +32,18 @@ export function gradeDraft(draft){
 }
 export function validateSlipReviews(body){
  const invalid=()=>{throw Error('Invalid historical draft review');};
- if(!body||body.contract!=='edge-slip-postgame-v1'||!Array.isArray(body.drafts)||body.drafts.length>100||JSON.stringify(body).length>200000)invalid();
+ if(!body||body.contract!=='edge-slip-postgame-v1'||!Array.isArray(body.drafts)||body.drafts.length>1500||JSON.stringify(body).length>3000000)invalid();
  const ids=new Map();
+ const dates=new Map();
  for(const s of body.drafts){
   if(!s||!txt(s.id,100)||ids.has(s.id)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!txt(s.title,120)||!(books.has(s.book)||(s.reviewSource==='chat-paper'&&(s.book===null||s.book==='underdog'||s.book==='kalshi')))||!(s.reviewSource==='chat-paper'?s.snapshotCommit===undefined:s.reviewSource===undefined&&/^[0-9a-f]{7,40}$/.test(s.snapshotCommit))||!Number.isFinite(Date.parse(s.reviewedAt))||!Array.isArray(s.legs)||s.legs.length<2||s.legs.length>(s.reviewSource==='chat-paper'?(s.book==='kalshi'?30:10):8))invalid();
   if(s.supersededBy!==undefined&&(s.reviewSource!=='chat-paper'||!txt(s.supersededBy,100)))invalid();
   if(s.includesDraft!==undefined&&(s.reviewSource!=='chat-paper'||s.book!=='kalshi'||!txt(s.includesDraft,100)))invalid();
+  const day=dates.get(s.date)??{count:0,size:0};
+  day.count++;
+  day.size+=JSON.stringify(s).length;
+  if(day.count>100||day.size>200000)invalid();
+  dates.set(s.date,day);
   ids.set(s.id,s);
   for(const leg of s.legs){
    if(!leg||!txt(leg.eventId)||!txt(leg.selection)||!txt(leg.away)||!txt(leg.home)||!(markets.has(leg.market)||(s.reviewSource==='chat-paper'&&paperMarkets.has(leg.market)))||(team.has(leg.market)?leg.playerId!==null:!txt(leg.playerId))||!Number.isFinite(Date.parse(leg.startsAt))||Date.parse(leg.startsAt)<=Date.parse(s.reviewedAt))invalid();
@@ -100,7 +106,10 @@ export async function mountSlipPostgame({document:doc=globalThis.document,mount,
  report.textContent=`${counts.WIN} hit · ${counts.LOSS} missed · ${counts.PENDING} pending${counts['RULES NEEDED']?` · ${counts['RULES NEEDED']} need entry rules`:''}${earlier?` · ${earlier} earlier ${earlier===1?'version':'versions'}`:''}`;
  if(!drafts.length)add(mount,'p','No past slips to show yet.','reviewed-slips-empty');
  const list=add(mount,'div',null,'reviewed-slips-list');
- for(const draft of drafts){
+ const byId=new Map(drafts.map(draft=>[draft.id,draft]));
+ const pageSize=24;
+ let shown=0;
+ function appendDraft(draft){
   const row=add(list,'details',null,'reviewed-slip-card');row.setAttribute('data-postgame-slip',draft.id);
   const legGrades=draft.legs.map(gradeLeg);
   const covered=legGrades.filter(grade=>grade==='WIN').length;
@@ -109,7 +118,7 @@ export async function mountSlipPostgame({document:doc=globalThis.document,mount,
   add(row,'p',`${draft.date} CT · ${draft.book===null?'Unpriced research draft':`${bookLabel(draft.book)} · ${origin}`}`,'reviewed-slip-book');
   if(draft.supersededBy)add(row,'p','Replaced before the first game. Not counted as a separate slip in the totals.','reviewed-slips-caption');
   if(draft.includesDraft){
-   const smaller=drafts.find(s=>s.id===draft.includesDraft);
+   const smaller=byId.get(draft.includesDraft);
    add(row,'p',`Includes all ${smaller.legs.length} legs of the shorter draft. These results are not independent.`,'reviewed-slips-caption');
   }
   const legs=add(row,'ol',null,'reviewed-slip-legs');
@@ -127,6 +136,30 @@ export async function mountSlipPostgame({document:doc=globalThis.document,mount,
     const link=add(item,'a','Final result source');link.href=sourceURL(r.source);link.rel='noopener noreferrer';link.target='_blank';
    }
   }
+ }
+ const reveal=()=>{
+  const end=Math.min(shown+pageSize,drafts.length);
+  for(;shown<end;shown++)appendDraft(drafts[shown]);
+ };
+ reveal();
+ if(shown<drafts.length){
+  const pageStatus=add(mount,'p',null,'reviewed-slips-status');
+  pageStatus.setAttribute('role','status');
+  const more=add(mount,'button','Show older slips','reviewed-slips-refresh');
+  more.setAttribute('data-slip-archive-more','');
+  more.type='button';
+  const update=()=>{
+   pageStatus.textContent=`Showing ${shown} of ${drafts.length} slips and earlier versions`;
+   if(shown===drafts.length){more.textContent='All slips shown';more.setAttribute('aria-disabled','true');}
+  };
+  more.addEventListener('click',()=>{
+   if(shown===drafts.length)return;
+   const preceding=shown;
+   reveal();
+   update();
+   list.children[preceding]?.querySelector('summary')?.focus();
+  });
+  update();
  }
 }
 if(typeof document!=='undefined'){

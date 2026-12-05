@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {gradeLeg,gradeDraft,validateSlipReviews,combineArchivedDrafts} from '../../sharp-service/slip-postgame.js';
+import {gradeLeg,gradeDraft,validateSlipReviews,combineArchivedDrafts,mountSlipPostgame} from '../../sharp-service/slip-postgame.js';
 const source='https://www.nba.com/game/orl-vs-was-0022600297/box-score';
 test('full game sides use exact line and respective score, not game winner alone',()=>{
  const result={home:112,away:105,source};
@@ -123,4 +123,50 @@ test('original Kalshi paper drafts preserve 8 and 30 legs, with linked overlap a
  assert.ok(long.legs.every(l=>l.odds===null));
  assert.throws(()=>validateSlipReviews({...data,drafts:data.drafts.map(row=>row.id===long.id?{...row,legs:row.legs.slice(1)}:row)}));
  assert.throws(()=>validateSlipReviews({...data,drafts:data.drafts.map(row=>row.id===long.id?{...row,legs:[...row.legs,row.legs[0]]}:row)}));
+});
+
+test('history grows beyond 100 records while individual days remain bounded',()=>{
+ const data=JSON.parse(fs.readFileSync(new URL('../../sharp-service/slip-postgame.json',import.meta.url)));
+ const template=data.drafts.find(d=>!d.includesDraft&&!d.supersededBy);
+ const extras=Array.from({length:120},(_,i)=>{
+  const draft=structuredClone(template);
+  const day=new Date(Date.UTC(2025,0,1+i));
+  draft.date=day.toISOString().slice(0,10);
+  draft.reviewedAt=day.toISOString();
+  draft.id=`archive-growth-${i}`;
+  for(const leg of draft.legs)leg.startsAt=new Date(+day+3600000).toISOString();
+  return draft;
+ });
+ const large={...data,drafts:[...data.drafts,...extras]};
+ assert.equal(validateSlipReviews(large).drafts.length,data.drafts.length+120);
+ assert.throws(()=>validateSlipReviews({...data,drafts:extras.map(d=>({...d,date:'2025-01-01'}))}));
+ const long=data.drafts.find(d=>d.legs.length===30);
+ assert.ok(long);
+ const {includesDraft,...solo}=long;
+ const manyLarge=Array.from({length:80},(_,i)=>({...solo,id:`large-day-${i}`}));
+ assert.throws(()=>validateSlipReviews({...data,drafts:manyLarge}));
+ assert.equal(validateSlipReviews({...data,drafts:manyLarge.map((d,i)=>({...d,date:extras[i].date}))}).drafts.length,80);
+});
+
+test('archive keeps full totals while revealing older cards with keyboard focus',async()=>{
+ const data=JSON.parse(fs.readFileSync(new URL('../../sharp-service/slip-postgame.json',import.meta.url)));
+ const node=tag=>({tag,children:[],attrs:{},append(child){this.children.push(child);},
+  setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,handler){this[k]=handler;},
+  querySelector(tag){return this.children.find(c=>c.tag===tag);},focus(){this.focused=true;}});
+ const mount=node('section');
+ await mountSlipPostgame({document:{createElement:node},mount,fetchImpl:async url=>({
+  ok:url==='/slip-postgame.json',json:async()=>data
+ })});
+ const list=mount.children.find(c=>c.className==='reviewed-slips-list');
+ const statuses=mount.children.filter(c=>c.attrs.role==='status');
+ const [summary,progress]=statuses;
+ const more=mount.children.find(c=>'data-slip-archive-more' in c.attrs);
+ const totals=summary.textContent;
+ assert.equal(list.children.length,24);
+ assert.equal(progress.textContent,`Showing 24 of ${data.drafts.length} slips and earlier versions`);
+ while(more.attrs['aria-disabled']!=='true')more.click();
+ assert.equal(list.children.length,data.drafts.length);
+ assert.equal(summary.textContent,totals);
+ assert.equal(list.children[24].querySelector('summary').focused,true);
+ assert.equal(new Set(list.children.map(c=>c.attrs['data-postgame-slip'])).size,data.drafts.length);
 });
