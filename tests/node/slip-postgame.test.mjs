@@ -83,3 +83,27 @@ test('older quoted and unpriced research drafts grade without inventing a book o
  const bad=structuredClone(data);bad.drafts.find(x=>x.book===null).legs[0].odds=-110;
  assert.throws(()=>validateSlipReviews(bad));
 });
+
+
+test('Dec 4 paper drafts keep first-quarter stats and platform rule review distinct',()=>{
+ const data=validateSlipReviews(JSON.parse(fs.readFileSync(new URL('../../sharp-service/slip-postgame.json',import.meta.url))));
+ const find=name=>data.drafts.find(x=>x.id==='2026-12-04-chat-'+name);
+ const flex=find('pp-flex-five');
+ assert.equal(gradeDraft(flex),'RULES NEEDED');
+ assert.deepEqual(flex.legs.map(gradeLeg),['WIN','WIN','REBOOT REVIEW','LOSS','WIN']);
+ assert.equal(flex.legs[3].market,'first_quarter_rebounds');
+ assert.equal(flex.legs[3].result.actual,2);
+ assert.equal(find('pp-standard-four').supersededBy,flex.id);
+ assert.equal(gradeDraft(find('pp-mixed-two')),'RULES NEEDED');
+ assert.equal(gradeDraft(find('earlier-nba-alt')),'WIN');
+ assert.equal(gradeDraft(find('revised-nba-alt')),'LOSS');
+ assert.equal(gradeDraft(find('ud-three')),'WIN');
+ assert.equal(find('ud-three').legs[2].market,'goals');
+ assert.equal(find('ud-two').supersededBy,find('ud-three').id);
+ assert.ok([flex,find('ud-three')].flatMap(p=>p.legs).every(l=>l.odds===null));
+ for(const changes of [{actual:1},{didNotPlay:true},{possibleReboot:false}]){
+  const copy=structuredClone(data);
+  Object.assign(copy.drafts.find(d=>d.id===flex.id).legs[2].result,changes);
+  assert.throws(()=>validateSlipReviews(copy));
+ }
+});
