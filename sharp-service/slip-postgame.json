@@ -2180,6 +2180,667 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-12-04-chat-kalshi-eight",
+      "title": "Eight-pick draft",
+      "date": "2026-12-04",
+      "book": "kalshi",
+      "reviewSource": "chat-paper",
+      "reviewedAt": "2026-12-04T21:11:01.776Z",
+      "legs": [
+        {
+          "eventId": "espn:401869535",
+          "playerId": null,
+          "startsAt": "2026-12-04T23:00:00Z",
+          "away": "Jacksonville State Gamecocks",
+          "home": "Liberty Flames",
+          "selection": "Liberty to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 20,
+            "home": 17,
+            "source": "https://www.espn.com/college-football/game/_/gameId/401869535/jax-state-liberty"
+          }
+        },
+        {
+          "eventId": "espn:401869542",
+          "playerId": null,
+          "startsAt": "2026-12-05T01:00:00Z",
+          "away": "San Diego State Aztecs",
+          "home": "Boise State Broncos",
+          "selection": "Boise State to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 17,
+            "home": 28,
+            "source": "https://www.espn.com/college-football/game/_/gameId/401869542/san-diego-st-boise-st"
+          }
+        },
+        {
+          "eventId": "espn:401917189",
+          "playerId": null,
+          "startsAt": "2026-12-05T02:00:00Z",
+          "away": "Yale Bulldogs",
+          "home": "Gonzaga Bulldogs",
+          "selection": "Gonzaga women to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 45,
+            "home": 87,
+            "source": "https://www.espn.com/womens-college-basketball/game/_/gameId/401917189/yale-gonzaga"
+          }
+        },
+        {
+          "eventId": "espn:401913532",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "UConn Huskies",
+          "home": "Illinois Fighting Illini",
+          "selection": "UConn–Illinois over 138.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 138.5,
+          "odds": null,
+          "result": {
+            "away": 68,
+            "home": 90,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913532/uconn-illinois"
+          }
+        },
+        {
+          "eventId": "espn:401909569",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Harvard Crimson",
+          "home": "Duke Blue Devils",
+          "selection": "Harvard–Duke over 119.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 119.5,
+          "odds": null,
+          "result": {
+            "away": 46,
+            "home": 78,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909569/harvard-duke"
+          }
+        },
+        {
+          "eventId": "espn:401909450",
+          "playerId": "4431678",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Philadelphia 76ers",
+          "home": "Atlanta Hawks",
+          "selection": "Tyrese Maxey 15+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 14.5,
+          "odds": null,
+          "result": {
+            "actual": 15,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_PHIATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401909451",
+          "playerId": "5104157",
+          "startsAt": "2026-12-05T02:30:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Dallas Mavericks",
+          "selection": "Victor Wembanyama 20+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 19.5,
+          "odds": null,
+          "result": {
+            "actual": 40,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_SASDAL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401892856",
+          "playerId": null,
+          "startsAt": "2026-12-05T01:00:00Z",
+          "away": "Chicago Blackhawks",
+          "home": "St. Louis Blues",
+          "selection": "Chicago–St. Louis under 9.5 goals",
+          "market": "total",
+          "side": "UNDER",
+          "line": 9.5,
+          "odds": null,
+          "result": {
+            "away": 0,
+            "home": 3,
+            "source": "https://www.espn.com/nhl/game/_/gameId/401892856/blackhawks-blues"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-chat-kalshi-thirty",
+      "title": "30-pick draft",
+      "date": "2026-12-04",
+      "book": "kalshi",
+      "reviewSource": "chat-paper",
+      "reviewedAt": "2026-12-04T21:11:01.776Z",
+      "includesDraft": "2026-12-04-chat-kalshi-eight",
+      "legs": [
+        {
+          "eventId": "espn:401869535",
+          "playerId": null,
+          "startsAt": "2026-12-04T23:00:00Z",
+          "away": "Jacksonville State Gamecocks",
+          "home": "Liberty Flames",
+          "selection": "Liberty to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 20,
+            "home": 17,
+            "source": "https://www.espn.com/college-football/game/_/gameId/401869535/jax-state-liberty"
+          }
+        },
+        {
+          "eventId": "espn:401869542",
+          "playerId": null,
+          "startsAt": "2026-12-05T01:00:00Z",
+          "away": "San Diego State Aztecs",
+          "home": "Boise State Broncos",
+          "selection": "Boise State to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 17,
+            "home": 28,
+            "source": "https://www.espn.com/college-football/game/_/gameId/401869542/san-diego-st-boise-st"
+          }
+        },
+        {
+          "eventId": "espn:401917189",
+          "playerId": null,
+          "startsAt": "2026-12-05T02:00:00Z",
+          "away": "Yale Bulldogs",
+          "home": "Gonzaga Bulldogs",
+          "selection": "Gonzaga women to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 45,
+            "home": 87,
+            "source": "https://www.espn.com/womens-college-basketball/game/_/gameId/401917189/yale-gonzaga"
+          }
+        },
+        {
+          "eventId": "espn:401913532",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "UConn Huskies",
+          "home": "Illinois Fighting Illini",
+          "selection": "UConn–Illinois over 138.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 138.5,
+          "odds": null,
+          "result": {
+            "away": 68,
+            "home": 90,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401913532/uconn-illinois"
+          }
+        },
+        {
+          "eventId": "espn:401909569",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Harvard Crimson",
+          "home": "Duke Blue Devils",
+          "selection": "Harvard–Duke over 119.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 119.5,
+          "odds": null,
+          "result": {
+            "away": 46,
+            "home": 78,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909569/harvard-duke"
+          }
+        },
+        {
+          "eventId": "espn:401909450",
+          "playerId": "4431678",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Philadelphia 76ers",
+          "home": "Atlanta Hawks",
+          "selection": "Tyrese Maxey 15+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 14.5,
+          "odds": null,
+          "result": {
+            "actual": 15,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_PHIATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401909451",
+          "playerId": "5104157",
+          "startsAt": "2026-12-05T02:30:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Dallas Mavericks",
+          "selection": "Victor Wembanyama 20+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 19.5,
+          "odds": null,
+          "result": {
+            "actual": 40,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_SASDAL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401892856",
+          "playerId": null,
+          "startsAt": "2026-12-05T01:00:00Z",
+          "away": "Chicago Blackhawks",
+          "home": "St. Louis Blues",
+          "selection": "Chicago–St. Louis under 9.5 goals",
+          "market": "total",
+          "side": "UNDER",
+          "line": 9.5,
+          "odds": null,
+          "result": {
+            "away": 0,
+            "home": 3,
+            "source": "https://www.espn.com/nhl/game/_/gameId/401892856/blackhawks-blues"
+          }
+        },
+        {
+          "eventId": "espn:401869546",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Louisiana Tech Bulldogs",
+          "home": "Georgia Southern Eagles",
+          "selection": "Louisiana Tech–Georgia Southern over 33.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 33.5,
+          "odds": null,
+          "result": {
+            "away": 17,
+            "home": 41,
+            "source": "https://www.espn.com/college-football/game/_/gameId/401869546/louisiana-tech-ga-southern"
+          }
+        },
+        {
+          "eventId": "espn:401869533",
+          "playerId": null,
+          "startsAt": "2026-12-05T01:00:00Z",
+          "away": "Texas Tech Red Raiders",
+          "home": "Utah Utes",
+          "selection": "Texas Tech–Utah over 44.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 44.5,
+          "odds": null,
+          "result": {
+            "away": 33,
+            "home": 34,
+            "source": "https://www.espn.com/college-football/game/_/gameId/401869533/texas-tech-utah"
+          }
+        },
+        {
+          "eventId": "espn:401874049",
+          "playerId": null,
+          "startsAt": "2026-12-05T02:00:00Z",
+          "away": "North Dakota State Bison",
+          "home": "New Mexico Lobos",
+          "selection": "North Dakota State–New Mexico over 23.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 23.5,
+          "odds": null,
+          "result": {
+            "away": 27,
+            "home": 30,
+            "source": "https://www.espn.com/college-football/game/_/gameId/401874049/n-dakota-st-new-mexico"
+          }
+        },
+        {
+          "eventId": "espn:401909451",
+          "playerId": "5041939",
+          "startsAt": "2026-12-05T02:30:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Dallas Mavericks",
+          "selection": "Cooper Flagg 15+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 14.5,
+          "odds": null,
+          "result": {
+            "actual": 38,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_SASDAL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401909450",
+          "playerId": "3059318",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Philadelphia 76ers",
+          "home": "Atlanta Hawks",
+          "selection": "Joel Embiid 6+ rebounds",
+          "market": "rebounds",
+          "side": "OVER",
+          "line": 5.5,
+          "odds": null,
+          "result": {
+            "actual": 7,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_PHIATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401920416",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Wagner Seahawks",
+          "home": "High Point Panthers",
+          "selection": "High Point to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 46,
+            "home": 79,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920416/wagner-high-point"
+          }
+        },
+        {
+          "eventId": "espn:401925832",
+          "playerId": null,
+          "startsAt": "2026-12-05T01:00:00Z",
+          "away": "Bradley Braves",
+          "home": "North Texas Mean Green",
+          "selection": "North Texas to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 49,
+            "home": 76,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401925832/bradley-north-texas"
+          }
+        },
+        {
+          "eventId": "espn:401909801",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Kansas State Wildcats",
+          "home": "Seton Hall Pirates",
+          "selection": "Seton Hall to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 57,
+            "home": 72,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401909801/kansas-st-seton-hall"
+          }
+        },
+        {
+          "eventId": "espn:401924765",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Manhattan Jaspers",
+          "home": "Fairfield Stags",
+          "selection": "Fairfield to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 70,
+            "home": 81,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924765/manhattan-fairfield"
+          }
+        },
+        {
+          "eventId": "espn:401924706",
+          "playerId": null,
+          "startsAt": "2026-12-04T23:00:00Z",
+          "away": "Columbia Lions",
+          "home": "New Haven Chargers",
+          "selection": "Columbia to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 79,
+            "home": 64,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924706/columbia-new-haven"
+          }
+        },
+        {
+          "eventId": "espn:401911314",
+          "playerId": null,
+          "startsAt": "2026-12-04T23:00:00Z",
+          "away": "Brown Bears",
+          "home": "Bryant Bulldogs",
+          "selection": "Brown–Bryant over 115.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 115.5,
+          "odds": null,
+          "result": {
+            "away": 67,
+            "home": 64,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401911314/brown-bryant"
+          }
+        },
+        {
+          "eventId": "espn:401924812",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Merrimack Warriors",
+          "home": "Siena Saints",
+          "selection": "Merrimack–Siena over 128.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 128.5,
+          "odds": null,
+          "result": {
+            "away": 75,
+            "home": 78,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401924812/merrimack-siena"
+          }
+        },
+        {
+          "eventId": "espn:401920925",
+          "playerId": null,
+          "startsAt": "2026-12-04T23:30:00Z",
+          "away": "Mount St. Mary's Mountaineers",
+          "home": "Niagara Purple Eagles",
+          "selection": "Mount St. Mary's–Niagara over 122.5 points",
+          "market": "total",
+          "side": "OVER",
+          "line": 122.5,
+          "odds": null,
+          "result": {
+            "away": 64,
+            "home": 71,
+            "source": "https://www.espn.com/mens-college-basketball/game/_/gameId/401920925/mount-st-marys-niagara"
+          }
+        },
+        {
+          "eventId": "espn:401927473",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Hofstra Pride",
+          "home": "Prairie View A&M Lady Panthers",
+          "selection": "Hofstra women to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 58,
+            "home": 51,
+            "source": "https://www.espn.com/womens-college-basketball/game/_/gameId/401927473/hofstra-prairie-view"
+          }
+        },
+        {
+          "eventId": "espn:401927049",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "South Alabama Jaguars",
+          "home": "North Florida Ospreys",
+          "selection": "North Florida women to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 56,
+            "home": 51,
+            "source": "https://www.espn.com/womens-college-basketball/game/_/gameId/401927049/south-alabama-north-florida"
+          }
+        },
+        {
+          "eventId": "espn:401907170",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Harvard Crimson",
+          "home": "West Virginia Mountaineers",
+          "selection": "West Virginia women to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 60,
+            "home": 81,
+            "source": "https://www.espn.com/womens-college-basketball/game/_/gameId/401907170/harvard-west-virginia"
+          }
+        },
+        {
+          "eventId": "espn:401917739",
+          "playerId": null,
+          "startsAt": "2026-12-05T02:00:00Z",
+          "away": "Boise State Broncos",
+          "home": "San Francisco Dons",
+          "selection": "San Francisco women to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 81,
+            "home": 86,
+            "source": "https://www.espn.com/womens-college-basketball/game/_/gameId/401917739/boise-st-san-francisco"
+          }
+        },
+        {
+          "eventId": "espn:401927939",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Hampton Lady Pirates",
+          "home": "Howard Bison",
+          "selection": "Howard women to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 48,
+            "home": 58,
+            "source": "https://www.espn.com/womens-college-basketball/game/_/gameId/401927939/hampton-howard"
+          }
+        },
+        {
+          "eventId": "espn:401923115",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Seton Hall Pirates",
+          "home": "Butler Bulldogs",
+          "selection": "Butler women to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 50,
+            "home": 59,
+            "source": "https://www.espn.com/womens-college-basketball/game/_/gameId/401923115/seton-hall-butler"
+          }
+        },
+        {
+          "eventId": "espn:401892855",
+          "playerId": null,
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "San Jose Sharks",
+          "home": "New York Islanders",
+          "selection": "San Jose–New York over 2.5 goals",
+          "market": "total",
+          "side": "OVER",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "away": 3,
+            "home": 2,
+            "source": "https://www.espn.com/nhl/game/_/gameId/401892855/sharks-islanders"
+          }
+        },
+        {
+          "eventId": "espn:401892857",
+          "playerId": null,
+          "startsAt": "2026-12-05T02:00:00Z",
+          "away": "Buffalo Sabres",
+          "home": "Vancouver Canucks",
+          "selection": "Buffalo–Vancouver over 2.5 goals",
+          "market": "total",
+          "side": "OVER",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "away": 6,
+            "home": 4,
+            "source": "https://www.espn.com/nhl/game/_/gameId/401892857/sabres-canucks"
+          }
+        },
+        {
+          "eventId": "espn:401892858",
+          "playerId": null,
+          "startsAt": "2026-12-05T03:00:00Z",
+          "away": "Seattle Kraken",
+          "home": "Anaheim Ducks",
+          "selection": "Seattle–Anaheim over 2.5 goals",
+          "market": "total",
+          "side": "OVER",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "away": 4,
+            "home": 7,
+            "source": "https://www.espn.com/nhl/game/_/gameId/401892858/kraken-ducks"
+          }
+        }
+      ]
     }
   ]
 }

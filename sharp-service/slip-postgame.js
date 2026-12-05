@@ -35,19 +35,25 @@ export function validateSlipReviews(body){
  if(!body||body.contract!=='edge-slip-postgame-v1'||!Array.isArray(body.drafts)||body.drafts.length>100||JSON.stringify(body).length>200000)invalid();
  const ids=new Map();
  for(const s of body.drafts){
-  if(!s||!txt(s.id,100)||ids.has(s.id)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!txt(s.title,120)||!(books.has(s.book)||(s.reviewSource==='chat-paper'&&(s.book===null||s.book==='underdog')))||!(s.reviewSource==='chat-paper'?s.snapshotCommit===undefined:s.reviewSource===undefined&&/^[0-9a-f]{7,40}$/.test(s.snapshotCommit))||!Number.isFinite(Date.parse(s.reviewedAt))||!Array.isArray(s.legs)||s.legs.length<2||s.legs.length>(s.reviewSource==='chat-paper'?10:8))invalid();
+  if(!s||!txt(s.id,100)||ids.has(s.id)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!txt(s.title,120)||!(books.has(s.book)||(s.reviewSource==='chat-paper'&&(s.book===null||s.book==='underdog'||s.book==='kalshi')))||!(s.reviewSource==='chat-paper'?s.snapshotCommit===undefined:s.reviewSource===undefined&&/^[0-9a-f]{7,40}$/.test(s.snapshotCommit))||!Number.isFinite(Date.parse(s.reviewedAt))||!Array.isArray(s.legs)||s.legs.length<2||s.legs.length>(s.reviewSource==='chat-paper'?(s.book==='kalshi'?30:10):8))invalid();
   if(s.supersededBy!==undefined&&(s.reviewSource!=='chat-paper'||!txt(s.supersededBy,100)))invalid();
+  if(s.includesDraft!==undefined&&(s.reviewSource!=='chat-paper'||s.book!=='kalshi'||!txt(s.includesDraft,100)))invalid();
   ids.set(s.id,s);
   for(const leg of s.legs){
    if(!leg||!txt(leg.eventId)||!txt(leg.selection)||!txt(leg.away)||!txt(leg.home)||!(markets.has(leg.market)||(s.reviewSource==='chat-paper'&&paperMarkets.has(leg.market)))||(team.has(leg.market)?leg.playerId!==null:!txt(leg.playerId))||!Number.isFinite(Date.parse(leg.startsAt))||Date.parse(leg.startsAt)<=Date.parse(s.reviewedAt))invalid();
    if(!(leg.market==='moneyline'?leg.line===null:Number.isFinite(leg.line))||!(['moneyline','spread'].includes(leg.market)?['HOME','AWAY']:['OVER','UNDER']).includes(leg.side))invalid();
-   if(s.book===null||s.book==='prizepicks'||s.book==='underdog'?leg.odds!==null:!Number.isInteger(leg.odds)||Math.abs(leg.odds)<100)invalid();
+   if(s.book===null||s.book==='prizepicks'||s.book==='underdog'||s.book==='kalshi'?leg.odds!==null:!Number.isInteger(leg.odds)||Math.abs(leg.odds)<100)invalid();
    const r=leg.result;
    if(r?.possibleReboot!==undefined&&(r.possibleReboot!==true||s.reviewSource!=='chat-paper'||s.book!=='prizepicks'||leg.market!=='threes'||leg.side!=='OVER'||!count(r.actual)||r.actual>=leg.line||r.didNotPlay!==undefined))invalid();
    if(r!==null&&(!r||!sourceURL(r.source)||(team.has(leg.market)?!count(r.away)||!count(r.home):r.didNotPlay===true?r.actual!=null:!count(r.actual))))invalid();
   }
  }
  for(const s of ids.values()){
+  if(s.includesDraft!==undefined){
+   const smaller=ids.get(s.includesDraft);
+   const key=leg=>JSON.stringify([leg.eventId,leg.playerId,leg.market,leg.side,leg.line]);
+   if(!smaller||smaller.reviewSource!=='chat-paper'||smaller.book!=='kalshi'||smaller.date!==s.date||smaller.reviewedAt!==s.reviewedAt||smaller.legs.length>=s.legs.length||!smaller.legs.every(l=>s.legs.some(k=>key(l)===key(k))))invalid();
+  }
   if(s.supersededBy===undefined)continue;
   const next=ids.get(s.supersededBy);
   if(!next||next.reviewSource!=='chat-paper'||next.date!==s.date||next.book!==s.book||next.supersededBy!==undefined||Date.parse(next.reviewedAt)<=Date.parse(s.reviewedAt))invalid();
@@ -102,11 +108,15 @@ export async function mountSlipPostgame({document:doc=globalThis.document,mount,
   const origin=draft.reviewSource==='chat-paper'?'Chat paper draft':'Published paper draft';
   add(row,'p',`${draft.date} CT · ${draft.book===null?'Unpriced research draft':`${bookLabel(draft.book)} · ${origin}`}`,'reviewed-slip-book');
   if(draft.supersededBy)add(row,'p','Replaced before the first game. Not counted as a separate slip in the totals.','reviewed-slips-caption');
+  if(draft.includesDraft){
+   const smaller=drafts.find(s=>s.id===draft.includesDraft);
+   add(row,'p',`Includes all ${smaller.legs.length} legs of the shorter draft. These results are not independent.`,'reviewed-slips-caption');
+  }
   const legs=add(row,'ol',null,'reviewed-slip-legs');
   for(const leg of draft.legs){
    const item=add(legs,'li',null,'reviewed-slip-leg');const r=leg.result;
    add(item,'h4',`${labels[gradeLeg(leg)]} · ${leg.selection}`);
-   const price=leg.odds===null?(draft.book===null?'No verified line price':'No entry payout recorded'):`Recorded single price ${leg.odds>0?'+':''}${leg.odds}`;
+   const price=leg.odds===null?(draft.book===null?'No verified line price':draft.book==='kalshi'?'No combo quote recorded':'No entry payout recorded'):`Recorded single price ${leg.odds>0?'+':''}${leg.odds}`;
    add(item,'p',`${leg.away} at ${leg.home} · ${price}`,'reviewed-slip-matchup');
    if(r){
     add(item,'p',r.didNotPlay?'No playing time recorded':team.has(leg.market)?`Final: ${leg.away} ${r.away}, ${leg.home} ${r.home}`:`Final stat: ${r.actual}`,'reviewed-slip-price');
