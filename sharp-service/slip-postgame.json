@@ -1560,6 +1560,230 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-11-06-chat-mixed-props",
+      "date": "2026-11-06",
+      "title": "NBA · Mixed offensive and defensive props",
+      "book": null,
+      "reviewedAt": "2026-11-06T11:22:54.633Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261106:SASSAC",
+          "startsAt": "2026-11-07T03:00:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Sacramento Kings",
+          "playerId": "nba:1641705",
+          "selection": "Victor Wembanyama Over 28.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 28.5,
+          "odds": null,
+          "result": {
+            "actual": 30,
+            "source": "https://statsdmz.nba.com/pdfs/20261106/20261106_SASSAC_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261106:BOSCHA",
+          "startsAt": "2026-11-07T00:00:00Z",
+          "away": "Boston Celtics",
+          "home": "Charlotte Hornets",
+          "playerId": "nba:1641706",
+          "selection": "Brandon Miller Under 3.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 3.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261106/20261106_BOSCHA_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-11-chat-shadow-moneylines",
+      "date": "2026-11-11",
+      "title": "NBA · Two-leg moneyline shadow draft",
+      "book": null,
+      "reviewedAt": "2026-11-11T22:23:03.935Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261111:SASCHI",
+          "startsAt": "2026-11-12T01:00:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Chicago Bulls",
+          "playerId": null,
+          "selection": "San Antonio Spurs moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 124,
+            "home": 119,
+            "source": "https://statsdmz.nba.com/pdfs/20261111/20261111_SASCHI_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261111:LALMIL",
+          "startsAt": "2026-11-12T01:00:00Z",
+          "away": "Los Angeles Lakers",
+          "home": "Milwaukee Bucks",
+          "playerId": null,
+          "selection": "Los Angeles Lakers moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 123,
+            "home": 112,
+            "source": "https://statsdmz.nba.com/pdfs/20261111/20261111_LALMIL_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-21-chat-original-b",
+      "date": "2026-11-21",
+      "title": "NBA + CFB · Four-leg watch held for verification",
+      "book": null,
+      "reviewedAt": "2026-11-21T19:23:00.705Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261121:LACDAL",
+          "startsAt": "2026-11-22T01:00:00Z",
+          "away": "LA Clippers",
+          "home": "Dallas Mavericks",
+          "playerId": null,
+          "selection": "Dallas Mavericks moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 100,
+            "home": 110,
+            "source": "https://statsdmz.nba.com/pdfs/20261121/20261121_LACDAL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401856753",
+          "startsAt": "2026-11-22T00:30:00Z",
+          "away": "Georgia Bulldogs",
+          "home": "South Carolina Gamecocks",
+          "playerId": null,
+          "selection": "Georgia Bulldogs moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 34,
+            "home": 6,
+            "source": "https://www.espn.com/college-football/boxscore/_/gameId/401856753"
+          }
+        },
+        {
+          "eventId": "espn:401856751",
+          "startsAt": "2026-11-22T00:30:00Z",
+          "away": "Kentucky Wildcats",
+          "home": "Missouri Tigers",
+          "playerId": null,
+          "selection": "Missouri Tigers −4.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": -4.5,
+          "odds": null,
+          "result": {
+            "away": 14,
+            "home": 28,
+            "source": "https://www.espn.com/college-football/boxscore/_/gameId/401856751"
+          }
+        },
+        {
+          "eventId": "nba:20261121:MEMMIN",
+          "startsAt": "2026-11-22T01:00:00Z",
+          "away": "Memphis Grizzlies",
+          "home": "Minnesota Timberwolves",
+          "playerId": null,
+          "selection": "Memphis Grizzlies +6.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 6.5,
+          "odds": null,
+          "result": {
+            "away": 95,
+            "home": 104,
+            "source": "https://statsdmz.nba.com/pdfs/20261121/20261121_MEMMIN_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-21-chat-conditional-mixed",
+      "date": "2026-11-21",
+      "title": "NBA + CFB · Conditional three-leg research",
+      "book": null,
+      "reviewedAt": "2026-11-22T00:48:01.807Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401856872",
+          "startsAt": "2026-11-22T02:00:00Z",
+          "away": "Utah Utes",
+          "home": "TCU Horned Frogs",
+          "playerId": null,
+          "selection": "Utah Utes moneyline",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 38,
+            "home": 17,
+            "source": "https://www.espn.com/college-football/boxscore/_/gameId/401856872"
+          }
+        },
+        {
+          "eventId": "nba:20261121:MEMMIN",
+          "startsAt": "2026-11-22T01:00:00Z",
+          "away": "Memphis Grizzlies",
+          "home": "Minnesota Timberwolves",
+          "playerId": null,
+          "selection": "Minnesota Timberwolves moneyline",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 95,
+            "home": 104,
+            "source": "https://statsdmz.nba.com/pdfs/20261121/20261121_MEMMIN_book.pdf"
+          }
+        },
+        {
+          "eventId": "nba:20261121:BOSSAC",
+          "startsAt": "2026-11-22T03:00:00Z",
+          "away": "Boston Celtics",
+          "home": "Sacramento Kings",
+          "playerId": "nba:1643411",
+          "selection": "Darius Acuff Jr. Under 29.5 points + assists",
+          "market": "points_assists",
+          "side": "UNDER",
+          "line": 29.5,
+          "odds": null,
+          "result": {
+            "actual": 29,
+            "source": "https://statsdmz.nba.com/pdfs/20261121/20261121_BOSSAC_book.pdf"
+          }
+        }
+      ]
     }
   ]
 }
