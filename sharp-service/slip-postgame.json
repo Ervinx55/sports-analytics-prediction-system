@@ -1784,6 +1784,402 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-12-04-chat-earlier-nba-alt",
+      "date": "2026-12-04",
+      "title": "NBA alternate-line pair",
+      "book": "prizepicks",
+      "reviewedAt": "2026-12-04T18:54:49.567Z",
+      "reviewSource": "chat-paper",
+      "supersededBy": "2026-12-04-chat-revised-nba-alt",
+      "legs": [
+        {
+          "eventId": "espn:401909450",
+          "playerId": "3059318",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Philadelphia 76ers",
+          "home": "Atlanta Hawks",
+          "selection": "Joel Embiid More 6.5 rebounds",
+          "market": "rebounds",
+          "side": "OVER",
+          "line": 6.5,
+          "odds": null,
+          "result": {
+            "actual": 7,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_PHIATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401909451",
+          "playerId": "5104157",
+          "startsAt": "2026-12-05T02:30:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Dallas Mavericks",
+          "selection": "Victor Wembanyama More 22.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 22.5,
+          "odds": null,
+          "result": {
+            "actual": 40,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_SASDAL_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-chat-revised-nba-alt",
+      "date": "2026-12-04",
+      "title": "Updated NBA alternate-line pair",
+      "book": "prizepicks",
+      "reviewedAt": "2026-12-04T20:37:07.849Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401909450",
+          "playerId": "3059318",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Philadelphia 76ers",
+          "home": "Atlanta Hawks",
+          "selection": "Joel Embiid More 7.5 rebounds",
+          "market": "rebounds",
+          "side": "OVER",
+          "line": 7.5,
+          "odds": null,
+          "result": {
+            "actual": 7,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_PHIATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401909451",
+          "playerId": "5104157",
+          "startsAt": "2026-12-05T02:30:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Dallas Mavericks",
+          "selection": "Victor Wembanyama More 24.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 24.5,
+          "odds": null,
+          "result": {
+            "actual": 40,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_SASDAL_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-chat-pp-mixed-two",
+      "date": "2026-12-04",
+      "title": "College football + NBA pair",
+      "book": "prizepicks",
+      "reviewedAt": "2026-12-04T23:32:24.511Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401869533",
+          "playerId": "5105849",
+          "startsAt": "2026-12-05T01:00:00Z",
+          "away": "Texas Tech Red Raiders",
+          "home": "Utah Utes",
+          "selection": "Devon Dampier More 174.5 passing yards",
+          "market": "passing_yards",
+          "side": "OVER",
+          "line": 174.5,
+          "odds": null,
+          "result": {
+            "actual": 401,
+            "source": "https://www.espn.com/college-football/boxscore/_/gameId/401869533"
+          }
+        },
+        {
+          "eventId": "espn:401909451",
+          "playerId": "4278594",
+          "startsAt": "2026-12-05T02:30:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Dallas Mavericks",
+          "selection": "Naji Marshall More 0.5 made threes",
+          "market": "threes",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_SASDAL_book.pdf",
+            "possibleReboot": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-chat-pp-standard-four",
+      "date": "2026-12-04",
+      "title": "Four-pick standard-line draft",
+      "book": "prizepicks",
+      "reviewedAt": "2026-12-04T23:35:46.117Z",
+      "reviewSource": "chat-paper",
+      "supersededBy": "2026-12-04-chat-pp-flex-five",
+      "legs": [
+        {
+          "eventId": "espn:401874049",
+          "playerId": "5219572",
+          "startsAt": "2026-12-05T02:00:00Z",
+          "away": "North Dakota State Bison",
+          "home": "New Mexico Lobos",
+          "selection": "Cade Keith More 29.5 receiving yards",
+          "market": "receiving_yards",
+          "side": "OVER",
+          "line": 29.5,
+          "odds": null,
+          "result": {
+            "actual": 51,
+            "source": "https://www.espn.com/college-football/boxscore/_/gameId/401874049"
+          }
+        },
+        {
+          "eventId": "espn:401913532",
+          "playerId": "5307569",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "UConn Huskies",
+          "home": "Illinois Fighting Illini",
+          "selection": "Quentin Coleman More 26.5 points + rebounds + assists",
+          "market": "pra",
+          "side": "OVER",
+          "line": 26.5,
+          "odds": null,
+          "result": {
+            "actual": 29,
+            "source": "https://uconnhuskies.com/documents/download/2026/12/5/GM08ILL.PDF#page=1"
+          }
+        },
+        {
+          "eventId": "espn:401909451",
+          "playerId": "4278594",
+          "startsAt": "2026-12-05T02:30:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Dallas Mavericks",
+          "selection": "Naji Marshall More 0.5 made threes",
+          "market": "threes",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_SASDAL_book.pdf",
+            "possibleReboot": true
+          }
+        },
+        {
+          "eventId": "espn:401909450",
+          "playerId": "3059318",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Philadelphia 76ers",
+          "home": "Atlanta Hawks",
+          "selection": "Joel Embiid More 2.5 first-quarter rebounds",
+          "market": "first_quarter_rebounds",
+          "side": "OVER",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_PHIATL_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-chat-pp-flex-five",
+      "date": "2026-12-04",
+      "title": "Five-pick Flex draft",
+      "book": "prizepicks",
+      "reviewedAt": "2026-12-04T23:42:40.326Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401874049",
+          "playerId": "5219572",
+          "startsAt": "2026-12-05T02:00:00Z",
+          "away": "North Dakota State Bison",
+          "home": "New Mexico Lobos",
+          "selection": "Cade Keith More 29.5 receiving yards",
+          "market": "receiving_yards",
+          "side": "OVER",
+          "line": 29.5,
+          "odds": null,
+          "result": {
+            "actual": 51,
+            "source": "https://www.espn.com/college-football/boxscore/_/gameId/401874049"
+          }
+        },
+        {
+          "eventId": "espn:401913532",
+          "playerId": "5307569",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "UConn Huskies",
+          "home": "Illinois Fighting Illini",
+          "selection": "Quentin Coleman More 26.5 points + rebounds + assists",
+          "market": "pra",
+          "side": "OVER",
+          "line": 26.5,
+          "odds": null,
+          "result": {
+            "actual": 29,
+            "source": "https://uconnhuskies.com/documents/download/2026/12/5/GM08ILL.PDF#page=1"
+          }
+        },
+        {
+          "eventId": "espn:401909451",
+          "playerId": "4278594",
+          "startsAt": "2026-12-05T02:30:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Dallas Mavericks",
+          "selection": "Naji Marshall More 0.5 made threes",
+          "market": "threes",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_SASDAL_book.pdf",
+            "possibleReboot": true
+          }
+        },
+        {
+          "eventId": "espn:401909450",
+          "playerId": "3059318",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Philadelphia 76ers",
+          "home": "Atlanta Hawks",
+          "selection": "Joel Embiid More 2.5 first-quarter rebounds",
+          "market": "first_quarter_rebounds",
+          "side": "OVER",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_PHIATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401869533",
+          "playerId": "4900351",
+          "startsAt": "2026-12-05T01:00:00Z",
+          "away": "Texas Tech Red Raiders",
+          "home": "Utah Utes",
+          "selection": "Noah Bennee More 21.5 receiving yards",
+          "market": "receiving_yards",
+          "side": "OVER",
+          "line": 21.5,
+          "odds": null,
+          "result": {
+            "actual": 29,
+            "source": "https://www.espn.com/college-football/boxscore/_/gameId/401869533"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-chat-ud-two",
+      "date": "2026-12-04",
+      "title": "NBA two-pick draft",
+      "book": "underdog",
+      "reviewedAt": "2026-12-04T22:36:28.865Z",
+      "reviewSource": "chat-paper",
+      "supersededBy": "2026-12-04-chat-ud-three",
+      "legs": [
+        {
+          "eventId": "espn:401909450",
+          "playerId": "5124612",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Philadelphia 76ers",
+          "home": "Atlanta Hawks",
+          "selection": "VJ Edgecombe Higher 13.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 13.5,
+          "odds": null,
+          "result": {
+            "actual": 15,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_PHIATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401909451",
+          "playerId": "6442",
+          "startsAt": "2026-12-05T02:30:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Dallas Mavericks",
+          "selection": "Kyrie Irving Lower 31.5 points + rebounds + assists",
+          "market": "pra",
+          "side": "UNDER",
+          "line": 31.5,
+          "odds": null,
+          "result": {
+            "actual": 28,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_SASDAL_book.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-chat-ud-three",
+      "date": "2026-12-04",
+      "title": "NBA + NHL three-pick draft",
+      "book": "underdog",
+      "reviewedAt": "2026-12-04T23:27:51.392Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401909450",
+          "playerId": "5124612",
+          "startsAt": "2026-12-05T00:00:00Z",
+          "away": "Philadelphia 76ers",
+          "home": "Atlanta Hawks",
+          "selection": "VJ Edgecombe Higher 13.5 points",
+          "market": "points",
+          "side": "OVER",
+          "line": 13.5,
+          "odds": null,
+          "result": {
+            "actual": 15,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_PHIATL_book.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401909451",
+          "playerId": "6442",
+          "startsAt": "2026-12-05T02:30:00Z",
+          "away": "San Antonio Spurs",
+          "home": "Dallas Mavericks",
+          "selection": "Kyrie Irving Lower 31.5 points + rebounds + assists",
+          "market": "pra",
+          "side": "UNDER",
+          "line": 31.5,
+          "odds": null,
+          "result": {
+            "actual": 28,
+            "source": "https://statsdmz.nba.com/pdfs/20261204/20261204_SASDAL_book.pdf"
+          }
+        },
+        {
+          "eventId": "nhl:2026020463",
+          "playerId": "8480068",
+          "startsAt": "2026-12-05T03:00:00Z",
+          "away": "Seattle Kraken",
+          "home": "Anaheim Ducks",
+          "selection": "Ryan Poehling Lower 0.5 goals",
+          "market": "goals",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020463/boxscore"
+          }
+        }
+      ]
     }
   ]
 }
