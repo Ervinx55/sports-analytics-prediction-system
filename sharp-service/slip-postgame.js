@@ -2,12 +2,12 @@ import {bookLabel} from './book-catalog.js';
 import {selection,validateReviewedSlips} from './reviewed-slips.js';
 
 const markets=new Set(['moneyline','spread','total','points','rebounds','assists','threes','points_assists','points_rebounds','rebounds_assists','points_rebounds_assists','pra','rushing_yards','receiving_yards','passing_yards','receptions','passing_attempts','rushing_attempts']);
-const paperMarkets=new Set(['first_quarter_rebounds','goals']);
+const paperMarkets=new Set(['first_quarter_rebounds','goals','passing_touchdowns','kicking_points','steals','blocks','nhl_points']);
 const team=new Set(['moneyline','spread','total']);
 const books=new Set(['draftkings','fanduel','prizepicks']);
 const txt=(v,max=160)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const count=v=>Number.isSafeInteger(v)&&v>=0;
-const allowed=new Set(['www.nba.com','www.nfl.com','www.azcardinals.com','unlvrebels.com','www.espn.com','site.api.espn.com','statsdmz.nba.com','static.www.nfl.com','www.buccaneers.com','gopurpleaces.com','hcuhuskies.com','uconnhuskies.com','api-web.nhle.com']);
+const allowed=new Set(['www.nba.com','www.nfl.com','www.azcardinals.com','unlvrebels.com','www.espn.com','site.api.espn.com','statsdmz.nba.com','static.www.nfl.com','www.buccaneers.com','gopurpleaces.com','hcuhuskies.com','uconnhuskies.com','api-web.nhle.com','theamerican.org']);
 function sourceURL(value){
  try{const u=new URL(value);return txt(value,500)&&u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&allowed.has(u.hostname)?u.href:null;}catch{return null;}
 }
@@ -38,7 +38,8 @@ export function validateSlipReviews(body){
  for(const s of body.drafts){
   if(!s||!txt(s.id,100)||ids.has(s.id)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!txt(s.title,120)||!(books.has(s.book)||(s.reviewSource==='chat-paper'&&(s.book===null||s.book==='underdog'||s.book==='kalshi')))||!(s.reviewSource==='chat-paper'?s.snapshotCommit===undefined:s.reviewSource===undefined&&/^[0-9a-f]{7,40}$/.test(s.snapshotCommit))||!Number.isFinite(Date.parse(s.reviewedAt))||!Array.isArray(s.legs)||s.legs.length<2||s.legs.length>(s.reviewSource==='chat-paper'?(s.book==='kalshi'?30:10):8))invalid();
   if(s.supersededBy!==undefined&&(s.reviewSource!=='chat-paper'||!txt(s.supersededBy,100)))invalid();
-  if(s.includesDraft!==undefined&&(s.reviewSource!=='chat-paper'||s.book!=='kalshi'||!txt(s.includesDraft,100)))invalid();
+  if(s.conditionalLine!==undefined&&(s.conditionalLine!==true||s.reviewSource!=='chat-paper'||s.book!=='underdog'||!txt(s.includesDraft,100)))invalid();
+  if(s.includesDraft!==undefined&&(s.reviewSource!=='chat-paper'||!(s.book==='kalshi'||s.conditionalLine===true)||!txt(s.includesDraft,100)))invalid();
   const day=dates.get(s.date)??{count:0,size:0};
   day.count++;
   day.size+=JSON.stringify(s).length;
@@ -58,7 +59,7 @@ export function validateSlipReviews(body){
   if(s.includesDraft!==undefined){
    const smaller=ids.get(s.includesDraft);
    const key=leg=>JSON.stringify([leg.eventId,leg.playerId,leg.market,leg.side,leg.line]);
-   if(!smaller||smaller.reviewSource!=='chat-paper'||smaller.book!=='kalshi'||smaller.date!==s.date||smaller.reviewedAt!==s.reviewedAt||smaller.legs.length>=s.legs.length||!smaller.legs.every(l=>s.legs.some(k=>key(l)===key(k))))invalid();
+   if(!smaller||smaller.reviewSource!=='chat-paper'||smaller.book!==s.book||smaller.date!==s.date||(s.conditionalLine?Date.parse(smaller.reviewedAt)>=Date.parse(s.reviewedAt):smaller.reviewedAt!==s.reviewedAt)||smaller.legs.length>=s.legs.length||!smaller.legs.every(l=>s.legs.some(k=>key(l)===key(k))))invalid();
   }
   if(s.supersededBy===undefined)continue;
   const next=ids.get(s.supersededBy);
@@ -102,10 +103,12 @@ export async function mountSlipPostgame({document:doc=globalThis.document,mount,
  const labels={WIN:'Hit',LOSS:'Miss',PENDING:'Pending',PUSH:'Push',DNP:'Did not play','REBOOT REVIEW':'Possible Reboot','RULES NEEDED':'Needs entry rules'};
  const counts=Object.fromEntries(Object.keys(labels).map(key=>[key,0]));
  const earlier=drafts.filter(draft=>draft.supersededBy).length;
- for(const draft of drafts)if(!draft.supersededBy)counts[gradeDraft(draft)]++;
+ const conditional=drafts.filter(draft=>draft.conditionalLine).length;
+ for(const draft of drafts)if(!draft.supersededBy&&!draft.conditionalLine)counts[gradeDraft(draft)]++;
  report.textContent=`${counts.WIN} hit · ${counts.LOSS} missed · ${counts.PENDING} pending${counts['RULES NEEDED']?` · ${counts['RULES NEEDED']} need entry rules`:''}${earlier?` · ${earlier} earlier ${earlier===1?'version':'versions'}`:''}`;
  if(!drafts.length)add(mount,'p','No past slips to show yet.','reviewed-slips-empty');
  const list=add(mount,'div',null,'reviewed-slips-list');
+ if(conditional)report.textContent+=` · ${conditional} conditional ${conditional===1?'comparison':'comparisons'}`;
  const byId=new Map(drafts.map(draft=>[draft.id,draft]));
  const pageSize=24;
  let shown=0;
@@ -113,10 +116,13 @@ export async function mountSlipPostgame({document:doc=globalThis.document,mount,
   const row=add(list,'details',null,'reviewed-slip-card');row.setAttribute('data-postgame-slip',draft.id);
   const legGrades=draft.legs.map(gradeLeg);
   const covered=legGrades.filter(grade=>grade==='WIN').length;
-  add(row,'summary',`${draft.supersededBy?'Earlier version · ':''}${labels[gradeDraft(draft)]} · ${draft.title}${legGrades.includes('PENDING')?'':` · ${covered}/${draft.legs.length} hit`}`,'slip-archive-summary');
+  const missed=legGrades.filter(grade=>grade==='LOSS').length;
+  const ungraded=draft.legs.length-covered-missed;
+  add(row,'summary',`${draft.supersededBy?'Earlier version · ':''}${labels[gradeDraft(draft)]} · ${draft.title}${legGrades.includes('PENDING')?'':` · ${covered}/${covered+missed} hit${ungraded?` · ${ungraded} not graded`:''}`}`,'slip-archive-summary');
   const origin=draft.reviewSource==='chat-paper'?'Chat paper draft':'Published paper draft';
   add(row,'p',`${draft.date} CT · ${draft.book===null?'Unpriced research draft':`${bookLabel(draft.book)} · ${origin}`}`,'reviewed-slip-book');
   if(draft.supersededBy)add(row,'p','Replaced before the first game. Not counted as a separate slip in the totals.','reviewed-slips-caption');
+  if(draft.conditionalLine)add(row,'p','Conditional paper comparison. The added platform line was not verified. Not counted in headline totals; no entry or payout is implied.','reviewed-slips-caption');
   if(draft.includesDraft){
    const smaller=byId.get(draft.includesDraft);
    add(row,'p',`Includes all ${smaller.legs.length} legs of the shorter draft. These results are not independent.`,'reviewed-slips-caption');
