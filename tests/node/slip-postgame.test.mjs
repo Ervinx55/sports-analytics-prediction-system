@@ -170,3 +170,25 @@ test('archive keeps full totals while revealing older cards with keyboard focus'
  assert.equal(list.children[24].querySelector('summary').focused,true);
  assert.equal(new Set(list.children.map(c=>c.attrs['data-postgame-slip'])).size,data.drafts.length);
 });
+
+test('Dec. 5 preserves DNP, revision exclusions, and the conditional paper comparison',()=>{
+ const body=validateSlipReviews(JSON.parse(fs.readFileSync(new URL('../../sharp-service/slip-postgame.json',import.meta.url))));
+ const get=key=>body.drafts.find(d=>d.id==='2026-12-05-chat-'+key);
+ assert.deepEqual(get('underdog-football').legs.map(gradeLeg),['WIN','WIN','WIN','WIN','DNP','LOSS','LOSS','LOSS']);
+ assert.equal(gradeDraft(get('underdog-mixed-seven')),'RULES NEEDED');
+ assert.equal(get('underdog-mixed-seven').legs.filter(l=>gradeLeg(l)==='WIN').length,6);
+ assert.equal(get('underdog-mixed-original').supersededBy,get('underdog-mixed-seven').id);
+ assert.equal(gradeDraft(get('underdog-evening-pair')),'WIN');
+ const three=get('underdog-evening-three');
+ assert.deepEqual(three.legs.map(gradeLeg),['WIN','WIN','WIN']);
+ assert.equal(three.conditionalLine,true);
+ assert.equal(three.includesDraft,get('underdog-evening-pair').id);
+ assert.equal(three.legs[2].market,'nhl_points');
+ for(const [key,hits] of [['kalshi-three',2],['kalshi-eight',5],['kalshi-seventeen',11],['kalshi-underdogs',1]]){
+  assert.equal(get(key).legs.filter(l=>gradeLeg(l)==='WIN').length,hits);
+  assert.equal(gradeDraft(get(key)),'LOSS');
+ }
+ const bad=structuredClone(body);
+ bad.drafts.find(d=>d.id===three.id).reviewedAt=get('underdog-evening-pair').reviewedAt;
+ assert.throws(()=>validateSlipReviews(bad));
+});
