@@ -2841,6 +2841,1476 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-12-05-chat-kalshi-three",
+      "date": "2026-12-05",
+      "title": "Kalshi · 3-leg college winner paper draft",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-05T16:38:11.480Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401921805",
+          "playerId": null,
+          "startsAt": "2026-12-05T18:00Z",
+          "away": "App State",
+          "home": "Kentucky",
+          "selection": "Kentucky to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 65,
+            "home": 76,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921805"
+          }
+        },
+        {
+          "eventId": "espn:401919739",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:00Z",
+          "away": "Illinois State",
+          "home": "Chicago State",
+          "selection": "Illinois State to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 54,
+            "home": 63,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919739"
+          }
+        },
+        {
+          "eventId": "espn:401920738",
+          "playerId": null,
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Northwestern",
+          "home": "BYU",
+          "selection": "BYU to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 57,
+            "home": 91,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920738"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-chat-kalshi-eight",
+      "date": "2026-12-05",
+      "title": "Kalshi · 8-leg college winner paper draft",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-05T16:38:11.480Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401921805",
+          "playerId": null,
+          "startsAt": "2026-12-05T18:00Z",
+          "away": "App State",
+          "home": "Kentucky",
+          "selection": "Kentucky to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 65,
+            "home": 76,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921805"
+          }
+        },
+        {
+          "eventId": "espn:401919739",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:00Z",
+          "away": "Illinois State",
+          "home": "Chicago State",
+          "selection": "Illinois State to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 54,
+            "home": 63,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919739"
+          }
+        },
+        {
+          "eventId": "espn:401920738",
+          "playerId": null,
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Northwestern",
+          "home": "BYU",
+          "selection": "BYU to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 57,
+            "home": 91,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920738"
+          }
+        },
+        {
+          "eventId": "espn:401925015",
+          "playerId": null,
+          "startsAt": "2026-12-06T00:00Z",
+          "away": "Northwestern State",
+          "home": "Lamar",
+          "selection": "Lamar to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 70,
+            "home": 69,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401925015"
+          }
+        },
+        {
+          "eventId": "espn:401911536",
+          "playerId": null,
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "North Dakota",
+          "home": "UTEP",
+          "selection": "UTEP to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 79,
+            "home": 75,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911536"
+          }
+        },
+        {
+          "eventId": "espn:401928362",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:35Z",
+          "away": "Southern",
+          "home": "Fresno State",
+          "selection": "Fresno State to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 69,
+            "home": 87,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401928362"
+          }
+        },
+        {
+          "eventId": "espn:401920985",
+          "playerId": null,
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "East Texas A&M",
+          "home": "Stephen F. Austin",
+          "selection": "Stephen F. Austin to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 66,
+            "home": 73,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920985"
+          }
+        },
+        {
+          "eventId": "espn:401920744",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:00Z",
+          "away": "Norfolk State",
+          "home": "Campbell",
+          "selection": "Campbell to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 72,
+            "home": 84,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920744"
+          }
+        }
+      ],
+      "includesDraft": "2026-12-05-chat-kalshi-three"
+    },
+    {
+      "id": "2026-12-05-chat-kalshi-seventeen",
+      "date": "2026-12-05",
+      "title": "Kalshi · 17-leg college winner paper draft",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-05T16:38:11.480Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401921805",
+          "playerId": null,
+          "startsAt": "2026-12-05T18:00Z",
+          "away": "App State",
+          "home": "Kentucky",
+          "selection": "Kentucky to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 65,
+            "home": 76,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921805"
+          }
+        },
+        {
+          "eventId": "espn:401919739",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:00Z",
+          "away": "Illinois State",
+          "home": "Chicago State",
+          "selection": "Illinois State to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 54,
+            "home": 63,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919739"
+          }
+        },
+        {
+          "eventId": "espn:401920738",
+          "playerId": null,
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Northwestern",
+          "home": "BYU",
+          "selection": "BYU to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 57,
+            "home": 91,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920738"
+          }
+        },
+        {
+          "eventId": "espn:401925015",
+          "playerId": null,
+          "startsAt": "2026-12-06T00:00Z",
+          "away": "Northwestern State",
+          "home": "Lamar",
+          "selection": "Lamar to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 70,
+            "home": 69,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401925015"
+          }
+        },
+        {
+          "eventId": "espn:401911536",
+          "playerId": null,
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "North Dakota",
+          "home": "UTEP",
+          "selection": "UTEP to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 79,
+            "home": 75,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911536"
+          }
+        },
+        {
+          "eventId": "espn:401928362",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:35Z",
+          "away": "Southern",
+          "home": "Fresno State",
+          "selection": "Fresno State to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 69,
+            "home": 87,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401928362"
+          }
+        },
+        {
+          "eventId": "espn:401920985",
+          "playerId": null,
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "East Texas A&M",
+          "home": "Stephen F. Austin",
+          "selection": "Stephen F. Austin to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 66,
+            "home": 73,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920985"
+          }
+        },
+        {
+          "eventId": "espn:401920744",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:00Z",
+          "away": "Norfolk State",
+          "home": "Campbell",
+          "selection": "Campbell to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 72,
+            "home": 84,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920744"
+          }
+        },
+        {
+          "eventId": "espn:401917380",
+          "playerId": null,
+          "startsAt": "2026-12-06T02:00Z",
+          "away": "Cal Poly",
+          "home": "UC Santa Barbara",
+          "selection": "UC Santa Barbara to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 56,
+            "home": 72,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917380"
+          }
+        },
+        {
+          "eventId": "espn:401869534",
+          "playerId": null,
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "UCLA",
+          "home": "Indiana",
+          "selection": "Indiana to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 21,
+            "home": 31,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869534"
+          }
+        },
+        {
+          "eventId": "espn:401909700",
+          "playerId": null,
+          "startsAt": "2026-12-05T17:00Z",
+          "away": "Dayton",
+          "home": "Florida State",
+          "selection": "Florida State to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 81,
+            "home": 95,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909700"
+          }
+        },
+        {
+          "eventId": "espn:401921011",
+          "playerId": null,
+          "startsAt": "2026-12-06T00:00Z",
+          "away": "Kansas City",
+          "home": "Duquesne",
+          "selection": "Duquesne to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 76,
+            "home": 71,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921011"
+          }
+        },
+        {
+          "eventId": "espn:401929280",
+          "playerId": null,
+          "startsAt": "2026-12-06T00:30Z",
+          "away": "Villanova",
+          "home": "Saint Joseph's",
+          "selection": "Villanova to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 74,
+            "home": 68,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401929280"
+          }
+        },
+        {
+          "eventId": "espn:401909754",
+          "playerId": null,
+          "startsAt": "2026-12-05T17:00Z",
+          "away": "Memphis",
+          "home": "Baylor",
+          "selection": "Baylor to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 76,
+            "home": 90,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909754"
+          }
+        },
+        {
+          "eventId": "espn:401921109",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:00Z",
+          "away": "Eastern Illinois",
+          "home": "Bellarmine",
+          "selection": "Bellarmine to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 71,
+            "home": 79,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921109"
+          }
+        },
+        {
+          "eventId": "espn:401920851",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:00Z",
+          "away": "St. Thomas",
+          "home": "Bucknell",
+          "selection": "St. Thomas to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 69,
+            "home": 79,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920851"
+          }
+        },
+        {
+          "eventId": "espn:401927370",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:00Z",
+          "away": "Western Kentucky",
+          "home": "Evansville",
+          "selection": "Western Kentucky to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 65,
+            "home": 79,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401927370"
+          }
+        }
+      ],
+      "includesDraft": "2026-12-05-chat-kalshi-eight"
+    },
+    {
+      "id": "2026-12-05-chat-kalshi-underdogs",
+      "date": "2026-12-05",
+      "title": "Kalshi · 2-leg underdog paper draft",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-05T17:40:02.357Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401921089",
+          "playerId": null,
+          "startsAt": "2026-12-05T19:00Z",
+          "away": "UMBC",
+          "home": "Delaware State",
+          "selection": "Delaware State to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 64,
+            "home": 60,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921089"
+          }
+        },
+        {
+          "eventId": "espn:401911383",
+          "playerId": null,
+          "startsAt": "2026-12-06T00:00Z",
+          "away": "Charleston Southern",
+          "home": "South Carolina State",
+          "selection": "South Carolina State to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 54,
+            "home": 59,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911383"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-chat-underdog-football",
+      "date": "2026-12-05",
+      "title": "Underdog · 8-leg football paper draft",
+      "book": "underdog",
+      "reviewedAt": "2026-12-05T19:22:32.380Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:4870906",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Arch Manning Over 0.5 passing touchdowns",
+          "market": "passing_touchdowns",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401869534",
+          "playerId": "espn:5079600",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "UCLA",
+          "home": "Indiana",
+          "selection": "Nick Marsh Under 4.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869534"
+          }
+        },
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:4685578",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Gunner Stockton Under 1.5 passing touchdowns",
+          "market": "passing_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:5092217",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Gianni Spetic Over 4.5 kicking points",
+          "market": "kicking_points",
+          "side": "OVER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 5,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401869532",
+          "playerId": "cfb:david-amador-ii",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "North Texas",
+          "home": "UTSA",
+          "selection": "David Amador II Under 5.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 5.5,
+          "odds": null,
+          "result": {
+            "didNotPlay": true,
+            "source": "https://theamerican.org/boxscore.aspx?id=7ltyipP022aUJKmSgYVs3wXi7up73ghniwD5ElWyd07J7BNseBaMQePf0fY%2F3yUPwoMY%2BVhSWC0Iw6Wcb4AWiTmV4%2Bldq1AK15cFrP%2Fykh%2BnijY%2Fg33vSYBv2KwFahCZxmxLKSM8bLrkP4JDVmSjzt%2BlEsLxCQxXKS0BMzu5cjM%3D&path=football"
+          }
+        },
+        {
+          "eventId": "espn:401869532",
+          "playerId": "espn:4827049",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "North Texas",
+          "home": "UTSA",
+          "selection": "Max Reese Over 2.5 receptions",
+          "market": "receptions",
+          "side": "OVER",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869532"
+          }
+        },
+        {
+          "eventId": "espn:401869534",
+          "playerId": "espn:5209464",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "UCLA",
+          "home": "Indiana",
+          "selection": "Brian Rowe Jr. Over 1.5 receptions",
+          "market": "receptions",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869534"
+          }
+        },
+        {
+          "eventId": "espn:401869532",
+          "playerId": "espn:5223167",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "North Texas",
+          "home": "UTSA",
+          "selection": "Will Henderson III Over 79.5 rushing yards",
+          "market": "rushing_yards",
+          "side": "OVER",
+          "line": 79.5,
+          "odds": null,
+          "result": {
+            "actual": 25,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869532"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-chat-underdog-mixed-original",
+      "date": "2026-12-05",
+      "title": "Underdog · mixed-sport paper draft (original)",
+      "book": "underdog",
+      "reviewedAt": "2026-12-05T19:33:57.580Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401909547",
+          "playerId": "espn:5241471",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "Xavier",
+          "home": "Cincinnati",
+          "selection": "Eric Mahaffey Under 0.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909547"
+          }
+        },
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:4870906",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Arch Manning Over 0.5 passing touchdowns",
+          "market": "passing_touchdowns",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401921880",
+          "playerId": "espn:4873219",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "USC",
+          "home": "Oregon",
+          "selection": "Jacob Cofie Under 0.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921880"
+          }
+        },
+        {
+          "eventId": "nhl:2026020475",
+          "playerId": "nhl:8482055",
+          "startsAt": "2026-12-06T03:00:00Z",
+          "away": "Dallas Stars",
+          "home": "Vancouver Canucks",
+          "selection": "Drew O’Connor Under 0.5 assists",
+          "market": "assists",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020475/boxscore"
+          }
+        },
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1628401",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "Derrick White Over 0.5 steals",
+          "market": "steals",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        },
+        {
+          "eventId": "nhl:2026020471",
+          "playerId": "nhl:8482809",
+          "startsAt": "2026-12-06T00:00:00Z",
+          "away": "Toronto Maple Leafs",
+          "home": "Carolina Hurricanes",
+          "selection": "Jackson Blake Over 0.5 points",
+          "market": "nhl_points",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020471/boxscore"
+          }
+        },
+        {
+          "eventId": "espn:401869534",
+          "playerId": "espn:5079600",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "UCLA",
+          "home": "Indiana",
+          "selection": "Nick Marsh Under 4.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869534"
+          }
+        },
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1630573",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "Sam Hauser Over 1.5 made threes",
+          "market": "threes",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        }
+      ],
+      "supersededBy": "2026-12-05-chat-underdog-mixed-seven"
+    },
+    {
+      "id": "2026-12-05-chat-underdog-mixed-spetic",
+      "date": "2026-12-05",
+      "title": "Underdog · mixed-sport paper draft (Spetic revision)",
+      "book": "underdog",
+      "reviewedAt": "2026-12-05T20:10:58.687Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:5092217",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Gianni Spetic Over 4.5 kicking points",
+          "market": "kicking_points",
+          "side": "OVER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 5,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:4870906",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Arch Manning Over 0.5 passing touchdowns",
+          "market": "passing_touchdowns",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401921880",
+          "playerId": "espn:4873219",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "USC",
+          "home": "Oregon",
+          "selection": "Jacob Cofie Under 0.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921880"
+          }
+        },
+        {
+          "eventId": "nhl:2026020475",
+          "playerId": "nhl:8482055",
+          "startsAt": "2026-12-06T03:00:00Z",
+          "away": "Dallas Stars",
+          "home": "Vancouver Canucks",
+          "selection": "Drew O’Connor Under 0.5 assists",
+          "market": "assists",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020475/boxscore"
+          }
+        },
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1628401",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "Derrick White Over 0.5 steals",
+          "market": "steals",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        },
+        {
+          "eventId": "nhl:2026020471",
+          "playerId": "nhl:8482809",
+          "startsAt": "2026-12-06T00:00:00Z",
+          "away": "Toronto Maple Leafs",
+          "home": "Carolina Hurricanes",
+          "selection": "Jackson Blake Over 0.5 points",
+          "market": "nhl_points",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020471/boxscore"
+          }
+        },
+        {
+          "eventId": "espn:401869534",
+          "playerId": "espn:5079600",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "UCLA",
+          "home": "Indiana",
+          "selection": "Nick Marsh Under 4.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869534"
+          }
+        },
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1630573",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "Sam Hauser Over 1.5 made threes",
+          "market": "threes",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        }
+      ],
+      "supersededBy": "2026-12-05-chat-underdog-mixed-seven"
+    },
+    {
+      "id": "2026-12-05-chat-underdog-mixed-lipsey",
+      "date": "2026-12-05",
+      "title": "Underdog · mixed-sport paper draft (Lipsey revision)",
+      "book": "underdog",
+      "reviewedAt": "2026-12-05T20:21:07.145Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:5092217",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Gianni Spetic Over 4.5 kicking points",
+          "market": "kicking_points",
+          "side": "OVER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 5,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:4870906",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Arch Manning Over 0.5 passing touchdowns",
+          "market": "passing_touchdowns",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401909777",
+          "playerId": "espn:5106254",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "Purdue",
+          "home": "Iowa State",
+          "selection": "Tamin Lipsey Under 1.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909777"
+          }
+        },
+        {
+          "eventId": "nhl:2026020475",
+          "playerId": "nhl:8482055",
+          "startsAt": "2026-12-06T03:00:00Z",
+          "away": "Dallas Stars",
+          "home": "Vancouver Canucks",
+          "selection": "Drew O’Connor Under 0.5 assists",
+          "market": "assists",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020475/boxscore"
+          }
+        },
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1628401",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "Derrick White Over 0.5 steals",
+          "market": "steals",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        },
+        {
+          "eventId": "nhl:2026020471",
+          "playerId": "nhl:8482809",
+          "startsAt": "2026-12-06T00:00:00Z",
+          "away": "Toronto Maple Leafs",
+          "home": "Carolina Hurricanes",
+          "selection": "Jackson Blake Over 0.5 points",
+          "market": "nhl_points",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020471/boxscore"
+          }
+        },
+        {
+          "eventId": "espn:401869534",
+          "playerId": "espn:5079600",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "UCLA",
+          "home": "Indiana",
+          "selection": "Nick Marsh Under 4.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869534"
+          }
+        },
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1630573",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "Sam Hauser Over 1.5 made threes",
+          "market": "threes",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        }
+      ],
+      "supersededBy": "2026-12-05-chat-underdog-mixed-seven"
+    },
+    {
+      "id": "2026-12-05-chat-underdog-mixed-amador",
+      "date": "2026-12-05",
+      "title": "Underdog · mixed-sport paper draft (Amador revision)",
+      "book": "underdog",
+      "reviewedAt": "2026-12-05T20:24:44.684Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:5092217",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Gianni Spetic Over 4.5 kicking points",
+          "market": "kicking_points",
+          "side": "OVER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 5,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:4870906",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Arch Manning Over 0.5 passing touchdowns",
+          "market": "passing_touchdowns",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401909777",
+          "playerId": "espn:5106254",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "Purdue",
+          "home": "Iowa State",
+          "selection": "Tamin Lipsey Under 1.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909777"
+          }
+        },
+        {
+          "eventId": "espn:401869532",
+          "playerId": "cfb:david-amador-ii",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "North Texas",
+          "home": "UTSA",
+          "selection": "David Amador II Under 5.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 5.5,
+          "odds": null,
+          "result": {
+            "didNotPlay": true,
+            "source": "https://theamerican.org/boxscore.aspx?id=7ltyipP022aUJKmSgYVs3wXi7up73ghniwD5ElWyd07J7BNseBaMQePf0fY%2F3yUPwoMY%2BVhSWC0Iw6Wcb4AWiTmV4%2Bldq1AK15cFrP%2Fykh%2BnijY%2Fg33vSYBv2KwFahCZxmxLKSM8bLrkP4JDVmSjzt%2BlEsLxCQxXKS0BMzu5cjM%3D&path=football"
+          }
+        },
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1628401",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "Derrick White Over 0.5 steals",
+          "market": "steals",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        },
+        {
+          "eventId": "nhl:2026020471",
+          "playerId": "nhl:8482809",
+          "startsAt": "2026-12-06T00:00:00Z",
+          "away": "Toronto Maple Leafs",
+          "home": "Carolina Hurricanes",
+          "selection": "Jackson Blake Over 0.5 points",
+          "market": "nhl_points",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020471/boxscore"
+          }
+        },
+        {
+          "eventId": "espn:401869534",
+          "playerId": "espn:5079600",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "UCLA",
+          "home": "Indiana",
+          "selection": "Nick Marsh Under 4.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869534"
+          }
+        },
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1630573",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "Sam Hauser Over 1.5 made threes",
+          "market": "threes",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        }
+      ],
+      "supersededBy": "2026-12-05-chat-underdog-mixed-seven"
+    },
+    {
+      "id": "2026-12-05-chat-underdog-mixed-seven",
+      "date": "2026-12-05",
+      "title": "Underdog · revised 7-leg mixed-sport paper draft",
+      "book": "underdog",
+      "reviewedAt": "2026-12-05T20:29:56.568Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:5092217",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Gianni Spetic Over 4.5 kicking points",
+          "market": "kicking_points",
+          "side": "OVER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 5,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401869545",
+          "playerId": "espn:4870906",
+          "startsAt": "2026-12-05T21:00Z",
+          "away": "Texas",
+          "home": "Georgia",
+          "selection": "Arch Manning Over 0.5 passing touchdowns",
+          "market": "passing_touchdowns",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869545"
+          }
+        },
+        {
+          "eventId": "espn:401909777",
+          "playerId": "espn:5106254",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "Purdue",
+          "home": "Iowa State",
+          "selection": "Tamin Lipsey Under 1.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909777"
+          }
+        },
+        {
+          "eventId": "espn:401869532",
+          "playerId": "cfb:david-amador-ii",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "North Texas",
+          "home": "UTSA",
+          "selection": "David Amador II Under 5.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 5.5,
+          "odds": null,
+          "result": {
+            "didNotPlay": true,
+            "source": "https://theamerican.org/boxscore.aspx?id=7ltyipP022aUJKmSgYVs3wXi7up73ghniwD5ElWyd07J7BNseBaMQePf0fY%2F3yUPwoMY%2BVhSWC0Iw6Wcb4AWiTmV4%2Bldq1AK15cFrP%2Fykh%2BnijY%2Fg33vSYBv2KwFahCZxmxLKSM8bLrkP4JDVmSjzt%2BlEsLxCQxXKS0BMzu5cjM%3D&path=football"
+          }
+        },
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1628401",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "Derrick White Over 0.5 steals",
+          "market": "steals",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        },
+        {
+          "eventId": "nhl:2026020471",
+          "playerId": "nhl:8482809",
+          "startsAt": "2026-12-06T00:00:00Z",
+          "away": "Toronto Maple Leafs",
+          "home": "Carolina Hurricanes",
+          "selection": "Jackson Blake Over 0.5 points",
+          "market": "nhl_points",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020471/boxscore"
+          }
+        },
+        {
+          "eventId": "espn:401869534",
+          "playerId": "espn:5079600",
+          "startsAt": "2026-12-06T01:00Z",
+          "away": "UCLA",
+          "home": "Indiana",
+          "selection": "Nick Marsh Under 4.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary?event=401869534"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-chat-underdog-evening-pair",
+      "date": "2026-12-05",
+      "title": "Underdog · NBA evening paper pair",
+      "book": "underdog",
+      "reviewedAt": "2026-12-05T23:03:50.004Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1628381",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "John Collins Under 1.5 assists",
+          "market": "assists",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        },
+        {
+          "eventId": "nba:0022601204",
+          "playerId": "nba:1641744",
+          "startsAt": "2026-12-06T03:00:00Z",
+          "away": "Memphis Grizzlies",
+          "home": "Portland Trail Blazers",
+          "selection": "Zach Edey Under 1.5 blocks",
+          "market": "blocks",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_MEMPOR.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-05-chat-underdog-evening-three",
+      "date": "2026-12-05",
+      "title": "Underdog · conditional 3-leg evening paper comparison",
+      "book": "underdog",
+      "reviewedAt": "2026-12-05T23:08:46.892Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:0022601201",
+          "playerId": "nba:1628381",
+          "startsAt": "2026-12-06T00:30:00Z",
+          "away": "Boston Celtics",
+          "home": "Detroit Pistons",
+          "selection": "John Collins Under 1.5 assists",
+          "market": "assists",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_BOSDET.pdf"
+          }
+        },
+        {
+          "eventId": "nba:0022601204",
+          "playerId": "nba:1641744",
+          "startsAt": "2026-12-06T03:00:00Z",
+          "away": "Memphis Grizzlies",
+          "home": "Portland Trail Blazers",
+          "selection": "Zach Edey Under 1.5 blocks",
+          "market": "blocks",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261205/20261205_MEMPOR.pdf"
+          }
+        },
+        {
+          "eventId": "nhl:2026020471",
+          "playerId": "nhl:8482809",
+          "startsAt": "2026-12-06T00:00:00Z",
+          "away": "Toronto Maple Leafs",
+          "home": "Carolina Hurricanes",
+          "selection": "Jackson Blake Over 0.5 points",
+          "market": "nhl_points",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020471/boxscore"
+          }
+        }
+      ],
+      "includesDraft": "2026-12-05-chat-underdog-evening-pair",
+      "conditionalLine": true
     }
   ]
 }
