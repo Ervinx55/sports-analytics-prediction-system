@@ -4311,6 +4311,1607 @@
       ],
       "includesDraft": "2026-12-05-chat-underdog-evening-pair",
       "conditionalLine": true
+    },
+    {
+      "id": "2026-12-06-chat-underdog-standard-eight",
+      "date": "2026-12-06",
+      "title": "Underdog · original standard 8-leg paper draft",
+      "book": "underdog",
+      "reviewedAt": "2026-12-06T15:16:15.132Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401873102",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Washington Commanders",
+          "home": "Tennessee Titans",
+          "playerId": "espn:3068267",
+          "selection": "Austin Ekeler Under 2.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873102"
+          }
+        },
+        {
+          "eventId": "espn:401873100",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Jacksonville Jaguars",
+          "home": "Chicago Bears",
+          "playerId": "espn:4608686",
+          "selection": "Kyle Monangai Under 1.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873100"
+          }
+        },
+        {
+          "eventId": "espn:401873104",
+          "startsAt": "2026-12-06T21:05Z",
+          "away": "Philadelphia Eagles",
+          "home": "Arizona Cardinals",
+          "playerId": "espn:3929630",
+          "selection": "Saquon Barkley Under 1.5 receptions",
+          "market": "receptions",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873104"
+          }
+        },
+        {
+          "eventId": "espn:401873106",
+          "startsAt": "2026-12-06T21:25Z",
+          "away": "Carolina Panthers",
+          "home": "Minnesota Vikings",
+          "playerId": "espn:4372780",
+          "selection": "Tommy Tremble Over 1.5 receptions",
+          "market": "receptions",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 4,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873106"
+          }
+        },
+        {
+          "eventId": "espn:401937097",
+          "startsAt": "2026-12-06T22:00Z",
+          "away": "Milwaukee Bucks",
+          "home": "Utah Jazz",
+          "playerId": "espn:4432848",
+          "selection": "Jaime Jaquez Jr. Under 1.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_MILUTA.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937099",
+          "startsAt": "2026-12-06T23:00Z",
+          "away": "Washington Wizards",
+          "home": "New York Knicks",
+          "playerId": "espn:5160992",
+          "selection": "Alex Sarr Under 1.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_WASNYK.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937100",
+          "startsAt": "2026-12-07T00:00Z",
+          "away": "LA Clippers",
+          "home": "Minnesota Timberwolves",
+          "playerId": "espn:4066648",
+          "selection": "Rui Hachimura Over 1.5 made threes",
+          "market": "threes",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_LACMIN.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937102",
+          "startsAt": "2026-12-07T02:00Z",
+          "away": "Sacramento Kings",
+          "home": "Denver Nuggets",
+          "playerId": "espn:3064290",
+          "selection": "Aaron Gordon Under 1.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_SACDEN.pdf"
+          }
+        }
+      ],
+      "supersededBy": "2026-12-06-chat-underdog-outside-eight"
+    },
+    {
+      "id": "2026-12-06-chat-underdog-display-eight",
+      "date": "2026-12-06",
+      "title": "Underdog · earlier display-tier 8-leg paper draft",
+      "book": "underdog",
+      "reviewedAt": "2026-12-06T15:33:25.237Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nhl:2026020477",
+          "startsAt": "2026-12-06T22:00:00Z",
+          "away": "Predators",
+          "home": "Blues",
+          "playerId": "nhl:8481013",
+          "selection": "Jonatan Berggren Under 0.5 goals",
+          "market": "goals",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020477/boxscore"
+          }
+        },
+        {
+          "eventId": "nhl:2026020476",
+          "startsAt": "2026-12-06T20:00:00Z",
+          "away": "Sharks",
+          "home": "Penguins",
+          "playerId": "nhl:8485402",
+          "selection": "Michael Misa Under 0.5 goals",
+          "market": "goals",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020476/boxscore"
+          }
+        },
+        {
+          "eventId": "nhl:2026020479",
+          "startsAt": "2026-12-07T00:00:00Z",
+          "away": "Oilers",
+          "home": "Blackhawks",
+          "playerId": "nhl:8485391",
+          "selection": "Anton Frondell Under 0.5 goals",
+          "market": "goals",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020479/boxscore"
+          }
+        },
+        {
+          "eventId": "espn:401873100",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Jacksonville Jaguars",
+          "home": "Chicago Bears",
+          "playerId": "espn:4608686",
+          "selection": "Kyle Monangai Under 0.5 first-quarter receiving yards",
+          "market": "first_quarter_receiving_yards",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 13,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873100"
+          }
+        },
+        {
+          "eventId": "espn:401873098",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Detroit Lions",
+          "home": "Atlanta Falcons",
+          "playerId": "espn:4912274",
+          "selection": "Sione Vaki Under 0.5 first-quarter receptions",
+          "market": "first_quarter_receptions",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873098"
+          }
+        },
+        {
+          "eventId": "espn:401873099",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Green Bay Packers",
+          "home": "New Orleans Saints",
+          "playerId": "espn:4426339",
+          "selection": "Spencer Rattler Under 0.5 first-quarter passing TDs",
+          "market": "first_quarter_passing_touchdowns",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873099"
+          }
+        },
+        {
+          "eventId": "espn:401873105",
+          "startsAt": "2026-12-06T21:25Z",
+          "away": "Buffalo Bills",
+          "home": "New England Patriots",
+          "playerId": "espn:3915416",
+          "selection": "DJ Moore Under 0.5 first-half rushing + receiving TDs",
+          "market": "first_half_rush_receiving_tds",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873105"
+          }
+        },
+        {
+          "eventId": "espn:401937099",
+          "startsAt": "2026-12-06T23:00Z",
+          "away": "Washington Wizards",
+          "home": "New York Knicks",
+          "playerId": "espn:3136195",
+          "selection": "Karl-Anthony Towns Over 0.5 double-doubles",
+          "market": "double_doubles",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_WASNYK.pdf"
+          }
+        }
+      ],
+      "supersededBy": "2026-12-06-chat-underdog-outside-eight"
+    },
+    {
+      "id": "2026-12-06-chat-underdog-outside-eight",
+      "date": "2026-12-06",
+      "title": "Underdog · revised outside-price 8-leg paper draft",
+      "book": "underdog",
+      "reviewedAt": "2026-12-06T15:50:36.676Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401937096",
+          "startsAt": "2026-12-06T20:30Z",
+          "away": "Phoenix Suns",
+          "home": "Houston Rockets",
+          "playerId": "espn:3136193",
+          "selection": "Devin Booker Under 7.5 assists",
+          "market": "assists",
+          "side": "UNDER",
+          "line": 7.5,
+          "odds": null,
+          "result": {
+            "actual": 5,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_PHXHOU.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937098",
+          "startsAt": "2026-12-06T23:00Z",
+          "away": "Orlando Magic",
+          "home": "Cleveland Cavaliers",
+          "playerId": "espn:3992",
+          "selection": "James Harden Under 24.5 points",
+          "market": "points",
+          "side": "UNDER",
+          "line": 24.5,
+          "odds": null,
+          "result": {
+            "actual": 12,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_ORLCLE.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937099",
+          "startsAt": "2026-12-06T23:00Z",
+          "away": "Washington Wizards",
+          "home": "New York Knicks",
+          "playerId": "espn:3062679",
+          "selection": "Josh Hart Under 14.5 points",
+          "market": "points",
+          "side": "UNDER",
+          "line": 14.5,
+          "odds": null,
+          "result": {
+            "actual": 15,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_WASNYK.pdf"
+          }
+        },
+        {
+          "eventId": "nhl:2026020476",
+          "startsAt": "2026-12-06T20:00:00Z",
+          "away": "Sharks",
+          "home": "Penguins",
+          "playerId": "nhl:8485402",
+          "selection": "Michael Misa Under 0.5 goals",
+          "market": "goals",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020476/boxscore"
+          }
+        },
+        {
+          "eventId": "nhl:2026020480",
+          "startsAt": "2026-12-07T01:00:00Z",
+          "away": "Jets",
+          "home": "Ducks",
+          "playerId": "nhl:8482110",
+          "selection": "Dawson Mercer Under 0.5 goals",
+          "market": "goals",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020480/boxscore"
+          }
+        },
+        {
+          "eventId": "nhl:2026020478",
+          "startsAt": "2026-12-07T00:00:00Z",
+          "away": "Senators",
+          "home": "Canadiens",
+          "playerId": "nhl:8481618",
+          "selection": "Alex Newhook Under 0.5 goals",
+          "market": "goals",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020478/boxscore"
+          }
+        },
+        {
+          "eventId": "espn:401937102",
+          "startsAt": "2026-12-07T02:00Z",
+          "away": "Sacramento Kings",
+          "home": "Denver Nuggets",
+          "playerId": "espn:3155942",
+          "selection": "Domantas Sabonis Under 19.5 points",
+          "market": "points",
+          "side": "UNDER",
+          "line": 19.5,
+          "odds": null,
+          "result": {
+            "actual": 8,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_SACDEN.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937100",
+          "startsAt": "2026-12-07T00:00Z",
+          "away": "LA Clippers",
+          "home": "Minnesota Timberwolves",
+          "playerId": "espn:3032976",
+          "selection": "Rudy Gobert Under 14.5 points",
+          "market": "points",
+          "side": "UNDER",
+          "line": 14.5,
+          "odds": null,
+          "result": {
+            "actual": 9,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_LACMIN.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-06-chat-underdog-nhl-pair",
+      "date": "2026-12-06",
+      "title": "Underdog · Berggren and Misa paper comparison",
+      "book": "underdog",
+      "reviewedAt": "2026-12-06T15:33:25.237Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nhl:2026020477",
+          "startsAt": "2026-12-06T22:00:00Z",
+          "away": "Predators",
+          "home": "Blues",
+          "playerId": "nhl:8481013",
+          "selection": "Jonatan Berggren Under 0.5 goals",
+          "market": "goals",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020477/boxscore"
+          }
+        },
+        {
+          "eventId": "nhl:2026020476",
+          "startsAt": "2026-12-06T20:00:00Z",
+          "away": "Sharks",
+          "home": "Penguins",
+          "playerId": "nhl:8485402",
+          "selection": "Michael Misa Under 0.5 goals",
+          "market": "goals",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020476/boxscore"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-06-chat-underdog-thomas-towns",
+      "date": "2026-12-06",
+      "title": "Underdog · Thomas and Towns paper pair",
+      "book": "underdog",
+      "reviewedAt": "2026-12-06T17:27:35.948Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401873098",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Detroit Lions",
+          "home": "Atlanta Falcons",
+          "playerId": "espn:4361510",
+          "selection": "Cameron Thomas Under 0.5 sacks",
+          "market": "sacks",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873098"
+          }
+        },
+        {
+          "eventId": "espn:401937099",
+          "startsAt": "2026-12-06T23:00Z",
+          "away": "Washington Wizards",
+          "home": "New York Knicks",
+          "playerId": "espn:3136195",
+          "selection": "Karl-Anthony Towns Over 0.5 double-doubles",
+          "market": "double_doubles",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_WASNYK.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-06-chat-underdog-hockenson-sabonis",
+      "date": "2026-12-06",
+      "title": "Underdog · Hockenson and Sabonis paper pair",
+      "book": "underdog",
+      "reviewedAt": "2026-12-06T17:27:35.948Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401873106",
+          "startsAt": "2026-12-06T21:25Z",
+          "away": "Carolina Panthers",
+          "home": "Minnesota Vikings",
+          "playerId": "espn:4036133",
+          "selection": "T.J. Hockenson Under 0.5 first-half rushing + receiving TDs",
+          "market": "first_half_rush_receiving_tds",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873106"
+          }
+        },
+        {
+          "eventId": "espn:401937102",
+          "startsAt": "2026-12-07T02:00Z",
+          "away": "Sacramento Kings",
+          "home": "Denver Nuggets",
+          "playerId": "espn:3155942",
+          "selection": "Domantas Sabonis Under 0.5 made threes",
+          "market": "threes",
+          "side": "UNDER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_SACDEN.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-06-chat-kalshi-mixed-four-1",
+      "date": "2026-12-06",
+      "title": "Kalshi · mixed paper four 1, price pass",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-06T16:45:15.959Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401873103",
+          "startsAt": "2026-12-06T21:05Z",
+          "away": "Miami Dolphins",
+          "home": "Denver Broncos",
+          "playerId": null,
+          "selection": "Denver to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 10,
+            "home": 41,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873103"
+          }
+        },
+        {
+          "eventId": "espn:401873098",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Detroit Lions",
+          "home": "Atlanta Falcons",
+          "playerId": "espn:4429795",
+          "selection": "Jahmyr Gibbs 70+ rushing yards",
+          "market": "rushing_yards",
+          "side": "OVER",
+          "line": 69.5,
+          "odds": null,
+          "result": {
+            "actual": 34,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873098"
+          }
+        },
+        {
+          "eventId": "espn:401937102",
+          "startsAt": "2026-12-07T02:00Z",
+          "away": "Sacramento Kings",
+          "home": "Denver Nuggets",
+          "playerId": null,
+          "selection": "Denver to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 102,
+            "home": 115,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_SACDEN.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937098",
+          "startsAt": "2026-12-06T23:00Z",
+          "away": "Orlando Magic",
+          "home": "Cleveland Cavaliers",
+          "playerId": "espn:3908809",
+          "selection": "Donovan Mitchell 15+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 14.5,
+          "odds": null,
+          "result": {
+            "actual": 31,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_ORLCLE.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-06-chat-kalshi-mixed-four-2",
+      "date": "2026-12-06",
+      "title": "Kalshi · mixed paper four 2, price pass",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-06T16:45:15.959Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401873105",
+          "startsAt": "2026-12-06T21:25Z",
+          "away": "Buffalo Bills",
+          "home": "New England Patriots",
+          "playerId": null,
+          "selection": "Buffalo to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 24,
+            "home": 26,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873105"
+          }
+        },
+        {
+          "eventId": "espn:401873104",
+          "startsAt": "2026-12-06T21:05Z",
+          "away": "Philadelphia Eagles",
+          "home": "Arizona Cardinals",
+          "playerId": "espn:4361307",
+          "selection": "Trey McBride 5+ receptions",
+          "market": "receptions",
+          "side": "OVER",
+          "line": 4.5,
+          "odds": null,
+          "result": {
+            "actual": 3,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873104"
+          }
+        },
+        {
+          "eventId": "espn:401937096",
+          "startsAt": "2026-12-06T20:30Z",
+          "away": "Phoenix Suns",
+          "home": "Houston Rockets",
+          "playerId": null,
+          "selection": "Houston to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 110,
+            "home": 121,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_PHXHOU.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937101",
+          "startsAt": "2026-12-07T00:00Z",
+          "away": "Los Angeles Lakers",
+          "home": "Oklahoma City Thunder",
+          "playerId": "espn:3945274",
+          "selection": "Luka Dončić 25+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 24.5,
+          "odds": null,
+          "result": {
+            "actual": 27,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_LALOKC.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-06-chat-kalshi-nba-threes",
+      "date": "2026-12-06",
+      "title": "Kalshi · Coulibaly and Grimes paper pair",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-06T17:21:53.037Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401937099",
+          "startsAt": "2026-12-06T23:00Z",
+          "away": "Washington Wizards",
+          "home": "New York Knicks",
+          "playerId": "espn:5104155",
+          "selection": "Bilal Coulibaly 1+ made three",
+          "market": "threes",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_WASNYK.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937101",
+          "startsAt": "2026-12-07T00:00Z",
+          "away": "Los Angeles Lakers",
+          "home": "Oklahoma City Thunder",
+          "playerId": "espn:4397014",
+          "selection": "Quentin Grimes Over 1.5 made threes",
+          "market": "threes",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 2,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_LALOKC.pdf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-06-chat-kalshi-fifty-one",
+      "date": "2026-12-06",
+      "title": "Kalshi · 51-leg paper draft, price pass",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-06T16:26:13.548Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401873097",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Cincinnati Bengals",
+          "home": "Cleveland Browns",
+          "playerId": "espn:5081397",
+          "selection": "Dylan Sampson · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873097"
+          }
+        },
+        {
+          "eventId": "espn:401873100",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Jacksonville Jaguars",
+          "home": "Chicago Bears",
+          "playerId": "espn:2576336",
+          "selection": "Ameer Abdullah · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873100"
+          }
+        },
+        {
+          "eventId": "espn:401873101",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Los Angeles Chargers",
+          "home": "Tampa Bay Buccaneers",
+          "playerId": "espn:4429025",
+          "selection": "Quentin Johnston · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873101"
+          }
+        },
+        {
+          "eventId": "espn:401873098",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Detroit Lions",
+          "home": "Atlanta Falcons",
+          "playerId": "espn:5123663",
+          "selection": "Isaac TeSlaa · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 1,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873098"
+          }
+        },
+        {
+          "eventId": "espn:401873099",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Green Bay Packers",
+          "home": "New Orleans Saints",
+          "playerId": "espn:3929645",
+          "selection": "Juwan Johnson · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873099"
+          }
+        },
+        {
+          "eventId": "espn:401873102",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Washington Commanders",
+          "home": "Tennessee Titans",
+          "playerId": "espn:4697815",
+          "selection": "Rachaad White · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873102"
+          }
+        },
+        {
+          "eventId": "espn:401873095",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "San Francisco 49ers",
+          "home": "New York Giants",
+          "playerId": "espn:4433970",
+          "selection": "J.J. McCarthy · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873095"
+          }
+        },
+        {
+          "eventId": "espn:401873103",
+          "startsAt": "2026-12-06T21:05Z",
+          "away": "Miami Dolphins",
+          "home": "Denver Broncos",
+          "playerId": "espn:4869645",
+          "selection": "Caleb Douglas · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873103"
+          }
+        },
+        {
+          "eventId": "espn:401873104",
+          "startsAt": "2026-12-06T21:05Z",
+          "away": "Philadelphia Eagles",
+          "home": "Arizona Cardinals",
+          "playerId": "nfl:00-0030061",
+          "selection": "Zach Ertz · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://static.www.nfl.com/image/upload/v1796633338/gamecenter/ac016c40-4feb-11f1-abca-2c54536568a9.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401873105",
+          "startsAt": "2026-12-06T21:25Z",
+          "away": "Buffalo Bills",
+          "home": "New England Patriots",
+          "playerId": "espn:3930086",
+          "selection": "Dawson Knox · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873105"
+          }
+        },
+        {
+          "eventId": "espn:401873106",
+          "startsAt": "2026-12-06T21:25Z",
+          "away": "Carolina Panthers",
+          "home": "Minnesota Vikings",
+          "playerId": "espn:4695883",
+          "selection": "Jalen Coker · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873106"
+          }
+        },
+        {
+          "eventId": "espn:401873107",
+          "startsAt": "2026-12-07T01:20Z",
+          "away": "Houston Texans",
+          "home": "Pittsburgh Steelers",
+          "playerId": "espn:4047650",
+          "selection": "DK Metcalf · No on 2+ touchdowns scored",
+          "market": "player_touchdowns",
+          "side": "UNDER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "actual": 0,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873107"
+          }
+        },
+        {
+          "eventId": "espn:401937096",
+          "startsAt": "2026-12-06T20:30Z",
+          "away": "Phoenix Suns",
+          "home": "Houston Rockets",
+          "playerId": null,
+          "selection": "Houston +16.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": 16.5,
+          "odds": null,
+          "result": {
+            "away": 110,
+            "home": 121,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_PHXHOU.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937097",
+          "startsAt": "2026-12-06T22:00Z",
+          "away": "Milwaukee Bucks",
+          "home": "Utah Jazz",
+          "playerId": null,
+          "selection": "Utah +22.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": 22.5,
+          "odds": null,
+          "result": {
+            "away": 109,
+            "home": 136,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_MILUTA.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937100",
+          "startsAt": "2026-12-07T00:00Z",
+          "away": "LA Clippers",
+          "home": "Minnesota Timberwolves",
+          "playerId": null,
+          "selection": "Minnesota +16.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": 16.5,
+          "odds": null,
+          "result": {
+            "away": 104,
+            "home": 105,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_LACMIN.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937101",
+          "startsAt": "2026-12-07T00:00Z",
+          "away": "Los Angeles Lakers",
+          "home": "Oklahoma City Thunder",
+          "playerId": null,
+          "selection": "Oklahoma City +26.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": 26.5,
+          "odds": null,
+          "result": {
+            "away": 117,
+            "home": 113,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_LALOKC.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937102",
+          "startsAt": "2026-12-07T02:00Z",
+          "away": "Sacramento Kings",
+          "home": "Denver Nuggets",
+          "playerId": null,
+          "selection": "Sacramento +38.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 38.5,
+          "odds": null,
+          "result": {
+            "away": 102,
+            "home": 115,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_SACDEN.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937099",
+          "startsAt": "2026-12-06T23:00Z",
+          "away": "Washington Wizards",
+          "home": "New York Knicks",
+          "playerId": null,
+          "selection": "Washington–New York over 186.5 total points",
+          "market": "total",
+          "side": "OVER",
+          "line": 186.5,
+          "odds": null,
+          "result": {
+            "away": 115,
+            "home": 112,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_WASNYK.pdf"
+          }
+        },
+        {
+          "eventId": "espn:401937098",
+          "startsAt": "2026-12-06T23:00Z",
+          "away": "Orlando Magic",
+          "home": "Cleveland Cavaliers",
+          "playerId": null,
+          "selection": "Orlando–Cleveland over 192.5 total points",
+          "market": "total",
+          "side": "OVER",
+          "line": 192.5,
+          "odds": null,
+          "result": {
+            "away": 118,
+            "home": 105,
+            "source": "https://statsdmz.nba.com/pdfs/20261206/20261206_ORLCLE.pdf"
+          }
+        },
+        {
+          "eventId": "nhl:2026020477",
+          "startsAt": "2026-12-06T22:00:00Z",
+          "away": "Predators",
+          "home": "Blues",
+          "playerId": null,
+          "selection": "Nashville–St. Louis under 9.5 total goals",
+          "market": "total",
+          "side": "UNDER",
+          "line": 9.5,
+          "odds": null,
+          "result": {
+            "away": 4,
+            "home": 5,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020477/boxscore"
+          }
+        },
+        {
+          "eventId": "nhl:2026020478",
+          "startsAt": "2026-12-07T00:00:00Z",
+          "away": "Senators",
+          "home": "Canadiens",
+          "playerId": null,
+          "selection": "Ottawa–Montreal under 9.5 total goals",
+          "market": "total",
+          "side": "UNDER",
+          "line": 9.5,
+          "odds": null,
+          "result": {
+            "away": 2,
+            "home": 1,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020478/boxscore"
+          }
+        },
+        {
+          "eventId": "nhl:2026020479",
+          "startsAt": "2026-12-07T00:00:00Z",
+          "away": "Oilers",
+          "home": "Blackhawks",
+          "playerId": null,
+          "selection": "Edmonton–Chicago under 9.5 total goals",
+          "market": "total",
+          "side": "UNDER",
+          "line": 9.5,
+          "odds": null,
+          "result": {
+            "away": 4,
+            "home": 2,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020479/boxscore"
+          }
+        },
+        {
+          "eventId": "nhl:2026020476",
+          "startsAt": "2026-12-06T20:00:00Z",
+          "away": "Sharks",
+          "home": "Penguins",
+          "playerId": null,
+          "selection": "San Jose–Pittsburgh over 3.5 total goals",
+          "market": "total",
+          "side": "OVER",
+          "line": 3.5,
+          "odds": null,
+          "result": {
+            "away": 2,
+            "home": 3,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020476/boxscore"
+          }
+        },
+        {
+          "eventId": "nhl:2026020480",
+          "startsAt": "2026-12-07T01:00:00Z",
+          "away": "Jets",
+          "home": "Ducks",
+          "playerId": null,
+          "selection": "Winnipeg–Anaheim over 3.5 total goals",
+          "market": "total",
+          "side": "OVER",
+          "line": 3.5,
+          "odds": null,
+          "result": {
+            "away": 3,
+            "home": 4,
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020480/boxscore"
+          }
+        },
+        {
+          "eventId": "espn:401918078",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Le Moyne Dolphins",
+          "home": "Clemson Tigers",
+          "playerId": null,
+          "selection": "Clemson Tigers to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 40,
+            "home": 64,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401918078"
+          }
+        },
+        {
+          "eventId": "espn:401911257",
+          "startsAt": "2026-12-06T19:00Z",
+          "away": "Southeast Missouri State Redhawks",
+          "home": "Saint Louis Billikens",
+          "playerId": null,
+          "selection": "Saint Louis Billikens to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 73,
+            "home": 98,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911257"
+          }
+        },
+        {
+          "eventId": "espn:401925833",
+          "startsAt": "2026-12-06T21:00Z",
+          "away": "Mississippi Valley State Delta Devils",
+          "home": "North Texas Mean Green",
+          "playerId": null,
+          "selection": "North Texas Mean Green to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 60,
+            "home": 67,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401925833"
+          }
+        },
+        {
+          "eventId": "espn:401925823",
+          "startsAt": "2026-12-06T19:00Z",
+          "away": "North Alabama Lions",
+          "home": "Charlotte 49ers",
+          "playerId": null,
+          "selection": "Charlotte 49ers to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 78,
+            "home": 89,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401925823"
+          }
+        },
+        {
+          "eventId": "espn:401912217",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "American University Eagles",
+          "home": "UCF Knights",
+          "playerId": null,
+          "selection": "UCF Knights to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 58,
+            "home": 86,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401912217"
+          }
+        },
+        {
+          "eventId": "espn:401921822",
+          "startsAt": "2026-12-06T17:00Z",
+          "away": "UT Martin Skyhawks",
+          "home": "South Carolina Gamecocks",
+          "playerId": null,
+          "selection": "South Carolina Gamecocks to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 57,
+            "home": 64,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921822"
+          }
+        },
+        {
+          "eventId": "espn:401906776",
+          "startsAt": "2026-12-06T17:00Z",
+          "away": "Vermont Catamounts",
+          "home": "Florida Gators",
+          "playerId": null,
+          "selection": "Florida Gators by 7+",
+          "market": "spread",
+          "side": "HOME",
+          "line": -6.5,
+          "odds": null,
+          "result": {
+            "away": 47,
+            "home": 87,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401906776"
+          }
+        },
+        {
+          "eventId": "espn:401920800",
+          "startsAt": "2026-12-06T21:00Z",
+          "away": "Eastern Kentucky Colonels",
+          "home": "Auburn Tigers",
+          "playerId": null,
+          "selection": "Auburn Tigers by 12+",
+          "market": "spread",
+          "side": "HOME",
+          "line": -11.5,
+          "odds": null,
+          "result": {
+            "away": 60,
+            "home": 95,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920800"
+          }
+        },
+        {
+          "eventId": "espn:401906969",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Kansas City Roos",
+          "home": "Kansas Jayhawks",
+          "playerId": null,
+          "selection": "Kansas Jayhawks to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 60,
+            "home": 86,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401906969"
+          }
+        },
+        {
+          "eventId": "espn:401913721",
+          "startsAt": "2026-12-06T19:00Z",
+          "away": "Lipscomb Bisons",
+          "home": "Georgia Tech Yellow Jackets",
+          "playerId": null,
+          "selection": "Georgia Tech Yellow Jackets to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 55,
+            "home": 78,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401913721"
+          }
+        },
+        {
+          "eventId": "espn:401916168",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Mount St. Mary's Mountaineers",
+          "home": "Dayton Flyers",
+          "playerId": null,
+          "selection": "Dayton Flyers to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 57,
+            "home": 74,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401916168"
+          }
+        },
+        {
+          "eventId": "espn:401913751",
+          "startsAt": "2026-12-06T19:00Z",
+          "away": "Sacred Heart Pioneers",
+          "home": "Pittsburgh Panthers",
+          "playerId": null,
+          "selection": "Pittsburgh Panthers to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 62,
+            "home": 74,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401913751"
+          }
+        },
+        {
+          "eventId": "espn:401913682",
+          "startsAt": "2026-12-06T19:00Z",
+          "away": "UNC Greensboro Spartans",
+          "home": "Richmond Spiders",
+          "playerId": null,
+          "selection": "Richmond Spiders to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 52,
+            "home": 80,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401913682"
+          }
+        },
+        {
+          "eventId": "espn:401911761",
+          "startsAt": "2026-12-06T20:00Z",
+          "away": "Loyola Chicago Ramblers",
+          "home": "Iowa State Cyclones",
+          "playerId": null,
+          "selection": "Iowa State Cyclones to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 50,
+            "home": 85,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401911761"
+          }
+        },
+        {
+          "eventId": "espn:401918470",
+          "startsAt": "2026-12-06T20:00Z",
+          "away": "UTSA Roadrunners",
+          "home": "Baylor Bears",
+          "playerId": null,
+          "selection": "Baylor Bears to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 51,
+            "home": 77,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401918470"
+          }
+        },
+        {
+          "eventId": "espn:401921853",
+          "startsAt": "2026-12-06T21:00Z",
+          "away": "Penn State Lady Lions",
+          "home": "Michigan State Spartans",
+          "playerId": null,
+          "selection": "Michigan State Spartans to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 48,
+            "home": 79,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401921853"
+          }
+        },
+        {
+          "eventId": "espn:401907095",
+          "startsAt": "2026-12-06T21:00Z",
+          "away": "Oklahoma State Cowgirls",
+          "home": "South Carolina Gamecocks",
+          "playerId": null,
+          "selection": "South Carolina Gamecocks to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 76,
+            "home": 98,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401907095"
+          }
+        },
+        {
+          "eventId": "espn:401927936",
+          "startsAt": "2026-12-06T20:00Z",
+          "away": "Eastern Illinois Panthers",
+          "home": "Missouri Tigers",
+          "playerId": null,
+          "selection": "Missouri Tigers to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 63,
+            "home": 89,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401927936"
+          }
+        },
+        {
+          "eventId": "espn:401906990",
+          "startsAt": "2026-12-06T19:00Z",
+          "away": "Stephen F. Austin Ladyjacks",
+          "home": "Kansas State Wildcats",
+          "playerId": null,
+          "selection": "Kansas State Wildcats to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 44,
+            "home": 79,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401906990"
+          }
+        },
+        {
+          "eventId": "espn:401920272",
+          "startsAt": "2026-12-06T20:00Z",
+          "away": "Nevada Wolf Pack",
+          "home": "Texas State Bobcats",
+          "playerId": null,
+          "selection": "Texas State Bobcats to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 62,
+            "home": 67,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401920272"
+          }
+        },
+        {
+          "eventId": "espn:401918860",
+          "startsAt": "2026-12-06T23:00Z",
+          "away": "Sam Houston Bearkats",
+          "home": "Mississippi State Bulldogs",
+          "playerId": null,
+          "selection": "Mississippi State Bulldogs to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 55,
+            "home": 96,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401918860"
+          }
+        },
+        {
+          "eventId": "espn:401927961",
+          "startsAt": "2026-12-06T19:00Z",
+          "away": "Morehead State Eagles",
+          "home": "East Tennessee State Buccaneers",
+          "playerId": null,
+          "selection": "East Tennessee State Buccaneers to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 62,
+            "home": 70,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401927961"
+          }
+        },
+        {
+          "eventId": "espn:401919705",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Indiana State Sycamores",
+          "home": "Miami (OH) RedHawks",
+          "playerId": null,
+          "selection": "Miami (OH) RedHawks to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 48,
+            "home": 80,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401919705"
+          }
+        },
+        {
+          "eventId": "espn:401918256",
+          "startsAt": "2026-12-06T17:00Z",
+          "away": "Florida State Seminoles",
+          "home": "Notre Dame Fighting Irish",
+          "playerId": null,
+          "selection": "Notre Dame Fighting Irish to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 61,
+            "home": 83,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401918256"
+          }
+        },
+        {
+          "eventId": "espn:401918042",
+          "startsAt": "2026-12-06T19:00Z",
+          "away": "Boston College Eagles",
+          "home": "Virginia Cavaliers",
+          "playerId": null,
+          "selection": "Virginia Cavaliers to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 75,
+            "home": 56,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401918042"
+          }
+        },
+        {
+          "eventId": "espn:401916199",
+          "startsAt": "2026-12-06T18:00Z",
+          "away": "Niagara Purple Eagles",
+          "home": "Mercyhurst Lakers",
+          "playerId": null,
+          "selection": "Mercyhurst Lakers to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 42,
+            "home": 68,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401916199"
+          }
+        },
+        {
+          "eventId": "espn:401923487",
+          "startsAt": "2026-12-06T17:00Z",
+          "away": "Hofstra Pride",
+          "home": "Texas A&M Aggies",
+          "playerId": null,
+          "selection": "Texas A&M Aggies to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "away": 45,
+            "home": 60,
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401923487"
+          }
+        }
+      ]
     }
   ]
 }

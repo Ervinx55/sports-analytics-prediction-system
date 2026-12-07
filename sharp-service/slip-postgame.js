@@ -2,7 +2,7 @@ import {bookLabel} from './book-catalog.js';
 import {selection,validateReviewedSlips} from './reviewed-slips.js';
 
 const markets=new Set(['moneyline','spread','total','points','rebounds','assists','threes','points_assists','points_rebounds','rebounds_assists','points_rebounds_assists','pra','rushing_yards','receiving_yards','passing_yards','receptions','passing_attempts','rushing_attempts']);
-const paperMarkets=new Set(['first_quarter_rebounds','goals','passing_touchdowns','kicking_points','steals','blocks','nhl_points']);
+const paperMarkets=new Set(['first_quarter_rebounds','goals','passing_touchdowns','kicking_points','steals','blocks','nhl_points','sacks','double_doubles','first_quarter_receiving_yards','first_quarter_receptions','first_quarter_passing_touchdowns','first_half_rush_receiving_tds','player_touchdowns']);
 const team=new Set(['moneyline','spread','total']);
 const books=new Set(['draftkings','fanduel','prizepicks']);
 const txt=(v,max=160)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
@@ -36,7 +36,8 @@ export function validateSlipReviews(body){
  const ids=new Map();
  const dates=new Map();
  for(const s of body.drafts){
-  if(!s||!txt(s.id,100)||ids.has(s.id)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!txt(s.title,120)||!(books.has(s.book)||(s.reviewSource==='chat-paper'&&(s.book===null||s.book==='underdog'||s.book==='kalshi')))||!(s.reviewSource==='chat-paper'?s.snapshotCommit===undefined:s.reviewSource===undefined&&/^[0-9a-f]{7,40}$/.test(s.snapshotCommit))||!Number.isFinite(Date.parse(s.reviewedAt))||!Array.isArray(s.legs)||s.legs.length<2||s.legs.length>(s.reviewSource==='chat-paper'?(s.book==='kalshi'?30:10):8))invalid();
+  if(!s||!txt(s.id,100)||ids.has(s.id)||!/^\d{4}-\d{2}-\d{2}$/.test(s.date)||!txt(s.title,120)||!(books.has(s.book)||(s.reviewSource==='chat-paper'&&(s.book===null||s.book==='underdog'||s.book==='kalshi')))||!(s.reviewSource==='chat-paper'?s.snapshotCommit===undefined:s.reviewSource===undefined&&/^[0-9a-f]{7,40}$/.test(s.snapshotCommit))||!Number.isFinite(Date.parse(s.reviewedAt))||!Array.isArray(s.legs)||s.legs.length<2||s.legs.length>(s.reviewSource==='chat-paper'?(s.book==='kalshi'?64:10):8))invalid();
+  if(s.legs.length>30&&new Set(s.legs.map(leg=>leg?.eventId)).size!==s.legs.length)invalid();
   if(s.supersededBy!==undefined&&(s.reviewSource!=='chat-paper'||!txt(s.supersededBy,100)))invalid();
   if(s.conditionalLine!==undefined&&(s.conditionalLine!==true||s.reviewSource!=='chat-paper'||s.book!=='underdog'||!txt(s.includesDraft,100)))invalid();
   if(s.includesDraft!==undefined&&(s.reviewSource!=='chat-paper'||!(s.book==='kalshi'||s.conditionalLine===true)||!txt(s.includesDraft,100)))invalid();
