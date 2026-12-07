@@ -192,3 +192,22 @@ test('Dec. 5 preserves DNP, revision exclusions, and the conditional paper compa
  bad.drafts.find(d=>d.id===three.id).reviewedAt=get('underdog-evening-pair').reviewedAt;
  assert.throws(()=>validateSlipReviews(bad));
 });
+
+test('December 6 exact period grades and 51-event combo stay bounded and unpriced',()=>{
+ const data=validateSlipReviews(JSON.parse(fs.readFileSync(new URL('../../sharp-service/slip-postgame.json',import.meta.url))));
+ const find=name=>data.drafts.find(d=>d.id==='2026-12-06-chat-'+name);
+ const big=find('kalshi-fifty-one');
+ assert.equal(big.legs.length,51); assert.equal(new Set(big.legs.map(l=>l.eventId)).size,51);
+ assert.equal(gradeDraft(big),'LOSS');
+ assert.equal(big.legs.filter(l=>gradeLeg(l)==='WIN').length,50);
+ assert.match(big.legs.find(l=>gradeLeg(l)==='LOSS').selection,/Virginia/);
+ const prior=find('underdog-display-eight');
+ assert.equal(prior.supersededBy,find('underdog-outside-eight').id);
+ const quarter=prior.legs.find(l=>l.market==='first_quarter_receiving_yards');
+ assert.equal(quarter.result.actual,13); assert.equal(gradeLeg(quarter),'LOSS');
+ const pair=find('kalshi-nba-threes');
+ assert.deepEqual(pair.legs.map(l=>l.result.actual),[1,2]); assert.equal(gradeDraft(pair),'WIN');
+ assert.ok([pair,big,prior].flatMap(d=>d.legs).every(l=>l.odds===null));
+ const oversize={...big,legs:Array.from({length:65},(_,i)=>({...big.legs[0],eventId:'unique:'+i}))};
+ assert.throws(()=>validateSlipReviews({...data,drafts:data.drafts.map(d=>d.id===big.id?oversize:d)}));
+});
