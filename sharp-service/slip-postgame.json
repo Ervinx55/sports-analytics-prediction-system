@@ -5912,6 +5912,721 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-12-07-chat-underdog-brown-siakam",
+      "date": "2026-12-07",
+      "title": "Underdog · Brown–Siakam paper pair",
+      "book": "underdog",
+      "reviewedAt": "2026-12-07T20:02:08.221Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401937105",
+          "startsAt": "2026-12-08T01:00Z",
+          "away": "Brooklyn Nets",
+          "home": "Chicago Bulls",
+          "playerId": "espn:5101761",
+          "selection": "Mikel Brown Jr. Lower 2.5 rebounds",
+          "market": "rebounds",
+          "side": "UNDER",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261207/20261207_BKNCHI.pdf",
+            "actual": 1
+          }
+        },
+        {
+          "eventId": "espn:401937103",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Miami Heat",
+          "home": "Indiana Pacers",
+          "playerId": "espn:3149673",
+          "selection": "Pascal Siakam Lower 6.5 rebounds",
+          "market": "rebounds",
+          "side": "UNDER",
+          "line": 6.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261207/20261207_MIAIND.pdf",
+            "actual": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-chat-kalshi-five",
+      "date": "2026-12-07",
+      "title": "Kalshi · 5-leg mixed-market paper draft, price pass",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-07T22:56:56.957Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401937104",
+          "startsAt": "2026-12-08T00:30Z",
+          "away": "Charlotte Hornets",
+          "home": "Toronto Raptors",
+          "playerId": "espn:5093267",
+          "selection": "Collin Murray-Boyles 10+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 9.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261207/20261207_CHATOR.pdf",
+            "actual": 6
+          }
+        },
+        {
+          "eventId": "espn:401937104",
+          "startsAt": "2026-12-08T00:30Z",
+          "away": "Charlotte Hornets",
+          "home": "Toronto Raptors",
+          "playerId": "espn:4396971",
+          "selection": "Naz Reid 3+ made threes",
+          "market": "threes",
+          "side": "OVER",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261207/20261207_CHATOR.pdf",
+            "actual": 3
+          }
+        },
+        {
+          "eventId": "espn:401937105",
+          "startsAt": "2026-12-08T01:00Z",
+          "away": "Brooklyn Nets",
+          "home": "Chicago Bulls",
+          "playerId": null,
+          "selection": "Nets–Bulls 229+ combined points",
+          "market": "total",
+          "side": "OVER",
+          "line": 228.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261207/20261207_BKNCHI.pdf",
+            "home": 91,
+            "away": 118
+          }
+        },
+        {
+          "eventId": "espn:401937103",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Miami Heat",
+          "home": "Indiana Pacers",
+          "playerId": null,
+          "selection": "Indiana to win by 5+ points",
+          "market": "spread",
+          "side": "HOME",
+          "line": -4.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261207/20261207_MIAIND.pdf",
+            "home": 138,
+            "away": 110
+          }
+        },
+        {
+          "eventId": "espn:401892879",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "New Jersey Devils",
+          "home": "New York Rangers",
+          "playerId": "nhl:8476459",
+          "selection": "Mika Zibanejad 1+ assist",
+          "market": "assists",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020484/boxscore",
+            "actual": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-chat-kalshi-two-college",
+      "date": "2026-12-07",
+      "title": "Kalshi · Fordham–Lamar paper draft, price pass",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-07T23:08:31.489Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401911205",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Fairleigh Dickinson Knights",
+          "home": "Fordham Rams",
+          "playerId": null,
+          "selection": "Fordham to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911205",
+            "home": 89,
+            "away": 88
+          }
+        },
+        {
+          "eventId": "espn:401920986",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "East Texas A&M Lions",
+          "home": "Lamar Cardinals",
+          "playerId": null,
+          "selection": "Lamar to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920986",
+            "home": 90,
+            "away": 74
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-07-chat-kalshi-thirty-one",
+      "date": "2026-12-07",
+      "title": "Kalshi · 31-leg paper draft, price pass",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-07T23:24:09.058Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401920204",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "North Carolina Central Eagles",
+          "home": "VCU Rams",
+          "playerId": null,
+          "selection": "VCU to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920204",
+            "home": 93,
+            "away": 63
+          }
+        },
+        {
+          "eventId": "espn:401920871",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "NJIT Highlanders",
+          "home": "Seton Hall Pirates",
+          "playerId": null,
+          "selection": "Seton Hall to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920871",
+            "home": 70,
+            "away": 33
+          }
+        },
+        {
+          "eventId": "espn:401906796",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Alabama A&M Bulldogs",
+          "home": "Mississippi State Bulldogs",
+          "playerId": null,
+          "selection": "Mississippi State to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401906796",
+            "home": 89,
+            "away": 57
+          }
+        },
+        {
+          "eventId": "espn:401906810",
+          "startsAt": "2026-12-08T02:00Z",
+          "away": "Alabama State Hornets",
+          "home": "Oklahoma Sooners",
+          "playerId": null,
+          "selection": "Oklahoma to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401906810",
+            "home": 86,
+            "away": 45
+          }
+        },
+        {
+          "eventId": "espn:401918458",
+          "startsAt": "2026-12-08T01:00Z",
+          "away": "William & Mary Tribe",
+          "home": "Ole Miss Rebels",
+          "playerId": null,
+          "selection": "Ole Miss to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401918458",
+            "home": 93,
+            "away": 72
+          }
+        },
+        {
+          "eventId": "espn:401924994",
+          "startsAt": "2026-12-08T00:30Z",
+          "away": "Incarnate Word Cardinals",
+          "home": "McNeese Cowboys",
+          "playerId": null,
+          "selection": "McNeese to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401924994",
+            "home": 70,
+            "away": 64
+          }
+        },
+        {
+          "eventId": "espn:401911205",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Fairleigh Dickinson Knights",
+          "home": "Fordham Rams",
+          "playerId": null,
+          "selection": "Fordham to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911205",
+            "home": 89,
+            "away": 88
+          }
+        },
+        {
+          "eventId": "espn:401920986",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "East Texas A&M Lions",
+          "home": "Lamar Cardinals",
+          "playerId": null,
+          "selection": "Lamar to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920986",
+            "home": 90,
+            "away": 74
+          }
+        },
+        {
+          "eventId": "espn:401917562",
+          "startsAt": "2026-12-08T00:30Z",
+          "away": "Florida Gulf Coast Eagles",
+          "home": "Loyola Marymount Lions",
+          "playerId": null,
+          "selection": "Loyola Marymount to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917562",
+            "home": 73,
+            "away": 69
+          }
+        },
+        {
+          "eventId": "espn:401921188",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Pennsylvania Quakers",
+          "home": "Lafayette Leopards",
+          "playerId": null,
+          "selection": "Pennsylvania +7.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 7.5,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921188",
+            "home": 75,
+            "away": 82
+          }
+        },
+        {
+          "eventId": "espn:401920821",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Houston Christian Huskies",
+          "home": "SE Louisiana Lions",
+          "playerId": null,
+          "selection": "Houston Christian +10.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 10.5,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920821",
+            "home": 84,
+            "away": 77
+          }
+        },
+        {
+          "eventId": "espn:401919832",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Mercyhurst Lakers",
+          "home": "Coppin State Eagles",
+          "playerId": null,
+          "selection": "Mercyhurst +7.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 7.5,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401919832",
+            "home": 87,
+            "away": 89
+          }
+        },
+        {
+          "eventId": "espn:401921882",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Indiana Hoosiers",
+          "home": "Iowa Hawkeyes",
+          "playerId": null,
+          "selection": "Indiana +9.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 9.5,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921882",
+            "home": 71,
+            "away": 91
+          }
+        },
+        {
+          "eventId": "espn:401925052",
+          "startsAt": "2026-12-08T00:30Z",
+          "away": "Texas A&M-Corpus Christi Islanders",
+          "home": "LSU New Orleans Privateers",
+          "playerId": null,
+          "selection": "Texas A&M-Corpus Christi +6.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 6.5,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401925052",
+            "home": 77,
+            "away": 86
+          }
+        },
+        {
+          "eventId": "espn:401919064",
+          "startsAt": "2026-12-07T23:30Z",
+          "away": "Morgan State Lady Bears",
+          "home": "UCF Knights",
+          "playerId": null,
+          "selection": "UCF to win · women’s basketball",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401919064",
+            "home": 98,
+            "away": 58
+          }
+        },
+        {
+          "eventId": "espn:401920263",
+          "startsAt": "2026-12-08T01:00Z",
+          "away": "Southeast Missouri State Redhawks",
+          "home": "Grand Canyon Lopes",
+          "playerId": null,
+          "selection": "Grand Canyon to win · women’s basketball",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401920263",
+            "home": 74,
+            "away": 58
+          }
+        },
+        {
+          "eventId": "espn:401906070",
+          "startsAt": "2026-12-08T03:30Z",
+          "away": "California Golden Bears",
+          "home": "Loyola Marymount Lions",
+          "playerId": null,
+          "selection": "California to win · women’s basketball",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401906070",
+            "home": 61,
+            "away": 86
+          }
+        },
+        {
+          "eventId": "espn:401926045",
+          "startsAt": "2026-12-08T00:30Z",
+          "away": "Memphis Tigers",
+          "home": "Louisiana Tech Lady Techsters",
+          "playerId": null,
+          "selection": "Louisiana Tech to win · women’s basketball",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401926045",
+            "home": 78,
+            "away": 57
+          }
+        },
+        {
+          "eventId": "espn:401920010",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Southern Illinois Salukis",
+          "home": "SIU Edwardsville Cougars",
+          "playerId": null,
+          "selection": "Southern Illinois to win · women’s basketball",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401920010",
+            "home": 72,
+            "away": 64
+          }
+        },
+        {
+          "eventId": "espn:401923483",
+          "startsAt": "2026-12-08T01:00Z",
+          "away": "Montana State Bobcats",
+          "home": "Houston Cougars",
+          "playerId": null,
+          "selection": "Houston to win · women’s basketball",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401923483",
+            "home": 79,
+            "away": 89
+          }
+        },
+        {
+          "eventId": "espn:401918922",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Lehigh Mountain Hawks",
+          "home": "Maryland Terrapins",
+          "playerId": null,
+          "selection": "Maryland to win · women’s basketball",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401918922",
+            "home": 88,
+            "away": 39
+          }
+        },
+        {
+          "eventId": "espn:401915328",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Princeton Tigers",
+          "home": "Houston Christian Huskies",
+          "playerId": null,
+          "selection": "Princeton to win · women’s basketball",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401915328",
+            "home": 54,
+            "away": 75
+          }
+        },
+        {
+          "eventId": "espn:401927073",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Kent State Golden Flashes",
+          "home": "Michigan Wolverines",
+          "playerId": null,
+          "selection": "Michigan to win · women’s basketball",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/womens-college-basketball/summary?event=401927073",
+            "home": 109,
+            "away": 33
+          }
+        },
+        {
+          "eventId": "espn:401937103",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Miami Heat",
+          "home": "Indiana Pacers",
+          "playerId": null,
+          "selection": "Miami Heat +13.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 13.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261207/20261207_MIAIND.pdf",
+            "home": 138,
+            "away": 110
+          }
+        },
+        {
+          "eventId": "espn:401937104",
+          "startsAt": "2026-12-08T00:30Z",
+          "away": "Charlotte Hornets",
+          "home": "Toronto Raptors",
+          "playerId": null,
+          "selection": "Charlotte Hornets +15.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 15.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261207/20261207_CHATOR.pdf",
+            "home": 117,
+            "away": 111
+          }
+        },
+        {
+          "eventId": "espn:401937106",
+          "startsAt": "2026-12-08T01:00Z",
+          "away": "Golden State Warriors",
+          "home": "New Orleans Pelicans",
+          "playerId": null,
+          "selection": "Golden State Warriors +10.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 10.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261207/20261207_GSWNOP.pdf",
+            "home": 119,
+            "away": 120
+          }
+        },
+        {
+          "eventId": "espn:401937105",
+          "startsAt": "2026-12-08T01:00Z",
+          "away": "Brooklyn Nets",
+          "home": "Chicago Bulls",
+          "playerId": null,
+          "selection": "Brooklyn Nets +15.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 15.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261207/20261207_BKNCHI.pdf",
+            "home": 91,
+            "away": 118
+          }
+        },
+        {
+          "eventId": "espn:401892878",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "Columbus Blue Jackets",
+          "home": "Tampa Bay Lightning",
+          "playerId": null,
+          "selection": "Tampa Bay Lightning +2.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020483/boxscore",
+            "home": 2,
+            "away": 3
+          }
+        },
+        {
+          "eventId": "espn:401892879",
+          "startsAt": "2026-12-08T00:00Z",
+          "away": "New Jersey Devils",
+          "home": "New York Rangers",
+          "playerId": null,
+          "selection": "New Jersey Devils +2.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020484/boxscore",
+            "home": 2,
+            "away": 9
+          }
+        },
+        {
+          "eventId": "espn:401892880",
+          "startsAt": "2026-12-08T02:00Z",
+          "away": "Washington Capitals",
+          "home": "Vancouver Canucks",
+          "playerId": null,
+          "selection": "Washington Capitals +2.5",
+          "market": "spread",
+          "side": "AWAY",
+          "line": 2.5,
+          "odds": null,
+          "result": {
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020485/boxscore",
+            "home": 2,
+            "away": 4
+          }
+        },
+        {
+          "eventId": "espn:401873108",
+          "startsAt": "2026-12-08T01:15Z",
+          "away": "Dallas Cowboys",
+          "home": "Seattle Seahawks",
+          "playerId": null,
+          "selection": "Seattle Seahawks +7.5",
+          "market": "spread",
+          "side": "HOME",
+          "line": 7.5,
+          "odds": null,
+          "result": {
+            "source": "https://static.www.nfl.com/image/upload/v1796719731/gamecenter/ac207eae-4feb-11f1-abca-2c54536568a9.pdf",
+            "home": 36,
+            "away": 10
+          }
+        }
+      ]
     }
   ]
 }
