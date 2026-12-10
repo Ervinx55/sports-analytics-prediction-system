@@ -7388,6 +7388,464 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-12-09-chat-kalshi-cbb-six",
+      "date": "2026-12-09",
+      "title": "Six college winners · passed at the reviewed price",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-09T18:32:26.414Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401918998",
+          "startsAt": "2026-12-10T00:00:00.000Z",
+          "away": "Jacksonville",
+          "home": "South Florida",
+          "playerId": null,
+          "selection": "South Florida to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401918998",
+            "home": 85,
+            "away": 82
+          }
+        },
+        {
+          "eventId": "espn:401917564",
+          "startsAt": "2026-12-10T03:00:00.000Z",
+          "away": "New Mexico State",
+          "home": "Saint Mary’s",
+          "playerId": null,
+          "selection": "Saint Mary’s to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917564",
+            "home": 77,
+            "away": 73
+          }
+        },
+        {
+          "eventId": "espn:401909558",
+          "startsAt": "2026-12-10T02:00:00.000Z",
+          "away": "Northeastern",
+          "home": "Boston College",
+          "playerId": null,
+          "selection": "Boston College to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909558",
+            "home": 80,
+            "away": 58
+          }
+        },
+        {
+          "eventId": "espn:401920312",
+          "startsAt": "2026-12-10T00:00:00.000Z",
+          "away": "The Citadel",
+          "home": "Georgia Tech",
+          "playerId": null,
+          "selection": "Georgia Tech to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920312",
+            "home": 71,
+            "away": 62
+          }
+        },
+        {
+          "eventId": "espn:401911214",
+          "startsAt": "2026-12-10T00:00:00.000Z",
+          "away": "American",
+          "home": "George Washington",
+          "playerId": null,
+          "selection": "George Washington to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911214",
+            "home": 88,
+            "away": 67
+          }
+        },
+        {
+          "eventId": "espn:401911461",
+          "startsAt": "2026-12-10T03:00:00.000Z",
+          "away": "Loyola Marymount",
+          "home": "Nevada",
+          "playerId": null,
+          "selection": "Nevada to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911461",
+            "home": 78,
+            "away": 68
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-chat-kalshi-cbb-ten",
+      "date": "2026-12-09",
+      "title": "Ten college winners · passed at the reviewed price",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-09T18:32:26.414Z",
+      "reviewSource": "chat-paper",
+      "includesDraft": "2026-12-09-chat-kalshi-cbb-six",
+      "legs": [
+        {
+          "eventId": "espn:401918998",
+          "startsAt": "2026-12-10T00:00:00.000Z",
+          "away": "Jacksonville",
+          "home": "South Florida",
+          "playerId": null,
+          "selection": "South Florida to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401918998",
+            "home": 85,
+            "away": 82
+          }
+        },
+        {
+          "eventId": "espn:401917564",
+          "startsAt": "2026-12-10T03:00:00.000Z",
+          "away": "New Mexico State",
+          "home": "Saint Mary’s",
+          "playerId": null,
+          "selection": "Saint Mary’s to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401917564",
+            "home": 77,
+            "away": 73
+          }
+        },
+        {
+          "eventId": "espn:401909558",
+          "startsAt": "2026-12-10T02:00:00.000Z",
+          "away": "Northeastern",
+          "home": "Boston College",
+          "playerId": null,
+          "selection": "Boston College to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401909558",
+            "home": 80,
+            "away": 58
+          }
+        },
+        {
+          "eventId": "espn:401920312",
+          "startsAt": "2026-12-10T00:00:00.000Z",
+          "away": "The Citadel",
+          "home": "Georgia Tech",
+          "playerId": null,
+          "selection": "Georgia Tech to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920312",
+            "home": 71,
+            "away": 62
+          }
+        },
+        {
+          "eventId": "espn:401911214",
+          "startsAt": "2026-12-10T00:00:00.000Z",
+          "away": "American",
+          "home": "George Washington",
+          "playerId": null,
+          "selection": "George Washington to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911214",
+            "home": 88,
+            "away": 67
+          }
+        },
+        {
+          "eventId": "espn:401911461",
+          "startsAt": "2026-12-10T03:00:00.000Z",
+          "away": "Loyola Marymount",
+          "home": "Nevada",
+          "playerId": null,
+          "selection": "Nevada to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911461",
+            "home": 78,
+            "away": 68
+          }
+        },
+        {
+          "eventId": "espn:401920346",
+          "startsAt": "2026-12-10T02:00:00.000Z",
+          "away": "California Baptist",
+          "home": "Utah",
+          "playerId": null,
+          "selection": "Utah to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920346",
+            "home": 77,
+            "away": 80
+          }
+        },
+        {
+          "eventId": "espn:401920745",
+          "startsAt": "2026-12-10T00:30:00.000Z",
+          "away": "Campbell",
+          "home": "Davidson",
+          "playerId": null,
+          "selection": "Davidson to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920745",
+            "home": 80,
+            "away": 70
+          }
+        },
+        {
+          "eventId": "espn:401921013",
+          "startsAt": "2026-12-09T23:30:00.000Z",
+          "away": "Eastern Illinois",
+          "home": "Kansas City",
+          "playerId": null,
+          "selection": "Kansas City to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401921013",
+            "home": 82,
+            "away": 69
+          }
+        },
+        {
+          "eventId": "espn:401920956",
+          "startsAt": "2026-12-10T01:00:00.000Z",
+          "away": "Southeast Missouri State",
+          "home": "Southern Illinois",
+          "playerId": null,
+          "selection": "Southern Illinois to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920956",
+            "home": 77,
+            "away": 55
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-chat-kalshi-cbb-njit-sfa",
+      "date": "2026-12-09",
+      "title": "NJIT and Stephen F. Austin · passed at the reviewed price",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-09T23:39:55.778Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401920872",
+          "startsAt": "2026-12-10T00:00:00.000Z",
+          "away": "NJIT",
+          "home": "New Haven",
+          "playerId": null,
+          "selection": "NJIT to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920872",
+            "home": 60,
+            "away": 63
+          }
+        },
+        {
+          "eventId": "espn:401925090",
+          "startsAt": "2026-12-10T00:30:00.000Z",
+          "away": "UT Arlington",
+          "home": "Stephen F. Austin",
+          "playerId": null,
+          "selection": "Stephen F. Austin to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401925090",
+            "home": 90,
+            "away": 79
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-chat-kalshi-cbb-four",
+      "date": "2026-12-09",
+      "title": "Four college winners · passed at the reviewed price",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-09T23:58:05.437Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "espn:401920956",
+          "startsAt": "2026-12-10T01:00:00.000Z",
+          "away": "Southeast Missouri State",
+          "home": "Southern Illinois",
+          "playerId": null,
+          "selection": "Southern Illinois to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920956",
+            "home": 77,
+            "away": 55
+          }
+        },
+        {
+          "eventId": "espn:401920300",
+          "startsAt": "2026-12-10T02:00:00.000Z",
+          "away": "Cal State Northridge",
+          "home": "Fresno State",
+          "playerId": null,
+          "selection": "Cal State Northridge to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920300",
+            "home": 89,
+            "away": 75
+          }
+        },
+        {
+          "eventId": "espn:401920745",
+          "startsAt": "2026-12-10T00:30:00.000Z",
+          "away": "Campbell",
+          "home": "Davidson",
+          "playerId": null,
+          "selection": "Campbell to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920745",
+            "home": 80,
+            "away": 70
+          }
+        },
+        {
+          "eventId": "espn:401920312",
+          "startsAt": "2026-12-10T00:00:00.000Z",
+          "away": "The Citadel",
+          "home": "Georgia Tech",
+          "playerId": null,
+          "selection": "The Citadel to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401920312",
+            "home": 71,
+            "away": 62
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-09-chat-kalshi-byfield-nevada",
+      "date": "2026-12-09",
+      "title": "Byfield assist and Nevada · paper watch, combo quote unverified",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-10T01:47:36.025Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nhl:2026020498",
+          "startsAt": "2026-12-10T02:30:00.000Z",
+          "away": "Sharks",
+          "home": "Kings",
+          "playerId": "nhl:8482124",
+          "selection": "Quinton Byfield 1+ assist",
+          "market": "assists",
+          "side": "OVER",
+          "line": 0.5,
+          "odds": null,
+          "result": {
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020498/boxscore",
+            "actual": 1
+          }
+        },
+        {
+          "eventId": "espn:401911461",
+          "startsAt": "2026-12-10T03:00:00.000Z",
+          "away": "Loyola Marymount",
+          "home": "Nevada",
+          "playerId": null,
+          "selection": "Nevada to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911461",
+            "home": 78,
+            "away": 68
+          }
+        }
+      ]
     }
   ]
 }
