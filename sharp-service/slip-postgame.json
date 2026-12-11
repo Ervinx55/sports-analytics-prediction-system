@@ -8134,6 +8134,296 @@
           }
         }
       ]
+    },
+    {
+      "id": "2026-12-10-chat-kalshi-seventeen-b",
+      "date": "2026-12-10",
+      "title": "Second 17-leg games and props · passed at the reviewed price",
+      "book": "kalshi",
+      "reviewedAt": "2026-12-10T20:40:00Z",
+      "reviewSource": "chat-paper",
+      "legs": [
+        {
+          "eventId": "nba:20261210:INDWAS",
+          "startsAt": "2026-12-11T00:00:00Z",
+          "away": "Indiana Pacers",
+          "home": "Washington Wizards",
+          "playerId": "nba:203076",
+          "selection": "Anthony Davis 15+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 14.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_INDWAS.pdf",
+            "actual": 15
+          }
+        },
+        {
+          "eventId": "nba:20261210:NYKCHA",
+          "startsAt": "2026-12-11T00:00:00Z",
+          "away": "New York Knicks",
+          "home": "Charlotte Hornets",
+          "playerId": "nba:1629632",
+          "selection": "Coby White 10+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 9.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_NYKCHA.pdf",
+            "actual": 21
+          }
+        },
+        {
+          "eventId": "nba:20261210:CLEMIA",
+          "startsAt": "2026-12-11T00:30:00Z",
+          "away": "Cleveland Cavaliers",
+          "home": "Miami Heat",
+          "playerId": "nba:1628378",
+          "selection": "Donovan Mitchell 2+ assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_CLEMIA.pdf",
+            "actual": 3
+          }
+        },
+        {
+          "eventId": "nba:20261210:NOPBKN",
+          "startsAt": "2026-12-11T00:30:00Z",
+          "away": "New Orleans Pelicans",
+          "home": "Brooklyn Nets",
+          "playerId": "nba:203944",
+          "selection": "Julius Randle 2+ assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_NOPBKN.pdf",
+            "actual": 4
+          }
+        },
+        {
+          "eventId": "nba:20261210:PORDAL",
+          "startsAt": "2026-12-11T01:00:00Z",
+          "away": "Portland Trail Blazers",
+          "home": "Dallas Mavericks",
+          "playerId": "nba:1629630",
+          "selection": "Ja Morant 10+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 9.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_PORDAL.pdf",
+            "actual": 12
+          }
+        },
+        {
+          "eventId": "nba:20261210:TORMIL",
+          "startsAt": "2026-12-11T01:00:00Z",
+          "away": "Toronto Raptors",
+          "home": "Milwaukee Bucks",
+          "playerId": "nba:1631157",
+          "selection": "Ryan Rollins 2+ assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_TORMIL.pdf",
+            "actual": 2
+          }
+        },
+        {
+          "eventId": "nba:20261210:OKCPHX",
+          "startsAt": "2026-12-11T02:00:00Z",
+          "away": "Oklahoma City Thunder",
+          "home": "Phoenix Suns",
+          "playerId": "nba:1628392",
+          "selection": "Isaiah Hartenstein 6+ rebounds",
+          "market": "rebounds",
+          "side": "OVER",
+          "line": 5.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_OKCPHX.pdf",
+            "actual": 12
+          }
+        },
+        {
+          "eventId": "nba:20261210:DENGSW",
+          "startsAt": "2026-12-11T03:00:00Z",
+          "away": "Denver Nuggets",
+          "home": "Golden State Warriors",
+          "playerId": "nba:201939",
+          "selection": "Stephen Curry 15+ points",
+          "market": "points",
+          "side": "OVER",
+          "line": 14.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_DENGSW.pdf",
+            "actual": 23
+          }
+        },
+        {
+          "eventId": "nba:20261210:DETPHI",
+          "startsAt": "2026-12-11T00:00:00Z",
+          "away": "Detroit Pistons",
+          "home": "Philadelphia 76ers",
+          "playerId": "nba:1630178",
+          "selection": "Tyrese Maxey 2+ assists",
+          "market": "assists",
+          "side": "OVER",
+          "line": 1.5,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_DETPHI.pdf",
+            "actual": 4
+          }
+        },
+        {
+          "eventId": "nba:20261210:CHIORL",
+          "startsAt": "2026-12-11T00:00:00Z",
+          "away": "Chicago Bulls",
+          "home": "Orlando Magic",
+          "playerId": null,
+          "selection": "Orlando Magic to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_CHIORL.pdf",
+            "home": 101,
+            "away": 106
+          }
+        },
+        {
+          "eventId": "nba:20261210:MINSAC",
+          "startsAt": "2026-12-11T03:00:00Z",
+          "away": "Minnesota Timberwolves",
+          "home": "Sacramento Kings",
+          "playerId": null,
+          "selection": "Minnesota Timberwolves to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_MINSAC.pdf",
+            "home": 109,
+            "away": 106
+          }
+        },
+        {
+          "eventId": "nba:20261210:HOULAC",
+          "startsAt": "2026-12-11T03:30:00Z",
+          "away": "Houston Rockets",
+          "home": "Los Angeles Clippers",
+          "playerId": null,
+          "selection": "Houston Rockets to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_HOULAC.pdf",
+            "home": 113,
+            "away": 127
+          }
+        },
+        {
+          "eventId": "nba:20261210:UTALAL",
+          "startsAt": "2026-12-11T03:00:00Z",
+          "away": "Utah Jazz",
+          "home": "Los Angeles Lakers",
+          "playerId": null,
+          "selection": "Los Angeles Lakers to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://statsdmz.nba.com/pdfs/20261210/20261210_UTALAL.pdf",
+            "home": 119,
+            "away": 120
+          }
+        },
+        {
+          "eventId": "nhl:2026020506",
+          "startsAt": "2026-12-11T00:00:00Z",
+          "away": "Chicago Blackhawks",
+          "home": "Winnipeg Jets",
+          "playerId": null,
+          "selection": "Winnipeg Jets to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020506/boxscore",
+            "home": 5,
+            "away": 2
+          }
+        },
+        {
+          "eventId": "nhl:2026020508",
+          "startsAt": "2026-12-11T02:00:00Z",
+          "away": "Nashville Predators",
+          "home": "Vancouver Canucks",
+          "playerId": null,
+          "selection": "Nashville Predators to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://api-web.nhle.com/v1/gamecenter/2026020508/boxscore",
+            "home": 1,
+            "away": 5
+          }
+        },
+        {
+          "eventId": "nfl:2026-reg-14:MIN-NE",
+          "startsAt": "2026-12-11T01:15:00Z",
+          "away": "Minnesota Vikings",
+          "home": "New England Patriots",
+          "playerId": null,
+          "selection": "Minnesota Vikings to win",
+          "market": "moneyline",
+          "side": "AWAY",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=401873109",
+            "home": 9,
+            "away": 10
+          }
+        },
+        {
+          "eventId": "espn:401911341",
+          "startsAt": "2026-12-11T01:00:00Z",
+          "away": "Air Force",
+          "home": "Austin Peay",
+          "playerId": null,
+          "selection": "Austin Peay to win",
+          "market": "moneyline",
+          "side": "HOME",
+          "line": null,
+          "odds": null,
+          "result": {
+            "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/summary?event=401911341",
+            "home": 76,
+            "away": 68
+          }
+        }
+      ]
     }
   ]
 }
