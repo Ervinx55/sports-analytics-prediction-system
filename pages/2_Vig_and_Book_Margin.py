@@ -55,6 +55,7 @@ if not supabase_url.startswith("https://") or not service_key:
 
 hours = st.sidebar.selectbox("Quote window", [24, 48, 72, 168], index=1)
 if st.sidebar.button("Refresh now"):
+    st.cache_data.clear()
     st.rerun()
 
 
