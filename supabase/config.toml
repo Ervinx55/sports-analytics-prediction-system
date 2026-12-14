@@ -209,3 +209,6 @@ verify_jwt = true
 
 [functions.track-nba-research]
 verify_jwt = false
+
+[functions.market-vig-analytics]
+verify_jwt = true
