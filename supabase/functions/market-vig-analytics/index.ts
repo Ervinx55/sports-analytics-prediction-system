@@ -12,9 +12,27 @@ function response(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
+// The gateway verifies the JWT signature and expiry. Require the service-role
+// claim as a second gate so a public anon JWT cannot access this endpoint.
+function isServiceRoleRequest(request: Request): boolean {
+  const match = request.headers.get("authorization")?.match(
+    /^Bearer[ \t]+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i,
+  );
+  if (!match) return false;
+  try {
+    const encoded = match[1].split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length / 4) * 4, "=")));
+    return payload !== null && typeof payload === "object" &&
+      !Array.isArray(payload) && payload.role === "service_role";
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "GET") return response({ ok: false, error: "GET only" }, 405);
+  if (!isServiceRoleRequest(req)) return response({ ok: false, error: "Service authentication required" }, 401);
 
   try {
     const url = new URL(req.url);
@@ -25,8 +43,7 @@ Deno.serve(async (req: Request) => {
     const book = url.searchParams.get("book")?.trim().toLowerCase() || null;
     const since = new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 
-    const serviceKey =
-      Deno.env.get("EDGE_LAB_SERVICE_ROLE_KEY")?.trim() ||
+    const serviceKey = Deno.env.get("EDGE_LAB_SERVICE_ROLE_KEY")?.trim() ||
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim();
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     if (!serviceKey || !supabaseUrl) {
@@ -37,13 +54,8 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    let query = supabase
-      .from("market_vig_latest")
-      .select("*")
-      .gte("captured_at", since)
-      .order("captured_at", { ascending: false })
-      .limit(1500);
-
+    let query = supabase.from("market_vig_latest").select("*")
+      .gte("captured_at", since).order("captured_at", { ascending: false }).limit(1500);
     if (league) query = query.eq("league", league);
     if (market) query = query.eq("market", market);
     if (book) query = query.eq("book", book);
