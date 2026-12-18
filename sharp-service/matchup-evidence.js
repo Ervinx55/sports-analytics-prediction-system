@@ -88,8 +88,11 @@ function positionScope(sport,value){
 const normalizedPlayerName=value=>text(value).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const suppliedPlayerName=row=>text(row.playerName||row.player_name)||(row.nameSource==='supplied'?text(row.player):'');
 function rosterNeeded(row,sport){
- const binding=boundIdentity(row,sport);
- return ['NBA','NFL'].includes(sport)&&binding&&!text(binding.position)&&(suppliedPlayerName(row)||text(row.espnPlayerID))?binding:null;
+ const binding=boundIdentity(row,sport),position=text(binding?.position).toUpperCase();
+ // A broad NBA G/F label is not an exact matchup position. Check the
+ // verified current roster for a more precise PG/SG/SF/PF assignment.
+ const needsPosition=!position||sport==='NBA'&&['G','F'].includes(position);
+ return ['NBA','NFL'].includes(sport)&&binding&&needsPosition&&(suppliedPlayerName(row)||text(row.espnPlayerID))?binding:null;
 }
 
 /** A current roster can supply a missing display position only after the event
@@ -184,7 +187,7 @@ export function buildMatchupEvidence(row={},options={}){
  const now=typeof options.now==='function'?options.now():options.now??Date.now(),sport=sportOf(row,options),market=marketOf(row);
  const firstHalf=['1h','first_half'].includes(text(row.period||row.periodID||row.marketScope||row.market_scope).toLowerCase());
  const isGame=row.kind==='games'||['moneyline','spread','total','threeWay','ml','sp','ou'].includes(market)&&!playerOf(row);
- const binding=boundIdentity(row,sport),rosterPosition=isGame?null:resolveRosterPosition(row,options.roster,{sport,now}),position=positionScope(sport,binding?.position||rosterPosition?.position),teams=isGame?gameTeams(row,sport):binding?[binding.opponent]:[];
+ const binding=boundIdentity(row,sport),rosterPosition=isGame?null:resolveRosterPosition(row,options.roster,{sport,now}),providerPosition=text(binding?.position).toUpperCase(),rosterCanRefine=sport==='NBA'&&['G','F'].includes(providerPosition)&&positionScope(sport,rosterPosition?.position).exact,position=positionScope(sport,rosterCanRefine?rosterPosition.position:providerPosition||rosterPosition?.position),teams=isGame?gameTeams(row,sport):binding?[binding.opponent]:[];
  const metrics=metricAliases[market]||providerMetricAliases[market]||[],start=Date.parse(startsOf(row)),upcoming=Number.isFinite(start)&&start>now;
  const data=options.dataset,validData=data?.contract===CONTRACT&&data.sport===sport&&Array.isArray(data.rows)&&data.rows.length<=6000;
  const retrieved=validData?Date.parse(data.fetchedAt):NaN,expires=validData?Date.parse(data.expiresAt):NaN;
