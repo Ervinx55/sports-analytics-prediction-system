@@ -96,12 +96,22 @@ All returned findings were INFO-level; no WARN or ERROR findings were returned.
 
 ## Remaining operator action
 
-The GitHub Actions workflow `Supabase Production Drift` is still blocked
-because repository Actions secrets `SUPABASE_ACCESS_TOKEN` and
-`SUPABASE_DB_PASSWORD` are not configured. Add those secrets through the
-repository's Actions secrets settings. Do not paste their values into source,
-issues, logs, or chat.
+## Follow-up drift verification — 2026-12-18
 
-After the secrets are configured, run the read-only drift workflow and compare
-its report with these manifests. The manifests are a captured baseline, not
-authorization to change production.
+The repository Actions secrets `SUPABASE_ACCESS_TOKEN` and
+`SUPABASE_DB_PASSWORD` were configured, and a manual read-only drift run
+completed its production inspection successfully. Credential preflight passed.
+The schema/security, migration and cron inventories had no differences.
+
+The first function comparison found 69 changed version fields, with no missing
+or unexpected functions. Every live function had the same status, `verify_jwt`
+setting and deployed bundle SHA-256 as the manifest; every live version was
+exactly one greater than the recorded version. This is version-metadata drift,
+not evidence of changed function source. The manifest's version fields are being
+synchronized to the observed live values while preserving the historical source
+snapshot directories and their provenance. No production functions are being
+redeployed.
+
+The workflow's nonzero exit is expected until this metadata-only manifest update
+is merged and the read-only check is rerun. Do not treat this update as approval
+to deploy recovered snapshots or change production.

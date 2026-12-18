@@ -4,7 +4,7 @@
     {
       "slug": "audit-nba-boxscores",
       "status": "ACTIVE",
-      "version": 6,
+      "version": 7,
       "verify_jwt": true,
       "bundle_sha256": "5d6d0aa3460aa95d8a81a9936fa7752d05f2ca15645e10b755f40ee83773648a",
       "entrypoint": "index.ts",
@@ -31,7 +31,7 @@
     },
     {
       "slug": "audit-nba-outcome-sources",
-      "version": 4,
+      "version": 5,
       "status": "ACTIVE",
       "verify_jwt": true,
       "appliedToProduction": true,
@@ -65,7 +65,7 @@
     },
     {
       "slug": "capture-market-snapshot",
-      "version": 9,
+      "version": 10,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "a2efbde2f172f3cd69d3a0469fc68a4c9118be23ef51fa21f8e9a839b1884d7b",
@@ -140,7 +140,7 @@
     },
     {
       "slug": "capture-model-audit",
-      "version": 13,
+      "version": 14,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "88df6f2a67e7739897787340c7ea956f743bf6f240085ba434d91568545ece54",
@@ -216,7 +216,7 @@
     {
       "slug": "capture-nba-player-props",
       "status": "ACTIVE",
-      "version": 8,
+      "version": 9,
       "verify_jwt": true,
       "bundle_sha256": "40dbf32098014e066253e45739ab08f5c3b1382fc652d05f538d3fd228f5536b",
       "entrypoint": "index.ts",
@@ -291,7 +291,7 @@
     {
       "slug": "capture-nfl-player-props",
       "status": "ACTIVE",
-      "version": 7,
+      "version": 8,
       "verify_jwt": true,
       "bundle_sha256": "c3bf584ebfb94da9e95262c1376c1ea3c71eccb14fee198ddf51c95add0ddfd1",
       "entrypoint": "index.ts",
@@ -365,7 +365,7 @@
     },
     {
       "slug": "capture-pitchmix-features",
-      "version": 10,
+      "version": 11,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "52048247eeff7238cbae8f5a851e725f8a7267df482adc035323b866ce208e26",
@@ -451,7 +451,7 @@
     },
     {
       "slug": "capture-player-props",
-      "version": 9,
+      "version": 10,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "34eb8948adb27f310831ddddb0295dea54348b2a9dd8b202d1649330de7cb1dd",
@@ -526,7 +526,7 @@
     },
     {
       "slug": "capture-sharp-clv",
-      "version": 7,
+      "version": 8,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "300077302fae59511dd4533ea50295c7faeebae7d46131e948d420c94645a86c",
@@ -616,7 +616,7 @@
       ],
       "deploymentObservation": {
         "status": "ACTIVE",
-        "version": 7,
+        "version": 8,
         "verify_jwt": true,
         "bundle_sha256": "681860a084bf969ce739a6fff3aa445f4a75215c4915e79bf0a7c29484cbb3b4",
         "entrypoint": "index.ts",
@@ -650,7 +650,7 @@
     {
       "slug": "collect-nba-props",
       "status": "ACTIVE",
-      "version": 47,
+      "version": 48,
       "verify_jwt": true,
       "bundle_sha256": "1e479fca78d3ec562eaff38cd99fcf14cccb9f2230fb15f027c49ef9a1452db6",
       "entrypoint": "supabase/functions/collect-nba-props/index.ts",
@@ -936,7 +936,7 @@
     {
       "slug": "collect-nfl-prices",
       "status": "ACTIVE",
-      "version": 1,
+      "version": 2,
       "verify_jwt": true,
       "bundle_sha256": "4ecfd4c4cf12608eba07085f6b2994def891f82587c948a2edf6e1443ab06064",
       "entrypoint": "supabase/functions/collect-nfl-prices/index.ts",
@@ -975,7 +975,7 @@
     },
     {
       "slug": "dashboard-results",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "864dfa701e319f890441bc195a03c2ef6a19347429467aa4d73949cab3ed3512",
@@ -1009,7 +1009,7 @@
     },
     {
       "slug": "decision-fusion-calibration",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "148fc44f8a9173b3ca204c6a770866c6b3c4376847e4d32c17714dee275d9c1d",
@@ -1043,7 +1043,7 @@
     },
     {
       "slug": "decision-fusion-status",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "f8bfc984bac50670b64b736afa07632b622e0902a69ff4b6016740e045847db7",
@@ -1077,7 +1077,7 @@
     },
     {
       "slug": "decision-results",
-      "version": 9,
+      "version": 10,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "c1804f96e99c9d559046474f309552c9ea2979fa62a299b5e76d6768be1543ec",
@@ -1117,7 +1117,7 @@
     },
     {
       "slug": "decision-timing-calibration",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "186117a517f93f11cb21a61f19323e57093f8c82d1deea479d49cde5444f81e0",
@@ -1151,7 +1151,7 @@
     },
     {
       "slug": "decision-timing-status",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "00ac8de9f52409d8b0a978138eb3bc5f515186163618a5d6a6fa59a4fd03cd59",
@@ -1185,7 +1185,7 @@
     },
     {
       "slug": "evaluate-sharp-gate",
-      "version": 8,
+      "version": 9,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "5311cea2fa1c85a9674c44abcf26dc7e55b52afe7e8e99ab2cf4bab0ef3df8a3",
@@ -1260,7 +1260,7 @@
     },
     {
       "slug": "github-ml-training-export",
-      "version": 11,
+      "version": 12,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "dfb89811d246cc6053232e54ba1cf2050940fb86a004bc3d1221cbc3f315bb7f",
@@ -1288,7 +1288,7 @@
     },
     {
       "slug": "grade-model-audit",
-      "version": 7,
+      "version": 8,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "d17e68b4e81c2b4f7926f04a53701809950d5b0b994cbee9479aff4740a2218d",
@@ -1364,7 +1364,7 @@
     {
       "slug": "grade-nba-player-props",
       "status": "ACTIVE",
-      "version": 8,
+      "version": 9,
       "verify_jwt": true,
       "bundle_sha256": "af81be7ae32cbe0a0f700bf31f94d04457a508366116ac489122a183d5c55379",
       "entrypoint": "index.ts",
@@ -1450,7 +1450,7 @@
     },
     {
       "slug": "grade-player-props",
-      "version": 7,
+      "version": 8,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "84f45caa8f19e194e66fa63154949ae5b5b4ceb75e22e75aeb048d28197416a9",
@@ -1484,7 +1484,7 @@
     },
     {
       "slug": "grade-team-markets",
-      "version": 8,
+      "version": 9,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "b8ed3c069c00a94dc682d5a0336d11e098bfe53238a2f494c95984750c6cada6",
@@ -1524,7 +1524,7 @@
     },
     {
       "slug": "ingest-sharp-board",
-      "version": 7,
+      "version": 8,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "71ec7e42145728439553c0ce25114ebae0c4228db9f8f475f36277ced1f2ad39",
@@ -1599,7 +1599,7 @@
     },
     {
       "slug": "latest-model-audit",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "e712201ca5b2991f0f10843b61e2dead0dc51fdcfcc13e49ac908efcab6cebec",
@@ -1633,7 +1633,7 @@
     },
     {
       "slug": "market-alerts",
-      "version": 8,
+      "version": 9,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "e82f3e34790b7eee511bfad8b62223649ac73710d82a95fc43dd8441c3cce8dc",
@@ -1667,7 +1667,7 @@
     },
     {
       "slug": "market-calibration",
-      "version": 8,
+      "version": 9,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "f6a8860b878b450779015aee7339b3d50e1426930b3952d29a8506ce631a806b",
@@ -1701,7 +1701,7 @@
     },
     {
       "slug": "market-card",
-      "version": 16,
+      "version": 17,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "8a9100a0fcbee28850e3fafee3e2a0f7562905d5e5f262ae71ddef4e001f44ed",
@@ -1741,7 +1741,7 @@
     },
     {
       "slug": "market-movement",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "c6e63f0c3628581361e7c7f5195453b6b215e85a195cca3b55bb2b859182b919",
@@ -1775,7 +1775,7 @@
     },
     {
       "slug": "market-policy-calibration",
-      "version": 7,
+      "version": 8,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "c3132af772df118b242386cd0245610a3f251949d82bdc76869e73661eb23294",
@@ -1809,7 +1809,7 @@
     },
     {
       "slug": "market-uncertainty",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "71fb7495da1d73ea899f289937cb85eb1dd18ffd1fa19e557dcbfa1bcde17d21",
@@ -1844,7 +1844,7 @@
     {
       "slug": "market-vig-analytics",
       "status": "ACTIVE",
-      "version": 2,
+      "version": 3,
       "verify_jwt": true,
       "bundle_sha256": "052c65e5e36b95b7a55ca06cf40aadffae164b0f4504f865516d31ec95d6816c",
       "entrypoint": "index.ts",
@@ -1870,7 +1870,7 @@
     },
     {
       "slug": "mlb-verification-calibration",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "ecd9383fc63c56cf8682394cde3da26850a6e7f9c1ebd59c58351bae36a35e64",
@@ -1904,7 +1904,7 @@
     },
     {
       "slug": "mlb-verification-status",
-      "version": 7,
+      "version": 8,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "85a7b5e925980c90ad4154bcb5173b2d4dc5e4cb5fb79ab2bc7e1fab4321cb36",
@@ -1938,7 +1938,7 @@
     },
     {
       "slug": "mlb-weather-park-calibration",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "8ef549e472f4e9ee6ae80f61766ddf826a9840e31d8ecf592f1b0d9be8d05662",
@@ -1972,7 +1972,7 @@
     },
     {
       "slug": "mlb-weather-park-status",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "c8dddf6c80bae15499e1b7710bc4ec4f403a4fa309fbb07e708ac44a58d1c55a",
@@ -2006,7 +2006,7 @@
     },
     {
       "slug": "model-calibration",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "ac2c6937f79b1897be8db8c61e7dca704ae942cbfc6e37a9c58c4379ab9d955b",
@@ -2040,7 +2040,7 @@
     },
     {
       "slug": "model-governance-status",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "081e2c78ea081b3e596fafd9486e5be9e1a13bf28c2b80b57a7b5a9312a4a7ac",
@@ -2075,7 +2075,7 @@
     {
       "slug": "nba-player-prop-calibration",
       "status": "ACTIVE",
-      "version": 6,
+      "version": 7,
       "verify_jwt": false,
       "bundle_sha256": "7188bb67be566ba02ece564a1fc5dec33ef602dc87dd347570eb93452a76143e",
       "entrypoint": "index.ts",
@@ -2115,7 +2115,7 @@
     {
       "slug": "nba-player-prop-feedback-status",
       "status": "ACTIVE",
-      "version": 6,
+      "version": 7,
       "verify_jwt": false,
       "bundle_sha256": "388a172a83c8906b32f7588a93a47caafb827e4088e62c567947912c61159153",
       "entrypoint": "index.ts",
@@ -2148,7 +2148,7 @@
     },
     {
       "slug": "outcome-attribution-status",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "768eeec8fa7b2c18eeb6000033d6964709dae1daec3aba296827f4c262a991bd",
@@ -2182,7 +2182,7 @@
     },
     {
       "slug": "parlay-correlation-calibration",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "c595b74f888432f9c3e75ea69a83a640d33edaff99857ed6695932175a5ba6b6",
@@ -2216,7 +2216,7 @@
     },
     {
       "slug": "parlay-correlation-status",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "9929345b8c4d3151f78891e2d1f38637441eb2fcc58f8e3ebcc9356e34d513de",
@@ -2250,7 +2250,7 @@
     },
     {
       "slug": "pipeline-health-status",
-      "version": 8,
+      "version": 9,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "e77adb06c26744c0e6d3d7542256466ed1a79b3b404559c1a4646352b660ab25",
@@ -2290,7 +2290,7 @@
     },
     {
       "slug": "player-prop-card",
-      "version": 13,
+      "version": 14,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "430116db4b800c73bbff3cc13eb3047292e85d03d7c44df91cdf1f872b6e9998",
@@ -2324,7 +2324,7 @@
     },
     {
       "slug": "player-prop-clv-calibration",
-      "version": 7,
+      "version": 8,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "53cfd0b01cc1d78648289d7a70a6ab9068d62feeb124f8f4b04240e07cc72973",
@@ -2358,7 +2358,7 @@
     },
     {
       "slug": "player-prop-clv-status",
-      "version": 7,
+      "version": 8,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "d68c7a7ac28de7f2ec7cb0a3fe9efe0f4402ea1aeb9ab803e1811417d5ad5d6a",
@@ -2392,7 +2392,7 @@
     },
     {
       "slug": "player-prop-fusion-calibration",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "489de2a577a92022eaa5e8d0712efc03008780ec57ceeda5cacceae102d9077b",
@@ -2426,7 +2426,7 @@
     },
     {
       "slug": "player-prop-fusion-status",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "7cf10b74fc5d5f0ecc809f33522bd08a1a68bfd121e9af2142556261b3bc4641",
@@ -2461,7 +2461,7 @@
     {
       "slug": "prediction-performance",
       "status": "ACTIVE",
-      "version": 12,
+      "version": 13,
       "verify_jwt": false,
       "bundle_sha256": "c0274a9bde860c3a27b0e0c1de9dff371026bebc29c07767b4c6902f3dfc585b",
       "entrypoint": "functions/prediction-performance/index.ts",
@@ -2524,7 +2524,7 @@
     },
     {
       "slug": "price-sensitivity",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "30dc2deb14c3a4c5c309e3c2e432c12c0f3a40e70f0063eb537e798276f0b1b8",
@@ -2559,7 +2559,7 @@
     {
       "slug": "probe-nba-backup",
       "status": "ACTIVE",
-      "version": 4,
+      "version": 5,
       "verify_jwt": true,
       "bundle_sha256": "12df317b61f6d62ba092cebc09081dcb3cedcbda81d63b3274e8bb5e9d4078c7",
       "entrypoint": "index.ts",
@@ -2586,7 +2586,7 @@
     },
     {
       "slug": "provider-health-status",
-      "version": 11,
+      "version": 12,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "bbd84287a3eb67f8704c5a91b668c634381b7e2006d82602f790bf4e33de20d8",
@@ -2655,7 +2655,7 @@
     },
     {
       "slug": "refresh-mlb-verification-gate",
-      "version": 11,
+      "version": 12,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "e4bce413e3f813b8e037f0fc7992df0172b0fd4156f3abba2c5697d65dc5cc90",
@@ -2730,7 +2730,7 @@
     },
     {
       "slug": "refresh-mlb-weather-park",
-      "version": 9,
+      "version": 10,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "d6f29918820499d731d228c21e06fd794704570668873af0339be0d76ab650ec",
@@ -2805,7 +2805,7 @@
     },
     {
       "slug": "refresh-model-governance",
-      "version": 7,
+      "version": 8,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "3fcd36a72e30a3d95cf3a363c508decb21660cfbc81fd750c8df808b3cb54f51",
@@ -2881,7 +2881,7 @@
     {
       "slug": "refresh-nba-player-prop-clv",
       "status": "ACTIVE",
-      "version": 8,
+      "version": 9,
       "verify_jwt": true,
       "bundle_sha256": "7c16d148b4abca29c567789ba29d171b68ac2355fc270cfabe64bd30dbcbdfb1",
       "entrypoint": "index.ts",
@@ -2967,7 +2967,7 @@
     },
     {
       "slug": "refresh-player-prop-clv",
-      "version": 8,
+      "version": 9,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "3f59ba97debe2d11ccec4f50751dd530927e40cff0707755e294bd43edbcc318",
@@ -3042,7 +3042,7 @@
     },
     {
       "slug": "refresh-sharp-disagreement-shadow",
-      "version": 8,
+      "version": 9,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "9e00e038b084e1211a4b9062952ba6c61ded2e2b64d8d28c83470cb5abd7867d",
@@ -3117,7 +3117,7 @@
     },
     {
       "slug": "refresh-sharp-sources",
-      "version": 11,
+      "version": 12,
       "status": "ACTIVE",
       "verify_jwt": true,
       "bundle_sha256": "99216c06d0f289a1e52f8b2437ff655acffd23f370ea25afdb32ac6deb4b365e",
@@ -3206,7 +3206,7 @@
     {
       "slug": "service-auth-health",
       "status": "ACTIVE",
-      "version": 5,
+      "version": 6,
       "verify_jwt": true,
       "bundle_sha256": "0f4593427b2e997fef88fc503c35a326be1ce4b1710050c410e0a4ad83c14cd1",
       "entrypoint": "index.ts",
@@ -3248,7 +3248,7 @@
       ],
       "deploymentObservation": {
         "status": "ACTIVE",
-        "version": 7,
+        "version": 8,
         "verify_jwt": true,
         "bundle_sha256": "0dce4faa99f450e7066a76b49d4873fa2c7c8c3cbc1b70b93d8fde4c0aec47bd",
         "entrypoint": "index.ts",
@@ -3281,7 +3281,7 @@
     },
     {
       "slug": "sharp-disagreement-calibration",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "965aecab2cd4e67c19f236f1b40977e08a4b3df2633ffa94ff6974a7d20f125d",
@@ -3315,7 +3315,7 @@
     },
     {
       "slug": "sharp-disagreement-status",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "db8595a1c64ecb8a1361adef2b952aff900a13e58e9e172122fcdbf4a2a787b3",
@@ -3349,7 +3349,7 @@
     },
     {
       "slug": "sharp-gate-history",
-      "version": 8,
+      "version": 9,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "31ecd32b29d848321e5fa12758a16050d30abe3a77059cfaed7e327b185354b9",
@@ -3383,7 +3383,7 @@
     },
     {
       "slug": "sharp-movement",
-      "version": 6,
+      "version": 7,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "0ef67cf23e56bacf7c103e69a73eb163ad1a8fd477377850919ed0b7f71aa283",
@@ -3417,7 +3417,7 @@
     },
     {
       "slug": "sharp-source-health",
-      "version": 7,
+      "version": 8,
       "status": "ACTIVE",
       "verify_jwt": false,
       "bundle_sha256": "e953adf961edb982cbe22594051c7e60b3f57eacfaa448839661844f671a3fa3",
@@ -3452,7 +3452,7 @@
     {
       "slug": "track-nba-research",
       "status": "ACTIVE",
-      "version": 7,
+      "version": 8,
       "verify_jwt": false,
       "bundle_sha256": "00ebe633cd79d0ac4ffc167f5dfcc4b81cd0d9810d1a3bcfd8bd87a8a0ab020d",
       "entrypoint": "functions/track-nba-research/index.ts",
@@ -3571,5 +3571,7 @@
     "active_functions": 51,
     "metadata_and_bundle_sha_match": true,
     "repository_total_edge_functions": 52
-  }
+  },
+  "deploymentVersionInventoryObservedOn": "2026-12-18T18:43:06.282783+00:00",
+  "deploymentVersionInventorySource": "Supabase Management API; read-only production drift run"
 }
