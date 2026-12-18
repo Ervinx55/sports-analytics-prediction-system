@@ -46,10 +46,20 @@ test('NBA DvP cross-check compares only complete same-season rank ordering and n
   const secondary = nbaTeams.map((team, index) => ({ teamId: team.abbreviation, position: 'PG', metric: 'points', season: '2026-27', value: 30 - index }));
   const results = [{ source: { name: 'FantasyPros' }, rows: primary }, { source: { name: 'NBA House' }, rows: secondary }];
   const comparison = buildNbaDvpCrosscheck(results).comparisons.find(row => row.position === 'PG' && row.metric === 'points');
-  assert.equal(comparison.status, 'COMPARABLE_RANKS_NO_VERDICT');
+  assert.equal(comparison.status, 'CUTOFF_UNVERIFIED');
+  assert.equal(comparison.cutoffStatus, 'UNVERIFIED');
   assert.equal(comparison.teamCount, 30);
   assert.equal(comparison.maxAbsoluteRankDifference, 29);
   assert.match(comparison.interpretation, /cannot set a betting direction/);
+  const matchedCutoffs = [
+    { source: { name: 'FantasyPros' }, rows: primary.map(row => ({ ...row, cutoff: '2026-12-17' })) },
+    { source: { name: 'NBA House' }, rows: secondary.map(row => ({ ...row, cutoff: '2026-12-17' })) }
+  ];
+  const aligned = buildNbaDvpCrosscheck(matchedCutoffs).comparisons.find(row => row.position === 'PG' && row.metric === 'points');
+  assert.equal(aligned.status, 'COMPARABLE_RANKS_NO_VERDICT');
+  assert.equal(aligned.cutoffStatus, 'MATCHED');
+  const mismatchedCutoffs = [{ source: { name: 'FantasyPros' }, rows: primary.map(row => ({ ...row, cutoff: '2026-12-17' })) }, { source: { name: 'NBA House' }, rows: secondary.map(row => ({ ...row, cutoff: '2026-12-16' })) }];
+  assert.equal(buildNbaDvpCrosscheck(mismatchedCutoffs).comparisons.find(row => row.position === 'PG' && row.metric === 'points').status, 'CUTOFF_MISMATCH');
   assert.equal(buildNbaDvpCrosscheck([{ source: { name: 'FantasyPros' }, rows: primary.slice(0, 29) }, results[1]]).comparisons.find(row => row.position === 'PG' && row.metric === 'points').status, 'INCOMPLETE_COVERAGE');
   const wrongSeason = secondary.map(row => ({ ...row, season: '2025-26' }));
   assert.equal(buildNbaDvpCrosscheck([results[0], { source: { name: 'NBA House' }, rows: wrongSeason }]).comparisons.find(row => row.position === 'PG' && row.metric === 'points').status, 'SEASON_MISMATCH');
