@@ -297,7 +297,7 @@ test('sport-level cache coalesces requests, expires after 30 minutes, and never 
   await service.get('NBA');
   assert.equal(calls, 18);
   assert.equal((await service.get('https://example.com/')).status, 'UNSUPPORTED');
-  assert.equal(calls, 4);
+  assert.equal(calls, 18);
 });
 
 test('public source 403s are not bypassed or retried per card, and unavailable datasets have no sample data', async () => {
