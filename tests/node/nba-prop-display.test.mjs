@@ -213,9 +213,12 @@ test('default fallback rejects mismatched native odd keys and conflicting player
 
 test('default fallback requires the native odds map key to match its canonical odd ID',async()=>{
  const event=providerEvent();
- const over=event.odds[`assists-${playerID}-game-ou-over`];
- delete event.odds[`assists-${playerID}-game-ou-over`];
- event.odds['miskeyed-native-entry']=over;
+ for(const side of ['over','under']){
+  const oddID=`assists-${playerID}-game-ou-${side}`;
+  const odd=event.odds[oddID];
+  delete event.odds[oddID];
+  event.odds[`miskeyed-${side}`]=odd;
+ }
  const {body}=await response(event);
  assert.equal(body.events[0].players.length,0);
 });
