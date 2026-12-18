@@ -1842,6 +1842,33 @@
       "deployed_at": "2026-11-10T17:07:27.728000+00:00"
     },
     {
+      "slug": "market-vig-analytics",
+      "status": "ACTIVE",
+      "version": 2,
+      "verify_jwt": true,
+      "bundle_sha256": "052c65e5e36b95b7a55ca06cf40aadffae164b0f4504f865516d31ec95d6816c",
+      "entrypoint": "index.ts",
+      "sourceRoot": "supabase/functions/market-vig-analytics",
+      "files": [
+        {
+          "path": "supabase/functions/market-vig-analytics/index.ts",
+          "name": "index.ts",
+          "sha256": "f58c81e8e280df5d4ce989b469ea0fd79397dc2829a94a04eb28d5e8abe847c5",
+          "bytes": 5124
+        }
+      ],
+      "observedOn": "2026-12-18",
+      "snapshotSourceParityVerified": true,
+      "sourceRecovery": {
+        "status": "LOCAL_SOURCE_MATCHES_DEPLOYED",
+        "source": "Supabase get_edge_function exact content comparison",
+        "localSourceParityVerified": true,
+        "scope": "Canonical source compared byte-for-byte with deployed index.ts"
+      },
+      "appliedToProduction": true,
+      "deployed_at": "2026-12-14T18:20:00.012Z"
+    },
+    {
       "slug": "mlb-verification-calibration",
       "version": 6,
       "status": "ACTIVE",
