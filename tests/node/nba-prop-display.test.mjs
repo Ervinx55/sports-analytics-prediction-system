@@ -197,3 +197,25 @@ test('array prices cannot manufacture a comparable pair and valid decimal string
  assert.equal(prop.under.books.draftkings.odds,126);
  assert.match(render(valid.body).text,/2 of 2 quote sides comparable/);
 });
+
+
+test('default fallback rejects mismatched native odd keys and conflicting player identity fields',async()=>{
+ for(const mutate of [
+  event=>{for(const odd of Object.values(event.odds))odd.oddID='different-odd-id';},
+  event=>{for(const odd of Object.values(event.odds))odd.statEntityID='DIFFERENT_PLAYER_NBA';}
+ ]){
+  const event=providerEvent();mutate(event);
+  const {body}=await response(event);
+  assert.equal(body.events[0].players.length,0);
+  assert.match(render(body).text,/No upcoming NBA player quotes/);
+ }
+});
+
+test('default fallback requires the native odds map key to match its canonical odd ID',async()=>{
+ const event=providerEvent();
+ const over=event.odds[`assists-${playerID}-game-ou-over`];
+ delete event.odds[`assists-${playerID}-game-ou-over`];
+ event.odds['miskeyed-native-entry']=over;
+ const {body}=await response(event);
+ assert.equal(body.events[0].players.length,0);
+});
