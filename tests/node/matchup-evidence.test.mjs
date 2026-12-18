@@ -197,3 +197,20 @@ test('panels expire at kickoff without changing the surrounding card or requesti
  await new Promise(resolve=>setImmediate(resolve));assert.match(node.textContent,/5.78/);
  clock=Date.parse(future);tick();assert.doesNotMatch(node.textContent,/5.78|supports the over/);assert.match(node.textContent,/pregame.*past play/);assert.equal(calls,1);assert.equal(parent.children[0],node);
 });
+
+test('Atlanta forward matchup uses Denver allowance, never Atlanta own-team defense',()=>{
+ const dyson={...row,playerName:'Dyson Daniels',teamId:'ATLANTA_HAWKS_NBA',opponentTeamId:'DENVER_NUGGETS_NBA',
+  matchupIdentity:{...identity,teamId:'ATLANTA_HAWKS_NBA',opponentTeamId:'DENVER_NUGGETS_NBA',position:'F'}};
+ const rows=[
+  {...allowance,teamName:'Denver Nuggets',teamId:'DENVER_NUGGETS_NBA',position:'SF',metric:'assists',value:8},
+  {...allowance,teamName:'Denver Nuggets',teamId:'DENVER_NUGGETS_NBA',position:'PF',metric:'assists',value:7},
+  {...allowance,teamName:'Atlanta Hawks',teamId:'ATLANTA_HAWKS_NBA',position:'SF',metric:'assists',value:2},
+  {...allowance,teamName:'Atlanta Hawks',teamId:'ATLANTA_HAWKS_NBA',position:'PF',metric:'assists',value:3}
+ ];
+ const result=build(dyson,dataset(rows));
+ assert.match(result.identity,/Denver Nuggets/);
+ assert.deepEqual(result.metrics.map(f=>f.position),['SF','PF']);
+ assert.deepEqual(result.metrics.map(f=>f.value),[8,7]);
+ assert.equal(result.publicCount,2);
+ assert.equal(result.tone,'neutral','a broad forward label must not create a directional bet signal');
+});
