@@ -1350,6 +1350,16 @@
       "statementCount": 1,
       "productionVersion": "20261123190554",
       "productionAppliedAt": "2026-11-23T19:05:54+00:00"
+    },
+    {
+      "version": "20261214182106",
+      "name": "add_market_vig_analytics",
+      "path": "supabase/migrations/20261214182106_add_market_vig_analytics.sql",
+      "sha256": "ef3d680dc5c7650c01a77d1713196295740d73a733ef39c1c6666abe70a1da85",
+      "recoveredFromProduction": false,
+      "appliedToProduction": true,
+      "statementCount": null,
+      "productionVersion": "20261214182106"
     }
   ],
   "final_verified_at": "2026-09-24T09:21:26Z",
