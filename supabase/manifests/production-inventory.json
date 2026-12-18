@@ -1,11 +1,31 @@
 {
   "project_ref": "yeoxroijaptomomshdii",
-  "captured_at": "2026-09-23T21:28:53.825Z",
+  "captured_at": "2026-12-18T17:03:14.460Z",
   "tables": [
     {
       "name": "candidate_grades",
       "schema": "public",
       "structure_sha256": "20900dba4127a18adc97ca0d7f578b45c42d3e479b0fef02cba9cd98db2d6891"
+    },
+    {
+      "name": "cfb_capture_scope",
+      "schema": "public",
+      "structure_sha256": "5d7ce9ed43fa88546d37050454db7daa9b4bfaad3e343ef3121e0d9293fe3d5a"
+    },
+    {
+      "name": "cfb_outcome_revisions",
+      "schema": "public",
+      "structure_sha256": "f2ce83e906327b8562706312a581fba9e4c93f094a4c171f8f944ed8f1da0561"
+    },
+    {
+      "name": "cfb_prospective_forecasts",
+      "schema": "public",
+      "structure_sha256": "830224ddd081735473131a06cf788a39924c66abca50fc7e6db2cf9eb2d4942c"
+    },
+    {
+      "name": "cfb_research_documents",
+      "schema": "public",
+      "structure_sha256": "dce03c38fc663db2656ee645a9abe3d4bca9c0ee6edba693e485ed448d396b0c"
     },
     {
       "name": "decision_outcome_attribution",
@@ -16,6 +36,26 @@
       "name": "decision_timing_shadow",
       "schema": "public",
       "structure_sha256": "e8569669537722fc05ed9fe3a998ff1505865939ca869f384b3b03104446d72a"
+    },
+    {
+      "name": "edge_decision_journal_v1",
+      "schema": "public",
+      "structure_sha256": "30c175a0034bba7ae4fb6a5e4a3075d5d1b2447b251a99c3e17f4ca5e379f9c2"
+    },
+    {
+      "name": "edge_journal_grades_v1",
+      "schema": "public",
+      "structure_sha256": "53d0b306e7f682bb09bfeebf33761c9f12ccadd2317be3bc03aa87d6b4aad127"
+    },
+    {
+      "name": "edge_official_result_revisions_v1",
+      "schema": "public",
+      "structure_sha256": "0bd3e8505f3d76c1926a1ea4ceab8dfd5c16449708993bd9002cbc417bf866b2"
+    },
+    {
+      "name": "edge_sharp_money_snapshots",
+      "schema": "public",
+      "structure_sha256": "66f8cae9257501cf7542c547c0f892ae0a6170413e94d072a79298944382fb79"
     },
     {
       "name": "game_results",
@@ -63,6 +103,11 @@
       "structure_sha256": "242e840d283ff60ece099d60e138a874c81d8b88046df930731d624c5a0d1524"
     },
     {
+      "name": "mlb_pitchmix_feature_snapshots",
+      "schema": "public",
+      "structure_sha256": "18fe1f9efa683cc23c7229314a8e6c03ce75d88130e18d2e8fe5d7b07786eed9"
+    },
+    {
       "name": "mlb_roof_status_overrides",
       "schema": "public",
       "structure_sha256": "5274f535de6ea1b223c91f992a9445d2bf64e12df212984fee9320c19ff42d74"
@@ -98,14 +143,149 @@
       "structure_sha256": "4832a843911d3bac251bd5bf3af63767a1131d2cb6250f834616c84c52d94f3f"
     },
     {
+      "name": "nba_explanation_backfills_v1",
+      "schema": "public",
+      "structure_sha256": "58c4c9296e5327b835050e6b1695e46d7aa95102da5a12f6150275bdf9c23fa6"
+    },
+    {
+      "name": "nba_live_decisions_v1",
+      "schema": "public",
+      "structure_sha256": "da089e4f1cf901a4ca21277f68f81b6df4fc4d5356d404998daa97252b5beaf7"
+    },
+    {
+      "name": "nba_live_refresh_v1",
+      "schema": "public",
+      "structure_sha256": "b48477b2f3a446e9758d66c30436e30a0f545b4b769808970696c44da5191a8e"
+    },
+    {
+      "name": "nba_model_approvals_v1",
+      "schema": "public",
+      "structure_sha256": "2e6ad6f9a9259aacb9530b7264d4524a0395c6711ac5ebad7ced0b452324bc2f"
+    },
+    {
+      "name": "nba_prop_collector_v1",
+      "schema": "public",
+      "structure_sha256": "3651ab813dcbb6fa3da12475f018674fb3e677658261dbd6ddd6d2499a679742"
+    },
+    {
+      "name": "nba_prop_forecasts_v1",
+      "schema": "public",
+      "structure_sha256": "db2df63a85dc7e842040cff3088948043316db8f865be946cec0e2d65843b7ac"
+    },
+    {
+      "name": "nba_prop_observations_v1",
+      "schema": "public",
+      "structure_sha256": "3677fc3bdd8eb8038874e098e10a9a4f41447d9f482050cabff80119efae3f6d"
+    },
+    {
+      "name": "nba_prop_outcomes_v1",
+      "schema": "public",
+      "structure_sha256": "468c668e9bb74bf18c35acecefcb3aa4e87b228b571a78a16708003191e1f87a"
+    },
+    {
+      "name": "nba_prop_summaries_v1",
+      "schema": "public",
+      "structure_sha256": "ac0a1897fd07e171d9f7567f355b692c261aeda1c60fd6d40fcba9302d78d65f"
+    },
+    {
+      "name": "nba_research_scoreboards",
+      "schema": "public",
+      "structure_sha256": "c33b5ae120f345f8e79aa6d75b6bdb7d2e67093dfd9a993aa52fefa3e44911fc"
+    },
+    {
+      "name": "nfl_price_collection_runs_v1",
+      "schema": "public",
+      "structure_sha256": "eec736902d95abce148231d430810a2aeb36fb54fb48b13cfc4f81a6518dc628"
+    },
+    {
+      "name": "nfl_price_observations_v1",
+      "schema": "public",
+      "structure_sha256": "0e10247cd734f0ca266d1ba374c68bce051ef06d3aeadb924ada54778c89fb55"
+    },
+    {
+      "name": "nfl_price_responses_v1",
+      "schema": "public",
+      "structure_sha256": "31f2059eecacbf9512ad46fc481af41371371c03a4a27fd276132b79f7fbd1cd"
+    },
+    {
+      "name": "options_iv_snapshots",
+      "schema": "public",
+      "structure_sha256": "8df286eb5362058974a4ab16197b3679fb3a599074aec3d3206c0dc087c2ae76"
+    },
+    {
+      "name": "options_paper_trades",
+      "schema": "public",
+      "structure_sha256": "c555acdcda09a47745c46fbda99e8641ec5e881dad0342247f8d246fd7774042"
+    },
+    {
+      "name": "options_setup_snapshots",
+      "schema": "public",
+      "structure_sha256": "b15c916c6fcea65f197138364322b7da306cddc2ab81fa60d7034c2258b1da1e"
+    },
+    {
       "name": "parlay_correlation_shadow",
       "schema": "public",
       "structure_sha256": "001fb18218212a779a5372b3155d854e3c1a54699078dd35c40fe7595ea24161"
     },
     {
+      "name": "performance_decisions",
+      "schema": "public",
+      "structure_sha256": "87607e4f71d4546dcd234c6ef17f0a417c55e8cc966ab26d2da648d73b44e8c7"
+    },
+    {
+      "name": "performance_event_mappings",
+      "schema": "public",
+      "structure_sha256": "ec461a55fa1ada2172c691ff5aac3fbb156c8925a6133147010596bf9d9494d9"
+    },
+    {
+      "name": "performance_events",
+      "schema": "public",
+      "structure_sha256": "2c21c65586e4e4946678aa162d85e7c09a1d19c700b3f0e57c6dff5732bcb854"
+    },
+    {
+      "name": "performance_import_cursors",
+      "schema": "public",
+      "structure_sha256": "69f593534764af3e2701503bc132028c6fff5228eed129d22dc0d5bd9acb2b33"
+    },
+    {
+      "name": "performance_predictions",
+      "schema": "public",
+      "structure_sha256": "d805f7e5b420748c915828f2770a77d5ea831a86753c7d38c88fde3f657174f1"
+    },
+    {
+      "name": "performance_provider_cooldowns",
+      "schema": "public",
+      "structure_sha256": "ad19afbad6b3d82e76168ff68ae287f394c1fa6f3d8c441360c191cb716cf21f"
+    },
+    {
+      "name": "performance_settlement_queue",
+      "schema": "public",
+      "structure_sha256": "d414dc7df707fd89ddd42dad39ca5aba2dbaf220d855e933ee06a7af2d42db61"
+    },
+    {
+      "name": "performance_settlements",
+      "schema": "public",
+      "structure_sha256": "248a2809ebf042a4d77a829e8a0c79f3824ccf7cef3e7c9571546c409286156f"
+    },
+    {
+      "name": "performance_start_revisions",
+      "schema": "public",
+      "structure_sha256": "4f6fc57c9c49898371ab94f9f8094973e4e225eb9e5650a56983a1a629c33a0c"
+    },
+    {
       "name": "pipeline_component_registry",
       "schema": "public",
       "structure_sha256": "6c4464c9997c389943efa9d980f5b213802832b89b9b78bff96dd80d3f0aa87f"
+    },
+    {
+      "name": "pipeline_cron_history",
+      "schema": "public",
+      "structure_sha256": "a5b6556cd0a74b1ed7507b0dbb7be641f7428af4c0bb747a9087886217cba080"
+    },
+    {
+      "name": "pipeline_health_snapshot",
+      "schema": "public",
+      "structure_sha256": "d1248b8bcdf3f6965136057e4957a20fb5cdacb433e9021c1213f90432a2fbb4"
     },
     {
       "name": "pipeline_http_request_log",
@@ -115,7 +295,7 @@
     {
       "name": "player_prop_clv",
       "schema": "public",
-      "structure_sha256": "a664729f25b92ce39a87f417c78c1e10301a68958baf3130d501adf83cca13cb"
+      "structure_sha256": "5ae847bea60bebb051fe5b85ca88f33e6033f3792e076ca6ab049ab2563b9d1e"
     },
     {
       "name": "player_prop_decision_fusion_shadow",
@@ -130,12 +310,17 @@
     {
       "name": "player_prop_observations",
       "schema": "public",
-      "structure_sha256": "e6a38b40b58d3e59bbe7647b60efd4721ce9549ed40abc9dab8daf94edc52e2e"
+      "structure_sha256": "6840ce4db8fd6fc4e3485fe5420de277749d9606cd35df9fb91d664102a5f394"
+    },
+    {
+      "name": "player_prop_quote_archive",
+      "schema": "public",
+      "structure_sha256": "38edc5300abf07b542ef00f9dfffee9d59b1eaa2ef1baa3b56b68091a585d0cf"
     },
     {
       "name": "player_prop_results",
       "schema": "public",
-      "structure_sha256": "5410d0e5079b6b5adeb1ca27f413aa4425fcd47574b15f749809137d8cb43a51"
+      "structure_sha256": "9697e72a48554785888f9ba4ef42e67815e1cc2fbabe73f3d682226f4b4501d7"
     },
     {
       "name": "player_prop_verification_shadow",
@@ -146,6 +331,31 @@
       "name": "player_prop_weather_shadow",
       "schema": "public",
       "structure_sha256": "57a735137ef279156c624d2bc167f6351b935d671c5cb5ad2332c15ecf862372"
+    },
+    {
+      "name": "provider_circuit_state",
+      "schema": "public",
+      "structure_sha256": "166833586782f83dc3a39ef6bd14abac2b676b695229b49bc5444405913bda04"
+    },
+    {
+      "name": "provider_refresh_locks",
+      "schema": "public",
+      "structure_sha256": "4597c560037f7303c886a0e6e519da08e8e217a0572d5b51ec977777e81214a0"
+    },
+    {
+      "name": "provider_request_budget_state",
+      "schema": "public",
+      "structure_sha256": "eb9eb67344bc724245fa7427ca25ba5971878d3d7fe468d2757d0b36db87b4f4"
+    },
+    {
+      "name": "provider_request_events",
+      "schema": "public",
+      "structure_sha256": "8fc6311fd8d3976d220ec1ed07a87c76739d36f0a78b9a18d536f080bf7181da"
+    },
+    {
+      "name": "provider_response_cache",
+      "schema": "public",
+      "structure_sha256": "8ef46e0c1b3da60c6f491d8629d4b2de31bae560afd121914fe8b3a6b9423e00"
     },
     {
       "name": "sharp_disagreement_shadow",
@@ -181,6 +391,76 @@
       "name": "team_market_weather_shadow",
       "schema": "public",
       "structure_sha256": "f48bdd156ecb8c04d6da5686a525498a80d0ab787ec8997faf8042f93f5334cd"
+    },
+    {
+      "name": "winner_collection_audits",
+      "schema": "public",
+      "structure_sha256": "8a40b87058d26152f44ce9d3775a76dac15d90cd613cf524b78bb39e8fac8742"
+    },
+    {
+      "name": "winner_event_quality_flags",
+      "schema": "public",
+      "structure_sha256": "d947a5d39cb076aab5a692cb5e6563ce3fb0f1f87afa6ea45c01d247b65b9fdb"
+    },
+    {
+      "name": "winner_event_quality_resolutions",
+      "schema": "public",
+      "structure_sha256": "246271b73f9565c0d425318ac92f9beccb9f01df0510858a9942be13139aeddc"
+    },
+    {
+      "name": "winner_model_manifests",
+      "schema": "public",
+      "structure_sha256": "c4f09e9c09fb6c9f3a597637eb78f35a688ee5f8c165e0da5115622254b91136"
+    },
+    {
+      "name": "winner_official_schedule_revisions",
+      "schema": "public",
+      "structure_sha256": "47cae87b49c524356b2dd656f9567bf2b4d239f70e02f01003932ca2fdd0b454"
+    },
+    {
+      "name": "winner_outcome_checks",
+      "schema": "public",
+      "structure_sha256": "3837fabd8a448478df60314e92f0729925fa934d027bf51e76d454d2ce8f6ff7"
+    },
+    {
+      "name": "winner_outcome_revisions",
+      "schema": "public",
+      "structure_sha256": "ebff7547652dc01eec6fb6542352bf92f3c5788045b32fdc3a9ea6d6dba8ad97"
+    },
+    {
+      "name": "winner_prospective_forecasts",
+      "schema": "public",
+      "structure_sha256": "a824a5437c24ed700d6c5fcc5053742b9fb4f74b8fc29a170f1abe0252e50ee4"
+    },
+    {
+      "name": "winner_readiness_observations",
+      "schema": "public",
+      "structure_sha256": "a824a5437c24ed700d6c5fcc5053742b9fb4f74b8fc29a170f1abe0252e50ee4"
+    },
+    {
+      "name": "winner_research_state",
+      "schema": "public",
+      "structure_sha256": "39d25c44d2580a317018dd5fbf9d829d5d1f7773d807695f69cd20ba17009dc3"
+    },
+    {
+      "name": "winner_source_receipts",
+      "schema": "public",
+      "structure_sha256": "bb811bbbfa8664b9f6543fda992c0168c891a324c512291139c2a736c0b825db"
+    },
+    {
+      "name": "winner_source_snapshots",
+      "schema": "public",
+      "structure_sha256": "b722d8eae168cf694d20838c4ebf69e8eaa9453e9d7c251ccc6f00729a2b68e8"
+    },
+    {
+      "name": "winner_validation_policy_documents",
+      "schema": "public",
+      "structure_sha256": "e05f3545c0afc5ca5af1ffb0fb65728afea930264c7c97be0d6dc7d7561a9511"
+    },
+    {
+      "name": "winner_validation_study_requests",
+      "schema": "public",
+      "structure_sha256": "db8c90c5397a350454d4f0585e1a89da0904555303d93c723e08a3df7fc708f3"
     }
   ],
   "views": [
@@ -189,6 +469,30 @@
       "schema": "public",
       "security_invoker": true,
       "definition_sha256": "c55c34656c5a05447d375c9e2dbcfd2bcb69cb26b1e9bce9524617c07b4f55c2"
+    },
+    {
+      "name": "edge_journal_daily_scorecard_v1",
+      "schema": "public",
+      "security_invoker": true,
+      "definition_sha256": "3657dd1fa0aa7b5061fbb2ce844b0cd487347b280a470961ef471fae27c38a33"
+    },
+    {
+      "name": "edge_journal_outcome_research_v1",
+      "schema": "public",
+      "security_invoker": true,
+      "definition_sha256": "d985adc1dd14b7cf66a70b390ab7ff0deb80aafc1f0da8afd03f13f0102e29c6"
+    },
+    {
+      "name": "edge_journal_quality_v1",
+      "schema": "public",
+      "security_invoker": true,
+      "definition_sha256": "1a350d4800627f84406fc6d6e1f9c67e664f7298ebfe0e3274e7e09abf5b4d85"
+    },
+    {
+      "name": "edge_nba_prop_outcome_audit_v1",
+      "schema": "public",
+      "security_invoker": true,
+      "definition_sha256": "85ce09cdff9dc9689bf07c847a828182c1c8d56ca8552eb76b1cf3b926f27429"
     },
     {
       "name": "market_decision_fusion_latest",
@@ -233,6 +537,24 @@
       "definition_sha256": "61bc796ea64786cc01a899d808b32a8ff582a83b212f1b8f747ca8c4ab7a2741"
     },
     {
+      "name": "market_vig_book_summary",
+      "schema": "public",
+      "security_invoker": false,
+      "definition_sha256": "4896087205f2a900a4e518b6fa3d7c9231f938b6ce822cab5bbb7b491ec6d01a"
+    },
+    {
+      "name": "market_vig_latest",
+      "schema": "public",
+      "security_invoker": false,
+      "definition_sha256": "d51e9ce91835d84a5a9a7c75cd3d874300d0ff76462ed05cf9efbdf258b8499a"
+    },
+    {
+      "name": "market_vig_snapshots",
+      "schema": "public",
+      "security_invoker": false,
+      "definition_sha256": "1a6c2f84d204e64bdd5d4e7d21ed5a1488787909ff7e50fa65f0219f277540ae"
+    },
+    {
       "name": "mlb_verification_latest",
       "schema": "public",
       "security_invoker": true,
@@ -272,13 +594,13 @@
       "name": "pipeline_component_health_v1",
       "schema": "public",
       "security_invoker": true,
-      "definition_sha256": "798a19bec6466f29ab7e0b367dfb64bd57dfe8019009addee43411c1ee0eaaf8"
+      "definition_sha256": "9cc15f29952800a88417384ec64506cc7c800acd0cd0e871f6b172bfa34f87b4"
     },
     {
       "name": "player_prop_clv_latest",
       "schema": "public",
       "security_invoker": true,
-      "definition_sha256": "f3abf4c87dd7c514c753855d1223690b04028b2ae4eb50d978bcb9aa63b079f4"
+      "definition_sha256": "1ea9d38d005f5947d0b03e0e37401318b575851384999dbc80d1fa600f26cb72"
     },
     {
       "name": "player_prop_decision_fusion_latest",
@@ -287,16 +609,28 @@
       "definition_sha256": "3dd35cab9d5246c497990b7b3679b57e3f9ea229da7505f2b152f71574967f8c"
     },
     {
+      "name": "player_prop_feature_store",
+      "schema": "public",
+      "security_invoker": true,
+      "definition_sha256": "6ad0ae5885ca3d7b5169927e1e974c0e2a4aed0c254463b9594e29ce0ba4f158"
+    },
+    {
       "name": "player_prop_latest",
       "schema": "public",
       "security_invoker": true,
-      "definition_sha256": "64eda9cbc751efd7cb798d1f4bdc89f6889b0f2bd48b9090102cd2142a4823db"
+      "definition_sha256": "c2615acba8f0659d6bbd956821720f6dd2c2c33acfe5f101d1a908c29e9c673e"
     },
     {
       "name": "player_prop_latest_results",
       "schema": "public",
       "security_invoker": true,
       "definition_sha256": "e3eea34188c7b6da7a2bfe97c463fc7b764ddf29a9b2b47fabf3527ffde90553"
+    },
+    {
+      "name": "player_prop_training_export",
+      "schema": "public",
+      "security_invoker": true,
+      "definition_sha256": "8c95849d8d1efdfdc1cfd79e3ad58cf44fe119a5526740963fbfb84fe7b60bd3"
     },
     {
       "name": "player_prop_verification_latest",
@@ -356,6 +690,90 @@
       "identity_arguments": "p_odds integer"
     },
     {
+      "name": "append_settlement_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "9903f4ce0dcd3e4595fb33fcad59c19b1d6d79390885d5cf387ef0f67d1b53d4",
+      "identity_arguments": "payload jsonb"
+    },
+    {
+      "name": "archive_player_prop_quotes",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "6d2fe030fc6cd175b5b45bfc8cda45bd9c4897e4f12ba824a5a02ac0f650f3ee",
+      "identity_arguments": ""
+    },
+    {
+      "name": "begin_nba_live_refresh_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "5ecd820b3178a75e038438d7b87dba06e12718d0d73def45c24baaa664669bdb",
+      "identity_arguments": ""
+    },
+    {
+      "name": "capture_cfb_forecasts",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "a68740384933725cfcec6dd869733757e3ba3d3a3e2108f1899e1deb9ec0de33",
+      "identity_arguments": "p_rows jsonb"
+    },
+    {
+      "name": "cfb_reject_evidence_mutation",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "f6d4849e1db132efa6484166232ac77b52e81399d1bec48e8d82e4390cd21192",
+      "identity_arguments": ""
+    },
+    {
+      "name": "cfb_research_performance",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "96f93c914b100de028277e706a1e983a6aa329f5d04561c24e6f71a90be535d8",
+      "identity_arguments": "p_model_version text"
+    },
+    {
+      "name": "claim_cfb_collection",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "2de0c289f805f8e46cc26a1386c817df67142466944171c5ba069ed70f28b0a5",
+      "identity_arguments": "p_token text"
+    },
+    {
+      "name": "claim_nba_prop_run_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "a9715dec1e0c6ca3a2f7207cc9a366031e32c6844f0213d02d970e8af456d585",
+      "identity_arguments": ""
+    },
+    {
+      "name": "claim_nba_prop_run_v2",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "063fa15b862fae07cda74ddaab628e5332333ff58066a60a97928c0241cd19c9",
+      "identity_arguments": "p_source_contract text"
+    },
+    {
+      "name": "claim_performance_settlements_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "7eeca894c27f7d1f00c95414cb7348299f01b452c2a8d34552465cb0e8d1ac9c",
+      "identity_arguments": "p_sport text, p_limit integer"
+    },
+    {
+      "name": "claim_provider_budget",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "fe2b5aa11205fb0e51e508e24713fb006082a190dc3f582f879c20f2be1d3847",
+      "identity_arguments": "p_provider text, p_priority text, p_capacity integer, p_critical_reserve integer, p_normal_reserve integer"
+    },
+    {
+      "name": "claim_provider_refresh",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "2a64227b0e29a7920f8aa8e89e472e905aa1bed2defdebeb24919dc93fcb8876",
+      "identity_arguments": "p_cache_key text, p_provider text, p_lease_seconds integer"
+    },
+    {
       "name": "cleanup_mlb_verification_history",
       "schema": "public",
       "security_definer": true,
@@ -375,6 +793,13 @@
       "security_definer": true,
       "definition_sha256": "ab1768d7bc21cd54fbde11f95574ae0e0b6c9de8992c8f0eae2f8dca45893819",
       "identity_arguments": ""
+    },
+    {
+      "name": "complete_performance_settlement_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "d04941b3c6d19d114a3f2a66137370fadeb9c7569903103467b218808281c153",
+      "identity_arguments": "p_prediction uuid, p_token uuid, p_settlement jsonb, p_error text, p_cooldown_seconds integer"
     },
     {
       "name": "compute_decision_fusion_v1",
@@ -447,11 +872,179 @@
       "identity_arguments": "p_starts_at timestamp with time zone, p_captured_at timestamp with time zone"
     },
     {
+      "name": "dispatch_performance_job_v1",
+      "schema": "public",
+      "security_definer": true,
+      "definition_sha256": "3441f7989a3ae25d898b9a27866bad68569e66807c75cf8953382dbf919bd2be",
+      "identity_arguments": "p_component text, p_body jsonb"
+    },
+    {
+      "name": "edge_decision_journal_immutable",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "75a7e4a3e2109516bc87190f44ec136a094fe58857f2a20e183ba06ffb993b65",
+      "identity_arguments": ""
+    },
+    {
+      "name": "edge_journal_from_market_grade",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "bab9f853044ae77fdef9e6c52cbce9ad4234466910e4379174b257ca9a041f65",
+      "identity_arguments": ""
+    },
+    {
+      "name": "edge_journal_from_nba_live",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "cadb694780ed2cf52356e4037fda36c3394abb48544f60b96861f7b93ccc957d",
+      "identity_arguments": ""
+    },
+    {
+      "name": "edge_journal_from_performance_decision",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "864a2f189e906b753db52d2f78523bbf8670bd8b6bc51fd24f19d6f168166787",
+      "identity_arguments": ""
+    },
+    {
+      "name": "edge_journal_scorecard_v2",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "66642d62a522d47bc9382b1692fa8d79726a6d6843743244cc97af508370715e",
+      "identity_arguments": "p_from timestamp with time zone, p_to timestamp with time zone, p_record_kind text"
+    },
+    {
+      "name": "edge_lab_prop_ingest_v1",
+      "schema": "public",
+      "security_definer": true,
+      "definition_sha256": "c9ec64c800f33674184f2c86e069cb4c8541bb3bd03ad310e62c7d2375a79a4c",
+      "identity_arguments": "p_rows jsonb"
+    },
+    {
+      "name": "edge_lab_scheduler_origin_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "30317cc8a801b2f8063de9433388f87ba8813ad1b0211d3e2e440f047961b7cf",
+      "identity_arguments": ""
+    },
+    {
+      "name": "edge_lab_slip_history_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "03584c109809ed27fc6227e36036b789163fcbe717fb7acc8fbc50cc17d3879a",
+      "identity_arguments": ""
+    },
+    {
       "name": "enqueue_pipeline_http_v1",
       "schema": "public",
       "security_definer": true,
       "definition_sha256": "3a4e5d07da689a0ac7f9541d2c171142d1b6b7bd0ec926ec8dca1e5f20de03e1",
       "identity_arguments": "p_component_key text, p_body jsonb"
+    },
+    {
+      "name": "export_player_prop_training_rows",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "6e2660b2afaa3eeec30a319c6b4e03b583197c5e3d09f696fd97c04e18264bc0",
+      "identity_arguments": ""
+    },
+    {
+      "name": "finish_nba_prop_run_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "0fecc49e62b609da9c99cacf57e7109795e4660ce9cb6e3169045210adc886a4",
+      "identity_arguments": "p_token uuid, p_delta jsonb, p_state jsonb, p_summaries jsonb, p_report jsonb"
+    },
+    {
+      "name": "grade_edge_journal_result_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "971b3918ac00beddd89264d16dc341d6ddd6bb13c26dbaf4a9817f0796075cf7",
+      "identity_arguments": "p_result_id bigint, p_limit integer"
+    },
+    {
+      "name": "immutable_nba_approval_review_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "74adefb7690a7552571c240af55d7b585b0f48f104526f56f93752b8706539ef",
+      "identity_arguments": ""
+    },
+    {
+      "name": "import_mlb_performance_page_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "378d20094866b6fb7eda0794ceac16218d79a370301de8ab466d3762b84de8fa",
+      "identity_arguments": "payload jsonb"
+    },
+    {
+      "name": "ingest_prediction_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "1cbc61adb1d87ddd637e19821eb52b6ea6e2bd05c2f216b5451ca95820bbe338",
+      "identity_arguments": "payload jsonb"
+    },
+    {
+      "name": "ingest_sport_prediction_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "46c7d924f36a4c9f9294dc5d7ed30365e2957b18d142798cb05b198be6923876",
+      "identity_arguments": "payload jsonb"
+    },
+    {
+      "name": "load_nba_model_approvals_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "df2b5e44c37c947e6389c6c29ea048825e6d10c87cabd20018d9821aa3976922",
+      "identity_arguments": ""
+    },
+    {
+      "name": "load_nba_prop_summaries_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "a5471416ab29acf50c4e8257e6eeecf775e967ca65fb7ab1fae5d5d352f22d08",
+      "identity_arguments": "p_ids text[]"
+    },
+    {
+      "name": "load_nba_saved_forecasts_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "0b4ff516e48077c3507bd1a08023252865ffa653c51fb7266048ffbd83b1201a",
+      "identity_arguments": "p_identities text[]"
+    },
+    {
+      "name": "performance_exact_market_key_v2",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "07072484518bce2150963965f99a2821649d0eb7ac3b996fab08561b60af3504",
+      "identity_arguments": "p jsonb"
+    },
+    {
+      "name": "performance_identity_json_v2",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "9a05e44eb12cda6897276ecdc1df72c0122aac890efec169c00deca6c1a0eaf7",
+      "identity_arguments": "v jsonb"
+    },
+    {
+      "name": "performance_immutable_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "e7a65c568c2fdad5fae703deb7b7906c0c47d4fb25efd9a4c734a268d18d95e0",
+      "identity_arguments": ""
+    },
+    {
+      "name": "performance_number_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "1103550f67d0f9e7521868689bfe016e3269de5e62edc2661644f8d603f6523f",
+      "identity_arguments": "value jsonb"
+    },
+    {
+      "name": "performance_time_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "25a5375d87f23dd68a9e4a8684bdd1ad8d94962dea6df0b8c0a7b0a13e380e8f",
+      "identity_arguments": "value text"
     },
     {
       "name": "pipeline_health_snapshot_v1",
@@ -461,10 +1054,115 @@
       "identity_arguments": ""
     },
     {
+      "name": "publish_mlb_pass_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "65ec3b34fad204dba73461123f5a67fe0d593b116f5fef8aaab0bfc3da09137b",
+      "identity_arguments": "payload jsonb"
+    },
+    {
+      "name": "publish_mlb_performance_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "41717194037522f8a4e92d07bf2cd8bd0a4d14c490d9716db3c973866c111c19",
+      "identity_arguments": "payload jsonb"
+    },
+    {
+      "name": "publish_nba_live_decisions_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "1c3a42bebe5018d4c8b2d92af9b32a18017c2eaaa717fd61b1287176e6ab027a",
+      "identity_arguments": "p_generation uuid, p_decisions jsonb"
+    },
+    {
+      "name": "read_nba_explanation_snapshot_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "b5cb067ba4a8650edefa2418d2118172c71ac44035b15be9d2976ffdb4e8cfb2",
+      "identity_arguments": ""
+    },
+    {
+      "name": "read_nba_live_decisions_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "806eb8e8e8fc082426ffa318f0be0d06b904525bead40e0322422b39a36e49e8",
+      "identity_arguments": ""
+    },
+    {
+      "name": "read_performance_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "f3d015ea214de9360f88ede720535110d51bee090fd6a20ee2536aa7202ff0c3",
+      "identity_arguments": "p_from timestamp with time zone, p_to timestamp with time zone, p_sport text"
+    },
+    {
+      "name": "reconcile_performance_http_v1",
+      "schema": "public",
+      "security_definer": true,
+      "definition_sha256": "4222ce0387f886a322be02b452dae1fd05977911b8600b236a3525e6ddd83b66",
+      "identity_arguments": ""
+    },
+    {
       "name": "reconcile_pipeline_http_requests_v1",
       "schema": "public",
       "security_definer": true,
-      "definition_sha256": "c3308a20104d58aecab5553db1c997a7c20e52b66dbb1fe6c992f2d19c67a54f",
+      "definition_sha256": "17567bf7ea12e468efd336c10eb71d471d53910829ef5bf572eb219f55704a8e",
+      "identity_arguments": ""
+    },
+    {
+      "name": "record_cfb_capture_scope",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "f978375b13ed138a0c8f7434f5805829825fbe388b5cc77526d95086d74b71da",
+      "identity_arguments": "p_model_version text"
+    },
+    {
+      "name": "record_decision_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "b2707c801b3825bbc517cd616969dfbab6f8f877a0618c135736586cb11badf8",
+      "identity_arguments": "payload jsonb"
+    },
+    {
+      "name": "record_edge_decision_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "1a542ccaf47029ee600bf9615f7c14f7337a8c20ec8f75e6b514cd87df8712a6",
+      "identity_arguments": "p_decision jsonb"
+    },
+    {
+      "name": "record_edge_official_result_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "3890f828e71895c64f8fa8273fef5672f655eba17e2455516b5d1f8acd4b38e9",
+      "identity_arguments": "p_result jsonb"
+    },
+    {
+      "name": "record_provider_failure",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "298b836e5517b5ae6aa6ad1c61b6b66d81e3d1c77a6ad9ce83a6fb5e9437e99c",
+      "identity_arguments": "p_provider text, p_status integer, p_message text, p_retry_after_seconds integer"
+    },
+    {
+      "name": "record_provider_probe",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "c8adf42ce37a9c857aaa0c618147db8cd193ecc99b0a908066a340274cef0a91",
+      "identity_arguments": "p_provider text"
+    },
+    {
+      "name": "record_provider_success",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "5680db23b24e678b4d5f0e2e062baff1253bbf36b355c9b3e01dc26278d05d69",
+      "identity_arguments": "p_provider text"
+    },
+    {
+      "name": "refresh_dashboard_health_snapshot_v2",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "c224f7dcd43b19ded422af7db1eaa63d798fe7b88e5ef6960a5934cb601bc489",
       "identity_arguments": ""
     },
     {
@@ -524,6 +1222,20 @@
       "identity_arguments": ""
     },
     {
+      "name": "release_provider_refresh",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "5a3aceb1198411d3ab9ca2de7ba9ee9249bebcc3ae789682afc40955316258fb",
+      "identity_arguments": "p_cache_key text"
+    },
+    {
+      "name": "renew_performance_settlement_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "d2f42c0079d233c0ebc960a9d6eaa58681e9d5db28242a97f4d18a7ff7e904c4",
+      "identity_arguments": "p_prediction uuid, p_token uuid"
+    },
+    {
       "name": "rls_auto_enable",
       "schema": "public",
       "security_definer": true,
@@ -531,10 +1243,17 @@
       "identity_arguments": ""
     },
     {
+      "name": "trigger_adaptive_model_audit",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "fc24736761cc1a98a48cd4c50ba555f6caeb5f766f640f73255d3859949ca78a",
+      "identity_arguments": ""
+    },
+    {
       "name": "trigger_closing_snapshot",
       "schema": "public",
       "security_definer": true,
-      "definition_sha256": "0241062ecde28075b4ec24dd63cd9f2f62aa36259d470b1619a09a4ff52abdc7",
+      "definition_sha256": "21a58a096f7437214a6bc80b58c694a172acbb2a4f7091565e43c63bf658335a",
       "identity_arguments": ""
     },
     {
@@ -555,7 +1274,7 @@
       "name": "trigger_league_snapshot",
       "schema": "public",
       "security_definer": true,
-      "definition_sha256": "cf3b377d0eb8afb4c9a3252fb47d65a979b6cce1dfb35d9cde2d401dee114f95",
+      "definition_sha256": "53ffbae5f25966a1677717dbeb206b3eb741c877b43c1dd7df260ef2319f0dd1",
       "identity_arguments": "p_league text, p_label text, p_window_hours integer"
     },
     {
@@ -569,7 +1288,7 @@
       "name": "trigger_market_snapshot",
       "schema": "public",
       "security_definer": true,
-      "definition_sha256": "4f0944b3760afbab0ffb8cf6ec00022db4800a76af14bb0b6f535dbde9daba5a",
+      "definition_sha256": "4a13425c754b94c45c7581f5373b432e8d27d0bad1a7b1dfa942969ae31dc94f",
       "identity_arguments": "p_label text"
     },
     {
@@ -604,7 +1323,7 @@
       "name": "trigger_model_grading",
       "schema": "public",
       "security_definer": true,
-      "definition_sha256": "8257aa27d1a04c2d5305b7b93c43cd180b32ffb44312b49d9b43142acaccc0f1",
+      "definition_sha256": "1eebf5f7b1f7e7356764b186c649aa32794e3854bfb1dca6a9905d8f0a52c6f9",
       "identity_arguments": ""
     },
     {
@@ -612,6 +1331,13 @@
       "schema": "public",
       "security_definer": true,
       "definition_sha256": "b6155febe5a36bc5428abd6c1af907f0c75f9e45451ae9089d8673e39cbc57e5",
+      "identity_arguments": ""
+    },
+    {
+      "name": "trigger_pitchmix_feature_capture",
+      "schema": "public",
+      "security_definer": true,
+      "definition_sha256": "dcb61e0cd0b3a64c4cbe1b801ff24c3d4ad1c4827947e1ce1a82b7a163142dfa",
       "identity_arguments": ""
     },
     {
@@ -653,7 +1379,7 @@
       "name": "trigger_sharp_disagreement_shadow",
       "schema": "public",
       "security_definer": true,
-      "definition_sha256": "249b205cc9f12ac4f1b1eb2629e31dc3d9f887238ec8f566c184d5ebf16b7adb",
+      "definition_sha256": "5a1f7b405186308d18649e36d8effce73045badc2358d4552706bbbf11109265",
       "identity_arguments": ""
     },
     {
@@ -668,6 +1394,111 @@
       "schema": "public",
       "security_definer": true,
       "definition_sha256": "1791066ba09fd5f001533c3fbd0bd79b2e1c2b96b087e4fb9bf281a6bda7c9f0",
+      "identity_arguments": ""
+    },
+    {
+      "name": "valid_nba_auto_inactive_v1",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "5be3dd4f40f3845b7df036bc28e351f323c4b4c1ed41415e1d50031f95b572aa",
+      "identity_arguments": "r jsonb, o jsonb"
+    },
+    {
+      "name": "winner_archive_collection_status",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "bb55cc5d996df487041fc5af57a4ef45e8ff08d6ebb7f228bd93ce24e1275791",
+      "identity_arguments": ""
+    },
+    {
+      "name": "winner_before_insert",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "0998cc0d5ccd8ef4c40dd369e07a5d01c48c12fdab1b762a2b7f4a2041263063",
+      "identity_arguments": ""
+    },
+    {
+      "name": "winner_guard_schedule_capture",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "872140548ee631d4f6f56b9c2d0ef94431e07a91a1d60d25b02d48e098fda1e9",
+      "identity_arguments": ""
+    },
+    {
+      "name": "winner_record_quality_flags",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "bee17f038f6c4febb3e6d72c64cad3958dacd933a8d76f83b20c368d86c37f8c",
+      "identity_arguments": ""
+    },
+    {
+      "name": "winner_record_study_requests",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "06b0cb58336b2ec6b17e0cecb927461897f198baa3be398f992c699d0f16e773",
+      "identity_arguments": "p_policy_text text, p_policy_hash text, p_requests jsonb"
+    },
+    {
+      "name": "winner_register_schedule_revisions",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "6a271cbc5eaaca91dd0473e0f0f79df349f926d0fd4e8a8b554ca47bb15e62bd",
+      "identity_arguments": "p_sources jsonb, p_revisions jsonb"
+    },
+    {
+      "name": "winner_reject_mutation",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "cc7e6adc18289d074960e5afdc11d1cbc57fed3897a231e46d09b1a46b1f866a",
+      "identity_arguments": ""
+    },
+    {
+      "name": "winner_research_append",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "5cf4cc5e3d6ad609de1b01169b6f2cff47fd25405d82b09980a4a200eb0a55c0",
+      "identity_arguments": "p_manifests jsonb, p_sources jsonb, p_forecasts jsonb, p_outcomes jsonb, p_status jsonb"
+    },
+    {
+      "name": "winner_research_pending",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "d9b3227158f8bb2f521ee5897272d0359273d92412d05127f25e64354f2a8531",
+      "identity_arguments": ""
+    },
+    {
+      "name": "winner_research_status",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "a91ee62ba907fcf774ff1fc8e1df4e9760c279fa7b82c8893ada152a569a3aef",
+      "identity_arguments": ""
+    },
+    {
+      "name": "winner_skip_quarantined_forecast",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "63d0b3988a2d93cafff510e0c9cc7a163823eb5f33ce68c0f06d608c7a8e92b5",
+      "identity_arguments": ""
+    },
+    {
+      "name": "winner_validate_schedule_revision",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "5de5367cc20a7391a0c1a724eab8d36e0ad3392f69ee041c689ac33b466a4804",
+      "identity_arguments": ""
+    },
+    {
+      "name": "winner_validation_record_guard",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "6d5fe11a8a1e70d9f991de5c6ee7037990fab818f53ab0fb479162e80aacd130",
+      "identity_arguments": ""
+    },
+    {
+      "name": "winner_validation_study_status",
+      "schema": "public",
+      "security_definer": false,
+      "definition_sha256": "912dda55b0b5916ede795a2555f86cbfa84f88d87447ad2988e18cf0fa99b4b4",
       "identity_arguments": ""
     }
   ],
@@ -685,10 +1516,52 @@
       "definition_sha256": "410a106273a5d317494cdcd1d725437076a255ff9e01b4f56b3bf1f702f55ccd"
     },
     {
+      "name": "cfb_capture_scope_pkey",
+      "table": "cfb_capture_scope",
+      "schema": "public",
+      "definition_sha256": "0fea194e3dc8dfd565d7a418704abe935059480724f6f30fd51a7abac8ba9514"
+    },
+    {
+      "name": "cfb_outcome_revisions_pkey",
+      "table": "cfb_outcome_revisions",
+      "schema": "public",
+      "definition_sha256": "6a2112e2c04e04d6b15b15872470c60151dbccc92eb817f0192c79a617f83556"
+    },
+    {
+      "name": "cfb_outcome_time_idx",
+      "table": "cfb_outcome_revisions",
+      "schema": "public",
+      "definition_sha256": "d6482bf8a04bb820c770433482adecfc338867ed077e274633963fdd7456161e"
+    },
+    {
+      "name": "cfb_forecast_start_idx",
+      "table": "cfb_prospective_forecasts",
+      "schema": "public",
+      "definition_sha256": "77bb1c67981cd8d0e576f3ac4124792f67bc9cfebceac3a337cc69fe7d94dfdb"
+    },
+    {
+      "name": "cfb_prospective_forecasts_pkey",
+      "table": "cfb_prospective_forecasts",
+      "schema": "public",
+      "definition_sha256": "48c0bcbbe7d777216b8ea5997d6c7193c698cb5e19e6ab710d4be57192490737"
+    },
+    {
+      "name": "cfb_research_documents_pkey",
+      "table": "cfb_research_documents",
+      "schema": "public",
+      "definition_sha256": "3b10ec91ccaae4aaa5724a07101ee5000fe86153f0cd6972731b08a8741f4918"
+    },
+    {
       "name": "decision_outcome_attribution_pkey",
       "table": "decision_outcome_attribution",
       "schema": "public",
       "definition_sha256": "e411080546b3680dff1579fe0df28e90dbb9f60910dc6424f900b6646890b5d2"
+    },
+    {
+      "name": "outcome_attribution_evaluated_idx",
+      "table": "decision_outcome_attribution",
+      "schema": "public",
+      "definition_sha256": "bb9b38dcff4e0d3d386202d1a189c99910396cbc1d3deb52a5cac20abcb248a3"
     },
     {
       "name": "outcome_attribution_primary_idx",
@@ -719,6 +1592,120 @@
       "table": "decision_timing_shadow",
       "schema": "public",
       "definition_sha256": "e98208fc0ec4f67e87cecef6c8ba3e44791a2fc2c75d5574447ec8ecdf390481"
+    },
+    {
+      "name": "decision_timing_sport_start_idx",
+      "table": "decision_timing_shadow",
+      "schema": "public",
+      "definition_sha256": "c9d07cf7354c23cc595a62a6edc0e49e91766f440d502286673f962b3cd4ffb3"
+    },
+    {
+      "name": "edge_decision_journal_event_idx",
+      "table": "edge_decision_journal_v1",
+      "schema": "public",
+      "definition_sha256": "29d2c5ef991406291b5e96aed997a29e377147f1d10cc887e01b038c93199845"
+    },
+    {
+      "name": "edge_decision_journal_issued_idx",
+      "table": "edge_decision_journal_v1",
+      "schema": "public",
+      "definition_sha256": "d2b8751043ae5c8a6117a8a237c1ef5e5bb50d39708445b82f063c2c45349bd4"
+    },
+    {
+      "name": "edge_decision_journal_v1_pkey",
+      "table": "edge_decision_journal_v1",
+      "schema": "public",
+      "definition_sha256": "74e445a05c4435dc0f8c319b42d5922232f732d3e49ad5f63ae21731e6452e26"
+    },
+    {
+      "name": "edge_decision_journal_v1_source_source_reference_key",
+      "table": "edge_decision_journal_v1",
+      "schema": "public",
+      "definition_sha256": "784e054cce8a746a0210aaf472de3228d158add670962ed554c0a0a860aa5261"
+    },
+    {
+      "name": "edge_journal_match_idx",
+      "table": "edge_decision_journal_v1",
+      "schema": "public",
+      "definition_sha256": "b05069b87c6336ef8c513ee112a73797751244d9f4df9f90b631e210542643f3"
+    },
+    {
+      "name": "edge_journal_previous_idx",
+      "table": "edge_decision_journal_v1",
+      "schema": "public",
+      "definition_sha256": "527515bcc1abc44e99480906d3ad78aa4cc7ac2eae99f5e8bb822c2efd466e94"
+    },
+    {
+      "name": "edge_journal_report_time_idx",
+      "table": "edge_decision_journal_v1",
+      "schema": "public",
+      "definition_sha256": "2bd7d8dedc51290f206addc501a49bca151731304bc6f71d9c733210802abac8"
+    },
+    {
+      "name": "edge_journal_grade_result_idx",
+      "table": "edge_journal_grades_v1",
+      "schema": "public",
+      "definition_sha256": "7d169112a2728580770da64375b38420d2c8dfa8a437dd79ec969b5da9494d29"
+    },
+    {
+      "name": "edge_journal_grades_v1_pkey",
+      "table": "edge_journal_grades_v1",
+      "schema": "public",
+      "definition_sha256": "b43766b382253934f9e10e5a448a49044e17b9830ab05bdc9ef468f0112962af"
+    },
+    {
+      "name": "edge_official_result_content_idx",
+      "table": "edge_official_result_revisions_v1",
+      "schema": "public",
+      "definition_sha256": "50f5fae623a21eebfcc1b406c4ebd618d55ab5d13967187fb678245d34dc07db"
+    },
+    {
+      "name": "edge_official_result_match_idx",
+      "table": "edge_official_result_revisions_v1",
+      "schema": "public",
+      "definition_sha256": "590a95fd8ec31fe1aadaec7eca788fb9e8424bed68b01d22c18e8b4a9a1cf9c3"
+    },
+    {
+      "name": "edge_official_result_revisions_v1_pkey",
+      "table": "edge_official_result_revisions_v1",
+      "schema": "public",
+      "definition_sha256": "08deb372d25d043b70aa195f6a5e8fb9a21235dc146d0d0c6efb7e515a2a251a"
+    },
+    {
+      "name": "edge_official_result_revisions_v1_result_key_id_key",
+      "table": "edge_official_result_revisions_v1",
+      "schema": "public",
+      "definition_sha256": "d403478f5a0568ef3f993f561e89327e78391186bb48b70d021472620e6cdfc5"
+    },
+    {
+      "name": "edge_official_result_revisions_v1_result_key_revision_key",
+      "table": "edge_official_result_revisions_v1",
+      "schema": "public",
+      "definition_sha256": "f27cf324e7ac38f33f34ebd4974daa4bdc49597ab07680cdb77af6f73a4bb464"
+    },
+    {
+      "name": "edge_official_result_revisions_v1_supersedes_result_id_key",
+      "table": "edge_official_result_revisions_v1",
+      "schema": "public",
+      "definition_sha256": "e7ba9b6e5a822d81e4f9d8254b053c05e0b9c95f9376abcf42038d52473dbf28"
+    },
+    {
+      "name": "edge_sharp_money_event_time",
+      "table": "edge_sharp_money_snapshots",
+      "schema": "public",
+      "definition_sha256": "0f503c19cd06b4cb7d3aca8ee4f0ccf50156866e034ef319db7e6d87a833212f"
+    },
+    {
+      "name": "edge_sharp_money_snapshots_pkey",
+      "table": "edge_sharp_money_snapshots",
+      "schema": "public",
+      "definition_sha256": "c046eb7ec490b431d497f11c8ae6dc0479c8b9e858422cc008e8476e36b01567"
+    },
+    {
+      "name": "edge_split_unique",
+      "table": "edge_sharp_money_snapshots",
+      "schema": "public",
+      "definition_sha256": "5a0a4401b13c1a0efe04c5e360669539cbdc62fcfa698cd4bd5dbb496aae3d98"
     },
     {
       "name": "game_results_pkey",
@@ -871,6 +1858,18 @@
       "definition_sha256": "a638f96922f8cf128873000245e5f09d11148390240822a88f2dabf297d8d38c"
     },
     {
+      "name": "mlb_pitchmix_feature_snapshots_game_time_idx",
+      "table": "mlb_pitchmix_feature_snapshots",
+      "schema": "public",
+      "definition_sha256": "4a9509301dfbdd330df73e3fa9d1db60e9bb5664e1901f8b4a8a451af2f81abf"
+    },
+    {
+      "name": "mlb_pitchmix_feature_snapshots_pkey",
+      "table": "mlb_pitchmix_feature_snapshots",
+      "schema": "public",
+      "definition_sha256": "e8ec0c3733440ecbe1137a65e6b156675830f81e5c9f5f70028bcd9b8884f8a2"
+    },
+    {
       "name": "mlb_roof_status_overrides_pkey",
       "table": "mlb_roof_status_overrides",
       "schema": "public",
@@ -967,6 +1966,180 @@
       "definition_sha256": "78f909cf91a5f58df2d07cfcf7c25011a2b1371f2de2e76ae2989e6dca12e47a"
     },
     {
+      "name": "nba_explanation_backfills_v1_pkey",
+      "table": "nba_explanation_backfills_v1",
+      "schema": "public",
+      "definition_sha256": "4380feeee6568b4e238b0097bb7b8ea5495f64bac2c98b9d26ff23e1274a5b6b"
+    },
+    {
+      "name": "nba_live_decisions_v1_pkey",
+      "table": "nba_live_decisions_v1",
+      "schema": "public",
+      "definition_sha256": "8d65e60f46e581e61bef9460cfaa8356c15083f83d58af387e24121fbc01f595"
+    },
+    {
+      "name": "nba_live_future_read_v1",
+      "table": "nba_live_decisions_v1",
+      "schema": "public",
+      "definition_sha256": "21762d9d5d7c0939c35b738c57bbb24446e0ca990c09cc16918fa9f3534a6ece"
+    },
+    {
+      "name": "nba_live_latest_v1",
+      "table": "nba_live_decisions_v1",
+      "schema": "public",
+      "definition_sha256": "ac930c7b5e0f81cff8a50bf11a29e17ab2ce204581a55e893f7f5b689b42f8c6"
+    },
+    {
+      "name": "nba_live_refresh_v1_pkey",
+      "table": "nba_live_refresh_v1",
+      "schema": "public",
+      "definition_sha256": "463ffb2f60329d74fe78ee58ca989881b0ee93e9cda88411fc19ea683cdd45c0"
+    },
+    {
+      "name": "nba_model_approvals_v1_pkey",
+      "table": "nba_model_approvals_v1",
+      "schema": "public",
+      "definition_sha256": "4dcc00bb2ebbc9c8ce5e1acc89c5fa3178a73607a206b08c9569a43eec032385"
+    },
+    {
+      "name": "nba_prop_collector_v1_pkey",
+      "table": "nba_prop_collector_v1",
+      "schema": "public",
+      "definition_sha256": "ff8e2d08371b7df1393ff8ac778f497d7dd7a7b191849cac1eecaf9b9e939495"
+    },
+    {
+      "name": "nba_prop_forecasts_v1_pkey",
+      "table": "nba_prop_forecasts_v1",
+      "schema": "public",
+      "definition_sha256": "ecc0723c114b2b32efa602c68d99cab8afd167f34fe5e4725adde95e9c5d9e3f"
+    },
+    {
+      "name": "nba_prop_observations_v1_pkey",
+      "table": "nba_prop_observations_v1",
+      "schema": "public",
+      "definition_sha256": "c03488a986ccc0d37f818fc5f2e91685bfb5de6db47d219a350453730f3c58bb"
+    },
+    {
+      "name": "nba_prop_pending_attempt",
+      "table": "nba_prop_observations_v1",
+      "schema": "public",
+      "definition_sha256": "65a7f47d1a2a05f594cdfa515c751801c4ec27086db50af0ccfbf9f84ee379c4"
+    },
+    {
+      "name": "nba_prop_outcomes_v1_pkey",
+      "table": "nba_prop_outcomes_v1",
+      "schema": "public",
+      "definition_sha256": "61a3bdc306cd1a7f71b750fc1a32bbffe7cb6a1fecdce578655f25f6e2cb233f"
+    },
+    {
+      "name": "nba_prop_summaries_v1_pkey",
+      "table": "nba_prop_summaries_v1",
+      "schema": "public",
+      "definition_sha256": "cf1224be6b0bf1adca32de2755a4e245549c993601b5a2b04d79f0ae52e555cd"
+    },
+    {
+      "name": "nba_research_scoreboards_pkey",
+      "table": "nba_research_scoreboards",
+      "schema": "public",
+      "definition_sha256": "1086c3a0710ae52a326801385fe4295faeace79e4e4da19a295a53c58e52cf2d"
+    },
+    {
+      "name": "nfl_price_collection_runs_v1_created_idx",
+      "table": "nfl_price_collection_runs_v1",
+      "schema": "public",
+      "definition_sha256": "470ccc1c2caf9448d297a95f13797f6e7b1dfde424956d26ced5b823ca2ddd50"
+    },
+    {
+      "name": "nfl_price_collection_runs_v1_pkey",
+      "table": "nfl_price_collection_runs_v1",
+      "schema": "public",
+      "definition_sha256": "92fc6d500c1329bbb002eb969bf8963d265ae31c7059cdc632f5ea652f61d88e"
+    },
+    {
+      "name": "nfl_price_observations_v1_event_idx",
+      "table": "nfl_price_observations_v1",
+      "schema": "public",
+      "definition_sha256": "edd615212ab0b6472e28a20e7fff9d24e8d7e188344235a9d0254b6be748286b"
+    },
+    {
+      "name": "nfl_price_observations_v1_pkey",
+      "table": "nfl_price_observations_v1",
+      "schema": "public",
+      "definition_sha256": "c30b04bd21192ad300e52c26662a4316b89b85488ca47c6a4fe62d2e460ee8d0"
+    },
+    {
+      "name": "nfl_price_responses_v1_pkey",
+      "table": "nfl_price_responses_v1",
+      "schema": "public",
+      "definition_sha256": "a77dfc432de9035c40d61cd70865fbc14ccaba4bb5e41ee4fd35fd4740719db4"
+    },
+    {
+      "name": "options_iv_snapshots_pkey",
+      "table": "options_iv_snapshots",
+      "schema": "public",
+      "definition_sha256": "d15471a4510f59597a0177b4d25874299b51650413d01895359e6f5d56998b87"
+    },
+    {
+      "name": "options_iv_snapshots_symbol_tenor_date_idx",
+      "table": "options_iv_snapshots",
+      "schema": "public",
+      "definition_sha256": "c66da641a1c5ea276ae9a97f27226a3185ab92f01b20d72b0fe480467c5bc8c4"
+    },
+    {
+      "name": "options_iv_snapshots_symbol_tenor_days_captured_on_key",
+      "table": "options_iv_snapshots",
+      "schema": "public",
+      "definition_sha256": "124f8f9777d6faac16b47099e62ecdce36c787bc3b8e718deca9212f2109ee7c"
+    },
+    {
+      "name": "options_paper_trades_pkey",
+      "table": "options_paper_trades",
+      "schema": "public",
+      "definition_sha256": "b9e58807b4bc2b778d15d14c7761ba1a47b45c4726b92ab6270e65c76b9a940c"
+    },
+    {
+      "name": "options_paper_trades_setup_snapshot_idx",
+      "table": "options_paper_trades",
+      "schema": "public",
+      "definition_sha256": "0d306f378a26e8cff2a1b9475999e4bd16b69830d5f40900297981386cb8b06f"
+    },
+    {
+      "name": "options_paper_trades_status_entry_idx",
+      "table": "options_paper_trades",
+      "schema": "public",
+      "definition_sha256": "514e4c5fbc0faa204a4f0c3a675eaa3484ed2dcb074b65136fa1c32baedb6d8a"
+    },
+    {
+      "name": "options_paper_trades_underlying_entry_idx",
+      "table": "options_paper_trades",
+      "schema": "public",
+      "definition_sha256": "1dc38264b05cd098545bb331b62bc9200b4434ab0260fc9350ed3fa09d7417f2"
+    },
+    {
+      "name": "options_setup_snapshots_contract_symbol_snapshot_bucket_mod_key",
+      "table": "options_setup_snapshots",
+      "schema": "public",
+      "definition_sha256": "3f8a4b12d40686b93d59e38f397df80cfcce17f8624773dbadf0e0e0d33fc00e"
+    },
+    {
+      "name": "options_setup_snapshots_grade_score_idx",
+      "table": "options_setup_snapshots",
+      "schema": "public",
+      "definition_sha256": "7a83c6aedc90564c40994f7cb3b9b64378c6ca10f42bfe4854367b2e34d7fbdc"
+    },
+    {
+      "name": "options_setup_snapshots_pkey",
+      "table": "options_setup_snapshots",
+      "schema": "public",
+      "definition_sha256": "badaa40fb04dfaa94efebfef5a98ef23a7f5759457745f1060f993a084cb7bc8"
+    },
+    {
+      "name": "options_setup_snapshots_underlying_captured_idx",
+      "table": "options_setup_snapshots",
+      "schema": "public",
+      "definition_sha256": "2df77244912044579d917e5f3ecf36a90b9dc1a071f5b9599740a324d86167a4"
+    },
+    {
       "name": "parlay_correlation_eval_idx",
       "table": "parlay_correlation_shadow",
       "schema": "public",
@@ -997,6 +2170,126 @@
       "definition_sha256": "4cea11faabac65c4f9a9713427c2d58a10577c2f49653e99880cf8df55e9164c"
     },
     {
+      "name": "performance_decisions_pkey",
+      "table": "performance_decisions",
+      "schema": "public",
+      "definition_sha256": "e25e547837079070af8dd8d17efdeb0a3e2ea66418407134f91e7bfef253cd84"
+    },
+    {
+      "name": "performance_decisions_source_key_key",
+      "table": "performance_decisions",
+      "schema": "public",
+      "definition_sha256": "b4e84efd458cb595ec309c9e44e3b73bef6cb6c96ef7b59bec991456b472bfdf"
+    },
+    {
+      "name": "performance_first_play",
+      "table": "performance_decisions",
+      "schema": "public",
+      "definition_sha256": "fe11720a29ede58cd66526ab9f3036b3b5a882253d4dfdc8a5745a6c25ef0b18"
+    },
+    {
+      "name": "performance_read_decisions",
+      "table": "performance_decisions",
+      "schema": "public",
+      "definition_sha256": "cfa5fe9445c30d61e4288b0c43edf3839d1e0bdb642d60d798138bb983b5cf2a"
+    },
+    {
+      "name": "performance_event_mappings_pkey",
+      "table": "performance_event_mappings",
+      "schema": "public",
+      "definition_sha256": "f388350860030b5dea7a48cf1ec2f0f27d0b347b16ec2ede4bcaeaedbe4cc6b0"
+    },
+    {
+      "name": "performance_event_mappings_sport_provider_source_event_id_key",
+      "table": "performance_event_mappings",
+      "schema": "public",
+      "definition_sha256": "7739244b3cda002090bd69d2a0bace3691119c54542b7e0da1d856a0e539239f"
+    },
+    {
+      "name": "performance_events_pkey",
+      "table": "performance_events",
+      "schema": "public",
+      "definition_sha256": "8c49ad022bcb7ccbf4553af718e7fecfc7d5ebc20b3a3c50afb68facde366d83"
+    },
+    {
+      "name": "performance_import_cursors_pkey",
+      "table": "performance_import_cursors",
+      "schema": "public",
+      "definition_sha256": "4ef41f97babaa6901756a458408989498eb3d21241945eb64e9a9df273180bd4"
+    },
+    {
+      "name": "performance_predictions_market_capture",
+      "table": "performance_predictions",
+      "schema": "public",
+      "definition_sha256": "aba9cb06dc7d827b4f811dedf6565843123870742215e968e3ff66958e31bd15"
+    },
+    {
+      "name": "performance_predictions_pkey",
+      "table": "performance_predictions",
+      "schema": "public",
+      "definition_sha256": "df156fcc4777f3c924042b2c3008809eda96b6f8dd4781cf0bd00a7451f65833"
+    },
+    {
+      "name": "performance_predictions_semantic_key_v2",
+      "table": "performance_predictions",
+      "schema": "public",
+      "definition_sha256": "2cfbde9d7a6c1ff018a1b4582a1ca894e1726db0fd1263adfbcdba6954c9530c"
+    },
+    {
+      "name": "performance_predictions_source_key_key",
+      "table": "performance_predictions",
+      "schema": "public",
+      "definition_sha256": "ef5066461d16d75628d1d6e80a53deb7a507b6b4dc435267208804ec52d94c49"
+    },
+    {
+      "name": "performance_read_capture",
+      "table": "performance_predictions",
+      "schema": "public",
+      "definition_sha256": "802fe8b4cfe3e1a2dd059c965a9d374dfe4fb06d07128ad9339eef6f7e1365d3"
+    },
+    {
+      "name": "performance_provider_cooldowns_pkey",
+      "table": "performance_provider_cooldowns",
+      "schema": "public",
+      "definition_sha256": "445828c6db881d28f2b392906046c75e025e6581e667a34fa6d59644fc089476"
+    },
+    {
+      "name": "performance_settlement_queue_due",
+      "table": "performance_settlement_queue",
+      "schema": "public",
+      "definition_sha256": "757c661d5f2fc2c12b3fcdd365c035d98dd2cdeb43c702a7b14c2abaaf74bacd"
+    },
+    {
+      "name": "performance_settlement_queue_pkey",
+      "table": "performance_settlement_queue",
+      "schema": "public",
+      "definition_sha256": "ed32bbb4f0971796c72de1aa293d28b41c7a901b204a19d465688afe9a4e0988"
+    },
+    {
+      "name": "performance_settlements_pkey",
+      "table": "performance_settlements",
+      "schema": "public",
+      "definition_sha256": "2ba15e22f40ae3d9dbb36ff943f5607ca611334a59ff4345d0579f9113315e15"
+    },
+    {
+      "name": "performance_settlements_prediction_id_revision_key",
+      "table": "performance_settlements",
+      "schema": "public",
+      "definition_sha256": "96147fd72937ce27a600932fb43c9d2471baa9ae1d5d5c39328572b691964bdf"
+    },
+    {
+      "name": "performance_start_revisions_pkey",
+      "table": "performance_start_revisions",
+      "schema": "public",
+      "definition_sha256": "95352abe4030dbc54dc907a882a590dfdbb6ab15f93a3179d7e2896f2b22fa47"
+    },
+    {
+      "name": "performance_start_revisions_sport_event_key_starts_at_key",
+      "table": "performance_start_revisions",
+      "schema": "public",
+      "definition_sha256": "c338037ec72ad7e926a983af325d2550b524f432442a6109ef5f9afe68a20da1"
+    },
+    {
       "name": "pipeline_component_registry_job_name_key",
       "table": "pipeline_component_registry",
       "schema": "public",
@@ -1009,10 +2302,40 @@
       "definition_sha256": "dde020075970e08b410462d645d5b5c458315ff2793b6e86686561914ebd9bb0"
     },
     {
+      "name": "pipeline_cron_history_job_time",
+      "table": "pipeline_cron_history",
+      "schema": "public",
+      "definition_sha256": "2b61666b66a22c3524e6b4c8ab04ff86056cb82c1c48af94ba8ecf3429ac0aa6"
+    },
+    {
+      "name": "pipeline_cron_history_pending",
+      "table": "pipeline_cron_history",
+      "schema": "public",
+      "definition_sha256": "2cee80a86eff08efea2fc21b136e669ba1320798e628b541fc88862003bf5799"
+    },
+    {
+      "name": "pipeline_cron_history_pkey",
+      "table": "pipeline_cron_history",
+      "schema": "public",
+      "definition_sha256": "06a5b9d676ccabb49f8b04d48f808b5b8f7e175394072fc16cccca4e444cf010"
+    },
+    {
+      "name": "pipeline_health_snapshot_pkey",
+      "table": "pipeline_health_snapshot",
+      "schema": "public",
+      "definition_sha256": "845f8590b57a58c366dcc6ef6e65e542dd59fd1d696a69439e85251ad3157514"
+    },
+    {
       "name": "pipeline_http_component_idx",
       "table": "pipeline_http_request_log",
       "schema": "public",
       "definition_sha256": "614ede9f582815abab060b588847b0afeb5713ca0760d2913b9f83af3afd1267"
+    },
+    {
+      "name": "pipeline_http_pending_time_v1",
+      "table": "pipeline_http_request_log",
+      "schema": "public",
+      "definition_sha256": "b98b1c818ba32591e7958a4d7a671763306b48724cad395e9a98d1b9912bc47f"
     },
     {
       "name": "pipeline_http_request_log_pkey",
@@ -1037,6 +2360,12 @@
       "table": "player_prop_clv",
       "schema": "public",
       "definition_sha256": "85b5ab81407060abc70d9e5274b4b8b231e2d42cf9f3f98a38413f429c678545"
+    },
+    {
+      "name": "player_prop_clv_sport_final_idx",
+      "table": "player_prop_clv",
+      "schema": "public",
+      "definition_sha256": "506bb4c584775994bab1f421a83d05756cd41832e381a4cec42c7d403c65f914"
     },
     {
       "name": "player_prop_decision_fusion_shadow_pkey",
@@ -1087,10 +2416,40 @@
       "definition_sha256": "222f79f9f3a4d363ee65df2954a3a7a092a862f200d9ac50fa82a9f471c8919c"
     },
     {
+      "name": "player_prop_lookup_sport_idx",
+      "table": "player_prop_observations",
+      "schema": "public",
+      "definition_sha256": "436318222638a57da7e45ad62302e5a4387cdb599b240567ff01d0e23a2a2280"
+    },
+    {
       "name": "player_prop_observations_pkey",
       "table": "player_prop_observations",
       "schema": "public",
       "definition_sha256": "df59f7de98553dc08bfcc6ead63c846f2039fa9698b529daef13ff15ec58beaa"
+    },
+    {
+      "name": "player_prop_quote_archive_event_idx",
+      "table": "player_prop_quote_archive",
+      "schema": "public",
+      "definition_sha256": "677fd1ee8996f90c995a90eafb281ceb73ab48c0ca44befe6feb422f217d8bee"
+    },
+    {
+      "name": "player_prop_quote_archive_pkey",
+      "table": "player_prop_quote_archive",
+      "schema": "public",
+      "definition_sha256": "5d54345d09cd1d58ae003b8980bace7e87c29b2521e3726e2505377d4a7e3b9e"
+    },
+    {
+      "name": "player_prop_quote_archive_player_idx",
+      "table": "player_prop_quote_archive",
+      "schema": "public",
+      "definition_sha256": "adc2e92abfbc72bc7d5c979765331f92459d6f0028c02478f9eaba464ff460cb"
+    },
+    {
+      "name": "player_prop_quote_archive_start_idx",
+      "table": "player_prop_quote_archive",
+      "schema": "public",
+      "definition_sha256": "505bd83e06366a400079c2431906a4f6ac69b3b5bc3fd2f934c47607bfe3b695"
     },
     {
       "name": "player_prop_results_event_idx",
@@ -1103,6 +2462,12 @@
       "table": "player_prop_results",
       "schema": "public",
       "definition_sha256": "7eae5c911d1863f8904fc0cef9d47b6a6a68e3880eb1d60af01af2b924451a73"
+    },
+    {
+      "name": "player_prop_results_sport_graded_idx",
+      "table": "player_prop_results",
+      "schema": "public",
+      "definition_sha256": "39ebf9db78d0157a1bd10d1f3ae24ad1721dabfeda1886ae10b80f122be19667"
     },
     {
       "name": "player_prop_verification_shadow_pkey",
@@ -1133,6 +2498,60 @@
       "table": "player_prop_weather_shadow",
       "schema": "public",
       "definition_sha256": "3f5ce8f8dcea0b994412f3d7ae6d8364034ed062cd8709538a03b2c5cd523ae8"
+    },
+    {
+      "name": "provider_circuit_state_pkey",
+      "table": "provider_circuit_state",
+      "schema": "public",
+      "definition_sha256": "231ff504696855d397911f7cc75cbc8fcce492a054df13004ba3571ba4e4f062"
+    },
+    {
+      "name": "provider_refresh_locks_locked_until_idx",
+      "table": "provider_refresh_locks",
+      "schema": "public",
+      "definition_sha256": "f7eab7411edfc581d8ba8d4587464e6307c0ebfaa8046e2a8adc2d0a70d32052"
+    },
+    {
+      "name": "provider_refresh_locks_pkey",
+      "table": "provider_refresh_locks",
+      "schema": "public",
+      "definition_sha256": "a7d0b33f197a74ea3eeb738c62b0da88a7861eff0d79d6ba5e0be9a3a0237733"
+    },
+    {
+      "name": "provider_request_budget_state_pkey",
+      "table": "provider_request_budget_state",
+      "schema": "public",
+      "definition_sha256": "cb24529c1ffac462caf99a78d247a305d1c6ff9a2977d5437d67eb74b1c165ea"
+    },
+    {
+      "name": "provider_request_events_occurred_at_idx",
+      "table": "provider_request_events",
+      "schema": "public",
+      "definition_sha256": "6e82da981e2b229d320b66fc70259f4d622db78a7dd1852cd36714d8af8227df"
+    },
+    {
+      "name": "provider_request_events_pkey",
+      "table": "provider_request_events",
+      "schema": "public",
+      "definition_sha256": "812a540f85ad0148bce8dd09bcade2a9e30892a787ebd804bf8c5db617ff94ec"
+    },
+    {
+      "name": "provider_request_events_provider_type_idx",
+      "table": "provider_request_events",
+      "schema": "public",
+      "definition_sha256": "aae9116c5cc04153fabb4e317a00ff09a07ab88521dfc4fcdff38d115ce9fa95"
+    },
+    {
+      "name": "provider_response_cache_pkey",
+      "table": "provider_response_cache",
+      "schema": "public",
+      "definition_sha256": "73676e59a2e2aa91f92b38aa1c1fa5b885a4e2b9416abed14f2c166d9e40f1f4"
+    },
+    {
+      "name": "provider_response_cache_stale_until_idx",
+      "table": "provider_response_cache",
+      "schema": "public",
+      "definition_sha256": "c9ebdf5ce13e1ff61a9d7a81f7cb5be0544b21e3c46d806dd3df5322b3e1da0b"
     },
     {
       "name": "sharp_disagreement_classification_idx",
@@ -1253,6 +2672,126 @@
       "table": "team_market_weather_shadow",
       "schema": "public",
       "definition_sha256": "a411e9d2e8eeae084d8f96429ef50cc402449851652295eea7e71d03d5cae573"
+    },
+    {
+      "name": "winner_collection_audits_pkey",
+      "table": "winner_collection_audits",
+      "schema": "public",
+      "definition_sha256": "406ac5191419964914a6bb00b524718b9679faeacb9516fd91333a437c74df84"
+    },
+    {
+      "name": "winner_event_quality_flags_pkey",
+      "table": "winner_event_quality_flags",
+      "schema": "public",
+      "definition_sha256": "4711bad0870a565804215db6539fcbc557d58fbf4428375c6c4dc8669f212249"
+    },
+    {
+      "name": "winner_event_quality_resolutions_pkey",
+      "table": "winner_event_quality_resolutions",
+      "schema": "public",
+      "definition_sha256": "daa9327a98810001d7c3c66a9d084ca462ad5a35de307e30c60507ec18faa707"
+    },
+    {
+      "name": "winner_model_manifests_pkey",
+      "table": "winner_model_manifests",
+      "schema": "public",
+      "definition_sha256": "aba8f904662e2e1bfaf853527e152c8da55688a078efd6cf2e9970a5af42dd84"
+    },
+    {
+      "name": "winner_official_schedule_revisions_event_id_key",
+      "table": "winner_official_schedule_revisions",
+      "schema": "public",
+      "definition_sha256": "0d982894415a76f8bd41f95d5bdbc9a615e42f8ec19ff119ac0349076d823601"
+    },
+    {
+      "name": "winner_official_schedule_revisions_pkey",
+      "table": "winner_official_schedule_revisions",
+      "schema": "public",
+      "definition_sha256": "fd38d1cc73afd37106b97ceee9bb0bf7542c153323446bff5bd98810056077a9"
+    },
+    {
+      "name": "winner_official_schedule_revisions_sport_base_event_id_key",
+      "table": "winner_official_schedule_revisions",
+      "schema": "public",
+      "definition_sha256": "a00562146710d93cbae14c65e3645d452ef3444af5df26fc36da5c5800cfbf27"
+    },
+    {
+      "name": "winner_outcome_checks_pkey",
+      "table": "winner_outcome_checks",
+      "schema": "public",
+      "definition_sha256": "35cdb5e78629dbc7e5281c90e1bfe1eb5458516d2f0db83720e1f7619203aaf6"
+    },
+    {
+      "name": "winner_outcome_revisions_pkey",
+      "table": "winner_outcome_revisions",
+      "schema": "public",
+      "definition_sha256": "8620ecc0e7cef138ca3d1e2ac76c9d3604bb26cae18910ed2ed2d9595dcb7e75"
+    },
+    {
+      "name": "winner_outcomes_latest",
+      "table": "winner_outcome_revisions",
+      "schema": "public",
+      "definition_sha256": "4421508f73579cb4489e45891cd7127fcde660d98b4ea3812ea523e39a07785b"
+    },
+    {
+      "name": "winner_forecasts_starts",
+      "table": "winner_prospective_forecasts",
+      "schema": "public",
+      "definition_sha256": "b55616f90ee6a373def6df99392c1533d0e1f8dcae5f347384059c27e1e631e2"
+    },
+    {
+      "name": "winner_prospective_forecasts_pkey",
+      "table": "winner_prospective_forecasts",
+      "schema": "public",
+      "definition_sha256": "ec39e837079a7fe9870478659b9cadd3083866781d9378934fb9116af31498b6"
+    },
+    {
+      "name": "winner_readiness_observations_pkey",
+      "table": "winner_readiness_observations",
+      "schema": "public",
+      "definition_sha256": "e7f41f2fcd6f149ef0f1769e8f7cc75457fe110fd9cac2870a74c00ddcc302e4"
+    },
+    {
+      "name": "winner_readiness_upcoming",
+      "table": "winner_readiness_observations",
+      "schema": "public",
+      "definition_sha256": "c4e4426d9a1cb7361eac79d0e02b206f9f03868c503a82dc6ce3d5032f2b012a"
+    },
+    {
+      "name": "winner_research_state_pkey",
+      "table": "winner_research_state",
+      "schema": "public",
+      "definition_sha256": "9611a85b1ee720d42d676c551226c17c26f1051d2c87f7cf04f5a462d3e8c6f1"
+    },
+    {
+      "name": "winner_source_receipts_pkey",
+      "table": "winner_source_receipts",
+      "schema": "public",
+      "definition_sha256": "2755f3d7960086d720c6e8b0e6aeb0753cea2f3c5d61426972e0d63e85149bb8"
+    },
+    {
+      "name": "winner_source_snapshots_pkey",
+      "table": "winner_source_snapshots",
+      "schema": "public",
+      "definition_sha256": "dc0a0831bb4b7b6d121c8f66db9bccfb616beef75ea18827b669ee31fdee5279"
+    },
+    {
+      "name": "winner_validation_policy_documents_pkey",
+      "table": "winner_validation_policy_documents",
+      "schema": "public",
+      "definition_sha256": "6a7f15fdbd96f72774eaba6bce10d07782c1c81c97023cb8f326476796bc7f85"
+    },
+    {
+      "name": "winner_validation_study_reque_family_id_sport_market_policy_key",
+      "table": "winner_validation_study_requests",
+      "schema": "public",
+      "definition_sha256": "c7cb0537e3fe02d8f8f215be76f74e48c221cb090f04297db32ecc14e58b489c"
+    },
+    {
+      "name": "winner_validation_study_requests_pkey",
+      "table": "winner_validation_study_requests",
+      "schema": "public",
+      "definition_sha256": "fc34f07fbebd07b7cbea1a414757cae9fd1028a31083b1188111c115f49f9cbe"
     }
   ],
   "extensions": [
@@ -1293,6 +2832,30 @@
       "enabled": true
     },
     {
+      "table": "cfb_capture_scope",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "cfb_outcome_revisions",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "cfb_prospective_forecasts",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "cfb_research_documents",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
       "table": "decision_outcome_attribution",
       "forced": false,
       "schema": "public",
@@ -1300,6 +2863,30 @@
     },
     {
       "table": "decision_timing_shadow",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "edge_decision_journal_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "edge_journal_grades_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "edge_official_result_revisions_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "edge_sharp_money_snapshots",
       "forced": false,
       "schema": "public",
       "enabled": true
@@ -1359,6 +2946,12 @@
       "enabled": true
     },
     {
+      "table": "mlb_pitchmix_feature_snapshots",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
       "table": "mlb_roof_status_overrides",
       "forced": false,
       "schema": "public",
@@ -1401,13 +2994,175 @@
       "enabled": true
     },
     {
+      "table": "nba_explanation_backfills_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nba_live_decisions_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nba_live_refresh_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nba_model_approvals_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nba_prop_collector_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nba_prop_forecasts_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nba_prop_observations_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nba_prop_outcomes_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nba_prop_summaries_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nba_research_scoreboards",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nfl_price_collection_runs_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nfl_price_observations_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "nfl_price_responses_v1",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "options_iv_snapshots",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "options_paper_trades",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "options_setup_snapshots",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
       "table": "parlay_correlation_shadow",
       "forced": false,
       "schema": "public",
       "enabled": true
     },
     {
+      "table": "performance_decisions",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "performance_event_mappings",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "performance_events",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "performance_import_cursors",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "performance_predictions",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "performance_provider_cooldowns",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "performance_settlement_queue",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "performance_settlements",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "performance_start_revisions",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
       "table": "pipeline_component_registry",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "pipeline_cron_history",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "pipeline_health_snapshot",
       "forced": false,
       "schema": "public",
       "enabled": true
@@ -1443,6 +3198,12 @@
       "enabled": true
     },
     {
+      "table": "player_prop_quote_archive",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
       "table": "player_prop_results",
       "forced": false,
       "schema": "public",
@@ -1456,6 +3217,36 @@
     },
     {
       "table": "player_prop_weather_shadow",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "provider_circuit_state",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "provider_refresh_locks",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "provider_request_budget_state",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "provider_request_events",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "provider_response_cache",
       "forced": false,
       "schema": "public",
       "enabled": true
@@ -1501,6 +3292,90 @@
       "forced": false,
       "schema": "public",
       "enabled": true
+    },
+    {
+      "table": "winner_collection_audits",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_event_quality_flags",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_event_quality_resolutions",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_model_manifests",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_official_schedule_revisions",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_outcome_checks",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_outcome_revisions",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_prospective_forecasts",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_readiness_observations",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_research_state",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_source_receipts",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_source_snapshots",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_validation_policy_documents",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
+    },
+    {
+      "table": "winner_validation_study_requests",
+      "forced": false,
+      "schema": "public",
+      "enabled": true
     }
   ],
   "grants": [
@@ -1508,6 +3383,66 @@
       "object_type": "ROUTINE",
       "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
       "object_identity": "public.american_to_decimal_v1(american_to_decimal_v1_26433)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.append_settlement_v1(append_settlement_v1_165185)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.archive_player_prop_quotes(archive_player_prop_quotes_40743)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.begin_nba_live_refresh_v1(begin_nba_live_refresh_v1_173024)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.capture_cfb_forecasts(capture_cfb_forecasts_340102)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.cfb_reject_evidence_mutation(cfb_reject_evidence_mutation_339549)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.cfb_research_performance(cfb_research_performance_340103)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.claim_cfb_collection(claim_cfb_collection_339552)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.claim_nba_prop_run_v1(claim_nba_prop_run_v1_169966)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.claim_nba_prop_run_v2(claim_nba_prop_run_v2_470016)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.claim_performance_settlements_v1(claim_performance_settlements_v1_165230)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.claim_provider_budget(claim_provider_budget_38953)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.claim_provider_refresh(claim_provider_refresh_38836)"
     },
     {
       "object_type": "ROUTINE",
@@ -1523,6 +3458,11 @@
       "object_type": "ROUTINE",
       "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
       "object_identity": "public.cleanup_sharp_source_quotes(cleanup_sharp_source_quotes_25838)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.complete_performance_settlement_v1(complete_performance_settlement_v1_165232)"
     },
     {
       "object_type": "ROUTINE",
@@ -1577,7 +3517,122 @@
     {
       "object_type": "ROUTINE",
       "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.dispatch_performance_job_v1(dispatch_performance_job_v1_165236)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.edge_decision_journal_immutable(edge_decision_journal_immutable_727054)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.edge_journal_from_market_grade(edge_journal_from_market_grade_728015)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.edge_journal_from_nba_live(edge_journal_from_nba_live_729559)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.edge_journal_from_performance_decision(edge_journal_from_performance_decision_728017)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.edge_journal_scorecard_v2(edge_journal_scorecard_v2_785975)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.edge_lab_prop_ingest_v1(edge_lab_prop_ingest_v1_169237)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.edge_lab_scheduler_origin_v1(edge_lab_scheduler_origin_v1_790588)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.edge_lab_slip_history_v1(edge_lab_slip_history_v1_168211)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
       "object_identity": "public.enqueue_pipeline_http_v1(enqueue_pipeline_http_v1_26614)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.export_player_prop_training_rows(export_player_prop_training_rows_39162)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.finish_nba_prop_run_v1(finish_nba_prop_run_v1_169968)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.grade_edge_journal_result_v1(grade_edge_journal_result_v1_785974)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.import_mlb_performance_page_v1(import_mlb_performance_page_v1_165202)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.ingest_prediction_v1(ingest_prediction_v1_165182)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.ingest_sport_prediction_v1(ingest_sport_prediction_v1_165204)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.load_nba_model_approvals_v1(load_nba_model_approvals_v1_173016)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.load_nba_prop_summaries_v1(load_nba_prop_summaries_v1_169967)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.load_nba_saved_forecasts_v1(load_nba_saved_forecasts_v1_182743)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.performance_exact_market_key_v2(performance_exact_market_key_v2_165247)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.performance_identity_json_v2(performance_identity_json_v2_165246)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.performance_immutable_v1(performance_immutable_v1_165173)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.performance_number_v1(performance_number_v1_165180)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.performance_time_v1(performance_time_v1_165181)"
     },
     {
       "object_type": "ROUTINE",
@@ -1587,7 +3642,77 @@
     {
       "object_type": "ROUTINE",
       "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.publish_mlb_pass_v1(publish_mlb_pass_v1_165251)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.publish_mlb_performance_v1(publish_mlb_performance_v1_165189)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.publish_nba_live_decisions_v1(publish_nba_live_decisions_v1_173025)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.read_nba_explanation_snapshot_v1(read_nba_explanation_snapshot_v1_217250)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.read_nba_live_decisions_v1(read_nba_live_decisions_v1_173026)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.read_performance_v1(read_performance_v1_165244)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.reconcile_performance_http_v1(reconcile_performance_http_v1_165237)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
       "object_identity": "public.reconcile_pipeline_http_requests_v1(reconcile_pipeline_http_requests_v1_26615)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.record_cfb_capture_scope(record_cfb_capture_scope_340680)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.record_decision_v1(record_decision_v1_165184)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.record_edge_decision_v1(record_edge_decision_v1_785914)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.record_edge_official_result_v1(record_edge_official_result_v1_785972)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.record_provider_failure(record_provider_failure_38839)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.record_provider_probe(record_provider_probe_38905)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.record_provider_success(record_provider_success_38838)"
     },
     {
       "object_type": "ROUTINE",
@@ -1632,7 +3757,22 @@
     {
       "object_type": "ROUTINE",
       "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.release_provider_refresh(release_provider_refresh_38837)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.renew_performance_settlement_v1(renew_performance_settlement_v1_165231)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
       "object_identity": "public.rls_auto_enable(rls_auto_enable_17478)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.trigger_adaptive_model_audit(trigger_adaptive_model_audit_84453)"
     },
     {
       "object_type": "ROUTINE",
@@ -1697,6 +3837,11 @@
     {
       "object_type": "ROUTINE",
       "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.trigger_pitchmix_feature_capture(trigger_pitchmix_feature_capture_39168)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
       "object_identity": "public.trigger_player_prop_capture(trigger_player_prop_capture_25760)"
     },
     {
@@ -1735,9 +3880,104 @@
       "object_identity": "public.trigger_team_market_grading(trigger_team_market_grading_25795)"
     },
     {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.valid_nba_auto_inactive_v1(valid_nba_auto_inactive_v1_172630)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_archive_collection_status(winner_archive_collection_status_553300)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_before_insert(winner_before_insert_462864)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_guard_schedule_capture(winner_guard_schedule_capture_470013)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_record_quality_flags(winner_record_quality_flags_465681)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_record_study_requests(winner_record_study_requests_553299)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_register_schedule_revisions(winner_register_schedule_revisions_470012)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_reject_mutation(winner_reject_mutation_462858)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_research_append(winner_research_append_462870)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_research_pending(winner_research_pending_462871)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_research_status(winner_research_status_462872)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_skip_quarantined_forecast(winner_skip_quarantined_forecast_465683)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_validate_schedule_revision(winner_validate_schedule_revision_470008)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_validation_record_guard(winner_validation_record_guard_553295)"
+    },
+    {
+      "object_type": "ROUTINE",
+      "grant_sha256": "b0f2c18d3bd06b1c3357a0f9c507038eb8853e86f54e8eaffb0a0632baebfe6b",
+      "object_identity": "public.winner_validation_study_status(winner_validation_study_status_553302)"
+    },
+    {
       "object_type": "TABLE",
       "grant_sha256": "0469ab8e4d139e4a836da7df0a97c2e1f9f35585ac197a13dc825d64091f291c",
       "object_identity": "public.candidate_grades"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.cfb_capture_scope"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.cfb_outcome_revisions"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.cfb_prospective_forecasts"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.cfb_research_documents"
     },
     {
       "object_type": "TABLE",
@@ -1753,6 +3993,46 @@
       "object_type": "TABLE",
       "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
       "object_identity": "public.decision_timing_shadow"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.edge_decision_journal_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.edge_journal_daily_scorecard_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.edge_journal_grades_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.edge_journal_outcome_research_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.edge_journal_quality_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.edge_nba_prop_outcome_audit_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.edge_official_result_revisions_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.edge_sharp_money_snapshots"
     },
     {
       "object_type": "TABLE",
@@ -1837,6 +4117,26 @@
     {
       "object_type": "TABLE",
       "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.market_vig_book_summary"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.market_vig_latest"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.market_vig_snapshots"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.mlb_pitchmix_feature_snapshots"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
       "object_identity": "public.mlb_roof_status_overrides"
     },
     {
@@ -1897,12 +4197,137 @@
     {
       "object_type": "TABLE",
       "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.nba_explanation_backfills_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.nba_live_decisions_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "4d677a3c0891fdc334963af65eefaffdde2435c5a70e63e94a4d75071307f8d0",
+      "object_identity": "public.nba_live_refresh_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "4d677a3c0891fdc334963af65eefaffdde2435c5a70e63e94a4d75071307f8d0",
+      "object_identity": "public.nba_model_approvals_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.nba_prop_collector_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.nba_prop_forecasts_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.nba_prop_observations_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.nba_prop_outcomes_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.nba_prop_summaries_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.nba_research_scoreboards"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.nfl_price_collection_runs_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.nfl_price_observations_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.nfl_price_responses_v1"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.options_iv_snapshots"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.options_paper_trades"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.options_setup_snapshots"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
       "object_identity": "public.parlay_correlation_latest"
     },
     {
       "object_type": "TABLE",
       "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
       "object_identity": "public.parlay_correlation_shadow"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.performance_decisions"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.performance_event_mappings"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.performance_events"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "4d677a3c0891fdc334963af65eefaffdde2435c5a70e63e94a4d75071307f8d0",
+      "object_identity": "public.performance_import_cursors"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.performance_predictions"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.performance_provider_cooldowns"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.performance_settlement_queue"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.performance_settlements"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.performance_start_revisions"
     },
     {
       "object_type": "TABLE",
@@ -1913,6 +4338,16 @@
       "object_type": "TABLE",
       "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
       "object_identity": "public.pipeline_component_registry"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.pipeline_cron_history"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.pipeline_health_snapshot"
     },
     {
       "object_type": "TABLE",
@@ -1941,7 +4376,12 @@
     },
     {
       "object_type": "TABLE",
-      "grant_sha256": "0469ab8e4d139e4a836da7df0a97c2e1f9f35585ac197a13dc825d64091f291c",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.player_prop_feature_store"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
       "object_identity": "public.player_prop_latest"
     },
     {
@@ -1961,8 +4401,18 @@
     },
     {
       "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.player_prop_quote_archive"
+    },
+    {
+      "object_type": "TABLE",
       "grant_sha256": "0469ab8e4d139e4a836da7df0a97c2e1f9f35585ac197a13dc825d64091f291c",
       "object_identity": "public.player_prop_results"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.player_prop_training_export"
     },
     {
       "object_type": "TABLE",
@@ -1983,6 +4433,31 @@
       "object_type": "TABLE",
       "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
       "object_identity": "public.player_prop_weather_shadow"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.provider_circuit_state"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.provider_refresh_locks"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.provider_request_budget_state"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.provider_request_events"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.provider_response_cache"
     },
     {
       "object_type": "TABLE",
@@ -2048,19 +4523,90 @@
       "object_type": "TABLE",
       "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
       "object_identity": "public.team_market_weather_shadow"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.winner_collection_audits"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.winner_event_quality_flags"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.winner_event_quality_resolutions"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.winner_model_manifests"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.winner_official_schedule_revisions"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.winner_outcome_checks"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.winner_outcome_revisions"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.winner_prospective_forecasts"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.winner_readiness_observations"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.winner_research_state"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.winner_source_receipts"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "73369184d67b481f41b9ef961227bbb2d1cca86cef3d0a11e800c9b79c1b69a1",
+      "object_identity": "public.winner_source_snapshots"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.winner_validation_policy_documents"
+    },
+    {
+      "object_type": "TABLE",
+      "grant_sha256": "1ba00369178f423ed8f05e354121901241d0579bb7f08956611d1cff8d5e69b4",
+      "object_identity": "public.winner_validation_study_requests"
     }
   ],
-  "final_verified_at": "2026-09-23T23:25:32Z",
+  "final_verified_at": "2026-12-18T17:03:14.460Z",
   "authority_verification": {
-    "final_verified_at": "2026-09-23T23:25:32Z",
-    "verification_status": "CLEAN",
-    "schema_inventory": "MATCH",
-    "historical_migrations": "17/17",
-    "edge_functions": "49/49",
-    "isolated_rebuild": "PASS",
+    "final_verified_at": "2026-12-18T17:03:14.460Z",
+    "verification_status": "READ_ONLY_LIVE_CAPTURE",
+    "schema_inventory": "CAPTURED_FROM_LIVE",
+    "historical_migrations": "95/95_MATCH",
+    "edge_functions": "69/69_MATCH",
+    "cron_jobs": "66/66_CAPTURED",
+    "isolated_rebuild": "NOT_RUN",
     "test_and_secret_scan": "PASS",
-    "security_advisor": "INFO_ONLY_NO_WARN_OR_ERROR",
-    "live_endpoint_smoke": "PASS",
-    "known_operational_issue": "player_prop_capture and prop_clv currently receive upstream /api/props HTTP 429 rate-limit responses; separate from reconstruction drift"
+    "security_advisor": "INFO_ONLY_REVIEW_REQUIRED",
+    "live_endpoint_smoke": "NOT_RUN",
+    "known_operational_issue": "GitHub Actions production drift workflow is blocked by missing SUPABASE_ACCESS_TOKEN and SUPABASE_DB_PASSWORD secrets. Review inactive scheduled jobs and Supabase advisor INFO findings before changing production settings."
   }
 }

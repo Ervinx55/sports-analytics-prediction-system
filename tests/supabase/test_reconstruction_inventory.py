@@ -77,8 +77,8 @@ def test_historical_migration_inventory_is_exact():
         assert (ROOT / expected_path).exists()
 
 
-EXPECTED_EDGE_FUNCTION_COUNT = 68
-EXPECTED_RECOVERED_EDGE_FUNCTION_COUNT = 66
+EXPECTED_EDGE_FUNCTION_COUNT = 69
+EXPECTED_RECOVERED_EDGE_FUNCTION_COUNT = 67
 
 
 def test_edge_function_recovery_is_complete_and_configured():
@@ -266,3 +266,20 @@ def test_pitchmix_capture_is_scheduled_and_authenticated():
     ]
     assert len(match) == 1
     assert match[0]["schedule"] == "*/10 * * * *"
+
+
+def test_market_vig_function_and_migration_are_in_production_inventory():
+    functions = json.loads((ROOT / "supabase" / "manifests" / "edge-functions.json").read_text())["items"]
+    function = next(item for item in functions if item["slug"] == "market-vig-analytics")
+    assert function["status"] == "ACTIVE"
+    assert function["version"] == 2
+    assert function["verify_jwt"] is True
+    assert function["appliedToProduction"] is True
+    assert function["sourceRecovery"]["localSourceParityVerified"] is True
+
+    migrations = json.loads((ROOT / "supabase" / "manifests" / "migrations.json").read_text())["items"]
+    migration = next(item for item in migrations if item["version"] == "20261214182106")
+    assert migration["name"] == "add_market_vig_analytics"
+    assert migration["appliedToProduction"] is True
+    assert migration["productionVersion"] == "20261214182106"
+    assert migration["sha256"]
