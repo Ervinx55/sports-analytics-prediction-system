@@ -71,6 +71,26 @@ def _valid_function_slug(value) -> bool:
 
 
 def _snapshot_source_roots(slug: str, observation: dict, location: str, errors: list[str]) -> tuple[Path, ...]:
+    # Deployed version and recovered source snapshot version are distinct.
+    # Prefer explicit sourceRoot, which may identify canonical or historical source.
+    source_root_value = observation.get("sourceRoot")
+    if source_root_value is not None:
+        if not isinstance(source_root_value, str) or not source_root_value.strip():
+            errors.append(f"{location}: sourceRoot must be a nonempty relative path")
+            return ()
+        source_root = Path(source_root_value)
+        canonical_root = Path("supabase/functions") / slug
+        snapshot_parent = Path("supabase/deployed-snapshots") / slug
+        is_canonical = source_root == canonical_root
+        is_snapshot = (
+            source_root.parent == snapshot_parent
+            and re.fullmatch(r"v[1-9][0-9]*", source_root.name) is not None
+        )
+        if source_root.is_absolute() or ".." in source_root.parts or not (is_canonical or is_snapshot):
+            errors.append(f"{location}: sourceRoot must identify this function's canonical source or a versioned snapshot")
+            return ()
+        return (source_root,)
+
     version = observation.get("version")
     if not isinstance(version, int) or isinstance(version, bool) or version < 1:
         errors.append(f"{location}: version must be a positive integer")
