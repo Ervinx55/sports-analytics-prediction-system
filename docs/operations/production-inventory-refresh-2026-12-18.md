@@ -47,14 +47,14 @@ The following jobs were observed inactive. They have not been re-enabled.
 
 The 24 performance-ledger capture/settlement jobs are explicitly created
 inactive by `20261029023519_register_prediction_performance_jobs.sql`.
-The CFB and winner research collection migrations also explicitly disable
-their scheduled jobs. Those pauses are therefore intentional in the migration
-source, not evidence of a broken scheduler. The nine inactive MLB jobs and
-`model-governance-6hour` still need an operator-level reason recorded.
+The live snapshot shows the CFB and winner research collection jobs active,
+even though their original migrations disabled them; the live state is the
+current authority. The nine inactive MLB jobs and `model-governance-6hour`
+still need an operator-level reason recorded.
 
-These inactive states may be intentional safety, cost, seasonality, or
-operational controls. Confirm the intended operating policy and each job's
-provider budget and authorization before enabling any of them.
+The inactive performance jobs may be deliberate shadow-only or cost controls.
+Confirm the intended operating policy and each job's provider budget and
+authorization before enabling any of them.
 
 ## Supabase advisor findings
 
