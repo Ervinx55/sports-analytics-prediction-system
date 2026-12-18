@@ -71,6 +71,29 @@ def _valid_function_slug(value) -> bool:
 
 
 def _snapshot_source_roots(slug: str, observation: dict, location: str, errors: list[str]) -> tuple[Path, ...]:
+    # The deployed version and the version of a recovered source snapshot are
+    # different facts. A function can be redeployed without changing the
+    # historical snapshot from which its source was recovered. Prefer the
+    # explicit sourceRoot when present; retain the version-based fallback for
+    # older manifests that predate sourceRoot.
+    source_root_value = observation.get("sourceRoot")
+    if source_root_value is not None:
+        if not isinstance(source_root_value, str) or not source_root_value.strip():
+            errors.append(f"{location}: sourceRoot must be a nonempty relative path")
+            return ()
+        source_root = Path(source_root_value)
+        expected_parent = Path("supabase/deployed-snapshots") / slug
+        if (
+            source_root.is_absolute()
+            or ".." in source_root.parts
+            or not source_root.is_relative_to(expected_parent)
+            or source_root.parent != expected_parent
+            or re.fullmatch(r"v[1-9][0-9]*", source_root.name) is None
+        ):
+            errors.append(f"{location}: sourceRoot must identify a versioned snapshot for {slug}")
+            return ()
+        return (source_root,)
+
     version = observation.get("version")
     if not isinstance(version, int) or isinstance(version, bool) or version < 1:
         errors.append(f"{location}: version must be a positive integer")
