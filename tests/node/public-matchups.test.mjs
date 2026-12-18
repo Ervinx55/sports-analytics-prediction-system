@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { TEAM_REGISTRY } from '../../sharp-service/team-registry.js';
 import {
-  createPublicMatchupService, parseFantasyProsNba, parseNbaHouse, parseFootballDb, parseEspnStandings,
+  createPublicMatchupService, buildNbaDvpCrosscheck, parseFantasyProsNba, parseNbaHouse, parseFootballDb, parseEspnStandings,
   PUBLIC_MATCHUP_SOURCES, MATCHUP_CACHE_MS, MATCHUP_FAILURE_CACHE_MS
 } from '../../sharp-service/lib/public-matchups.js';
 import handler from '../../sharp-service/handlers/public-matchups.js';
@@ -40,6 +40,20 @@ const espnFixture = (sport, { count, rootYear, standingsYear } = {}) => {
   } }] };
 };
 
+
+test('NBA DvP cross-check compares only complete same-season rank ordering and never emits a betting verdict', () => {
+  const primary = nbaTeams.map((team, index) => ({ teamId: team.abbreviation, position: 'PG', metric: 'points', season: '2026-27', value: index + 1 }));
+  const secondary = nbaTeams.map((team, index) => ({ teamId: team.abbreviation, position: 'PG', metric: 'points', season: '2026-27', value: 30 - index }));
+  const results = [{ source: { name: 'FantasyPros' }, rows: primary }, { source: { name: 'NBA House' }, rows: secondary }];
+  const comparison = buildNbaDvpCrosscheck(results).comparisons.find(row => row.position === 'PG' && row.metric === 'points');
+  assert.equal(comparison.status, 'COMPARABLE_RANKS_NO_VERDICT');
+  assert.equal(comparison.teamCount, 30);
+  assert.equal(comparison.maxAbsoluteRankDifference, 29);
+  assert.match(comparison.interpretation, /cannot set a betting direction/);
+  assert.equal(buildNbaDvpCrosscheck([{ source: { name: 'FantasyPros' }, rows: primary.slice(0, 29) }, results[1]]).comparisons.find(row => row.position === 'PG' && row.metric === 'points').status, 'INCOMPLETE_COVERAGE');
+  const wrongSeason = secondary.map(row => ({ ...row, season: '2025-26' }));
+  assert.equal(buildNbaDvpCrosscheck([results[0], { source: { name: 'NBA House' }, rows: wrongSeason }]).comparisons.find(row => row.position === 'PG' && row.metric === 'points').status, 'SEASON_MISMATCH');
+});
 test('FantasyPros identifies position and season from explicit labels, never row order or ALL', () => {
   const team = nbaTeams[0];
   const html = fpPage([
@@ -261,11 +275,12 @@ test('sport-level cache coalesces requests, expires after 30 minutes, and never 
     calls++;
     assert.equal(options.redirect, 'error');
     if (url === PUBLIC_MATCHUP_SOURCES.espnStandings.NBA) return jsonResponse(espnFixture('NBA'));
-    assert.equal(url, PUBLIC_MATCHUP_SOURCES.fantasyPros);
-    return htmlResponse(fpComplete());
+    if (url === PUBLIC_MATCHUP_SOURCES.fantasyPros) return htmlResponse(fpComplete());
+    assert.ok(Object.values(PUBLIC_MATCHUP_SOURCES.nbaHouse).includes(url));
+    return htmlResponse(housePage());
   } });
   const results = await Promise.all(Array.from({ length: 20 }, () => service.get('NBA')));
-  assert.equal(calls, 2);
+  assert.equal(calls, 9);
   assert.ok(results.every(result => result === results[0]));
   assert.equal(results[0].status, 'AVAILABLE');
   assert.equal(results[0].productionEligible, false);
@@ -277,12 +292,12 @@ test('sport-level cache coalesces requests, expires after 30 minutes, and never 
   assert.equal(results[0].rows[0].cutoff, null);
   clock += MATCHUP_CACHE_MS - 1;
   await service.get('NBA');
-  assert.equal(calls, 2);
+  assert.equal(calls, 9);
   clock += 2;
   await service.get('NBA');
-  assert.equal(calls, 4);
+  assert.equal(calls, 18);
   assert.equal((await service.get('https://example.com/')).status, 'UNSUPPORTED');
-  assert.equal(calls, 4);
+  assert.equal(calls, 18);
 });
 
 test('public source 403s are not bypassed or retried per card, and unavailable datasets have no sample data', async () => {
@@ -302,13 +317,15 @@ test('public source 403s are not bypassed or retried per card, and unavailable d
   assert.equal(urls.length, 18);
 });
 
-test('fallback requires independently identified unit/stat; malformed source data cannot become numeric evidence', async () => {
-  const service = createPublicMatchupService({ fetchImpl: async url => url === PUBLIC_MATCHUP_SOURCES.fantasyPros ? htmlResponse('<h1>Challenge page</h1>') : htmlResponse(housePage()) });
+test('independent NBA House rows remain cross-check-only when FantasyPros is unavailable', async () => {
+  const service = createPublicMatchupService({ fetchImpl: async url => url === PUBLIC_MATCHUP_SOURCES.fantasyPros ? htmlResponse('<h1>Challenge page</h1>') : url === PUBLIC_MATCHUP_SOURCES.espnStandings.NBA ? jsonResponse(espnFixture('NBA')) : htmlResponse(housePage()) });
   const result = await service.get('NBA');
   assert.equal(result.status, 'PARTIAL');
-  assert.equal(result.rows.length, 5);
-  assert.ok(result.rows.every(row => row.metric === 'assists' && row.sourceName === 'NBA House' && row.unit === 'per_game'));
-  assert.ok(result.coverage.missing.length > 0);
+  assert.equal(result.rows.length, 30);
+  assert.ok(result.rows.every(row => row.classification === 'TEAM_ALLOWED'));
+  const assists = result.crosscheck.comparisons.find(row => row.position === 'PG' && row.metric === 'assists');
+  assert.equal(assists.status, 'MISSING_SOURCE_DATA');
+  assert.ok(result.sources.some(source => source.name === 'NBA House' && source.rowCount > 0));
 });
 
 test('NFL partial provider failures retain available raw facts and report the missing position coverage', async () => {

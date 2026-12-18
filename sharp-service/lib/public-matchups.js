@@ -191,6 +191,34 @@ export function parseNbaHouse(html, stat) {
   return sourceResult(sourceName, sourceUrl, addComparisons(uniqueRows(rows), 'NBA'), { season, note: 'Source explicitly reports position-group averages per game; season window only. Retrieval time is not the game cutoff.' });
 }
 
+export function buildNbaDvpCrosscheck(results = []) {
+  const primary = results.find(result => result.source?.name === 'FantasyPros')?.rows || [];
+  const secondary = results.filter(result => result.source?.name === 'NBA House').flatMap(result => result.rows || []);
+  const comparisons = [];
+  const median = values => { const sorted = [...values].sort((a, b) => a - b); const middle = Math.floor(sorted.length / 2); return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2; };
+  for (const position of NBA_POSITIONS) for (const metric of Object.values(NBA_METRICS)) {
+    const a = primary.filter(row => row.position === position && row.metric === metric);
+    const b = secondary.filter(row => row.position === position && row.metric === metric);
+    const seasonsA = [...new Set(a.map(row => row.season).filter(Boolean))];
+    const seasonsB = [...new Set(b.map(row => row.season).filter(Boolean))];
+    let status = 'COMPARABLE_RANKS_NO_VERDICT', differences = [];
+    if (!a.length || !b.length) status = 'MISSING_SOURCE_DATA';
+    else if (seasonsA.length !== 1 || seasonsB.length !== 1 || seasonsA[0] !== seasonsB[0]) status = 'SEASON_MISMATCH';
+    else if (a.length !== 30 || b.length !== 30 || new Set(a.map(row => row.teamId)).size !== 30 || new Set(b.map(row => row.teamId)).size !== 30 || a.some(row => !b.some(other => other.teamId === row.teamId))) status = 'INCOMPLETE_COVERAGE';
+    else {
+      const rank = rows => {
+        const ordered = [...rows].sort((x, y) => y.value - x.value || x.teamId.localeCompare(y.teamId));
+        const values = new Map();
+        ordered.forEach((row, index) => { const previous = ordered[index - 1]; values.set(row.teamId, previous && previous.value === row.value ? values.get(previous.teamId) : index + 1); });
+        return values;
+      };
+      const rankA = rank(a), rankB = rank(b);
+      differences = [...rankA.keys()].map(teamId => Math.abs(rankA.get(teamId) - rankB.get(teamId)));
+    }
+    comparisons.push({ position, metric, season: seasonsA.length === 1 && seasonsB.length === 1 && seasonsA[0] === seasonsB[0] ? seasonsA[0] : null, status, teamCount: differences.length, ...(differences.length ? { medianAbsoluteRankDifference: Number(median(differences).toFixed(2)), meanAbsoluteRankDifference: Number((differences.reduce((sum, value) => sum + value, 0) / differences.length).toFixed(2)), maxAbsoluteRankDifference: Math.max(...differences) } : {}), interpretation: 'Descriptive rank comparison only. No agreement/conflict threshold is calibrated; this result cannot set a betting direction or change a decision.' });
+  }
+  return { contract: 'edge-nba-dvp-crosscheck-v1', method: 'Compare within-source team rank ordering only, for matching season, exact position and statistic, with complete 30-team coverage. Raw values are not compared because provider denominators and position-assignment methods differ.', comparisons };
+}
 export function parseFootballDb(html, position) {
   const sourceName = 'The Football Database';
   const sourceUrl = PUBLIC_MATCHUP_SOURCES.footballDb[position];
@@ -378,12 +406,13 @@ function coverageFor(sport, rows, sourceResults = []) {
   };
 }
 function dataset(sport, fetchedAt, results, ttl) {
-  const rows = results.flatMap(result => result.rows).map(row => ({ ...row, asOf: fetchedAt }));
+  const rows = results.filter(result => !result.crosscheckOnly).flatMap(result => result.rows).map(row => ({ ...row, asOf: fetchedAt }));
   const coverage = coverageFor(sport, rows, results);
   return {
     contract: PUBLIC_MATCHUP_CONTRACT, sport, status: rows.length ? coverage.missing.length ? 'PARTIAL' : 'AVAILABLE' : 'UNAVAILABLE',
     fetchedAt, expiresAt: new Date(Date.parse(fetchedAt) + ttl).toISOString(), explanationOnly: true, productionEligible: false, productionWeight: 0,
     coverage, sources: results.map(result => ({ ...result.source, fetchedAt })), rows,
+    ...(sport === 'NBA' ? { crosscheck: buildNbaDvpCrosscheck(results) } : {}),
     limitations: ['Position-group allowance is matchup context, not an individual player projection or a hit probability.', 'Team allowance comes from separately labeled team standings; position buckets are never added to create a team total.']
   };
 }
@@ -408,12 +437,12 @@ export function createPublicMatchupService({ fetchImpl = (...args) => fetch(...a
     const teams = collect('ESPN standings', PUBLIC_MATCHUP_SOURCES.espnStandings[sport], payload => parseEspnStandings(payload, sport), 'json');
     let results;
     if (sport === 'NBA') {
-      const primary = await collect('FantasyPros', PUBLIC_MATCHUP_SOURCES.fantasyPros, parseFantasyProsNba);
-      results = [primary];
-      if (!primary.rows.length) {
-        const fallback = await Promise.all(Object.entries(PUBLIC_MATCHUP_SOURCES.nbaHouse).map(([stat, url]) => collect('NBA House', url, html => parseNbaHouse(html, stat))));
-        results.push(...fallback);
-      }
+      const [primary, ...secondary] = await Promise.all([
+        collect('FantasyPros', PUBLIC_MATCHUP_SOURCES.fantasyPros, parseFantasyProsNba),
+        ...Object.entries(PUBLIC_MATCHUP_SOURCES.nbaHouse).map(([stat, url]) =>
+          collect('NBA House', url, html => parseNbaHouse(html, stat)).then(result => ({ ...result, crosscheckOnly: true })))
+      ]);
+      results = [primary, ...secondary];
     } else if (sport === 'NFL') {
       const primary = await collectNflversePositionStats({ fetchImpl, now, timeoutMs });
       primary.rows = addComparisons(primary.rows, 'NFL');
