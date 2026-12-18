@@ -244,7 +244,11 @@ export function buildMatchupEvidence(row={},options={}){
  if(publicCount&&!isGame&&position.exact&&history.every(f=>f.label!=='Recent position sample'))missing.push('Recent position split not supplied; season allowance is shown.');
  const comparisons=available.filter(f=>f.kind==='public'&&f.diff!==null),side=text(row.side||row.market_side||row.side_key).toUpperCase();
  let read='Historical matchup context',tone='neutral';
- if(!isGame&&position.exact&&comparisons.length===metrics.length&&comparisons.length&&['OVER','UNDER'].includes(side)){
+ if(!isGame&&position.exact&&comparisons.length===metrics.length&&comparisons.length&&sport==='NBA'){
+  if(comparisons.every(f=>f.diff>0))read='Opponent allows above-average production to this position in the listed stat(s)';
+  else if(comparisons.every(f=>f.diff<0))read='Opponent allows below-average production to this position in the listed stat(s)';
+  else read=comparisons.every(f=>f.diff===0)?'Opponent allowance matches the league position average':'Mixed opponent allowance versus the league position average';
+ }else if(!isGame&&position.exact&&comparisons.length===metrics.length&&comparisons.length&&['OVER','UNDER'].includes(side)){
   const directions=comparisons.map(f=>Math.sign(f.diff)*(side==='OVER'?1:-1));
   if(directions.every(d=>d>0)){read=`Allowance supports the ${side.toLowerCase()}`;tone='support';}
   else if(directions.every(d=>d<0)){read=`Allowance works against the ${side.toLowerCase()}`;tone='against';}
