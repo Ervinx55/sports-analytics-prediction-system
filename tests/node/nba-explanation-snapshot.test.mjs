@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {contextForSelection,enrichLiveExplanations,enrichQuoteExplanations} from '../../sharp-service/lib/nba-explanation-snapshot.js';
 import {directSgoProps} from '../../sharp-service/lib/nba-direct-props.js';
 test('exact provider event roster binds quotes not yet represented in forecasts',async()=>{
- const event={eventID:'e',leagueID:'NBA',type:'match',status:{startsAt:'2026-11-12T00:00:00Z'},teams:{home:{teamID:'A_NBA'},away:{teamID:'B_NBA'}},players:{p:{playerID:'TEST_PLAYER_NBA',teamID:'A_NBA',name:'Player'}},odds:{x:{playerID:'TEST_PLAYER_NBA',sideID:'over',statID:'points',periodID:'game',betTypeID:'ou',oddID:'points-TEST_PLAYER_NBA-game-ou-over',byBookmaker:{draftkings:{overUnder:20.5,odds:-110}}}}};
+ const event={eventID:'e',leagueID:'NBA',type:'match',status:{startsAt:'2026-11-12T00:00:00Z'},teams:{home:{teamID:'A_NBA'},away:{teamID:'B_NBA'}},players:{TEST_PLAYER_NBA:{playerID:'TEST_PLAYER_NBA',teamID:'A_NBA',name:'Player'}},odds:{x:{playerID:'TEST_PLAYER_NBA',sideID:'over',statID:'points',periodID:'game',betTypeID:'ou',oddID:'points-TEST_PLAYER_NBA-game-ou-over',byBookmaker:{draftkings:{overUnder:20.5,odds:-110}}}}};
  const body=await directSgoProps({clock:()=> '2026-11-11T00:00:00Z',page:async()=>({events:[event],observedAt:'2026-11-11T00:00:00Z'})});
  const binding=body.events[0].players[0].explanationBinding;assert.equal(binding.teamId,'A_NBA');assert.equal(binding.opponentTeamId,'B_NBA');
  assert.equal(contextForSelection({targets:[],history:[]},'sgo:e','TEST_PLAYER_NBA','points','2026-11-11T00:00:00Z',binding).productionWeight,0);
