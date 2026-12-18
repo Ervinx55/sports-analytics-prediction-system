@@ -78,17 +78,20 @@ test('unknown and broad NBA positions show separately labeled splits without inv
  assert.equal(build({...row,position:'F'},data).publicCount,1,'explicit current identity position takes priority over legacy broad labels');
 });
 
-test('a unique exact name on the verified event team supplies only a missing public roster position',()=>{
- const missing={...row,playerName:'Fixture Player Jr.',matchupIdentity:{...identity,position:null}},before=JSON.stringify(missing);
- const resolved=resolveRosterPosition(missing,roster(),{now});assert.equal(resolved.position,'F');assert.equal(resolved.espnPlayerID,'123');
- const data=dataset(['PG','SG','SF','PF','C'].map((position,i)=>({...allowance,position,value:i+1})));
- const model=buildMatchupEvidence(missing,{now,dataset:data,roster:roster()});
- assert.deepEqual(model.metrics.map(f=>f.position),['SF','PF']);assert.equal(model.tone,'neutral');assert.match(model.sources[0].note,/Exact name on verified event team/);assert.equal(JSON.stringify(missing),before);
- assert.equal(resolveRosterPosition({...missing,playerName:'Fixture Player'},roster(),{now}),null,'suffixes must match');
- assert.equal(resolveRosterPosition({...missing,playerName:null,player:'Fixture Player Jr.',nameSource:'provider-id'},roster(),{now}),null,'a formatted provider ID is not a supplied roster name');
- assert.equal(resolveRosterPosition({...row,playerName:'Fixture Player Jr.'},roster(),{now}),null,'an explicit current position takes priority');
-});
-
+test('a unique exact name on the verified event team supplies a missing or more precise broad NBA roster position',()=>{
+  const missing={...row,playerName:'Fixture Player Jr.',matchupIdentity:{...identity,position:null}},broad={...row,playerName:'Fixture Player Jr.',matchupIdentity:{...identity,position:'F'}},before=JSON.stringify(missing);
+  const resolved=resolveRosterPosition(missing,roster(),{now});assert.equal(resolved.position,'F');assert.equal(resolved.espnPlayerID,'123');
+  const data=dataset(['PG','SG','SF','PF','C'].map((position,i)=>({...allowance,position,value:i+1})));
+  const model=buildMatchupEvidence(missing,{now,dataset:data,roster:roster()});
+  assert.deepEqual(model.metrics.map(f=>f.position),['SF','PF']);assert.equal(model.tone,'neutral');assert.match(model.sources[0].note,/Exact name on verified event team/);assert.equal(JSON.stringify(missing),before);
+  const refinedRoster=roster({players:[{espnPlayerID:'123',name:'Fixture Player Jr.',displayName:'Fixture Player Jr.',position:'PF'}]});
+  const refined=resolveRosterPosition(broad,refinedRoster,{now});assert.equal(refined.position,'PF');
+  const refinedModel=buildMatchupEvidence(broad,{now,dataset:data,roster:refinedRoster});
+  assert.deepEqual(refinedModel.metrics.map(f=>f.position),['PF']);assert.match(refinedModel.identity,/PF/);
+  assert.equal(resolveRosterPosition({...missing,playerName:'Fixture Player'},roster(),{now}),null,'suffixes must match');
+  assert.equal(resolveRosterPosition({...missing,playerName:null,player:'Fixture Player Jr.',nameSource:'provider-id'},roster(),{now}),null,'a formatted provider ID is not a supplied roster name');
+  assert.equal(resolveRosterPosition({...row,playerName:'Fixture Player Jr.'},roster(),{now}),null,'an exact current position takes priority');
+ });
 test('roster fallback rejects the wrong team, ambiguous names, conflicting IDs and stale or postgame lookups',()=>{
  const missing={...row,playerName:'Fixture Player Jr.',matchupIdentity:{...identity,position:null}};
  for(const patch of [{teamId:'DENVER_NUGGETS_NBA',teamName:'Denver Nuggets'},{sport:'NFL'},{fetchedAt:new Date(now-61*60000-1).toISOString()},{expiresAt:stamp},{fetchedAt:new Date(now+6000).toISOString()},{players:[...roster().players,{...roster().players[0],espnPlayerID:'456'}]}])assert.equal(resolveRosterPosition(missing,roster(patch),{now}),null);
