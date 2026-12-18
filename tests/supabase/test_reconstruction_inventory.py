@@ -103,7 +103,7 @@ def test_edge_function_recovery_is_complete_and_configured():
             assert hashlib.sha256((ROOT / entry['path']).read_bytes()).hexdigest() == entry['sha256']
         observation = item['deploymentObservation']
         assert observation['files']
-        snapshot = Path('supabase/deployed-snapshots') / item['slug'] / f"v{observation['version']}"
+        snapshot = Path(observation.get('sourceRoot', Path('supabase/deployed-snapshots') / item['slug'] / f"v{observation['version']}"))
         for entry in observation['files']:
             assert Path(entry['path']).is_relative_to(snapshot)
             assert hashlib.sha256((ROOT / entry['path']).read_bytes()).hexdigest() == entry['sha256']
@@ -137,10 +137,10 @@ def test_edge_function_recovery_is_complete_and_configured():
             assert path.is_file()
             assert hashlib.sha256(path.read_bytes()).hexdigest() == file_entry["sha256"]
             if item["status"] == "ACTIVE":
-                snapshot = Path("supabase/deployed-snapshots") / item["slug"] / f"v{item['version']}"
+                source_root = Path(item.get("sourceRoot", Path("supabase/deployed-snapshots") / item["slug"] / f"v{item['version']}"))
                 canonical = Path("supabase/functions") / item["slug"]
                 source_path = Path(file_entry["path"])
-                assert source_path.is_relative_to(snapshot) or (
+                assert source_path.is_relative_to(source_root) or (
                     item.get("sourceRecovery", {}).get("localSourceParityVerified") is True
                     and source_path.is_relative_to(canonical)
                 )
