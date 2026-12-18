@@ -202,6 +202,7 @@ export function buildNbaDvpCrosscheck(results = []) {
     const seasonsA = [...new Set(a.map(row => row.season).filter(Boolean))];
     const seasonsB = [...new Set(b.map(row => row.season).filter(Boolean))];
     let status = 'COMPARABLE_RANKS_NO_VERDICT', differences = [];
+    let cutoffStatus = 'UNVERIFIED';
     if (!a.length || !b.length) status = 'MISSING_SOURCE_DATA';
     else if (seasonsA.length !== 1 || seasonsB.length !== 1 || seasonsA[0] !== seasonsB[0]) status = 'SEASON_MISMATCH';
     else if (a.length !== 30 || b.length !== 30 || new Set(a.map(row => row.teamId)).size !== 30 || new Set(b.map(row => row.teamId)).size !== 30 || a.some(row => !b.some(other => other.teamId === row.teamId))) status = 'INCOMPLETE_COVERAGE';
@@ -214,10 +215,16 @@ export function buildNbaDvpCrosscheck(results = []) {
       };
       const rankA = rank(a), rankB = rank(b);
       differences = [...rankA.keys()].map(teamId => Math.abs(rankA.get(teamId) - rankB.get(teamId)));
+      const cutoffsA = [...new Set(a.map(row => row.cutoff).filter(Boolean))];
+      const cutoffsB = [...new Set(b.map(row => row.cutoff).filter(Boolean))];
+      if (a.every(row => Boolean(row.cutoff)) && b.every(row => Boolean(row.cutoff))) {
+        cutoffStatus = cutoffsA.length === 1 && cutoffsB.length === 1 && cutoffsA[0] === cutoffsB[0] ? 'MATCHED' : 'MISMATCH';
+      }
+      if (cutoffStatus !== 'MATCHED') status = cutoffStatus === 'MISMATCH' ? 'CUTOFF_MISMATCH' : 'CUTOFF_UNVERIFIED';
     }
-    comparisons.push({ position, metric, season: seasonsA.length === 1 && seasonsB.length === 1 && seasonsA[0] === seasonsB[0] ? seasonsA[0] : null, status, teamCount: differences.length, ...(differences.length ? { medianAbsoluteRankDifference: Number(median(differences).toFixed(2)), meanAbsoluteRankDifference: Number((differences.reduce((sum, value) => sum + value, 0) / differences.length).toFixed(2)), maxAbsoluteRankDifference: Math.max(...differences) } : {}), interpretation: 'Descriptive rank comparison only. No agreement/conflict threshold is calibrated; this result cannot set a betting direction or change a decision.' });
+    comparisons.push({ position, metric, season: seasonsA.length === 1 && seasonsB.length === 1 && seasonsA[0] === seasonsB[0] ? seasonsA[0] : null, status, cutoffStatus, teamCount: differences.length, ...(differences.length ? { medianAbsoluteRankDifference: Number(median(differences).toFixed(2)), meanAbsoluteRankDifference: Number((differences.reduce((sum, value) => sum + value, 0) / differences.length).toFixed(2)), maxAbsoluteRankDifference: Math.max(...differences) } : {}), interpretation: 'Descriptive rank comparison only. Statistical cutoff alignment must be verified before interpreting source agreement; no calibrated agreement/conflict threshold exists, and this result cannot set a betting direction or change a decision.' });
   }
-  return { contract: 'edge-nba-dvp-crosscheck-v1', method: 'Compare within-source team rank ordering only, for matching season, exact position and statistic, with complete 30-team coverage. Raw values are not compared because provider denominators and position-assignment methods differ.', comparisons };
+  return { contract: 'edge-nba-dvp-crosscheck-v1', method: 'Compare within-source team rank ordering only, for matching season, exact position and statistic, with complete 30-team coverage. Statistical cutoff alignment is separately reported and must be matched before interpreting source agreement. Raw values are not compared because provider denominators and position-assignment methods differ.', comparisons };
 }
 export function parseFootballDb(html, position) {
   const sourceName = 'The Football Database';
