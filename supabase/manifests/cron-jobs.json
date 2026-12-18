@@ -1,7 +1,13 @@
 {
   "project_ref": "yeoxroijaptomomshdii",
-  "captured_at": "2026-09-24T09:21:26Z",
+  "captured_at": "2026-12-18T17:03:14.460Z",
   "items": [
+    {
+      "active": true,
+      "jobname": "cfb-research-collection-10min",
+      "schedule": "8,18,28,38,48,58 * * * *",
+      "command_sha256": "9819b70108b21506e38c060c7d48bfe4155e82623f2ff5df9298a57ab97a4534"
+    },
     {
       "active": true,
       "jobname": "decision-outcome-attribution-10min",
@@ -64,6 +70,12 @@
     },
     {
       "active": true,
+      "jobname": "mlb-model-audit-adaptive",
+      "schedule": "* * * * *",
+      "command_sha256": "7f9730f45a77c997daf92dcec8e0ceb578f54591ce9ada1f72a682869e729605"
+    },
+    {
+      "active": false,
       "jobname": "mlb-model-audit-hourly",
       "schedule": "20 * * * *",
       "command_sha256": "adb8f8eb062b915d064bda1b09a5594a54bb148755cac0f002a53a343120e1f3"
@@ -78,10 +90,10 @@
       "active": true,
       "jobname": "mlb-pitchmix-features-10min",
       "schedule": "*/10 * * * *",
-      "command_sha256": "ba6f508c77e405d68ddd0d054552ee47247165a119f0d48ea8d67ab36c70b190"
+      "command_sha256": "ba92ae012ba5241c150bf7c974f1f284215226889ce8053c298784fa29001fd0"
     },
     {
-      "active": true,
+      "active": false,
       "jobname": "mlb-player-prop-clv-5min",
       "schedule": "*/5 * * * *",
       "command_sha256": "053ced12dbd01d7df3a2cc690fc05832cd33fee1c6bd632ccde79565f9626c3d"
@@ -90,40 +102,40 @@
       "active": true,
       "jobname": "mlb-player-prop-quote-retention-daily",
       "schedule": "55 9 * * *",
-      "command_sha256": "d1b141b7d6f9f06ca7e4934fb3c008b91f14a477889a56c04207a6285fb6395a"
+      "command_sha256": "329b2599e3c2b6b3a86348466dff535918e3631b7f86c093bf093d16cab5357d"
     },
     {
-      "active": true,
+      "active": false,
       "jobname": "mlb-player-props-capture-hourly",
       "schedule": "25 * * * *",
       "command_sha256": "15d6dad5fd4015e3a9c3495c4ec16699717774ad78b0d18f2e92b2c4eb908890"
     },
     {
-      "active": true,
+      "active": false,
       "jobname": "mlb-player-props-grading-live",
       "schedule": "*/5 * * * *",
       "command_sha256": "495bcba4341f06e7e8c3d860fc8387eef48eb651b3916b7e74c410f1cfc14a40"
     },
     {
-      "active": true,
+      "active": false,
       "jobname": "mlb-sharp-clv-10min",
       "schedule": "*/10 * * * *",
       "command_sha256": "52e005f357baaed6a46b35a3e5ca02462e41bd1ddea379f973dd8fe2e80d36fa"
     },
     {
-      "active": true,
+      "active": false,
       "jobname": "mlb-sharp-sources-5min",
       "schedule": "*/5 * * * *",
       "command_sha256": "5ac00a7fcc312a43ba74d26a107887caee6feb7b41224ff3273deb9ee5a4cb5b"
     },
     {
-      "active": true,
+      "active": false,
       "jobname": "mlb-team-market-grading-live",
       "schedule": "*/5 * * * *",
       "command_sha256": "e1e1c6250947a9ac74fee6938806fba44f79f28f32f00981de5173df48fbc2a7"
     },
     {
-      "active": true,
+      "active": false,
       "jobname": "mlb-verification-gate-5min",
       "schedule": "3-59/5 * * * *",
       "command_sha256": "c20c177bd607e83676feafc17b1109968ae064eadfe965e9d8772bf3ade0c326"
@@ -135,7 +147,7 @@
       "command_sha256": "3b29196ed5f54386de783a547892fbb8219e251b3858268724ff8cd5342cacc2"
     },
     {
-      "active": true,
+      "active": false,
       "jobname": "mlb-weather-park-5min",
       "schedule": "4-59/5 * * * *",
       "command_sha256": "1f42fbd0176ceea4ce1f6fadedfe8b49357ac57be6668bfe4f4183e5105a5909"
@@ -159,16 +171,28 @@
       "command_sha256": "d5fc55f93f3e5ecb935985ba43674cea0e9394c82c7796e3fd7ee94d3457127b"
     },
     {
-      "active": true,
+      "active": false,
       "jobname": "model-governance-6hour",
       "schedule": "15 */6 * * *",
       "command_sha256": "c67ce48dfbae9f7538a110713ca1ba7ec205fd660ec35d37e511e412ba34e575"
     },
     {
       "active": true,
+      "jobname": "nba-prop-research-15min",
+      "schedule": "6-59/15 * * * *",
+      "command_sha256": "75b054e3351588703d6a8b5cf2444090d177b672f9fbd351b94866dea3ae548e"
+    },
+    {
+      "active": true,
       "jobname": "nfl-closing-window-hourly",
       "schedule": "8 * * * *",
       "command_sha256": "e6ecd89c241ad29e4b2016d7152de467dbcaae90d82a04b51988ffac47a9f74f"
+    },
+    {
+      "active": true,
+      "jobname": "nfl-exact-price-collection-30min",
+      "schedule": "12,42 * * * *",
+      "command_sha256": "835dce9e9cfde2eb99077c31079d78b4b8bd81c75f701f72ef6261b21f2fe891"
     },
     {
       "active": true,
@@ -183,6 +207,150 @@
       "command_sha256": "1859d289858d6dcd3edbdada1ac649e9fb61b624bf1fc30f58f506f9dc3d61ae"
     },
     {
+      "active": false,
+      "jobname": "performance-cfb-capture-props-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "c0719d21bd1115aec38a551661892385e1e720d7df25f336d94680df46875c1f"
+    },
+    {
+      "active": false,
+      "jobname": "performance-cfb-capture-team-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "20891985889a5f9ea0fc6d69941c6cea7e19f0dac9e12480e89dee375c208ed2"
+    },
+    {
+      "active": false,
+      "jobname": "performance-cfb-settle-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "319be9521d95b4464947649c357ba4deda3296f8ec82bc313b185ff777a14e50"
+    },
+    {
+      "active": false,
+      "jobname": "performance-health-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "93d9bf8a3bad715de957b502566356dc07883a1ccbb4ef7adb790d6c241b50c4"
+    },
+    {
+      "active": false,
+      "jobname": "performance-mlb-capture-props-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "aa77d33bf868010ef5d7aa234547eafcfee07b1df49eb011799d76962ef20578"
+    },
+    {
+      "active": false,
+      "jobname": "performance-mlb-capture-team-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "009263086dc5ff2b4a0fd3934579b0ce622ff37355fdbb0ea24ff8b82f8d74a8"
+    },
+    {
+      "active": false,
+      "jobname": "performance-mlb-publish-props-5min",
+      "schedule": "1-59/5 * * * *",
+      "command_sha256": "573348a2e6dceafce97da3641842dfe39ee79ded26d9f63ffd14e62ffc14d781"
+    },
+    {
+      "active": false,
+      "jobname": "performance-mlb-publish-team-5min",
+      "schedule": "1-59/5 * * * *",
+      "command_sha256": "e963f03680f2410e92946ed913e7babf795279bd2169868b4a3449d7591224e5"
+    },
+    {
+      "active": false,
+      "jobname": "performance-mlb-settle-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "7592fd8e73a6b573a9076db39a84d737fe61ec944bd538dda3447db76071dd3d"
+    },
+    {
+      "active": false,
+      "jobname": "performance-nba-capture-props-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "87842e53841e9d6408ecadc4b7d42602ae19ae2e27362cb079c6e778392b4ef8"
+    },
+    {
+      "active": false,
+      "jobname": "performance-nba-capture-team-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "6c57e3acb01a57eaadbc4ddc9e2d767fded4e5394b0e4328881c1311b61c650f"
+    },
+    {
+      "active": false,
+      "jobname": "performance-nba-settle-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "05b62e92010a00be96ea849dc4bbae539e278bb24295c6fa1fb8e13bfeacffc7"
+    },
+    {
+      "active": false,
+      "jobname": "performance-nfl-capture-props-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "f53216215c7570592bc1c28292692699b285ad694414cf98b6358fb89ef917a5"
+    },
+    {
+      "active": false,
+      "jobname": "performance-nfl-capture-team-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "56a5cf43a757f7cf66dd0115732609377659ad1409d952e441a4c3e1a1af379b"
+    },
+    {
+      "active": false,
+      "jobname": "performance-nfl-settle-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "1c98cc7198b4200293afc74e1851697760f76eb460647515c7c272fa7a9a086a"
+    },
+    {
+      "active": false,
+      "jobname": "performance-nhl-capture-props-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "579709d70f757f58c80809f1138fe11190514f3ec7928ab4c447dbddc374c1cd"
+    },
+    {
+      "active": false,
+      "jobname": "performance-nhl-capture-team-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "830672e1f1550538c317f4af5b3d6dc102c6234d419ff0228e62d4c855c931b2"
+    },
+    {
+      "active": false,
+      "jobname": "performance-nhl-settle-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "65eead97aa2db7d2fe1786f9fb38f740b617de47def54669f85e01d7d130e983"
+    },
+    {
+      "active": false,
+      "jobname": "performance-soccer-capture-props-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "1fc170c6a6915012f32f82099c825729a3d2772b84ff66cf50bced7ad6fad847"
+    },
+    {
+      "active": false,
+      "jobname": "performance-soccer-capture-team-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "135764e2106c59aa673b57e38b3d30ef6a1aa5ef295de7cb9a58f9bcd0d16587"
+    },
+    {
+      "active": false,
+      "jobname": "performance-soccer-settle-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "b2b711e762e7bd1aa59f2fc81295d010e0784644e76664cb4b45551f611594e2"
+    },
+    {
+      "active": false,
+      "jobname": "performance-tennis-capture-props-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "32ee90dc444c30e7ee7b4594ef37120b6fe9f88e385f3cca8ea2176bd99e4889"
+    },
+    {
+      "active": false,
+      "jobname": "performance-tennis-capture-team-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "9c012f87531ba67a2ae6d4ed1449b8c80ecf3679f053919fbc08a89ccc34d700"
+    },
+    {
+      "active": false,
+      "jobname": "performance-tennis-settle-5min",
+      "schedule": "*/5 * * * *",
+      "command_sha256": "eaa5a986cf6ecbf39c631b439a236a7d29b122cbd99edeb91e569bc8204284a2"
+    },
+    {
       "active": true,
       "jobname": "pipeline-http-reconcile-1min",
       "schedule": "* * * * *",
@@ -193,6 +361,12 @@
       "jobname": "player-prop-decision-fusion-5min",
       "schedule": "8-59/5 * * * *",
       "command_sha256": "5a5d8042ad4169923bd983e7f2fae144d0a22e7568b2f807646ebe6d3ddd79b4"
+    },
+    {
+      "active": true,
+      "jobname": "refresh-pipeline-health-snapshot",
+      "schedule": "* * * * *",
+      "command_sha256": "2caf6a10f9426904066c1289a4ac5e3de888a72bb9bef945dc2b6d4ccc735f0a"
     },
     {
       "active": true,
@@ -217,11 +391,21 @@
       "jobname": "ucl-market-baseline-daily",
       "schedule": "25 13 * * *",
       "command_sha256": "76a3c9bc78f3dcc1ff2e4bd581319da1d488ee8bfba9d43e487e3b9ad834e4e3"
+    },
+    {
+      "active": true,
+      "jobname": "winner-research-collection-10min",
+      "schedule": "3,13,23,33,43,53 * * * *",
+      "command_sha256": "1be3fba953796e4745719ac85eb74b4ea65a8d7582e3e4a9b5478fecd7bfcc38"
     }
   ],
-  "final_verified_at": "2026-09-23T23:25:32Z",
+  "final_verified_at": "2026-12-18T17:03:14.460Z",
   "authority_verification": {
-    "status": "MATCH",
-    "job_count": 36
+    "status": "READ_ONLY_LIVE_CAPTURE",
+    "job_count": 66,
+    "active_job_count": 32,
+    "inactive_job_count": 34,
+    "command_hashes_captured": true,
+    "production_mutations": false
   }
 }
