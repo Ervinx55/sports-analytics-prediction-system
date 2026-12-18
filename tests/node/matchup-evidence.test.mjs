@@ -13,8 +13,9 @@ const roster=(patch={})=>({contract:'edge-public-roster-v1',sport:'NBA',status:'
 test('the exact opponent, position and raw statistic determine the allowance, never fantasy rank or the prop line',()=>{
  const input=structuredClone(row),before=JSON.stringify(input),result=build(input,dataset([allowance,{...allowance,metric:'points',value:30},{...allowance,teamId:'BOSTON_CELTICS_NBA',teamName:'Boston Celtics',value:2}]));
  assert.equal(result.metrics.length,1);assert.equal(result.metrics[0].value,5.78);assert.match(result.metrics[0].detail,/#1 of 30 · 1 = most allowed/);
- assert.match(result.metrics[0].unit,/denominator not stated/);assert.match(result.read,/supports the over/);assert.equal(result.tone,'support');
- assert.equal(build({...row,side:'UNDER'}).tone,'against');assert.equal(build({...row,line:99.5}).read,result.read);
+ assert.match(result.metrics[0].unit,/denominator not stated/);assert.match(result.read,/above-average production/);assert.equal(result.tone,'neutral');
+ assert.equal(build({...row,side:'UNDER'}).tone,'neutral');assert.equal(build({...row,line:99.5}).read,result.read);
+ assert.doesNotMatch(result.read,/over|under|supports|works against/i,'DvP context must never imply a betting direction');
  assert.equal(JSON.stringify(input),before);assert.equal(result.explanationOnly,true);
  assert.ok(result.sources[0].url.startsWith('https://www.fantasypros.com/'));assert.match(result.sources[0].note,/cutoff not published/);
 });
