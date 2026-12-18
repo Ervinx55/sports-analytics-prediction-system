@@ -56,6 +56,23 @@ The inactive performance jobs may be deliberate shadow-only or cost controls.
 Confirm the intended operating policy and each job's provider budget and
 authorization before enabling any of them.
 
+## Coverage and automation status
+
+- Active scheduled research/market collection exists for NBA props, NFL exact
+  prices, CFB research, and several MLB market/verification tasks.
+- The MLB player-prop capture, grading, sharp-source and verification jobs are
+  inactive in the current snapshot.
+- The performance-ledger capture and settlement jobs for NBA, NFL, MLB, CFB,
+  NHL, soccer and tennis are inactive.
+- The shared public-roster adapter currently covers NBA and NFL only. The
+  shared public-matchup adapter covers NBA, NFL, NHL, MLB and CFB; CBB is not
+  represented there. This means all-sport player identity and position
+  verification is not yet complete.
+
+Do not label a sport or market fully supported just because its database tables
+or scheduled job definitions exist. Require verified player/team identity,
+fresh data, current lines and a validated model before publishing a pick.
+
 ## Supabase advisor findings
 
 All returned findings were INFO-level; no WARN or ERROR findings were returned.
