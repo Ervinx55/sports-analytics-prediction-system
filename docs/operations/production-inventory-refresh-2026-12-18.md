@@ -54,8 +54,11 @@ provider budget and authorization before enabling any of them.
 All returned findings were INFO-level; no WARN or ERROR findings were returned.
 
 - 97 tables across the project were reported as RLS-enabled with no policies.
-  Many are intended to be service-role-only. Confirm their grants and access
-  paths individually; do not add broad client policies just to silence the lint.
+  A separate privilege check found 13 public tables with SELECT grants to both
+  `anon` and `authenticated` despite having no RLS policies. RLS therefore
+  blocks row reads today, but the grants are unnecessary exposure surface.
+  Review whether any client code still targets these tables before revoking
+  the grants. Do not add broad client policies just to silence the lint.
 - 16 foreign keys were reported without covering indexes. Review query plans
   and write volume before adding indexes.
 - 68 indexes were reported unused. This is not sufficient evidence to drop
