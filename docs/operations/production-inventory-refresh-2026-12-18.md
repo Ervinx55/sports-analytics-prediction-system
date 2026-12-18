@@ -45,6 +45,13 @@ The following jobs were observed inactive. They have not been re-enabled.
 - Performance ledger automation: all CFB, MLB, NBA, NFL, NHL, soccer and
   tennis performance capture/settlement jobs, plus `performance-health-5min`.
 
+The 24 performance-ledger capture/settlement jobs are explicitly created
+inactive by `20261029023519_register_prediction_performance_jobs.sql`.
+The CFB and winner research collection migrations also explicitly disable
+their scheduled jobs. Those pauses are therefore intentional in the migration
+source, not evidence of a broken scheduler. The nine inactive MLB jobs and
+`model-governance-6hour` still need an operator-level reason recorded.
+
 These inactive states may be intentional safety, cost, seasonality, or
 operational controls. Confirm the intended operating policy and each job's
 provider budget and authorization before enabling any of them.
