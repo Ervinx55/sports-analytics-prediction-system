@@ -1,10 +1,12 @@
+import {adjustments,participation} from './nba-matchup-model.js';
 // Conditional on playing a comparable role. No prices or market probabilities enter the fit.
 const day=86400000;
 const average=(values,weights)=>values.reduce((sum,x,i)=>sum+x*weights[i],0)/weights.reduce((a,b)=>a+b,0);
 const name=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 
-export function project(row,history,now=Date.now()){
+export function project(row,history,now=Date.now(),context=null){
   const unavailable=reason=>({reason,productionEligible:false});
+  if(context&&participation(context.status)==='withhold')return unavailable('Out or doubtful');
   if(!history||!Array.isArray(history.games)||!Number.isFinite(history.asOf)||
     history.asOf>now+5000||now-history.asOf>300000||!(Date.parse(row.start)>now))
     return unavailable('Current game log unavailable');
@@ -16,19 +18,30 @@ export function project(row,history,now=Date.now()){
     return unavailable('Incomplete or conflicting game log');
   if(now-games[0].time>10*day)return unavailable('No appearance in the past 10 days');
   const weights=games.map((_,i)=>2**(-i/10));
-  const values=games.map(g=>g[row.market]);
-  const mean=average(values,weights),minutes=average(games.map(g=>g.minutes),weights);
+  const raw=games.map(g=>g[row.market]);
+  const baseMean=average(raw,weights),baseMinutes=average(games.map(g=>g.minutes),weights);
   const recent=games.slice(0,3).reduce((sum,g)=>sum+g.minutes,0)/3;
-  if(minutes<12||Math.abs(recent-minutes)>7)return unavailable('Playing time too low or unstable');
+  if(baseMinutes<12||baseMinutes>48||Math.abs(recent-baseMinutes)>7)return unavailable('Playing time too low or unstable');
+  const adj=context?adjustments(row,games,baseMinutes,context):null;
+  const values=adj?.values??raw,minutes=adj?.minutes??baseMinutes;
+  if(values.some(x=>!Number.isFinite(x)||x<0))return unavailable('Missing components');
+  const mean=average(values,weights);
   // Smooth each appearance at adjacent integer outcomes. The symmetric kernel
   // preserves the mean, including zero, and PRA stays paired within each game.
   const mass=new Map();
   function add(x,w){mass.set(x,(mass.get(x)??0)+w);}
-  values.forEach((x,i)=>{
+  // Split fractional projections across adjacent counts to preserve the mean.
+  function smooth(x,w){
     const radius=Math.min(x,Math.max(1,Math.round(Math.sqrt(mean)*0.6)));
-    for(let j=-radius;j<=radius;j++)add(x+j,weights[i]*(radius+1-Math.abs(j))/(radius+1)**2);
+    for(let j=-radius;j<=radius;j++)add(x+j,w*(radius+1-Math.abs(j))/(radius+1)**2);
+  }
+  values.forEach((value,i)=>{
+    const low=Math.floor(value),fraction=value-low;
+    smooth(low,weights[i]*(1-fraction));
+    if(fraction)smooth(low+1,weights[i]*fraction);
   });
-  const result={mean,minutes,n:games.length,last:games[0].time,productionEligible:false};
+  const result={mean,minutes,baseMean,baseMinutes,defense:adj?.defense,
+    injuryReturn:adj?.injuryReturn,conditional:adj?.conditional,n:games.length,last:games[0].time,productionEligible:false};
   if(!Number.isFinite(row.line)||row.line%1!==0.5)return {...result,reason:'Push possible · comparison withheld'};
   const total=weights.reduce((a,b)=>a+b,0);
   const above=[...mass].reduce((sum,[x,w])=>sum+(x>row.line?w:0),0);

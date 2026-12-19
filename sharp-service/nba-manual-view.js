@@ -32,42 +32,46 @@ function link(parent,label,url){
 }
 const loadLog=createLogLoader();
 const pp=x=>signed(Number((100*x).toFixed(1)))+' pp';
-function displayProjection(box,row,check,log,status){
+function displayProjection(box,row,check,log,status,defense){
   box.replaceChildren();
   if(/^(Out|Doubtful)\b/.test(status)){
     add(box,'p','Projection withheld · '+status,'risk');
     return;
   }
-  const model=project(row,log);
+  const model=project(row,log,Date.now(),{status,defense});
   if(!Number.isFinite(model.mean)){
     add(box,'p','Model unavailable · '+model.reason);
     return;
   }
-  add(box,'strong','Edge Lab · '+model.mean.toFixed(1)+' '+row.market+' projected');
+  add(box,'strong','Edge Lab experimental · '+model.mean.toFixed(1)+' '+row.market+' projected');
   add(box,'p','If active · '+model.minutes.toFixed(1)+' min · '+model.n+' games · last game '+
     new Date(model.last).toLocaleDateString('en-US',{timeZone:'America/New_York'}));
+  add(box,'p','Baseline '+model.baseMean.toFixed(1)+' · Minutes '+model.baseMinutes.toFixed(1)+' → '+model.minutes.toFixed(1));
+  add(box,'p','Defense · '+model.defense);
+  if(model.injuryReturn)add(box,'p','Possible injury return after a week away · minutes capped at the lower quartile of the last five games.','risk');
+  if(model.conditional)add(box,'p','Availability unresolved · conditional scenario only. Price edge withheld.','risk');
   const sides=compareSides(model,check,row);
   if(sides.length){
     const table=add(box,'table','');
     table.setAttribute('aria-label','Model and no-vig market percentages');
     const head=table.createTHead().insertRow();
-    for(const label of ['Side','Model','Market','Gap'])add(head,'th',label);
+    for(const label of ['Side','Model','Market',model.conditional?'Hold':'Gap'])add(head,'th',label);
     const body=table.createTBody();
     for(const s of sides){
       const r=body.insertRow();
       add(r,'th',s.side);
-      for(const value of [pct(s.probability),pct(s.fair),pp(s.gap)])add(r,'td',value);
+      for(const value of [pct(s.probability),pct(s.fair),model.conditional?'—':pp(s.gap)])add(r,'td',value);
     }
     add(box,'p','Break-even · '+sides.map(s=>s.side+' '+pct(s.required)).join(' / '));
     const best=sides.reduce((a,b)=>a.margin>b.margin?a:b);
-    add(box,'p',best.margin>0.0005?
+    if(!model.conditional)add(box,'p',best.margin>0.0005?
       best.side+' clears break-even by '+pp(best.margin)+' at the entered price.':
       'Neither side clears break-even at these prices.');
   }else add(box,'p',model.reason||check.summary);
   const note=add(box,'details','');
   add(note,'summary','How to read this estimate');
-  add(note,'p','Gap = model minus no-vig market in percentage points. Break-even includes the sportsbook margin. Research only. This baseline has not been calibrated or validated for betting.');
-  add(note,'p','Last 10–20 regular-season appearances for this team. Weight halves every 10 games. Nearby outcomes are smoothed and probabilities pulled toward 50%. PRA uses same-game totals. Assumes a similar role. Defense, injuries and lineups are shown separately and do not adjust the numbers.');
+  add(note,'p','Gap = model minus no-vig market in percentage points. Break-even includes the sportsbook margin. Research only. This model is uncalibrated. It trailed market probabilities in a small historical test.');
+  add(note,'p','Last 10–20 regular-season appearances for this team. Weight halves every 10 games. Nearby outcomes are smoothed and probabilities pulled toward 50%. PRA uses same-game totals. Projected minutes blend the weighted mean with the median of the last five games, capped at a four-minute change. Position allowances are shrunk toward league average with 20 games of prior weight and capped at ±5%. Missing, conflicting or thin splits leave that component unchanged. Injury designations can block the comparison or reduce return minutes. Lineups and teammate usage are not modeled.');
   link(note,'ESPN game log','https://www.espn.com/nba/player/gamelog/_/id/'+log.athlete);
 }
 let version=0,timer;
@@ -91,9 +95,11 @@ function draw(){
     const defense=add(card,'div','Checking roster and opponent defense…');
     const reportRead=readReport();
     const rosterRead=loadPublicRoster('NBA',row.team);
-    Promise.all([rosterRead.then(roster=>loadLog(row,roster)),reportRead]).then(([log,report])=>{
+    const defenseRead=Promise.all([rosterRead,loadPublicMatchups('NBA')])
+      .then(([roster,data])=>manualNbaDefense(row,roster,data)).catch(()=>null);
+    Promise.all([rosterRead.then(roster=>loadLog(row,roster)),reportRead,defenseRead]).then(([log,report,matchup])=>{
       if(generation!==version||!compare(row))return;
-      displayProjection(box,row,check,log,injury(row,report));
+      displayProjection(box,row,check,log,injury(row,report),matchup);
       marketNote.hidden=Boolean(box.querySelector('table'));
     }).catch(()=>{box.textContent='Model unavailable · history could not be verified';});
     reportRead.then(report=>{
@@ -103,9 +109,9 @@ function draw(){
       if(!status.startsWith('Available'))health.className='risk';
       if(!status.startsWith('Unknown'))link(health,'NBA report · '+clock(report.publishedAt),report.url);
     }).catch(()=>{health.textContent='Injury status unknown';});
-    Promise.all([rosterRead,loadPublicMatchups('NBA')]).then(([roster,data])=>{
+    Promise.all([rosterRead,defenseRead]).then(([roster,result])=>{
       if(generation!==version)return;
-      const result=manualNbaDefense(row,roster,data);
+
       defense.replaceChildren();
       if(!result){defense.textContent='Defense unavailable · player or position unverified on team roster';return;}
       link(defense,'Roster · '+result.position,roster.sourceUrl);

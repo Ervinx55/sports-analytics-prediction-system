@@ -71,3 +71,35 @@ test('client and service coalesce requests and reject mismatched athletes',async
   assert.deepEqual(a,b);
   assert.equal(reads,1);
 });
+
+const fact=(diff,metric='points',sampleSize=20)=>({metric,diff,sampleSize});
+const scenario=(facts,status='Available')=>project(row,history,now,{status,defense:{complete:true,facts}});
+test('defense respects the market, shrinkage, cap, conflicting positions and sample floor',()=>{
+  const base=project(row,history,now);
+  assert.equal(scenario([fact(10),fact(-2)]).mean,base.mean);
+  assert.equal(scenario([fact(15,'assists')]).mean,base.mean);
+  assert.equal(scenario([fact(100,'points',4)]).mean,base.mean);
+  assert.ok(Math.abs(scenario([fact(300)]).mean/base.mean-1.05)<1e-8);
+  assert.ok(Math.abs(scenario([fact(-4),fact(-20)]).mean/base.mean-0.98)<1e-8);
+  assert.ok(scenario([fact(-10)]).over<base.over);
+});
+test('PRA uses component effects without breaking the paired game',()=>{
+  const pra={...row,market:'PRA',line:30.5};
+  const model=project(pra,history,now,{defense:{complete:true,facts:[fact(10,'assists'),fact(-10,'rebounds')]}});
+  assert.ok(Math.abs(model.mean-model.baseMean+0.1)<1e-8);
+  assert.equal(model.productionEligible,false);
+});
+test('minutes respond to recent role while injury gates prevent unsupported edges',()=>{
+  const changed={...history,games:history.games.map((g,i)=>({...g,minutes:i<5?36:30}))};
+  const m=project(row,changed,now,{status:'Not listed'});
+  assert.ok(m.minutes>m.baseMinutes&&m.minutes<=36&&m.mean>m.baseMean);
+  for(const status of ['Out · illness','Doubtful'])assert.equal(scenario([],status).mean,undefined);
+  for(const status of ['Unknown','Probable','Questionable','Available · minutes restriction'])
+    assert.equal(scenario([],status).conditional,true);
+  const gap={...history,games:history.games.map((g,i)=>({...g,time:g.time-7*day,minutes:i<2?26:32}))};
+  const capped=project(row,gap,now,{status:'Available · Injury/Illness'});
+  assert.equal(capped.minutes,26);
+  assert.equal(capped.conditional,true);
+  assert.ok(capped.mean<capped.baseMean);
+  assert.equal(project(row,gap,now,{status:'Available'}).injuryReturn,false);
+});
