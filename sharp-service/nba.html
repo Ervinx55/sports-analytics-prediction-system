@@ -18,6 +18,11 @@
 #manual-results p{margin:6px 0}
 #manual-results a{color:inherit;text-decoration:underline}
 #manual-results .risk,#manual-message{color:#ffb19f}
+#manual-results .manual-projection{background:#201e28;color:#f4f1ff;padding:12px;border-radius:10px;margin:10px 0;font-variant-numeric:tabular-nums}
+#manual-results .manual-projection table{width:100%;min-width:0;border-collapse:collapse;font-size:clamp(12px,3.6vw,15px)}
+#manual-results .manual-projection :is(th,td){text-align:right;padding:7px 1px;border-bottom:1px solid #514959;white-space:normal}
+#manual-results .manual-projection th:first-child{text-align:left}
+#manual-results .manual-projection thead th{color:#cebefc}
 </style>
 <link rel="stylesheet" href="/edge-theme.css">
 <script type="module" src="/edge-navigation.js"></script>
@@ -41,7 +46,7 @@
 <div data-edge-status-mount data-edge-status-sport="NBA"></div>
 <details id="manual-nba" class="card">
  <summary>Manual NBA props · import &amp; check lines</summary>
- <p>Research only. Enter both prices from one sportsbook for the full game. Lines stay in this tab for five minutes. Game details are user supplied. No automatic picks.</p>
+ <p>Research only. Enter both prices from one sportsbook for the full game. Lines stay in this tab for five minutes. Game details are user supplied. Model estimates assume the player plays a similar role. Uncalibrated research only. No automatic picks.</p>
  <form id="manual-form">
   <label>Player<input name="player" required placeholder="Full name" maxlength="80"></label>
   <label>Player team<select name="team" required></select></label>

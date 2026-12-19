@@ -1,3 +1,4 @@
+import {manualHistory} from './nba-manual-history.js';
 import { buildEdgeBoard } from "./edge-vnext-board.js";
 import { parseEspnScoreboard, projectNbaGames } from "./nba-vnext-baseline.js";
 import { backtestNbaBaseline } from "./nba-vnext-backtest.js";
@@ -114,6 +115,10 @@ function finiteInput(value, max=1e6) {
 export default async function handler(req,res) {
   if(req.method!=="GET") {res.setHeader("Allow","GET");return respond(res,405,{error:"GET only"});}
   const mode = String(req.query?.mode || "board");
+  if(mode==="nba-manual-history"){
+    const data=await manualHistory(req.query).catch(()=>null);
+    return respond(res,data?200:503,data??{status:"UNAVAILABLE",productionEligible:false});
+  }
   if(mode==="nba-prop-scenarios")return nbaPropScenariosHandler(req,res);
   if(mode==="alt") {
     const lambda=finiteInput(req.query.mean,200), threshold=finiteInput(req.query.threshold,1000);

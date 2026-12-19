@@ -81,6 +81,13 @@ try{
     body:nba.replace(/<script[^>]*>[\s\S]*?<\/script>/g,'').replace('</body>','<script type="module" src="/nba-manual-view.js"></script></body>')}));
   await page.route(origin+'/api/**',route=>route.fulfill({status:503,body:'{}'}));
   await page.setViewportSize({width:375,height:810});
+  await page.route(origin+'/api/matchups?**',route=>route.fulfill({json:{
+    sport:'NBA',contract:'edge-public-roster-v1',teamName:'Houston Rockets',espnTeamId:'10',
+    status:'AVAILABLE',fetchedAt:new Date(Date.now()-1000).toISOString(),expiresAt:new Date(Date.now()+60000).toISOString(),
+    players:[{name:'Test Player',espnPlayerID:'88',position:'C'}]}}));
+  await page.route(origin+'/api/edge-vnext?**',route=>route.fulfill({json:{
+    asOf:Date.now(),athlete:'88',teamId:'10',games:Array.from({length:15},(_,i)=>({
+      time:Date.now()-(i+1)*86400000,minutes:30,PTS:12+i%2}))}}));
   await page.goto(origin+'/manual-test');
   await page.locator('#manual-nba > summary').click();
   const form=page.locator('#manual-form');
@@ -94,6 +101,9 @@ try{
   await form.locator('button').click();
   const results=page.locator('#manual-results');
   await results.getByText(/Injury report · Unknown/).waitFor();
+  await results.getByRole('table').waitFor();
+  assert.equal(await results.getByRole('row').count(),3);
+  assert.match(await results.innerText(),/Break-even · Over 52.4%/);
   assert.match(await results.innerText(),/50[.]0%/);
   assert.ok(await page.locator('#manual-nba').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await page.locator('#manual-clear').click();
