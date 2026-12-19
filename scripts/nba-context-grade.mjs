@@ -1,0 +1,27 @@
+import {readFileSync} from 'node:fs';
+import {contextProjection} from '../sharp-service/lib/nba-spread-context.js';
+import {validQuote,evaluate,interval} from './nba-spread-grade.mjs';
+
+const read=path=>JSON.parse(readFileSync(path,'utf8'));
+const fallback=new Map(read(process.argv[3]).map(r=>[r.eventId,r]));
+const seen=new Set(),rows=[];
+for(const r of read(process.argv[2])){
+ if(r.season<2026)continue;
+ const line=validQuote(r)?r:fallback.get(r.eventId);
+ if(r.provider!=='100'||!line||!validQuote(line)||(line!==r&&line.provider!=='58')||
+   seen.has(r.eventId)||['date','season','home','away','actual'].some(k=>line[k]!==r[k]))throw Error('Invalid game or price');
+ seen.add(r.eventId);
+ const p=contextProjection(r.x,r.z,r.context);
+ if(!p||p.control!==r.control)throw Error('Invalid model or changed control');
+ rows.push({...line,...p,baseline:p.control,newMargin:p.margin,market:-line.close});
+}
+function summary(group){
+ const {n,baseline,newMargin,market}=evaluate(group);
+ const model=key=>evaluate(group.map(r=>({...r,newMargin:r[key]}))).newMargin;
+ return {n,control:baseline,impact:model('impactOnly'),matchup:model('matchupOnly'),
+  travel:model('travelOnly'),combined:newMargin,market};
+}
+if(!rows.length)throw Error('No holdout games');
+const split=key=>Object.fromEntries([...Map.groupBy(rows,r=>r[key])].map(([k,g])=>[k,summary(g)]));
+console.log(JSON.stringify({all:summary(rows),pairedMaeChange95:interval(rows),
+ bySeason:split('season'),byProvider:split('provider')},null,2));
