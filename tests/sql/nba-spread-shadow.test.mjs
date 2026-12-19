@@ -10,7 +10,7 @@ test('private NBA ledger, write-once horizons, independent settlement and CLV',a
    create schema cron;
    create function cron.schedule(text,text,text) returns int language sql as $$select 1$$;
    create table winner_source_snapshots(fetched_at timestamptz,body jsonb,source_url text);`);
-  for(const file of ['20261219231500_nba_spread_shadow','20261219231600_nba_shadow_scoreboard','20261219231700_nba_shadow_automation']){
+  for(const file of ['20261219231429_nba_spread_shadow_v1','20261219231544_nba_shadow_scoreboard','20261219231700_nba_shadow_automation']){
    await db.exec(readFileSync(new URL('../../supabase/migrations/'+file+'.sql',import.meta.url),'utf8'));
   }
   const one=async sql=>(await db.query(sql)).rows[0];

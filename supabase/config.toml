@@ -212,3 +212,7 @@ verify_jwt = false
 
 [functions.market-vig-analytics]
 verify_jwt = true
+
+[functions.nba-spread-shadow]
+# Single-use dispatch ticket validated inside the worker.
+verify_jwt = false
