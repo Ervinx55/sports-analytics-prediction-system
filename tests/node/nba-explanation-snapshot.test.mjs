@@ -3,25 +3,25 @@ import assert from 'node:assert/strict';
 import {contextForSelection,enrichLiveExplanations,enrichQuoteExplanations} from '../../sharp-service/lib/nba-explanation-snapshot.js';
 import {directSgoProps} from '../../sharp-service/lib/nba-direct-props.js';
 test('exact provider event roster binds quotes not yet represented in forecasts',async()=>{
- const event={eventID:'e',leagueID:'NBA',type:'match',status:{startsAt:'2026-11-12T00:00:00Z'},teams:{home:{teamID:'A_NBA'},away:{teamID:'B_NBA'}},players:{p:{playerID:'p',teamID:'A_NBA',name:'Player'}},odds:{x:{playerID:'p',sideID:'over',statID:'points',periodID:'game',betTypeID:'ou',oddID:'points-p-game-ou-over',byBookmaker:{draftkings:{overUnder:20.5,odds:-110}}}}};
+ const event={eventID:'e',leagueID:'NBA',type:'match',status:{startsAt:'2026-11-12T00:00:00Z'},teams:{home:{teamID:'A_NBA'},away:{teamID:'B_NBA'}},players:{TEST_PLAYER_NBA:{playerID:'TEST_PLAYER_NBA',teamID:'A_NBA',name:'Player'}},odds:{'points-TEST_PLAYER_NBA-game-ou-over':{playerID:'TEST_PLAYER_NBA',sideID:'over',statID:'points',periodID:'game',betTypeID:'ou',oddID:'points-TEST_PLAYER_NBA-game-ou-over',byBookmaker:{draftkings:{overUnder:20.5,odds:-110}}}}};
  const body=await directSgoProps({clock:()=> '2026-11-11T00:00:00Z',page:async()=>({events:[event],observedAt:'2026-11-11T00:00:00Z'})});
  const binding=body.events[0].players[0].explanationBinding;assert.equal(binding.teamId,'A_NBA');assert.equal(binding.opponentTeamId,'B_NBA');
- assert.equal(contextForSelection({targets:[],history:[]},'sgo:e','p','points','2026-11-11T00:00:00Z',binding).productionWeight,0);
- assert.equal(contextForSelection({targets:[],history:[]},'sgo:other','p','points','2026-11-11T00:00:00Z',binding),null);
- assert.equal(contextForSelection({targets:[{...binding,teamId:'C_NBA'}],history:[]},'sgo:e','p','points','2026-11-11T00:00:00Z',binding),null);
+ assert.equal(contextForSelection({targets:[],history:[]},'sgo:e','TEST_PLAYER_NBA','points','2026-11-11T00:00:00Z',binding).productionWeight,0);
+ assert.equal(contextForSelection({targets:[],history:[]},'sgo:other','TEST_PLAYER_NBA','points','2026-11-11T00:00:00Z',binding),null);
+ assert.equal(contextForSelection({targets:[{...binding,teamId:'C_NBA'}],history:[]},'sgo:e','TEST_PLAYER_NBA','points','2026-11-11T00:00:00Z',binding),null);
 });
 test('ambiguous or mismatched selection binding cannot attach context',()=>{
- const t={eventID:'e',playerID:'p',teamId:'A',opponentTeamId:'B',startsAt:'2026-11-12'};
- assert.equal(contextForSelection({targets:[t]},'other','p','points'),null);
- assert.equal(contextForSelection({targets:[t,{...t,teamId:'C'}]},'e','p','points'),null);
- assert.equal(contextForSelection({targets:[t,t],history:[]},'e','p','points').productionWeight,0);
- assert.equal(contextForSelection({targets:[t],history:[null]},'e','p','points'),null);
+ const t={eventID:'e',playerID:'TEST_PLAYER_NBA',teamId:'A',opponentTeamId:'B',startsAt:'2026-11-12'};
+ assert.equal(contextForSelection({targets:[t]},'other','TEST_PLAYER_NBA','points'),null);
+ assert.equal(contextForSelection({targets:[t,{...t,teamId:'C'}]},'e','TEST_PLAYER_NBA','points'),null);
+ assert.equal(contextForSelection({targets:[t,t],history:[]},'e','TEST_PLAYER_NBA','points').productionWeight,0);
+ assert.equal(contextForSelection({targets:[t],history:[null]},'e','TEST_PLAYER_NBA','points'),null);
 });
 test('evidence outage preserves all authoritative decisions and exact quotes',async()=>{
  const live={contract:'nba-reviewed-live-v1',decisions:[{status:'PASS',reason:'Not approved',modelProbability:.65,productionWeight:0,modelHash:'frozen'}]};
  const before=JSON.stringify(live);const enriched=await enrichLiveExplanations(live,null);
  const {context,...decision}=enriched.decisions[0];assert.deepEqual(decision,live.decisions[0]);assert.equal(context,null);assert.equal(JSON.stringify(live),before);
- const quotes={events:[{eventID:'e',players:[{prop:{playerID:'p',statID:'points',over:{books:{b:{line:20.5,odds:-110}}}}}]}]};
+ const quotes={events:[{eventID:'e',players:[{prop:{playerID:'TEST_PLAYER_NBA',statID:'points',over:{books:{b:{line:20.5,odds:-110}}}}}]}]};
  const q=await enrichQuoteExplanations(quotes,null);assert.deepEqual(q.events[0].players[0].prop,quotes.events[0].players[0].prop);
 });
 test('evidence service outage is cached and never leaks server errors',async()=>{

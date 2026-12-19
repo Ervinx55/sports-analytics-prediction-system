@@ -32,9 +32,15 @@ export async function directSgoProps({page,clock}){
  for(const e of rawEvents.values()){
   if(e.leagueID!=='NBA'||e.type!=='match'||!e.eventID||e.status?.started||e.status?.live||e.status?.completed||e.status?.finalized||e.status?.cancelled||!(Date.parse(e.status?.startsAt)>Date.parse(now)))continue;
   const props=new Map();
-  for(const o of Object.values(e.odds??{})){
+  for(const [nativeOddID,o] of Object.entries(e.odds??{})){
+   if(!o)continue;
    const playerID=o.playerID||o.statEntityID,side=o.sideID,market=o.statID;
-   if(!['points','rebounds','assists'].includes(market)||!['over','under'].includes(side)||o.periodID!=='game'||o.betTypeID!=='ou'||o.oddID!==`${market}-${playerID}-game-ou-${side}`||e.players?.[playerID]?.playerID!==playerID)continue;
+   if(typeof playerID!=='string'||!playerID.endsWith('_NBA')||
+      (o.statEntityID!==undefined&&o.statEntityID!==playerID)||
+      !['points','rebounds','assists'].includes(market)||!['over','under'].includes(side)||
+      o.periodID!=='game'||o.betTypeID!=='ou'||
+      o.oddID!==`${market}-${playerID}-game-ou-${side}`||nativeOddID!==o.oddID||
+      e.players?.[playerID]?.playerID!==playerID)continue;
    const b=o.byBookmaker?.draftkings;
    if(!b)continue;
    const line=sourceNumber(b.overUnder),odds=sourceNumber(b.odds);
