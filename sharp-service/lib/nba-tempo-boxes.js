@@ -26,7 +26,7 @@ export function parseBox(raw,g,received){
  if(!Array.isArray(groups)||groups.length!==2)return null;
  const home=code(g.home),away=code(g.away);
  const get=(key,points)=>teamBox(groups.find(t=>code(t.team?.abbreviation)===key)||{},points);
- const h=get(home,g.homeScore),a=get(away,g.away);
+ const h=get(home,g.homeScore),a=get(away,g.awayScore);
  if(!h||!a)return null;
  const x=makeTeamSample(h,a),y=makeTeamSample(a,h);
  return x&&y?{id:g.eventId,start:Date.parse(g.startsAt),received,teams:{[home]:x,[away]:y}}:null;
