@@ -75,6 +75,29 @@ try{
   await page.waitForTimeout(50);
   assert.equal(await page.locator('#scenarioOutput').textContent(),'');
   assert.ok((await page.locator('#scenarioStatus').textContent()).includes('Inputs changed'));
+  // Exercise the NBA manual panel in isolation. No live API calls.
+  const nba=await readFile(resolve(root,'nba.html'),'utf8');
+  await page.route(origin+'/manual-test',route=>route.fulfill({contentType:'text/html',
+    body:nba.replace(/<script[^>]*>[\s\S]*?<\/script>/g,'').replace('</body>','<script type="module" src="/nba-manual-view.js"></script></body>')}));
+  await page.route(origin+'/api/**',route=>route.fulfill({status:503,body:'{}'}));
+  await page.setViewportSize({width:375,height:810});
+  await page.goto(origin+'/manual-test');
+  await page.locator('#manual-nba > summary').click();
+  const form=page.locator('#manual-form');
+  for(const [name,value] of Object.entries({team:'HOU',away:'HOU',home:'DAL',market:'PTS'}))
+    await form.locator('[name='+name+']').selectOption(value);
+  const local=ms=>new Date(ms-new Date(ms).getTimezoneOffset()*60000).toISOString().slice(0,16);
+  const current=await page.evaluate(()=>Date.now());
+  for(const [name,value] of Object.entries({player:'Test Player',line:'12.5',book:'Pinnacle',over:'-110',under:'-110',
+    start:local(current+3600000),observed:local(current)}))
+    await form.locator('[name='+name+']').fill(value);
+  await form.locator('button').click();
+  const results=page.locator('#manual-results');
+  await results.getByText(/Injury report · Unknown/).waitFor();
+  assert.match(await results.innerText(),/50[.]0%/);
+  assert.ok(await page.locator('#manual-nba').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.locator('#manual-clear').click();
+  assert.equal(await results.innerText(),'');
   assert.deepEqual(errors,[]);
   console.log('NBA scenario browser checks passed: exact requests, paired outputs, load/input races, mobile/desktop layout, no automatic data refresh.');
 }finally{await browser?.close();}
