@@ -109,7 +109,7 @@ function renderProps(data,now=Date.now()){
  lastProps=data;setNbaQuoteNames(data,now);
  const events=Array.isArray(data.events)?data.events:[],rows=normalizeResearch({...data,events},'NBA',now);
  const observations=groupResearchRows(rows),filtered=groupResearchRows(filterResearch(rows,{query:$('props-query').value||''}));
- $('props-status').textContent=`${events.length} events · ${observations.length} unique player markets · ${rows.length} quote sides · Provider: ${data.oddsProvider||data.source||'not supplied'} · Quote source status: ${data.sourceHealth?.odds?.status||'Health not supplied'} · Updated ${date(data.generatedAt)}.`;
+ $('props-status').textContent=`${data.partialCoverage?'Limited research coverage · ':''}${events.length} events · ${observations.length} unique player markets · ${rows.length} quote sides · Provider: ${data.oddsProvider||data.source||'not supplied'} · Quote source status: ${data.sourceHealth?.odds?.status||'Health not supplied'} · Updated ${date(data.generatedAt)}.`;
  const metrics=$('props-metrics');metrics.hidden=false;metrics.replaceChildren();metric(metrics,'Events',events.length);metric(metrics,'Player markets',observations.length);metric(metrics,'Predictions available',0);metric(metrics,'Matched markets',filtered.length);
  const target=$('props-cards');if(!batches(target,$('more-props'),filtered,group=>{
   const first=group.rows[0],name=displayPlayerName(first.player,first.playerID),provider=first.provider||'not supplied';
@@ -153,7 +153,13 @@ function renderProps(data,now=Date.now()){
 
 async function request(path,section,signal){
  const status=$(section+'-status');status.className='status';status.textContent=`Loading NBA ${section==='team'?'team estimates':'player quotes'}…`;
- try{const response=await fetch(path,{signal,cache:'no-store',headers:{accept:'application/json'}});const data=await response.json();if(signal.aborted)return;if(!response.ok||data.error)throw new Error(data.error||`HTTP ${response.status}`);if(section==='team')renderTeam(data);else renderProps(data);}
+ try{
+ const options={signal,cache:'no-store',headers:{accept:'application/json'}};
+ let response=await fetch(path,options);
+ if(section==='props'&&response.status===503){
+  response=await fetch('/api/nbaprops?view=research',options);
+ }
+ const data=await response.json();if(signal.aborted)return;if(!response.ok||data.error)throw new Error(data.error||`HTTP ${response.status}`);if(section==='team')renderTeam(data);else renderProps(data);}
  catch(error){if(signal.aborted&&controller?.signal!==signal)return;status.className='status error';status.textContent=error.name==='AbortError'?'Request timed out. Refresh to retry.':`NBA ${section==='team'?'team':'prop'} data unavailable: ${error.message}`;$(section+'-metrics').hidden=true;$('more-'+section).hidden=true;empty($(section+'-cards'),'No data available from this request.');if(section==='team'){empty($('unpriced-cards'),'No event estimates available.');empty($('unavailable-cards'),'No event coverage available.');}}
 }
 let controller;
