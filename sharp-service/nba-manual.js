@@ -49,11 +49,16 @@ export function injury(row,report,now=Date.now()) {
     || !/^https:\/\/ak-static\.cms\.nba\.com\/referee\/injury\/Injury-Report_[\w.-]+\.pdf$/.test(report?.url)
     || !/^[a-f0-9]{64}$/.test(report.sha256) || !Array.isArray(report.rows) || report.rows.length>1000)
     return 'Unknown · missing or stale NBA report';
+  return matchReportRows(row,report.rows);
+}
+
+// Historical replay supplies already time-filtered rows, never a live receipt.
+export function matchReportRows(row,entries){
   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',
     month:'2-digit',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})
     .formatToParts(new Date(row.start)).map(p=>[p.type,p.value]));
   const alias=s=>({NY:'NYK',GS:'GSW',SA:'SAS',NO:'NOP',WSH:'WAS',UTAH:'UTA',PHO:'PHX'}[s]??s);
-  const rows=report.rows.filter(r=>r?.gameDate===parts.month+'/'+parts.day+'/'+parts.year &&
+  const rows=entries.filter(r=>r?.gameDate===parts.month+'/'+parts.day+'/'+parts.year &&
     String(r.matchup).split('@').map(alias).join('@')===row.matchup &&
     clean(r.team).replace('losangelesclippers','laclippers')===clean(teamName(row.team)) &&
     String(r.gameTime).replace(/\s/g,'')===parts.hour+':'+parts.minute+'(ET)');

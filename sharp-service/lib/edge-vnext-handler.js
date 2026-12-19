@@ -1,3 +1,4 @@
+import {loadBoxes} from './nba-tempo-boxes.js';
 import {projectGameLines} from "./nba-game-totals.js";
 import {manualHistory} from './nba-manual-history.js';
 import { buildEdgeBoard } from "./edge-vnext-board.js";
@@ -71,7 +72,7 @@ function dateForOffset(iso,days){
   const d=new Date(Date.parse(iso+"T12:00:00Z") + days*86400000);
   return d.toISOString().slice(0,10);
 }
-async function fetchNbaBaseline(target, audit=false, quotes=false) {
+async function fetchNbaBaseline(target, audit=false, quotes=false, tempo=false) {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(target)||
      new Date(target+"T00:00:00Z").toISOString().slice(0,10)!==target)
     throw Error("Valid NBA slate date YYYY-MM-DD required");
@@ -105,6 +106,7 @@ async function fetchNbaBaseline(target, audit=false, quotes=false) {
     sport:'NBA',event:{eventId:row.eventId,startsAt:row.startsAt,home:{teamId:row.home,teamName:row.home},away:{teamId:row.away,teamName:row.away}},
     games:history.flatMap(x=>x.games||[]),cutoffAt:asOf,observedAt
   })}));
+  if(tempo&&report.historyComplete)report.boxes=await loadBoxes(history.flatMap(x=>x.games||[]),rows);
   return {...report,rows,backtest:auditSummary,scoreboardCoverage:{daysRequested:history.length,
     daysAvailable:successful,upcomingAvailable:true,source:"ESPN NBA scoreboard"}};
 }
@@ -164,7 +166,7 @@ export default async function handler(req,res) {
       return acc;
     },{});
     try {
-      const report=await fetchNbaBaseline(String(req.query.date||(today.year+"-"+today.month+"-"+today.day)),String(req.query.audit||"0")==="1",String(req.query.quotes||"0")==="1");
+      const report=await fetchNbaBaseline(String(req.query.date||(today.year+"-"+today.month+"-"+today.day)),String(req.query.audit||"0")==="1",String(req.query.quotes||"0")==="1",req.query.tempo==="1");
       return respond(res,200,report);
     } catch(e) {
       return respond(res,200,{status:"UNAVAILABLE",productionEligible:false,
