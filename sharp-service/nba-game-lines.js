@@ -33,8 +33,8 @@ export function lineEstimate(game,market,side,line){
 }
 
 export function withGameEstimate(row,games){
- if(row.sport!=='NBA'||row.kind!=='games'||row.period!=='game'||row.available!==true||
-    row.quoteConflict||row.priceCheck?.status!=='COMPARABLE'||row.model!=null)return row;
+ if(row.sport!=='NBA'||row.kind!=='games'||!['game','unverified'].includes(row.period)||row.available!==true||
+    row.quoteConflict||row.model!=null||!['spread','total'].includes(row.marketType))return row;
  const home=club(row.home),away=club(row.away);
  if(!home||!away||home===away)return row;
  for(const [id,code] of [[row.homeID,home],[row.awayID,away]]){
@@ -42,9 +42,16 @@ export function withGameEstimate(row,games){
  }
  const matches=games.filter(g=>club(g.home)===home&&club(g.away)===away&&Date.parse(g.startsAt)===Date.parse(row.startsAt));
  if(matches.length!==1)return row;
+ const game=matches[0];
+ const projected=row.marketType==='total'?game.projectedTotal:game.projectedHomeSpread;
+ if(!Number.isFinite(projected))return row;
+ const fullGameLine=row.marketType==='total'?projected.toFixed(1):game.home+' '+(projected>0?'+':'')+projected.toFixed(1);
+ const reference={...row,fullGameLine,nbaLineEstimate:true,productionEligible:false};
+ if(row.period!=='game'||row.priceCheck?.status!=='COMPARABLE')return {...reference,
+  reason:row.period!=='game'?'Full-game projection only. The provider did not verify the quote period.':'Full-game projection only. '+(row.priceCheck?.summary||'No verified price pair.')};
  const estimate=lineEstimate(matches[0],row.marketType,row.side,row.line);
- if(!estimate)return row;
- return {...row,model:estimate.probability,nbaLineEstimate:true,status:'SHADOW',productionEligible:false,
+ if(!estimate)return reference;
+ return {...reference,model:estimate.probability,status:'SHADOW',productionEligible:false,
   reason:'Experimental full game · '+(estimate.points>0?'+':'')+estimate.points.toFixed(1)+' pts vs line · No injury or rotation adjustment. Research only.'};
 }
 

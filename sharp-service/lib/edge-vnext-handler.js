@@ -1,6 +1,7 @@
+import {projectGameLines} from "./nba-game-totals.js";
 import {manualHistory} from './nba-manual-history.js';
 import { buildEdgeBoard } from "./edge-vnext-board.js";
-import { parseEspnScoreboard, projectNbaGames } from "./nba-vnext-baseline.js";
+import { parseEspnScoreboard } from "./nba-vnext-baseline.js";
 import { backtestNbaBaseline } from "./nba-vnext-backtest.js";
 import { buildTeamScoringContext } from "./team-scoring-context.js";
 import nbaPropScenariosHandler from '../handlers/nba-prop-scenarios.js';
@@ -92,7 +93,7 @@ async function fetchNbaBaseline(target, audit=false, quotes=false) {
   if(!results.at(-1)?.ok)throw Error("Upcoming NBA scoreboard unavailable");
   const history=results.slice(0,-1),successful=history.filter(x=>x.ok).length;
   const asOf=new Date().toISOString();
-  const report=projectNbaGames({
+  const report=projectGameLines({
     historicalGames:history.flatMap(x=>x.games||[]),
     upcomingGames:results.at(-1).games,asOf,
     historyComplete:successful===history.length,marketBoard

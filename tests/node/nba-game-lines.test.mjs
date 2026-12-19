@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectNbaGames} from '../../sharp-service/lib/nba-vnext-baseline.js';
+import {projectGameLines} from '../../sharp-service/lib/nba-game-totals.js';
 import {lineEstimate,withGameEstimate} from '../../sharp-service/nba-game-lines.js';
 import {mountNbaForecast} from '../../sharp-service/nba-forecast-view.js';
 import {normalizeGameResearch} from '../../sharp-service/research-comparison.js';
@@ -9,7 +9,7 @@ const asOf='2026-12-19T17:00:00Z',startsAt='2026-12-20T02:00:00Z';
 const game={eventId:'123',home:'DEN',away:'LAL',startsAt};
 const history=Array.from({length:6},(_,i)=>({...game,eventId:String(i),completed:true,
  startsAt:new Date(Date.parse(asOf)-(i+1)*86400000).toISOString(),homeScore:120,awayScore:104}));
-const project=(historicalGames=history,historyComplete=true)=>projectNbaGames({asOf,historicalGames,historyComplete,upcomingGames:[game]});
+const project=(historicalGames=history,historyComplete=true)=>projectGameLines({asOf,historicalGames,historyComplete,upcomingGames:[game]});
 const row=project().rows[0];
 
 test('full-game total and spread reconcile to scores without future games, repeats or invalid finals',()=>{
@@ -77,4 +77,15 @@ test('manual line calculator works without an odds feed and survives a timer tic
  assert.match(panel.children[4].textContent,/5.5 pts toward Over/);
  now+=30000;tick();assert.ok(list.children[0].children.includes(panel));
  now+=600000;tick();assert.equal(list.children.length,0);
+});
+
+test('unverified periods can show an independent reference only, never a price comparison',()=>{
+ const q={sport:'NBA',kind:'games',home:'Denver Nuggets',away:'Los Angeles Lakers',available:true,
+  startsAt,marketType:'total',period:'unverified',model:null,side:'OVER',line:223.5};
+ const ref=withGameEstimate(q,[row]);
+ assert.equal(ref.fullGameLine,'224.0');
+ assert.equal(ref.model,null);
+ assert.equal(ref.productionEligible,false);
+ assert.equal(withGameEstimate({...q,marketType:'spread'},[row]).fullGameLine,'DEN '+row.projectedHomeSpread.toFixed(1));
+ assert.equal(withGameEstimate({...q,period:'1h'},[row]).fullGameLine,undefined);
 });
