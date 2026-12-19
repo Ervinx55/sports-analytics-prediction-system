@@ -103,6 +103,10 @@ try{
   await results.getByText(/Injury report · Unknown/).waitFor();
   await results.getByRole('table').waitFor();
   assert.equal(await results.getByRole('row').count(),3);
+  assert.match(await results.innerText(),/Baseline .*Minutes/);
+  assert.match(await results.innerText(),/Defense · PTS unchanged/);
+  assert.match(await results.innerText(),/Price edge withheld/);
+  assert.doesNotMatch(await results.innerText(),/clears break-even/);
   assert.match(await results.innerText(),/Break-even · Over 52.4%/);
   assert.match(await results.innerText(),/50[.]0%/);
   assert.ok(await page.locator('#manual-nba').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
