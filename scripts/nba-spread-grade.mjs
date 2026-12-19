@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {spreadProjection} from '../sharp-service/lib/nba-spread.js';
 
-function validQuote(row){
+export function validQuote(row){
  const {close,homeOdds,awayOdds,actual}=row;
  return [actual,close].every(Number.isFinite)&&Number.isInteger(close*2)&&
    [homeOdds,awayOdds].every(n=>Number.isInteger(n)&&Math.abs(n)>=100);
@@ -19,7 +19,7 @@ export function grade(row,margin,minGap=0){
 }
 const round=x=>Number(x.toFixed(4));
 const mean=a=>a.reduce((s,n)=>s+n,0)/a.length;
-function evaluate(rows){
+export function evaluate(rows){
  const out={n:rows.length};
  for(const key of ['baseline','newMargin','market']){
   const errors=rows.map(r=>Math.abs(r.actual-r[key]));
@@ -34,7 +34,7 @@ function evaluate(rows){
  }
  return out;
 }
-function interval(rows){
+export function interval(rows){
  const dates=[...Map.groupBy(rows,r=>r.date).values()];
  const values=[];
  let seed=175;
@@ -71,3 +71,4 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  console.log(JSON.stringify({providers:Object.fromEntries([...Map.groupBy(rows,r=>r.provider)].map(([id,g])=>[id,g.length])),eligible:eligible.length,combined:evaluate(rows),pairedChange95:interval(rows),
   bySeason:[...Map.groupBy(rows,r=>r.season)].map(([season,games])=>({season,...evaluate(games)}))},null,2));
 }
+
