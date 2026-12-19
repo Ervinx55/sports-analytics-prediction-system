@@ -1,3 +1,4 @@
+import {nbaBackup} from '../lib/nba-odds-backup.js';
 import {enrichQuoteExplanations,explanationSnapshot} from '../lib/nba-explanation-snapshot.js';
 import {protectedSportsGameOddsFetch} from '../lib/provider-protection.js';
 import {directSgoProps,NBA_PROP_PAGE_SIZE} from '../lib/nba-direct-props.js';
@@ -31,11 +32,14 @@ export async function propsResponse({now=null,key=process.env.SPORTS_ODDS_API_KE
   return {status:200,body:withNbaPropReadiness({...body,bookCoverage:propsBookCoverage(body.events,requestedBooks,evaluatedAt),source:'SportsGameOdds',scope:'NBA DraftKings points/rebounds/assists; up to 32 events within 48 hours; pagination coverage reported',cache:{...cache,fetchedAt:body.generatedAt},productionEligible:false,productionWeight:0},evaluatedAt)};
  }catch{return unavailable();}
 }
-export async function nbaResearchResponse({loadQuotes=researchPropsResponse,loadExplanation=explanationSnapshot,loadPlayerEvidence=body=>nbaPlayerEvidenceService.get(body),...options}={}){
+export async function nbaResearchResponse({loadBackup=nbaBackup,loadQuotes=researchPropsResponse,loadExplanation=explanationSnapshot,loadPlayerEvidence=body=>nbaPlayerEvidenceService.get(body),...options}={}){
  // Start both reads together and handle context failure immediately, including
  // when quote collection fails before the historical read finishes.
  const explanation=Promise.resolve().then(()=>loadExplanation()).catch(()=>null);
  const result=await loadQuotes(options);
+ if(result.status===503 && result.body?.reason==="NBA_RESEARCH_QUOTES_UNAVAILABLE"){
+  try{return (await loadBackup(options))??result;}catch{return result;}
+ }
  if(result.status!==200)return result;
  const evidence=Promise.resolve().then(()=>loadPlayerEvidence(result.body)).catch(()=>null);
  const [enriched,snapshot]=await Promise.all([enrichQuoteExplanations(result.body,explanation),evidence]);
