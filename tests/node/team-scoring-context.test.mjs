@@ -218,7 +218,13 @@ test('NBA API adds scoring context after inference using the existing scoreboard
   assert.equal(history(row.teamScoringContext.home).gameCount,21);
   assert.equal(row.teamScoringContext.observedAt,'2026-11-17T20:00:00.000Z');
   const expected=projectNbaGames({historicalGames:collected,upcomingGames:[{eventId:'20261117',startsAt:'2026-11-18T01:00:00.000Z',home:'ATL',away:'BOS',homeScore:null,awayScore:null,completed:false}],asOf:cutoffAt,historyComplete:true});
-  const {teamScoringContext,...unchanged}=row;assert.deepEqual(unchanged,expected.rows[0]);
+  const {teamScoringContext,projectedHomeSpread,projectedTotal,projectedHomePoints,projectedAwayPoints,totalModelVersion,...unchanged}=row;
+  assert.deepEqual(unchanged,expected.rows[0]);
+  assert.equal(projectedHomeSpread,-expected.rows[0].projectedHomeMargin);
+  assert.equal(projectedTotal,210);
+  assert.equal(projectedHomePoints,(210-projectedHomeSpread)/2);
+  assert.equal(projectedAwayPoints,(210+projectedHomeSpread)/2);
+  assert.equal(totalModelVersion,'nba-team-total-ridge-v1-unvalidated');
   assert.equal(response.body.productionEligible,false);
 });
 

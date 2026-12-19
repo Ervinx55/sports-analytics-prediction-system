@@ -43,6 +43,13 @@ setInterval(refreshSlateShortcut, 30000);
 window.addEventListener('pageshow', refreshSlateShortcut);
 </script>
 </div>
+<section id="nba-lines" class="platform-coverage" hidden>
+<h2>NBA spreads &amp; totals</h2>
+<p>Full game including overtime · 21 days of scores · No injury or rotation adjustments. Research only.</p>
+<button type="button" id="load-nba-lines">Refresh forecasts</button>
+<p id="nba-lines-status" role="status">Load projections without sportsbook access, then enter a line or compare fresh quotes below.</p>
+<div id="nba-lines-list" class="cards"></div>
+</section>
 <section id="reviewed-games" aria-label="Reviewed game picks" hidden></section>
 <div id="other-league" hidden><details><summary>Other game leagues · soccer and tennis</summary><form id="league-form"><label for="league-code">Provider league code (one league)</label><input id="league-code" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}" placeholder="e.g. EPL, ATP, WTA" required><button type="submit">Load league</button></form><p class="muted">Coverage depends on your API account and the provider’s current leagues. Empty results do not confirm full league coverage.</p></details></div>
 <section id="cfb-summary" class="platform-coverage" aria-label="CFB winner forecasts" hidden></section>

@@ -1,3 +1,4 @@
+import {appendLineInputs} from './nba-game-lines.js';
 import {getTeamIdentity} from './team-identity.js';
 import {formatCentralTime} from './ui-format.js';
 
@@ -23,14 +24,18 @@ export function nbaForecastSnapshot(data,now=Date.now()){
  return {state:'fresh',asOf,rows};
 }
 
-export function mountNbaForecast({list,status,button,document,request=fetch,clock=Date.now,interval=setInterval}){
- let snapshot=null;
+export function mountNbaForecast({list,status,button,document,request=fetch,clock=Date.now,interval=setInterval,onChange=()=>{}}){
+ let snapshot=null,lastKey=null;
  const add=(parent,tag,text,className='')=>{
   const node=document.createElement(tag);node.textContent=text;node.className=className;parent.append(node);return node;
  };
  function render(){
   if(!snapshot)return;
   const {state,rows}=nbaForecastSnapshot(snapshot,clock());
+  const key=JSON.stringify([state,rows.map(r=>r.eventId)]);
+  if(lastKey===key)return;
+  lastKey=key;
+  onChange(snapshot);
   list.replaceChildren();
   if(state==='expired'){status.textContent='Forecast expired. Snapshot: '+formatCentralTime(snapshot.generatedAt)+'. Select Refresh forecasts for a new estimate.';return;}
   if(state!=='fresh'){status.textContent=state==='no-games'?'No eligible upcoming games remain in this snapshot.':'Forecast unavailable: the required scoreboard coverage or research checks did not pass.';return;}
@@ -41,12 +46,19 @@ export function mountNbaForecast({list,status,button,document,request=fetch,cloc
    add(article,'h3',away+' @ '+home);
    const margin=Math.abs(row.projectedHomeMargin);
    add(article,'p',margin<0.5?'Projected margin: near even':'Projected margin: '+(row.projectedHomeMargin>0?home:away)+' by '+margin.toFixed(1));
+   const spread=-row.projectedHomeMargin;
+   add(article,'p','Model spread · '+row.home+' '+(spread>0?'+':'')+spread.toFixed(1));
+   if([row.projectedTotal,row.projectedHomePoints,row.projectedAwayPoints].every(Number.isFinite)){
+    add(article,'strong','Model total · '+row.projectedTotal.toFixed(1));
+    add(article,'p',row.away+' '+row.projectedAwayPoints.toFixed(1)+' · '+row.home+' '+row.projectedHomePoints.toFixed(1));
+   }else add(article,'p','Total unavailable · insufficient scoring history');
+   if(row.totalModelVersion)appendLineInputs(article,row,add,clock);
    add(article,'p','Tipoff: '+formatCentralTime(row.startsAt),'muted');
   }
  }
  button.addEventListener('click',async()=>{
   if(button.disabled)return;
-  snapshot=null;list.replaceChildren();button.disabled=true;status.textContent='Loading independent forecasts…';
+  snapshot=null;lastKey=null;onChange(null);list.replaceChildren();button.disabled=true;status.textContent='Loading independent forecasts…';
   try{
    const response=await request('/api/edge-vnext?mode=nba&live=1',{cache:'no-store',signal:AbortSignal.timeout(25000)});
    if(!response.ok)throw new Error('Forecast request failed');

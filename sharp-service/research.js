@@ -1,3 +1,5 @@
+import {mountNbaForecast,nbaForecastSnapshot} from './nba-forecast-view.js';
+import {withGameEstimate} from './nba-game-lines.js';
 import {currentCfbForecasts} from './cfb-research.js';
 import {appendTeamScoring} from './team-scoring-view.js';
 import {appendDeepDive,preserveDeepDives} from './deep-dive.js';
@@ -52,8 +54,18 @@ function withinOpenDisclosures(node,root){for(let parent=node.parentElement;pare
 const saved=new Map(),expandedGroups=new Set(),viewedQuotes=new Set();let shortlist=false,shown=24,selected=null;
 const reviewedGames=mountReviewedGames();
 
+let nbaSnapshot=null;
+if($('nba-lines'))mountNbaForecast({
+ list:$('nba-lines-list'),status:$('nba-lines-status'),button:$('load-nba-lines'),document,
+ onChange:snapshot=>{
+  nbaSnapshot=snapshot;
+  if(!$('nba-lines').hidden){render();if($('detail').open)drawDetail();}
+ }
+});
+
 const loader=createResearchLoader({onChange:state=>{
 
+ if($('nba-lines'))$('nba-lines').hidden=state.sport!=='NBA'||state.kind!=='games'||state.scope?.period!=='game';
  if(state.status==='loading'){$('detail').close();selected=null;}else populate();
 
  render();
@@ -64,7 +76,13 @@ const loader=createResearchLoader({onChange:state=>{
 
 function button(parent,text,handler){const node=add(parent,'button',text);node.type='button';node.onclick=handler;return node;}
 
-function current(row){return refreshResearchRow(row);}
+function current(row){
+ // Recompute on each render, including saved quotes and expired snapshots.
+ const base=row.nbaLineEstimate?{...row,model:null,fullGameLine:null,nbaLineEstimate:false,status:'QUOTE ONLY',reason:'Refresh forecasts and prices for a current estimate.'}:row;
+ const fresh=refreshResearchRow(base);
+ if(!nbaSnapshot||fresh.sport!=='NBA'||fresh.kind!=='games')return fresh;
+ return withGameEstimate(fresh,nbaForecastSnapshot(nbaSnapshot).rows);
+}
 
 function liveRows(){return latestResearchObservations(loader.state.rows).map(current);}
 function savedCurrent(row,live){
@@ -144,7 +162,13 @@ function quoteOption(parent,row,comparisons){
  add(copy,'p',quoteScope(row),'quote-scope');
  add(copy,'p',`${bookLabel(row.book)} · ${unavailable?'Quote unavailable':priceLabel(row)}`,'quote target-card-book');
  const compare=add(option,'div',undefined,'comparison target-card-metrics');
- for(const [name,value,explanation] of [['Model',unavailable?'N/A':pct(row.model),'Experimental model chance; not approved for live plays'],['Market',unavailable?'N/A':pct(row.market),'Market-implied chance with margin removed (no vig)'],['Edge',unavailable?'N/A':difference(row),'Model minus market in percentage points; not expected profit']]){const cell=add(compare,'div');const heading=add(cell,'small',name);heading.title=explanation;add(cell,'strong',value);}
+ if(row.fullGameLine&&!unavailable&&row.model==null){
+  const cell=add(compare,'div');
+  add(cell,'small',row.marketType==='total'?'Full-game total':'Full-game spread');
+  add(cell,'strong',row.fullGameLine);
+  add(option,'p','Price comparison withheld','muted');
+ }else for(const [name,value,explanation] of [['Model',unavailable?'N/A':pct(row.model),'Experimental model chance; not approved for live plays'],['Market',unavailable?'N/A':pct(row.market),'Market-implied chance with margin removed (no vig)'],['Edge',unavailable?'N/A':difference(row),'Model minus market in percentage points; not expected profit']]){const cell=add(compare,'div');const heading=add(cell,'small',name);heading.title=explanation;add(cell,'strong',value);}
+ if(row.fullGameLine&&row.model!=null)add(option,'p','Full-game model · '+row.fullGameLine,'muted');
  add(option,'p',unavailable?(row.quoteConflict?'Conflicting observations; current price withheld.':'Latest quote unavailable.'):isGame?(row.reason||'Game quote comparison. Model approval and availability unverified.'):shortReason(row.reason,'Model approval and availability unverified.'),'target-card-reason');
  appendMatchupEvidence(option,row,{sport:row.sport||loader.state.sport});
  const research=add(option,'details',undefined,'target-research-details');research.dataset.researchGroup='quote:'+row.id;research.open=expandedGroups.has(research.dataset.researchGroup);
