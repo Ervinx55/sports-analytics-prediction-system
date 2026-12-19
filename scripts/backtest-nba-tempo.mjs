@@ -41,3 +41,24 @@ function summarize(rows){
 console.log(JSON.stringify({games:games.length,boxes:boxes.length,first:results[0]?.startsAt,last:results.at(-1)?.startsAt,
  all:summarize(results),withReport:summarize(results.filter(r=>r.full)),withOut:summarize(results.filter(r=>r.out)),
  matchedOuts:results.reduce((s,r)=>s+r.out,0)},null,2));
+
+// Pair errors by game and resample whole Eastern game dates to preserve
+// common slate conditions. Descriptive only, adjacent dates still overlap.
+const slates=new Map();
+for(const r of results.filter(r=>r.full)){
+ const date=new Date(Date.parse(r.startsAt)-5*3600000).toISOString().slice(0,10);
+ if(!slates.has(date))slates.set(date,[]);
+ slates.get(date).push(r);
+}
+if(slates.size>1){
+ let seed=174;
+ const draw=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const groups=[...slates.values()],diffs=[[],[]];
+ for(let b=0;b<5000;b++){
+  const sample=groups.flatMap(()=>groups[Math.floor(draw()*groups.length)]);
+  for(const i of [0,1])diffs[i].push(sample.reduce((s,r)=>s+r.full[i]-r.prior[i],0)/sample.length);
+ }
+ console.log('Dates',groups.length,'paired MAE change 95% interval (margin, total)',diffs.map(d=>{
+  d.sort((a,b)=>a-b);return [d[125],d[4874]].map(x=>+x.toFixed(3));
+ }));
+}
