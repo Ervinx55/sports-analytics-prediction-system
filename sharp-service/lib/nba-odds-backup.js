@@ -63,11 +63,17 @@ export function createNbaBackup({fetcher=fetch,apiKey,reserve,cap}={}) {
       const response=await fetcher(url,{signal,cache:'no-store',redirect:'error'});
       if (!response.ok) throw Error('Backup unavailable');
       const raw=response.headers.get('x-requests-remaining');
-      const remaining=/^\d+$/.test(raw??'') ? Number(raw) : 0;
+      const remaining=/^\d+$/.test(raw??'') && Number.isSafeInteger(Number(raw)) ? Number(raw) : null;
       return {data:await response.json(),remaining};
     }
     const listing=await read('');
     const now=Date.now();
+    // Only extend the cooldown for a confirmed low balance. Never extend a price.
+    if (listing.remaining!==null && listing.remaining<floor+markets.size) {
+      const date=new Date(now);
+      const reset=Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,1);
+      return {events:[],now,retryAt:Math.min(now+30*60_000,reset)};
+    }
     const candidates=listing.data.filter(e=>e?.sport_key===sport &&
       typeof e.id==='string' && /^[A-Za-z0-9_-]{1,100}$/.test(e.id) &&
       typeof e.home_team==='string' && typeof e.away_team==='string' &&
@@ -75,7 +81,7 @@ export function createNbaBackup({fetcher=fetch,apiKey,reserve,cap}={}) {
       Date.parse(e.commence_time)>now && Date.parse(e.commence_time)<now+48*3600000)
       .sort((a,b)=>Date.parse(a.commence_time)-Date.parse(b.commence_time));
     const events=[];
-    let balance=listing.remaining;
+    let balance=listing.remaining??0;
     for (const e of candidates.slice(0,limit)) {
       if (balance<floor+markets.size) break;
       try {
@@ -101,7 +107,7 @@ export function createNbaBackup({fetcher=fetch,apiKey,reserve,cap}={}) {
     if (Date.now()>=expires && !pending) {
       pending=collect(key,limit,reserve??settings.reserve).catch(()=>null).then(result=>{
         cached=result;
-        expires=Date.now()+ttl;
+        expires=result?.retryAt??(Date.now()+ttl);
         pending=null;
       });
     }

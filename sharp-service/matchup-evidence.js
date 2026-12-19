@@ -418,3 +418,31 @@ export function hydrateMatchupEvidence(root,options={}){
   try{const raw=node.getAttribute('data-matchup-evidence');if(!raw||raw.length>24000)continue;const payload=JSON.parse(raw);hydrateOne(node,payload.row,{...options,sport:payload.sport});}catch{/* A malformed card never replaces or clears its decision. */}
  }
 }
+
+
+// Manual fixtures stay separate from provider-bound event identities.
+export function manualNbaDefense(row,roster,dataset,now=Date.now()){
+ const own=keyTeam('NBA',row.team),opponent=keyTeam('NBA',row.opponent);
+ const current=(source,contract,ttl)=>source?.contract===contract&&source.sport==='NBA'&&
+  Date.parse(source.fetchedAt)<=now&&now-Date.parse(source.fetchedAt)<=ttl&&Date.parse(source.expiresAt)>now;
+ if(!own||!opponent||own===opponent||!(Date.parse(row.start)>now)||
+    !current(roster,ROSTER_CONTRACT,ROSTER_CACHE_MS)||roster.status!=='AVAILABLE'||
+    keyTeam('NBA',{name:roster.teamName,id:roster.teamId})!==own||!sourceUrl(roster.sourceUrl)||
+    !Array.isArray(roster.players)||roster.players.length>150)return null;
+ const name=normalizedPlayerName(row.player);
+ const matches=roster.players.filter(p=>name&&[p?.name,p?.displayName].some(n=>normalizedPlayerName(n)===name));
+ if(matches.length!==1||!/^\d+$/.test(text(matches[0].espnPlayerID)))return null;
+ const position=text(matches[0].position).toUpperCase();
+ if(!/^(PG|SG|SF|PF|C|G|F)([-/](PG|SG|SF|PF|C|G|F))?$/.test(position))return null;
+ const facts=[];
+ const metrics=metricAliases[row.market==='3PT'?'threes':row.market.toLowerCase()]||[];
+ const positions=positionScope('NBA',position).positions;
+ if(current(dataset,CONTRACT,CACHE_MS)&&Array.isArray(dataset.rows)&&dataset.rows.length<=6000){
+  const index=indexedRows(dataset,'NBA');
+  for(const pos of positions)for(const metric of metrics){
+   const items=index.get(JSON.stringify(['POSITION_ALLOWED',opponent,pos,metric]))||[];
+   if(items.length===1)facts.push(publicFact(items[0],metricNames[metric]+' to '+pos));
+  }
+ }
+ return {position,facts,complete:facts.length===positions.length*metrics.length};
+}
