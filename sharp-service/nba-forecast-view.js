@@ -1,3 +1,5 @@
+import {reportCache} from './nba-manual.js';
+import {appendTempo} from './nba-tempo-view.js';
 import {appendLineInputs} from './nba-game-lines.js';
 import {getTeamIdentity} from './team-identity.js';
 import {formatCentralTime} from './ui-format.js';
@@ -24,15 +26,16 @@ export function nbaForecastSnapshot(data,now=Date.now()){
  return {state:'fresh',asOf,rows};
 }
 
-export function mountNbaForecast({list,status,button,document,request=fetch,clock=Date.now,interval=setInterval,onChange=()=>{}}){
- let snapshot=null,lastKey=null;
+export function mountNbaForecast({list,status,button,document,request=fetch,clock=Date.now,interval=setInterval,onChange=()=>{},tempo=false}){
+ let snapshot=null,lastKey=null,report=null;
+ const readReport=reportCache(request,clock);
  const add=(parent,tag,text,className='')=>{
   const node=document.createElement(tag);node.textContent=text;node.className=className;parent.append(node);return node;
  };
  function render(){
   if(!snapshot)return;
   const {state,rows}=nbaForecastSnapshot(snapshot,clock());
-  const key=JSON.stringify([state,rows.map(r=>r.eventId)]);
+  const key=JSON.stringify([state,rows.map(r=>r.eventId),report&&clock()-Date.parse(report.publishedAt)>5400000]);
   if(lastKey===key)return;
   lastKey=key;
   onChange(snapshot);
@@ -52,6 +55,7 @@ export function mountNbaForecast({list,status,button,document,request=fetch,cloc
     add(article,'strong','Model total · '+row.projectedTotal.toFixed(1));
     add(article,'p',row.away+' '+row.projectedAwayPoints.toFixed(1)+' · '+row.home+' '+row.projectedHomePoints.toFixed(1));
    }else add(article,'p','Total unavailable · insufficient scoring history');
+   if(tempo)appendTempo(article,row,add,snapshot.boxes||[],report,clock());
    if(row.totalModelVersion)appendLineInputs(article,row,add,clock);
    add(article,'p','Tipoff: '+formatCentralTime(row.startsAt),'muted');
   }
@@ -60,9 +64,10 @@ export function mountNbaForecast({list,status,button,document,request=fetch,cloc
   if(button.disabled)return;
   snapshot=null;lastKey=null;onChange(null);list.replaceChildren();button.disabled=true;status.textContent='Loading independent forecasts…';
   try{
-   const response=await request('/api/edge-vnext?mode=nba&live=1',{cache:'no-store',signal:AbortSignal.timeout(25000)});
+   const pending=tempo?readReport():null;
+   const response=await request('/api/edge-vnext?mode=nba&live=1'+(tempo?'&tempo=1':''),{cache:'no-store',signal:AbortSignal.timeout(25000)});
    if(!response.ok)throw new Error('Forecast request failed');
-   snapshot=(await response.json())??{};render();
+   const data=await response.json();report=await pending;snapshot=data??{};render();
   }catch{status.textContent='Could not load NBA forecasts. Select Refresh forecasts to retry.';}
   finally{button.disabled=false;}
  });
@@ -71,5 +76,5 @@ export function mountNbaForecast({list,status,button,document,request=fetch,cloc
 
 if(typeof document!=='undefined'){
  const [button,list,status]=['nba-forecast-refresh','nba-forecast-games','nba-forecast-status'].map(id=>document.getElementById(id));
- if(button&&list&&status)mountNbaForecast({button,list,status,document});
+ if(button&&list&&status)mountNbaForecast({button,list,status,document,tempo:true});
 }

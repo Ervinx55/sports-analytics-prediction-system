@@ -55,7 +55,7 @@ const saved=new Map(),expandedGroups=new Set(),viewedQuotes=new Set();let shortl
 const reviewedGames=mountReviewedGames();
 
 let nbaSnapshot=null;
-if($('nba-lines'))mountNbaForecast({
+if($('nba-lines'))mountNbaForecast({tempo:true,
  list:$('nba-lines-list'),status:$('nba-lines-status'),button:$('load-nba-lines'),document,
  onChange:snapshot=>{
   nbaSnapshot=snapshot;
