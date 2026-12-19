@@ -222,3 +222,15 @@ test('default fallback requires the native odds map key to match its canonical o
  const {body}=await response(event);
  assert.equal(body.events[0].players.length,0);
 });
+
+
+test('paired prop prices require timestamps within two minutes even when both quotes are fresh',()=>{
+ const quote={line:2.5,period:'game',lineType:'MAIN',odds:-110,available:true,updatedAt:'2026-11-23T17:42:52.513Z'};
+ const opposite={...quote,odds:126,updatedAt:'2026-11-23T17:40:52.514Z'};
+ const args={book:'draftkings',quote,opposite,generatedAt:at,now};
+ assert.equal(assessPropQuote(args).status,'COMPARABLE');
+ opposite.updatedAt='2026-11-23T17:40:52.512Z';
+ const rejected=assessPropQuote(args);
+ assert.equal(rejected.status,'NOT_COMPARABLE');
+ assert.ok(rejected.reasons.includes('Opposite-side quote timestamp differs by more than two minutes.'));
+});

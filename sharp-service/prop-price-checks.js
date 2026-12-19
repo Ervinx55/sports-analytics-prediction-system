@@ -3,6 +3,7 @@ import {bookLabel,platformType} from './book-catalog.js';
 export {bookLabel,platformType} from './book-catalog.js';
 const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 export const PROP_BOOKS=['pinnacle','circa','bookmakereu','draftkings','bovada','prizepicks','underdog','kalshi'];
+const MAX_PAIR_SKEW_MS=120000;
 export function researchFreshness(stamp,generatedAt,now=Date.now()){
  const times=[stamp,generatedAt].map(v=>typeof v==='string'?Date.parse(v):NaN);
  if(times.some(t=>!Number.isFinite(t)||t>now))return 'UNKNOWN';
@@ -28,6 +29,7 @@ export function assessPropQuote({book,quote,opposite,generatedAt,now=Date.now()}
  if((quote?.period||'game')!==(opposite?.period||'game')||(quote?.lineType||'MAIN')!==(opposite?.lineType||'MAIN'))reasons.push('Opposing prices must use the same period and main or alternate line scope.');
  const oppositeReady=opposite?.available===true&&validPrice(opposite)&&opposite.line===quote?.line&&researchFreshness(opposite.updatedAt,generatedAt,now)==='CURRENT';
  if(!oppositeReady)reasons.push('Fresh opposite-side price at this exact book and line is missing.');
+ if(oppositeReady&&Math.abs(Date.parse(quote.updatedAt)-Date.parse(opposite.updatedAt))>MAX_PAIR_SKEW_MS)reasons.push('Opposite-side quote timestamp differs by more than two minutes.');
  if(Number.isInteger(quote?.line))reasons.push('This integer line can push; an unconditional win probability requires push modeling.');
  if(reasons.length)return {...result,summary:reasons[0]};
  const implied=o=>o>0?100/(o+100):-o/(-o+100),a=implied(quote.odds),b=implied(opposite.odds);
