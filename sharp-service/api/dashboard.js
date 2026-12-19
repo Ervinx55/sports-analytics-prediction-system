@@ -1,3 +1,4 @@
+import performanceHandler from '../handlers/nba-performance.js';
 import nbaLiveHandler from '../handlers/nba-live-decisions.js';
 import reviewedPicksHandler from '../handlers/reviewed-picks.js';
 import publicMatchupsHandler from '../handlers/public-matchups.js';
@@ -98,6 +99,7 @@ function settled(result) {
 }
 
 export default async function handler(req, res) {
+  if(req.query?.nbaPerformance==="1")return performanceHandler(req,res);
   if(req.query?.matchups==='1')return publicMatchupsHandler(req,res);
   if(req.query?.reviewedPicks==='1')return reviewedPicksHandler(req,res);
   if(req.query?.winnerCapture==='1')return winnerHandler(req,res);

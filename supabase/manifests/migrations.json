@@ -1390,6 +1390,16 @@
       "appliedToProduction": true,
       "statementCount": null,
       "productionVersion": "20261219231700"
+    },
+    {
+      "version": "20261219233440",
+      "name": "nba_shadow_dashboard",
+      "path": "supabase/migrations/20261219233440_nba_shadow_dashboard.sql",
+      "sha256": "c0c5195151d8d5566b186ee00db74183d2ad86377d3c0cfde2d8a841d50983eb",
+      "recoveredFromProduction": false,
+      "appliedToProduction": true,
+      "statementCount": null,
+      "productionVersion": "20261219233440"
     }
   ],
   "final_verified_at": "2026-09-24T09:21:26Z",
