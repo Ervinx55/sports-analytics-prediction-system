@@ -1,4 +1,4 @@
-import {selectRows,summarize} from './nba-performance-stats.js';
+import {distinctCalls,selectRows,summarize} from './nba-performance-stats.js';
 const $=id=>document.getElementById(id);
 const endpoint='/api/dashboard?nbaPerformance=1';
 const date=(t,time=true)=>new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',
@@ -100,11 +100,11 @@ function render(){
  metric('Net units',fmt(m.units),'1 unit risked per pick',tone(m.units));
  metric('Return on investment',m.roi===null?'—':fmt(m.roi,1)+'%',m.settled+' settled',tone(m.roi));
  metric('Average CLV',m.clv===null?'—':fmt(m.clv)+' pts',m.closes+' closing lines',tone(m.clv));
- draw(m.running);history();
+ renderMarkets();draw(m.running);history();
 }
 function lock(){
- epoch++;data=null;$('gate').hidden=false;$('board').hidden=true;$('logout').hidden=true;
- for(const id of ['ledger','chart','metrics','notice','issue','readTime','sample','health','count'])$(id).replaceChildren();
+ epoch++;data=null;$('keyword').value='';$('gate').hidden=false;$('board').hidden=true;$('logout').hidden=true;
+ for(const id of ['records','calls','marketStatus','marketCount','slate','stat','ledger','chart','metrics','notice','issue','readTime','sample','health','count'])$(id).replaceChildren();
  $('search').value='';$('code').value='';$('retry').hidden=true;
 }
 async function request(body){
@@ -157,4 +157,63 @@ window.addEventListener('resize',()=>{if(data)draw(summarize(selected()).running
 window.addEventListener('pageshow',e=>{if(e.persisted){lock();refresh();}});
 setInterval(()=>{if(data&&!document.hidden)refresh();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data)refresh();});
+
+
+let market='spreads',shown=25;
+const dayCT=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Chicago'});
+const dayOf=r=>dayCT.format(new Date(r.tip));
+function options(id,first,values){
+ const el=$(id),prior=el.value;
+ el.replaceChildren(new Option(first,''),...values.map(v=>new Option(v.replaceAll('_',' '),v)));
+ if(values.includes(prior))el.value=prior;
+}
+function renderMarkets(){
+ $('spreadBoard').hidden=market!=='spreads';
+ $('marketBoard').hidden=market==='spreads';
+ for(const id of ['spreads','totals','props'])$(id).setAttribute('aria-pressed',String(market===id));
+ if(market==='spreads'||!data)return;
+ const rows=(data.markets||[]).filter(r=>(r.market==='total')===(market==='totals'));
+ options('slate','Last 30 days',[...new Set(rows.map(dayOf))].sort().reverse());
+ options('stat','All stats',[...new Set(rows.map(r=>r.market))].sort());
+ $('statFilter').hidden=market==='totals';
+ const decision=$('decision').value,slate=$('slate').value,stat=$('stat').value;
+ const query=$('keyword').value.trim().toLowerCase();
+ const filtered=rows.filter(r=>(!slate||dayOf(r)===slate)&&(!stat||r.market===stat)&&
+  (!decision||r.decision===decision)&&[r.player,r.game,r.market].join(' ').toLowerCase().includes(query));
+ const tick=data.marketTick;
+ $('marketStatus').textContent=(!tick?'Waiting for market collector':
+  (Date.parse(data.asOf)-Date.parse(tick)>10*60000?'Collector delayed':'Checked')+' · '+date(tick)+' CT')+
+  (market==='props'?' · Only recorded prop lines can be graded.':' · Forecast uses the first paired DraftKings total 5–60 minutes before tip.');
+ $('records').replaceChildren();
+ for(const d of decision?[decision]:['WATCH','AVOID','BUY',...(market==='totals'?['FORECAST']:[])]){
+  const group=distinctCalls(filtered.filter(r=>r.decision===d));
+  const n=g=>group.filter(r=>r.grade===g).length;
+  const h=n('HIT'),m=n('MISS'),box=node('div');
+  box.append(node('small',d),node('strong',h+' – '+m),
+   node('span','Hits – misses · '+(h+m?(100*h/(h+m)).toFixed(1)+'%':'—')),
+   node('p',n('PENDING')+' pending · '+n('PUSH')+' push · '+n('VOID')+' void'));
+  $('records').append(box);
+ }
+ const matches=filtered.filter(r=>!$('outcome').value||r.grade===$('outcome').value);
+ $('marketCount').textContent=matches.length+(matches.length===1?' call':' calls');
+ $('calls').replaceChildren();
+ for(const r of matches.slice(0,shown)){
+  const card=node('article',null,'call');
+  const label=(r.player||r.game||'Game')+' · '+r.side+' '+r.line+' '+r.market.replaceAll('_',' ');
+  card.append(node('small',r.decision+' · '+r.source),node('b',r.grade,
+   r.grade==='HIT'?'up':r.grade==='MISS'?'down':'waiting'),node('strong',label),
+   node('b',r.actual==null?'—':'Final '+r.actual),
+   node('p',[r.player&&r.game,date(r.tip)+' CT',book(r.book),r.price!=null&&fmt(r.price,0),
+    r.projection!=null&&'Model '+r.projection,'Issued '+date(r.at)].filter(Boolean).join(' · ')));
+  $('calls').append(card);
+ }
+ if(!matches.length)$('calls').append(node('p',rows.length?'No calls match these filters.':'No recorded lines in the last 30 days.','empty'));
+ $('nextCalls').hidden=matches.length<=shown;
+}
+for(const id of ['spreads','totals','props'])$(id).onclick=()=>{
+ market=id;shown=25;$('keyword').value=$('decision').value=$('stat').value=$('outcome').value='';
+ renderMarkets();if(id==='spreads')render();
+};
+for(const id of ['keyword','decision','slate','stat','outcome'])$(id).oninput=()=>{shown=25;renderMarkets();};
+$('nextCalls').onclick=()=>{shown+=25;renderMarkets();};
 refresh();

@@ -18,7 +18,7 @@
 <div class="tools"><a href="/nba.html">NBA board</a><button id="logout" hidden>Sign out</button></div></header>
 <div id="notice" role="status">Checking access…</div>
 <section id="gate" hidden>
-<small>Private · NBA spreads</small>
+<small>Private · NBA</small>
 <h1>Live model performance</h1>
 <p>Enter your one-time Edge Lab code to see predictions and results. Only use a trusted device. This browser stays signed in for up to 30 days.</p>
 <form id="unlock"><label for="code">Access code</label><input id="code" autocomplete="one-time-code" type="password" required maxlength="64" autocapitalize="none" spellcheck="false">
@@ -27,9 +27,32 @@
 </section>
 <button hidden id="retry">Retry</button>
 <section id="board" hidden>
-<div class="heading"><div><small>NBA spreads &nbsp; / &nbsp; Shadow testing</small>
+<div class="heading"><div><small>NBA &nbsp; / &nbsp; Shadow testing</small>
 <h1>Live model performance</h1></div><button id="refresh">Refresh</button></div>
 <div class="status"><span id="health"></span><span id="readTime"></span></div>
+<div class="switch" id="marketNav" role="group" aria-label="Market">
+<button id="spreads" aria-pressed="true">Spreads</button>
+<button id="totals" aria-pressed="false">Totals</button>
+<button id="props" aria-pressed="false">Player props</button>
+</div>
+<section id="marketBoard" hidden>
+<div class="filters">
+<label>Decision<select id="decision"><option value="">All decisions</option><option>WATCH</option><option>AVOID</option><option>BUY</option><option>FORECAST</option></select></label>
+<label>Slate<select id="slate"></select></label>
+<label id="statFilter">Stat<select id="stat"></select></label>
+</div>
+<p id="marketStatus"></p>
+<div class="metrics" id="records"></div>
+<section class="panel">
+<div class="heading"><h2>Recorded sides</h2><span id="marketCount"></span></div>
+<div class="find"><input type="search" id="keyword" aria-label="Search player or team" placeholder="Player or team">
+<select id="outcome" aria-label="Grade"><option value="">All grades</option><option>HIT</option><option>MISS</option><option>PUSH</option><option>VOID</option><option>PENDING</option></select></div>
+<div id="calls"></div>
+<button id="nextCalls" hidden>Show more</button>
+</section>
+<footer>Full games including overtime. Times Central. Counts use the first issue per player or game, stat, side, line and decision. The list includes repeat reviews and price changes. Each decision is graded on the side and line shown. An AVOID miss means the excluded side lost. WATCH and AVOID are observations. Hit rates exclude pushes, voids and pending results. A changed call can appear in more than one group. Live pass groups come from unanimous model passes. FORECAST is a separate research projection.</footer>
+</section>
+<div id="spreadBoard">
 <div class="filters">
 <div class="switch" role="group" aria-label="Forecast window"><button id="early" aria-pressed="true">Early</button><button id="pregame" aria-pressed="false">Pregame</button></div>
 <label>Strategy<select id="strategy"><option value="entry">DraftKings entry</option><option value="same">Same spread · best price</option><option value="best">Best spread</option></select></label>
@@ -48,6 +71,7 @@
 <button id="more" hidden>Show more</button>
 </section>
 <footer>All times Central. Simulated results only. Each prediction risks one unit at the recorded odds. Pushes return the stake. Pending and void entries are excluded from ROI. Closing line value (CLV) is the selected side’s handicap minus its DraftKings closing handicap. Positive means the entry got more points. Missing closes are excluded from the average.</footer>
+</div>
 </section>
 </main>
 </body></html>

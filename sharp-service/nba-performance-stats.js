@@ -15,3 +15,15 @@ export function summarize(rows){
   settled:settled.length,units:settled.length?total:null,roi:settled.length?total*100/settled.length:null,
   running,closes:closes.length,clv:closes.length?closes.reduce((n,r)=>n+r.clv,0)/closes.length:null};
 }
+
+// A price refresh or a second book does not create another statistical outcome.
+// Preserve a change of decision or line. Keep every issue in the detailed ledger.
+export function distinctCalls(rows){
+ const calls=new Map();
+ for(const r of rows){
+  const key=JSON.stringify([r.tip,r.player||r.game,r.market,r.side,r.line,r.decision]);
+  const old=calls.get(key);
+  if(!old||Date.parse(r.at)<Date.parse(old.at))calls.set(key,r);
+ }
+ return [...calls.values()];
+}
