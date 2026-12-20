@@ -24,7 +24,8 @@ def test_repository_inventory_builds_drift_expectations():
     root = Path(__file__).resolve().parents[2]
     items = json.loads((root / 'supabase/manifests/edge-functions.json').read_text())['items']
     expected = expected_function_inventory(items)
-    assert len(expected) == 70
+    assert len(expected) == 71
+    assert any(e['slug'] == 'nba-sharp-collect' and e['version'] == 2 for e in expected)
     assert any(e['slug'] == 'nba-spread-shadow' and e['version'] == 3 for e in expected)
     assert {entry['slug'] for entry in expected} == {item['slug'] for item in items}
     assert len({entry['slug'] for entry in expected}) == len(expected)
