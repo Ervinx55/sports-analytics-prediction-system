@@ -34,3 +34,5 @@ Daily estimates on 66 games, risk one unit per primary WATCH. ROI uses the sum o
 | Minutes | 1,877 | .26094 | .24861 | .24720 | −7.36% | −7.54% | −12.17% | −14.85% |
 
 Combined WATCH counts fell from 1,361 to 314 and 1,344 to 287 respectively. Lower total losses came from lower exposure. Approximate 95% intervals for paired Brier differences against raw use game-clustered standard errors. They do not measure profit uncertainty. In the fixed check on 24 games raw vs combined ROI was −1.15% vs −8.68% and −2.05% vs −5.23%. Neither test supports promotion.
+
+The probability mapping pulled predictions toward 50%. With a fixed advantage threshold this tilted selections toward positive American odds. Baseline positive-price share rose from 294/1,361 to 268/314, and minutes from 294/1,344 to 201/287. Those combined positive-price selections returned −13.38% and −15.10%. Negative-price subsets also lost. A future test should calibrate deviations from the no-vig market directly and require a new evaluation period.

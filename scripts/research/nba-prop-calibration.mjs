@@ -57,6 +57,7 @@ function summarize(test,fit,exported){
  return {fit,exported,holdout:test.length,excluded:exported-(fit.n||0)-test.length,
   games:new Set(test.map(r=>r.game)).size,pass:test.filter(r=>r.status==='PASS').length,
   scores,filters,secondary:record(test.filter(r=>r.decision==='SECONDARY_WATCH')),
+  positiveOdds:{raw:record(test.filter(r=>r.rawDecision==='WATCH'&&r.odds>0)),weighted:record(subset.filter(r=>r.odds>0))},
   removed:record(test.filter(r=>r.rawDecision==='WATCH'&&r.decision!=='WATCH')),
   added:record(subset.filter(r=>r.rawDecision!=='WATCH')),
   byMarket:Object.fromEntries(['points','assists','rebounds'].map(m=>[m,record(subset.filter(r=>r.stat===m))]))};

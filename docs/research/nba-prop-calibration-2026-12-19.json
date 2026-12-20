@@ -88,6 +88,22 @@
         "units": -2,
         "roi": -1
       },
+      "positiveOdds": {
+        "raw": {
+          "n": 113,
+          "wins": 51,
+          "losses": 62,
+          "units": -5.95,
+          "roi": -0.05265
+        },
+        "weighted": {
+          "n": 93,
+          "wins": 38,
+          "losses": 55,
+          "units": -11.32,
+          "roi": -0.12172
+        }
+      },
       "removed": {
         "n": 351,
         "wins": 190,
@@ -210,6 +226,22 @@
         "losses": 5,
         "units": -5,
         "roi": -1
+      },
+      "positiveOdds": {
+        "raw": {
+          "n": 294,
+          "wins": 122,
+          "losses": 172,
+          "units": -37.12,
+          "roi": -0.12626
+        },
+        "weighted": {
+          "n": 268,
+          "wins": 108,
+          "losses": 160,
+          "units": -35.87,
+          "roi": -0.13384
+        }
       },
       "removed": {
         "n": 1102,
@@ -339,6 +371,22 @@
         "units": -2,
         "roi": -1
       },
+      "positiveOdds": {
+        "raw": {
+          "n": 113,
+          "wins": 53,
+          "losses": 60,
+          "units": -2.1,
+          "roi": -0.01858
+        },
+        "weighted": {
+          "n": 68,
+          "wins": 29,
+          "losses": 39,
+          "units": -5.6,
+          "roi": -0.08235
+        }
+      },
       "removed": {
         "n": 356,
         "wins": 190,
@@ -461,6 +509,22 @@
         "losses": 7,
         "units": -4.59,
         "roi": -0.51
+      },
+      "positiveOdds": {
+        "raw": {
+          "n": 294,
+          "wins": 125,
+          "losses": 169,
+          "units": -31.35,
+          "roi": -0.10663
+        },
+        "weighted": {
+          "n": 201,
+          "wins": 79,
+          "losses": 122,
+          "units": -30.35,
+          "roi": -0.151
+        }
       },
       "removed": {
         "n": 1087,
