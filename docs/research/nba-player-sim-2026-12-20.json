@@ -1,0 +1,368 @@
+[
+  {
+    "hash": "31a5b080bdf88ff0ce6eb3b8c06c204e4bdd3e8693b1953cb919eb3a8aa2a0ce",
+    "bothSides": {
+      "all": {
+        "n": 1456,
+        "wins": 753,
+        "units": -52.60075,
+        "roi": -0.036127
+      },
+      "late": {
+        "n": 467,
+        "wins": 241,
+        "units": -16.252273,
+        "roi": -0.034801
+      },
+      "reversed": {
+        "n": 315,
+        "wins": 169,
+        "units": 3.126004,
+        "roi": 0.009924
+      }
+    },
+    "draws": 5000,
+    "candidates": 1880,
+    "noHistory": 9,
+    "noBox": 0,
+    "feedDifferences": 10,
+    "reports": 1620,
+    "redistributed": 1089,
+    "originalPass": 1871,
+    "overall": {
+      "rows": 1871,
+      "games": 66,
+      "model": {
+        "brier": 0.263156,
+        "n": 1351,
+        "wins": 670,
+        "units": -100.45379,
+        "roi": -0.074355
+      },
+      "sim": {
+        "brier": 0.260661,
+        "n": 1141,
+        "wins": 584,
+        "units": -55.726754,
+        "roi": -0.04884
+      },
+      "fair": {
+        "brier": 0.247299,
+        "n": 0,
+        "wins": 0,
+        "units": 0,
+        "roi": null
+      }
+    },
+    "feed": {
+      "rows": 1871,
+      "games": 66,
+      "model": {
+        "brier": 0.262751,
+        "n": 1351,
+        "wins": 672,
+        "units": -96.433049,
+        "roi": -0.071379
+      },
+      "sim": {
+        "brier": 0.260218,
+        "n": 1141,
+        "wins": 586,
+        "units": -51.706013,
+        "roi": -0.045316
+      },
+      "fair": {
+        "brier": 0.247351,
+        "n": 0,
+        "wins": 0,
+        "units": 0,
+        "roi": null
+      }
+    },
+    "late": {
+      "rows": 589,
+      "games": 24,
+      "model": {
+        "brier": 0.256071,
+        "n": 424,
+        "wins": 222,
+        "units": -6.422224,
+        "roi": -0.015147
+      },
+      "sim": {
+        "brier": 0.262216,
+        "n": 359,
+        "wins": 186,
+        "units": -11.325811,
+        "roi": -0.031548
+      },
+      "fair": {
+        "brier": 0.248393,
+        "n": 0,
+        "wins": 0,
+        "units": 0,
+        "roi": null
+      }
+    },
+    "markets": {
+      "points": {
+        "rows": 694,
+        "games": 66,
+        "model": {
+          "brier": 0.264962,
+          "n": 516,
+          "wins": 262,
+          "units": -21.316832,
+          "roi": -0.041312
+        },
+        "sim": {
+          "brier": 0.259322,
+          "n": 400,
+          "wins": 199,
+          "units": -24.195292,
+          "roi": -0.060488
+        },
+        "fair": {
+          "brier": 0.250173,
+          "n": 0,
+          "wins": 0,
+          "units": 0,
+          "roi": null
+        }
+      },
+      "assists": {
+        "rows": 520,
+        "games": 66,
+        "model": {
+          "brier": 0.257106,
+          "n": 365,
+          "wins": 188,
+          "units": -17.459626,
+          "roi": -0.047835
+        },
+        "sim": {
+          "brier": 0.256968,
+          "n": 318,
+          "wins": 171,
+          "units": -3.605164,
+          "roi": -0.011337
+        },
+        "fair": {
+          "brier": 0.244302,
+          "n": 0,
+          "wins": 0,
+          "units": 0,
+          "roi": null
+        }
+      },
+      "rebounds": {
+        "rows": 657,
+        "games": 66,
+        "model": {
+          "brier": 0.266036,
+          "n": 470,
+          "wins": 220,
+          "units": -61.677332,
+          "roi": -0.131228
+        },
+        "sim": {
+          "brier": 0.264997,
+          "n": 423,
+          "wins": 214,
+          "units": -27.926298,
+          "roi": -0.06602
+        },
+        "fair": {
+          "brier": 0.246636,
+          "n": 0,
+          "wins": 0,
+          "units": 0,
+          "roi": null
+        }
+      }
+    }
+  },
+  {
+    "hash": "880a76673cae94f50329671aaeb84254346348edaa6f4e7312a1f9910e442308",
+    "bothSides": {
+      "all": {
+        "n": 1453,
+        "wins": 751,
+        "units": -53.386465,
+        "roi": -0.036742
+      },
+      "late": {
+        "n": 467,
+        "wins": 241,
+        "units": -16.252273,
+        "roi": -0.034801
+      },
+      "reversed": {
+        "n": 242,
+        "wins": 139,
+        "units": 19.300711,
+        "roi": 0.079755
+      }
+    },
+    "draws": 5000,
+    "candidates": 1875,
+    "noHistory": 7,
+    "noBox": 0,
+    "feedDifferences": 10,
+    "reports": 1617,
+    "redistributed": 1086,
+    "originalPass": 1868,
+    "overall": {
+      "rows": 1868,
+      "games": 66,
+      "model": {
+        "brier": 0.26151,
+        "n": 1337,
+        "wins": 662,
+        "units": -100.788595,
+        "roi": -0.075384
+      },
+      "sim": {
+        "brier": 0.260506,
+        "n": 1211,
+        "wins": 612,
+        "units": -72.687176,
+        "roi": -0.060022
+      },
+      "fair": {
+        "brier": 0.247231,
+        "n": 0,
+        "wins": 0,
+        "units": 0,
+        "roi": null
+      }
+    },
+    "feed": {
+      "rows": 1868,
+      "games": 66,
+      "model": {
+        "brier": 0.261036,
+        "n": 1337,
+        "wins": 664,
+        "units": -96.767854,
+        "roi": -0.072377
+      },
+      "sim": {
+        "brier": 0.260062,
+        "n": 1211,
+        "wins": 615,
+        "units": -66.999769,
+        "roi": -0.055326
+      },
+      "fair": {
+        "brier": 0.247283,
+        "n": 0,
+        "wins": 0,
+        "units": 0,
+        "roi": null
+      }
+    },
+    "late": {
+      "rows": 589,
+      "games": 24,
+      "model": {
+        "brier": 0.256975,
+        "n": 422,
+        "wins": 220,
+        "units": -9.237118,
+        "roi": -0.021889
+      },
+      "sim": {
+        "brier": 0.262216,
+        "n": 392,
+        "wins": 200,
+        "units": -18.003862,
+        "roi": -0.045928
+      },
+      "fair": {
+        "brier": 0.248393,
+        "n": 0,
+        "wins": 0,
+        "units": 0,
+        "roi": null
+      }
+    },
+    "markets": {
+      "points": {
+        "rows": 693,
+        "games": 66,
+        "model": {
+          "brier": 0.262736,
+          "n": 513,
+          "wins": 257,
+          "units": -26.552941,
+          "roi": -0.05176
+        },
+        "sim": {
+          "brier": 0.259482,
+          "n": 427,
+          "wins": 215,
+          "units": -20.920335,
+          "roi": -0.048994
+        },
+        "fair": {
+          "brier": 0.25017,
+          "n": 0,
+          "wins": 0,
+          "units": 0,
+          "roi": null
+        }
+      },
+      "assists": {
+        "rows": 519,
+        "games": 66,
+        "model": {
+          "brier": 0.255549,
+          "n": 368,
+          "wins": 187,
+          "units": -22.547513,
+          "roi": -0.06127
+        },
+        "sim": {
+          "brier": 0.255954,
+          "n": 344,
+          "wins": 179,
+          "units": -14.408628,
+          "roi": -0.041886
+        },
+        "fair": {
+          "brier": 0.244077,
+          "n": 0,
+          "wins": 0,
+          "units": 0,
+          "roi": null
+        }
+      },
+      "rebounds": {
+        "rows": 656,
+        "games": 66,
+        "model": {
+          "brier": 0.264931,
+          "n": 456,
+          "wins": 218,
+          "units": -51.688141,
+          "roi": -0.113351
+        },
+        "sim": {
+          "brier": 0.265187,
+          "n": 440,
+          "wins": 218,
+          "units": -37.358213,
+          "roi": -0.084905
+        },
+        "fair": {
+          "brier": 0.246621,
+          "n": 0,
+          "wins": 0,
+          "units": 0,
+          "roi": null
+        }
+      }
+    }
+  }
+]
