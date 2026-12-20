@@ -53,6 +53,10 @@ export function mountNbaForecast({list,status,button,document,request=fetch,cloc
    add(article,'p','Model spread · '+row.home+' '+(spread>0?'+':'')+spread.toFixed(1));
    if([row.projectedTotal,row.projectedHomePoints,row.projectedAwayPoints].every(Number.isFinite)){
     add(article,'strong','Model total · '+row.projectedTotal.toFixed(1));
+    if(Number.isFinite(row.totalShadow?.projectedTotal)){
+     add(article,'p','Research total · '+row.totalShadow.projectedTotal.toFixed(1)+
+      ' (85% DraftKings line, 15% team model). Tracking only.');
+    }
     add(article,'p',row.away+' '+row.projectedAwayPoints.toFixed(1)+' · '+row.home+' '+row.projectedHomePoints.toFixed(1));
    }else add(article,'p','Total unavailable · insufficient scoring history');
    if(tempo)appendTempo(article,row,add,snapshot.boxes||[],report,clock());
