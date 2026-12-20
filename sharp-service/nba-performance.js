@@ -1,4 +1,4 @@
-import {selectRows,summarize} from './nba-performance-stats.js';
+import {distinctCalls,selectRows,summarize} from './nba-performance-stats.js';
 const $=id=>document.getElementById(id);
 const endpoint='/api/dashboard?nbaPerformance=1';
 const date=(t,time=true)=>new Date(t).toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',
@@ -186,7 +186,7 @@ function renderMarkets(){
   (market==='props'?' · Only recorded prop lines can be graded.':' · Forecast uses the first paired DraftKings total 5–60 minutes before tip.');
  $('records').replaceChildren();
  for(const d of decision?[decision]:['WATCH','AVOID','BUY',...(market==='totals'?['FORECAST']:[])]){
-  const group=filtered.filter(r=>r.decision===d);
+  const group=distinctCalls(filtered.filter(r=>r.decision===d));
   const n=g=>group.filter(r=>r.grade===g).length;
   const h=n('HIT'),m=n('MISS'),box=node('div');
   box.append(node('small',d),node('strong',h+' – '+m),

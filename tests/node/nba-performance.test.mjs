@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../../sharp-service/handlers/nba-performance.js';
-import {selectRows,summarize} from '../../sharp-service/nba-performance-stats.js';
+import {distinctCalls,selectRows,summarize} from '../../sharp-service/nba-performance-stats.js';
 
 test('separate phases, strategies and dates and exclude pending or void results',()=>{
  const row={id:'a',phase:'early',strategy:'entry',tip:'2026-12-17T12:00Z',settled:'2026-12-17T14:00Z',grade:'WIN',units:.8,clv:1};
@@ -39,4 +39,12 @@ test('private session uses hashes server-side, no cross-origin login or public d
  req.method='GET';req.headers.cookie=res['Set-Cookie'].split(';')[0];
  await handler(req,res);assert.equal(res.code,200);
  assert.match(res['Cache-Control'],/no-store/);assert.deepEqual(res.data.rows,[]);
+});
+test('market counts collapse repeats while retaining new lines and decision changes',()=>{
+ const first={tip:'2026-12-20T01:00Z',at:'2026-12-19T20:00Z',decision:'WATCH',player:'A',
+  market:'points',line:22.5,side:'OVER',price:-105};
+ const later={...first,at:'2026-12-19T21:00Z',price:-110};
+ const distinct=distinctCalls([later,first,{...later,decision:'AVOID'},{...later,line:23.5}]);
+ assert.equal(distinct.length,3);
+ assert.equal(distinct[0].price,-105);
 });
