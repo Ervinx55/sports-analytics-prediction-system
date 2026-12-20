@@ -49,3 +49,18 @@ summary b{font-size:1.04rem}.details{padding:16px;display:grid;grid-template-col
  summary:after{position:absolute;right:12px;top:22px}.details{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:10px}
  .status{font-size:.79rem}.heading{margin-top:22px}.chartHead{gap:6px}#sample{text-align:right}
 }
+
+#marketNav{max-width:420px;width:100%;margin:20px 0}
+#marketNav button{flex:1;padding-inline:4px;white-space:nowrap}
+#marketBoard .filters{display:flex;flex-wrap:wrap}
+#marketBoard .filters label{flex:1;min-width:115px}
+#marketBoard select{width:100%}
+#marketBoard .find select{width:auto}
+#marketStatus,#marketCount,.call p{color:var(--muted);font-size:.88rem}
+#records{margin-block:18px}
+.call{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:6px 10px;overflow-wrap:anywhere}
+.call p{grid-column:1/-1}
+.call b{text-align:right}
+#marketBoard .heading{margin:0 0 14px}
+#nextCalls{width:100%}
+#marketNav button{min-width:0}#marketNav #totals{border-radius:0}#records p{font-size:.8rem;color:var(--muted);margin-top:4px}#marketStatus{margin-top:12px}
