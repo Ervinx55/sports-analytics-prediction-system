@@ -77,8 +77,8 @@ def test_historical_migration_inventory_is_exact():
         assert (ROOT / expected_path).exists()
 
 
-EXPECTED_EDGE_FUNCTION_COUNT = 70
-EXPECTED_RECOVERED_EDGE_FUNCTION_COUNT = 68
+EXPECTED_EDGE_FUNCTION_COUNT = 71
+EXPECTED_RECOVERED_EDGE_FUNCTION_COUNT = 69
 
 
 def test_edge_function_recovery_is_complete_and_configured():
