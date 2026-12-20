@@ -103,10 +103,13 @@ async function fetchNbaBaseline(target, audit=false, quotes=false, tempo=false) 
   const validation = audit ? backtestNbaBaseline({games:history.flatMap(x=>x.games||[])}) : null;
   const auditSummary = validation ? (({records, ...summary}) => summary)(validation) : null;
   const observedAt=successful?history.filter(x=>x.ok).map(x=>x.observedAt).sort().at(-1):null;
-  const rows=(report.rows||[]).map(row=>({...row,totalShadow:totalAnchor(row,results.at(-1).totals.get(row.eventId),asOf),teamScoringContext:buildTeamScoringContext({
+  const rows=(report.rows||[]).map(row=>{
+    const totalShadow=totalAnchor(row,results.at(-1).totals.get(row.eventId),asOf);
+    return {...row,...(totalShadow?{totalShadow}:{}),teamScoringContext:buildTeamScoringContext({
     sport:'NBA',event:{eventId:row.eventId,startsAt:row.startsAt,home:{teamId:row.home,teamName:row.home},away:{teamId:row.away,teamName:row.away}},
     games:history.flatMap(x=>x.games||[]),cutoffAt:asOf,observedAt
-  })}));
+  })};
+  });
   if(tempo&&report.historyComplete)report.boxes=await loadBoxes(history.flatMap(x=>x.games||[]),rows);
   return {...report,rows,backtest:auditSummary,scoreboardCoverage:{daysRequested:history.length,
     daysAvailable:successful,upcomingAvailable:true,source:"ESPN NBA scoreboard"}};
