@@ -1360,6 +1360,36 @@
       "appliedToProduction": true,
       "statementCount": null,
       "productionVersion": "20261214182106"
+    },
+    {
+      "version": "20261219231429",
+      "name": "nba_spread_shadow_v1",
+      "path": "supabase/migrations/20261219231429_nba_spread_shadow_v1.sql",
+      "sha256": "0686d9eb4d4339f62ee1790bfa64d37a190b7fbaac3061391fcac6e36f9d71e8",
+      "recoveredFromProduction": false,
+      "appliedToProduction": true,
+      "statementCount": null,
+      "productionVersion": "20261219231429"
+    },
+    {
+      "version": "20261219231544",
+      "name": "nba_shadow_scoreboard",
+      "path": "supabase/migrations/20261219231544_nba_shadow_scoreboard.sql",
+      "sha256": "3337a05b81b2624e52bdd0518477be784ed6345af12b2e156fff8c3b7de93974",
+      "recoveredFromProduction": false,
+      "appliedToProduction": true,
+      "statementCount": null,
+      "productionVersion": "20261219231544"
+    },
+    {
+      "version": "20261219231700",
+      "name": "nba_shadow_automation",
+      "path": "supabase/migrations/20261219231700_nba_shadow_automation.sql",
+      "sha256": "f36ae7e3be6d354e7f513e1b1e7e6693c3cb37a310906664b7f80a5f39d9853d",
+      "recoveredFromProduction": false,
+      "appliedToProduction": true,
+      "statementCount": null,
+      "productionVersion": "20261219231700"
     }
   ],
   "final_verified_at": "2026-09-24T09:21:26Z",

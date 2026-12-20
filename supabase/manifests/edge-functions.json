@@ -3530,6 +3530,87 @@
       },
       "appliedToProduction": true,
       "deployed_at": "2026-11-01T15:38:12.811000+00:00"
+    },
+    {
+      "slug": "nba-spread-shadow",
+      "status": "ACTIVE",
+      "version": 3,
+      "verify_jwt": false,
+      "bundle_sha256": "472fa381e0640b48f518c41773a28c75a43380d8c41d5a23f1e91c288a890391",
+      "entrypoint": "index.ts",
+      "sourceRoot": "supabase/deployed-snapshots/nba-spread-shadow/v3",
+      "files": [
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/data.js",
+          "sha256": "be771ed6ffc903103226b1b96b71222d45b4ce0410964e278a2cd45563c27437",
+          "bytes": 1501,
+          "name": "data.js"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/index.ts",
+          "sha256": "d17e57ea0bf9a99da53cefb699132fa8c8be56ba888d55269f858b1142682163",
+          "bytes": 5740,
+          "name": "index.ts"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/lib/edge-vnext.js",
+          "sha256": "ff0288a9f10d6c04f7612bf6256309bf3ce8191c5332a2d26ca52c63011fbfdc",
+          "bytes": 7858,
+          "name": "lib/edge-vnext.js"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/lib/nba-market-evidence.js",
+          "sha256": "14db2bf8d4fc5d9daa23b4c31e9c44aed093a3557b3e3a89aae3602a7faa15b9",
+          "bytes": 5323,
+          "name": "lib/nba-market-evidence.js"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/lib/nba-spread-anchor.js",
+          "sha256": "2009e7242d6f53de3ce3f2da4b88c217854c474b59ccef7237687d9a17e633e0",
+          "bytes": 1682,
+          "name": "lib/nba-spread-anchor.js"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/lib/nba-spread-context.js",
+          "sha256": "63a3ac3d8504c89810a875651e7da2f6b558a5227895e6effb30a07b04f8e375",
+          "bytes": 5526,
+          "name": "lib/nba-spread-context.js"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/lib/nba-spread-rotation.js",
+          "sha256": "89af5fd700dd8fe19139ec423b7d49a4314a2f7b873055cec304f9039294cc37",
+          "bytes": 3859,
+          "name": "lib/nba-spread-rotation.js"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/lib/nba-spread-shopping.js",
+          "sha256": "39999305f646dd456d92407cf3e6a651df7c4bbd6075a054ac2d72e1f21b0f7d",
+          "bytes": 2797,
+          "name": "lib/nba-spread-shopping.js"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/lib/nba-spread.js",
+          "sha256": "d330453559785b7050a948b4d8697ed5ca91dd2b3c59715fc0c708b01759db38",
+          "bytes": 1970,
+          "name": "lib/nba-spread.js"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/lib/nba-vnext-baseline.js",
+          "sha256": "584d53030a51d0c125bee5bb9118a3b6b59af4038fab880a6e77d97d04b95d0f",
+          "bytes": 5160,
+          "name": "lib/nba-vnext-baseline.js"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-spread-shadow/v3/model.js",
+          "sha256": "fbfa5bae3603a5d6654831aebe58644a0a54d3a439dc39ba73912c182816f2d2",
+          "bytes": 7504,
+          "name": "model.js"
+        }
+      ],
+      "appliedToProduction": true,
+      "sourceRecovery": {
+        "localSourceParityVerified": false
+      }
     }
   ],
   "final_verified_at": "2026-11-23T19:18:14.572245+00:00",
