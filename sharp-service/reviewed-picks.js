@@ -82,10 +82,23 @@ export function mountReviewedPicks({
  const titleId=(mount.id||'reviewed-picks')+'-title';
  mount.className='reviewed-picks-board';mount.setAttribute('aria-labelledby',titleId);mount.replaceChildren();
  const head=add(mount,'div',undefined,'target-board-head reviewed-board-head');add(head,'h2',heading).id=titleId;
- const ownRefresh=gamesOnly||sport==='NFL',actions=ownRefresh?add(head,'div',undefined,'reviewed-board-actions'):head,count=add(actions,'span','Count unavailable','reviewed-active-count');
+ const board=mount.hasAttribute('data-priority-board')&&!archived&&!gamesOnly;
+ const other=board?doc.getElementById('other-review-list'):null;
+ const ownRefresh=gamesOnly||sport==='NFL'||sport==='MLB',actions=ownRefresh?add(head,'div',undefined,'reviewed-board-actions'):head,count=add(actions,'span','Count unavailable','reviewed-active-count');
+ if(board){
+  count.hidden=true;
+  const jump=add(actions,'button','Active slips ↓','board-jump');
+  jump.type='button';
+  jump.addEventListener('click',()=>{
+   const target=doc.getElementById('reviewed-slips');
+   target.setAttribute('tabindex','-1');
+   target.focus({preventScroll:true});
+   target.scrollIntoView({block:'start'});
+  });
+ }
  const reviewRefresh=ownRefresh?add(actions,'button',undefined,'edge-icon-button'):null;
  if(reviewRefresh){reviewRefresh.type='button';reviewRefresh.setAttribute('data-reviewed-refresh','');reviewRefresh.setAttribute('aria-label',archived?'Refresh NFL review history':'Refresh '+sportLabel+' reviewed '+(gamesOnly?'games':'picks'));reviewRefresh.title=reviewRefresh.getAttribute('aria-label');const refreshIcon=add(reviewRefresh,'img');refreshIcon.src='/assets/icons/refresh.svg';refreshIcon.alt='';}
- if(sport==='NFL'&&!archived){const historyLink=add(head,'a','NFL review history','reviewed-slips-archive-link');historyLink.href='/nfl-review-history.html';}
+ if(sport==='NFL'&&!archived&&!board){const historyLink=add(head,'a','NFL review history','reviewed-slips-archive-link');historyLink.href='/nfl-review-history.html';}
  const windowNote=archived?add(mount,'p','','reviewed-window-note'):null;
  const list=add(mount,'div',undefined,'live-cards reviewed-picks-list');
  const status=add(mount,'p','Loading published reviews…','reviewed-feed-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -108,23 +121,41 @@ export function mountReviewedPicks({
  function summary(parent,label,key,className){const node=add(parent,'summary',label,className);node.setAttribute('data-reviewed-focus',key);return node;}
  function render(){
   const time=now(),picks=windowPicks(time),current=fresh(time),active=doc.activeElement;
-  const focusKey=list.contains(active)?active?.getAttribute?.('data-reviewed-focus'):null;
-  for(const node of list.querySelectorAll('[data-reviewed-disclosure]')){const key=node.getAttribute('data-reviewed-disclosure');if(node.open)expanded.add(key);else expanded.delete(key);}
-  list.replaceChildren();
-  const countLabel=current?`${picks.filter(pick=>pick.historyOnly!==true&&pick.decision==='BUY'&&timestamp(pick.startsAt)>time).length} upcoming BUYs`:'Count unavailable';
+  const roots=other?[list,other]:[list];
+  const focusKey=roots.some(root=>root.contains(active))?active?.getAttribute?.('data-reviewed-focus'):null;
+  for(const root of roots)for(const node of root.querySelectorAll('[data-reviewed-disclosure]')){const key=node.getAttribute('data-reviewed-disclosure');if(node.open)expanded.add(key);else expanded.delete(key);}
+  for(const root of roots)root.replaceChildren();
+  const destinations=new Map();
+  if(board){
+   if(current)for(const decision of ['BUY','WATCH']){
+    const picksForGroup=picks.filter(pick=>!pick.historyOnly&&!pick.reviewUpdate&&timestamp(pick.startsAt)>time&&pick.decision===decision);
+    const group=add(list,'section',undefined,'priority-group');
+    group.setAttribute('data-priority',decision);
+    add(group,'h3',decision+' picks · '+picksForGroup.length,'priority-heading');
+    const cards=add(group,'div',undefined,'live-cards');
+    for(const pick of picksForGroup)destinations.set(pick,cards);
+    if(!picksForGroup.length)add(group,'p','No upcoming '+decision+' picks.','priority-empty');
+   }
+   if(other){
+    const remaining=picks.length-destinations.size;
+    other.parentElement.hidden=!remaining;
+    other.parentElement.querySelector('summary').textContent='Other reviews · '+remaining;
+   }
+  }
+  const countLabel=current?`${picks.filter(pick=>pick.historyOnly!==true&&(!board||!pick.reviewUpdate)&&pick.decision==='BUY'&&timestamp(pick.startsAt)>time).length} upcoming BUYs`:'Count unavailable';
   count.textContent=archived&&data?`${picks.length} archived review${picks.length===1?'':'s'}`:sport==='NFL'&&data?`${picks.length} upcoming review${picks.length===1?'':'s'} · ${countLabel}`:countLabel;
   if(windowNote){const window=reviewedDateWindow(sport,time);windowNote.textContent=`Game dates: ${calendarDate.format(Date.parse(window.fromDate+'T12:00:00Z'))} – ${calendarDate.format(Date.parse(window.toDate+'T12:00:00Z'))} · CT`;}
   if(failed)status.textContent='Review refresh failed. Saved reviews are shown; current review status is unavailable.';
   else if(data&&!current)status.textContent='Review status needs a refresh. Saved reviews are shown; current review status is unavailable.';
   else if(data)status.textContent='Review status updated '+formatCentralTime(data.generatedAt)+'.';
   else status.textContent='Loading published reviews…';
-  if(!picks.length)add(list,'p',current?(archived?'No historical reviews in this date window.':gamesOnly?`No published ${sportLabel} game reviews ${sport==='NFL'?'for upcoming games':'for today'}.`:sport==='NFL'?'No upcoming NFL reviews.':'No published reviews for today.'):failed||data?heading+' are unavailable. Use refresh to try again.':'Loading published reviews…','empty');
+  if(!picks.length&&!(board&&current))add(list,'p',current?(archived?'No historical reviews in this date window.':gamesOnly?`No published ${sportLabel} game reviews ${sport==='NFL'?'for upcoming games':'for today'}.`:sport==='NFL'?'No upcoming NFL reviews.':'No published reviews for today.'):failed||data?heading+' are unavailable. Use refresh to try again.':'Loading published reviews…','empty');
   for(const pick of picks){
-   const history=pick.historyOnly===true,started=timestamp(pick.startsAt)<=time,buy=!history&&current&&!started&&pick.decision==='BUY';
-   const badge=history?'Reported prior '+pick.reportedDecision:archived?'PAST REVIEW':started?'GAME STARTED':!current?'SAVED REVIEW':pick.decision==='BUY'?'REVIEWED BUY':'REVIEWED '+decisionLabel(pick.decision);
+   const history=pick.historyOnly===true,started=timestamp(pick.startsAt)<=time,buy=(!board||!pick.reviewUpdate)&&!history&&current&&!started&&pick.decision==='BUY';
+   const badge=board&&pick.reviewUpdate?'UPDATED · '+pick.reviewUpdate.decision:history?'Reported prior '+pick.reportedDecision:archived?'PAST REVIEW':started?'GAME STARTED':!current?'SAVED REVIEW':pick.decision==='BUY'?'REVIEWED BUY':'REVIEWED '+decisionLabel(pick.decision);
    const ownTeam=reviewedPlayerTeam(pick),risk=reviewedRisk(pick.reviewNote);
    const matchup=matchupLabel(pick),isTeam=teamMarket(pick),teams=isTeam?getMatchupTeams(pick.matchup):null,name=isTeam?matchup||sport+' game':displayPlayerName(pick.playerName,pick.playerId).name;
-   const row=disclosure(list,pick.id,'player-market-row prop-card reviewed-pick-row');row.setAttribute('data-reviewed-pick',pick.id);
+   const row=disclosure(destinations.get(pick)||other||list,pick.id,'player-market-row prop-card reviewed-pick-row');row.setAttribute('data-reviewed-pick',pick.id);
    const top=summary(row,undefined,pick.id,'player-row-summary'),copy=add(top,'span',undefined,'player-row-label');
    if(teams)appendGameMatchup(copy,{sport,...teams,compact:true,className:'player-row-heading'});
    else if(isTeam)add(copy,'h3',name,'player-row-heading');
@@ -162,7 +193,7 @@ export function mountReviewedPicks({
   }
   // A focused summary is visible even when its own disclosure is closed.
   // Restore only enclosing disclosures so refresh never opens that summary.
-  if(focusKey)for(const node of list.querySelectorAll('[data-reviewed-focus]'))if(node.getAttribute('data-reviewed-focus')===focusKey){for(let ancestor=node.parentElement?.parentElement;ancestor&&ancestor!==list;ancestor=ancestor.parentElement)if(ancestor.tagName==='DETAILS')ancestor.open=true;node.focus({preventScroll:true});break;}
+  if(focusKey)for(const root of roots)for(const node of root.querySelectorAll('[data-reviewed-focus]'))if(node.getAttribute('data-reviewed-focus')===focusKey){for(let ancestor=node.parentElement?.parentElement;ancestor&&ancestor!==list;ancestor=ancestor.parentElement)if(ancestor.tagName==='DETAILS')ancestor.open=true;node.focus({preventScroll:true});break;}
   lastFingerprint=fingerprint(time);
  }
  async function refresh(){

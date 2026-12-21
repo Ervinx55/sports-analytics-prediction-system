@@ -120,6 +120,17 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
   const currentBuy=card=>card.selections.some(group=>group.status==='BUY');
   cards.sort((a,b)=>sort.value==='name'?livePlayerName(a.selections.flatMap(g=>g.rows)).name.localeCompare(livePlayerName(b.selections.flatMap(g=>g.rows)).name):sort.value!=='start'?(value(b)-value(a)||String(a.key).localeCompare(b.key)):Number(currentBuy(b))-Number(currentBuy(a))||(Date.parse(a.row.startsAt)||Infinity)-(Date.parse(b.row.startsAt)||Infinity)||String(a.key).localeCompare(b.key));
   const buys=all.filter(g=>g.status==='BUY').length;
+  const priority=document.getElementById('model-buys');
+  if(priority){
+   priority.replaceChildren();
+   priority.hidden=!buys;
+   if(buys)add(priority,'h2','Model BUY picks · '+buys);
+   for(const group of all.filter(group=>group.status==='BUY')){
+    const [row]=group.current;
+    const period=scopeOf(row)==='game'?'':' · '+label(scopeOf(row));
+    add(priority,'p',livePlayerName(group.rows).name+' · '+row.side+' '+row.line+' '+label(row.market)+period+' · '+bookLabel(row.book)+' '+odds(row.odds));
+   }
+  }
   countNodes.BUY.textContent=data?String(buys):'—';countNodes.AVOID.textContent=data?String(all.filter(g=>g.status==='AVOID').length):'—';
   status.textContent=!data?`Live decisions unavailable. No current BUY can be verified.`:`${buys} BUY · ${allCards.length} player markets · ${all.length} unique selections`;
   updated.textContent=data?`Updated ${formatCentralTime(data.generatedAt,{seconds:true})}`:lastSuccess?'Last successful refresh '+formatCentralTime(lastSuccess):'';

@@ -52,8 +52,9 @@ class Element{
  querySelectorAll(selector){return descendants(this).filter(node=>selector[0]==='['?Object.hasOwn(node.attributes,selector.slice(1,-1)):selector[0]==='.'?node.className?.split(' ').includes(selector.slice(1)):node.tag===selector);}
  querySelector(selector){return this.querySelectorAll(selector)[0]??null;}
 }
-async function widget(initial){
+async function widget(initial,board=false){
  let time=NOW,response=initial,failed=false;const timers=[],requests=[],document={createElement:tag=>new Element(tag,document)},mount=new Element('section',document);
+ if(board)mount.setAttribute('data-board-slips','');
  const controller=mountReviewedSlips({document,mount,now:()=>time,fetchImpl:async(url,options)=>{requests.push({url,options});if(failed)throw Error('Unavailable');return {ok:true,json:async()=>response};},setIntervalImpl:(fn,ms)=>{timers.push({fn,ms});return timers.length;},clearIntervalImpl:()=>{},setTimeoutImpl:()=>0,clearTimeoutImpl:()=>{}});
  await new Promise(resolve=>setImmediate(resolve));
  return {mount,requests,get text(){return mount.textContent;},get cards(){return mount.querySelectorAll('[data-reviewed-slip]');},tick(value){time=value;for(const timer of timers)if(timer.ms===1000)timer.fn();},async refresh(next=response,error=false){response=next;failed=error;await controller.refresh();}};
@@ -110,4 +111,18 @@ test('NBA and Parlays expose separate manual draft mounts without changing autom
  const dashboard=readFileSync(new URL('../../sharp-service/dashboard.html',import.meta.url),'utf8');
  assert.ok(dashboard.indexOf('id="plays"')<dashboard.indexOf('data-reviewed-slips-mount'));
  assert.match(dashboard,/id="parlayList"/);assert.match(dashboard,/parlayCorrelation\?\.recommended/);
+});
+
+test('active slip heading shows only upcoming drafts and distinguishes saved snapshots',async()=>{
+ const view=await widget(snapshot(),true);
+ assert.match(view.text,/Active slips · 1/);
+ assert.match(view.text,/No entry placed/);
+ assert.doesNotMatch(view.text,/Nov 30/);
+ await view.refresh(undefined,true);
+ assert.doesNotMatch(view.text,/Active slips/);
+ assert.match(view.text,/Saved draft/);
+ await view.refresh(snapshot());
+ view.tick(Date.parse(prop().startsAt));
+ assert.equal(view.cards.length,0);
+ assert.match(view.text,/Active slips · 0/);
 });
