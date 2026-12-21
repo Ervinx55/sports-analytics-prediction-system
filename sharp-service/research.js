@@ -198,10 +198,14 @@ function render(){
  renderCfbSummary(state,all);renderShortlist();
  const isCfb=state.sport==='NCAAF'&&state.kind==='games';$('play-readiness').textContent=isCfb?'CFB predictions · research only':state.kind==='games'?'Game quotes · research only':'Player props · research only';for(const p of $('play-readiness').parentElement.querySelectorAll('p'))p.hidden=state.kind==='games';
  $('research-board').textContent=`${state.sport==='NCAAF'?'CFB':state.sport} ${state.kind==='games'?'Game Markets':'Player Props'}`;
- $('reviewed-props-link').href=state.sport==='NFL'?'/nfl.html':'/nba.html';
+ const home={NBA:'/nba.html',NFL:'/nfl.html',MLB:'/dashboard'}[state.sport];
+ $('research-home').hidden=!home;
+ if(home)$('research-home').href=home;
+ $('mlb-props').hidden=state.sport!=='MLB';
+ document.querySelector('[data-kind="props"]').hidden=!RESEARCH_PROP_MARKETS[state.sport];
  const shell=document.querySelector('[data-edge-shell]');if(shell)shell.dataset.edgeSport=state.sport;
  $('shortlist-toggle').textContent=shortlist?'Back to board':'View shortlist';$('shortlist-toggle').setAttribute('aria-pressed',String(shortlist));
- for(const tab of document.querySelectorAll('[data-sport]')){tab.setAttribute('aria-pressed',String(tab.dataset.sport===state.sport));tab.hidden=state.kind==='props'&&!['NBA','NFL'].includes(tab.dataset.sport);}
+ for(const tab of document.querySelectorAll('[data-sport]')){tab.setAttribute('aria-pressed',String(tab.dataset.sport===state.sport));}
  for(const tab of document.querySelectorAll('[data-kind]'))tab.setAttribute('aria-pressed',String(tab.dataset.kind===state.kind));$('other-league').hidden=state.kind!=='games';
  renderCoverage(state,liveRows().filter(r=>Date.parse(r.startsAt)>Date.now()));
  $('status').textContent=(state.message?`${state.message} `:'')+(state.status==='ready'||shortlist?`${groups.length} matching ${shortlist?'shortlisted':'research'} markets · ${rows.length} quote sides · ${state.sport} · Last refresh ${date(state.generatedAt)}`:'');
@@ -400,11 +404,26 @@ function configureScopeControls(sport,kind){
  $('scope-period').querySelector('option[value="game"]').textContent=kind==='games'?'Full game / regulation':'Full game';
 }
 function scopeOptions(){const options={period:$('scope-period').value,includeAltLines:$('scope-lines').value==='all'};if($('scope-market').value)options.markets=[$('scope-market').value];return options;}
-function changeView(sport,kind){shown=24;shortlist=false;for(const id of ['query','book','market','game','side','research-status','freshness'])$(id).value='';$('best-prices').checked=false;configureScopeControls(sport,kind);loader.load(sport,kind,scopeOptions());}
+function changeView(sport,kind,record=true){
+ if(kind==='props'&&!RESEARCH_PROP_MARKETS[sport])kind='games';
+ shown=24;shortlist=false;for(const id of ['query','book','market','game','side','research-status','freshness'])$(id).value='';$('best-prices').checked=false;configureScopeControls(sport,kind);
+ const options=scopeOptions();
+ if(record){
+  const url=new URL(location.href);
+  url.searchParams.set('sport',sport);
+  url.searchParams.set('kind',kind);
+  for(const key of ['period','includeAltLines','markets'])url.searchParams.delete(key);
+  if(options.period!=='game')url.searchParams.set('period',options.period);
+  if(options.includeAltLines)url.searchParams.set('includeAltLines','true');
+  if(options.markets)url.searchParams.set('markets',options.markets.join(','));
+  if(url.href!==location.href)history.pushState(null,'',url);
+ }
+ loader.load(sport,kind,options);
+}
 
 for(const tab of document.querySelectorAll('[data-sport]'))tab.onclick=()=>changeView(tab.dataset.sport,loader.state.kind);
 
-for(const tab of document.querySelectorAll('[data-kind]'))tab.onclick=()=>changeView(tab.dataset.kind==='props'&&!['NBA','NFL'].includes(loader.state.sport)?'NBA':loader.state.sport,tab.dataset.kind);
+for(const tab of document.querySelectorAll('[data-kind]'))tab.onclick=()=>changeView(loader.state.sport,tab.dataset.kind);
 
 $('league-form').onsubmit=e=>{e.preventDefault();const league=$('league-code').value.trim().toUpperCase();if(/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(league))changeView(league,'games');};
 $('scope-form').onsubmit=e=>{e.preventDefault();changeView(loader.state.sport,loader.state.kind);};
@@ -416,8 +435,21 @@ $('research-filter-toggle').addEventListener('click',()=>{const panel=$('researc
 $('refresh').onclick=()=>loader.load(loader.state.sport,loader.state.kind,scopeOptions());$('more').onclick=()=>{shown+=24;render();};$('shortlist-toggle').onclick=()=>{shortlist=!shortlist;shown=24;populate();render();};$('close-detail').onclick=()=>{$('detail').close();selected=null;};$('detail').addEventListener('close',()=>{selected=null;});
 
 setInterval(()=>{render();if($('detail').open)drawDetail();},60000);
-const initial=new URLSearchParams(location.search),initialKind=initial.get('kind')==='games'?'games':'props',initialSport=(initial.get('sport')||'NBA').toUpperCase();
-const sport=initialKind==='games'&&/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(initialSport)||initialKind==='props'&&['NBA','NFL'].includes(initialSport)?initialSport:'NBA';
-configureScopeControls(sport,initialKind);
-try{const requested={};for(const key of ['period','includeAltLines','markets'])if(initial.has(key))requested[key]=initial.get(key);const scope=researchScopeQuery(requested,sport,initialKind);$('scope-period').value=scope.period;$('scope-lines').value=scope.includeAltLines?'all':'main';if(scope.markets.length===1)$('scope-market').value=scope.markets[0];}catch{ /* Invalid URL scope leaves the visible safe defaults. */ }
-loader.load(sport,initialKind,scopeOptions());
+function restoreBoard(){
+ const params=new URLSearchParams(location.search);
+ const requestedSport=(params.get('sport')||'NBA').toUpperCase();
+ const sport=/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(requestedSport)?requestedSport:'NBA';
+ const kind=params.get('kind')==='games'||!RESEARCH_PROP_MARKETS[sport]?'games':'props';
+ configureScopeControls(sport,kind);
+ const requested={};
+ for(const key of ['period','includeAltLines','markets'])if(params.has(key))requested[key]=params.get(key);
+ let scope;
+ try{scope=researchScopeQuery(requested,sport,kind);}
+ catch{scope=researchScopeQuery({},sport,kind);}
+ $('scope-period').value=scope.period;
+ $('scope-lines').value=scope.includeAltLines?'all':'main';
+ $('scope-market').value=scope.markets.length===1?scope.markets[0]:'';
+ changeView(sport,kind,false);
+}
+window.addEventListener('popstate',restoreBoard);
+restoreBoard();
