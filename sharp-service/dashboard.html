@@ -164,16 +164,16 @@
     </div></header>
     <div id="edge-shell-menu" class="edge-menu" hidden>
       <nav data-edge-menu-links class="edge-menu-links" aria-label="Edge Lab menu"></nav>
-      <p class="edge-menu-label">MLB dashboard sections</p>
-      <div class="tabs edge-dashboard-tabs" aria-label="MLB dashboard sections">
-        <button class="tab active" data-tab="today">Overview</button>
-        <button class="tab" data-tab="plays">Plays</button>
-        <button class="tab" data-tab="props">Player Props</button>
-        <button class="tab" data-tab="market">Market</button>
-        <button class="tab" data-tab="sharp">Sharp Gate</button>
-        <button class="tab" data-tab="results">Results</button>
-        <button class="tab" data-tab="calibration">Calibration</button>
-        <button class="tab" data-tab="system">System</button>
+      <p class="edge-menu-label">MLB dashboard</p>
+      <div role="tablist" class="tabs edge-dashboard-tabs" aria-label="MLB dashboard sections">
+        <button role="tab" class="tab active" data-tab="today">Overview</button>
+        <button role="tab" class="tab" data-tab="plays">Slips</button>
+        <button role="tab" class="tab" data-tab="props">Player Props</button>
+        <button role="tab" class="tab" data-tab="market">Market</button>
+        <button role="tab" class="tab" data-tab="sharp">Sharp Gate</button>
+        <button role="tab" class="tab" data-tab="results">Results</button>
+        <button role="tab" class="tab" data-tab="calibration">Calibration</button>
+        <button role="tab" class="tab" data-tab="system">System</button>
       </div>
       <details class="edge-dashboard-tools"><summary>MLB health, counts &amp; probability guide</summary>
         <p class="sub" id="refreshCadence">Auto 60s</p>
@@ -188,9 +188,14 @@
         <p class="small"><strong>pp = percentage points.</strong> For example, 61.5% model probability versus 55.3% market probability is +6.2 pp. MODEL is the estimated probability. MARKET is the no-vig probability implied by the exact two-sided market.</p>
       </details>
     </div>
-    <nav class="edge-sport-nav" aria-label="Sport"><a href="/nba.html" data-edge-sport-link="NBA">NBA</a><a href="/nfl.html" data-edge-sport-link="NFL">NFL</a><a href="/research.html?kind=games&amp;sport=NHL" data-edge-sport-link="NHL">NHL</a><a href="/research.html?kind=games&amp;sport=NCAAF" data-edge-sport-link="NCAAF">CFB</a></nav>
-    <p class="edge-shell-context">MLB advanced analytics</p>
-    <nav class="edge-view-nav" aria-label="Board view"><a href="/dashboard" aria-current="page">Games</a><a href="/dashboard#props">Props</a><a href="/research.html?kind=games&amp;sport=MLB">Alt Lines</a><a href="/dashboard#plays">Parlays</a></nav>
+    <nav class="edge-sport-nav" aria-label="Sport"><a href="/nba.html" data-edge-sport-link="NBA">NBA</a><a href="/nfl.html" data-edge-sport-link="NFL">NFL</a><a href="/dashboard" data-edge-sport-link="MLB">MLB</a><a href="/research.html?kind=games&amp;sport=NHL" data-edge-sport-link="NHL">NHL</a><a href="/research.html?kind=games&amp;sport=NCAAF" data-edge-sport-link="NCAAF">CFB</a></nav>
+    <p class="edge-shell-context">MLB dashboard</p>
+    <nav class="edge-view-nav" aria-label="Board view">
+    <a href="/dashboard" aria-current="page">Board</a>
+    <a href="/research.html?kind=games&amp;sport=MLB">Games</a>
+    <a href="/dashboard#props">Props</a>
+    <a href="/dashboard#plays">Slips</a>
+  </nav>
   </div>
 
   <section class="section active" id="today">

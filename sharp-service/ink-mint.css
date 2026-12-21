@@ -73,3 +73,37 @@ body.el-theme,body.el-theme.edge-shell-page,body.ink-lab-page {background:var(--
 .ink-summary-identity > :not(img) {min-width:0}
 .el-theme .ink-summary-portrait {display:block;flex:0 0 36px;width:36px;height:36px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;object-fit:cover;background:var(--panel2)}
 .el-theme .ink-summary-portrait[data-portrait-source="fallback"] {padding:7px;background:var(--accent)}
+
+/* Sport selection and board views stay on separate, stable rows. */
+.el-theme .edge-shell :is(.edge-view-nav,.edge-sport-nav) {margin:0;gap:0}
+.el-theme .edge-shell .edge-view-nav {margin:5px 0 16px;border:0;gap:4px}
+.el-theme .edge-shell :is(.edge-view-nav,.edge-sport-nav) > :is(a,button) {
+  flex:1 1 0;padding:6px 2px;font-size:clamp(13px,3.6vw,15px);white-space:nowrap
+}
+.el-theme .edge-shell .edge-view-nav > :is(a,button) {border:0;border-radius:8px}
+.el-theme .edge-shell .edge-view-nav > :is([aria-current="page"],[aria-pressed="true"]) {
+  color:var(--accent);background:#20352e;box-shadow:inset 0 0 0 1px #37594c
+}
+.el-theme .edge-shell [hidden] {display:none!important}
+.el-theme .edge-shell .edge-menu {
+  padding:12px;max-height:70vh;overflow:auto;overscroll-behavior:contain;background:var(--panel);border-color:var(--line)
+}
+.el-theme .edge-menu-links {grid-template-columns:1fr;gap:12px}
+.el-theme .edge-menu-group,.el-theme .edge-menu .edge-dashboard-tabs {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;align-content:start
+}
+.el-theme .edge-menu .edge-menu-label {
+  grid-column:1/-1;margin:0;padding:8px;color:var(--accent);font-size:12px;letter-spacing:.07em;
+  font-weight:700;text-transform:uppercase;border-bottom:1px solid var(--line)
+}
+.el-theme .edge-menu-group a,.el-theme .edge-menu .edge-dashboard-tabs .tab {
+  display:flex;align-items:center;text-align:left;min-height:44px;margin:0;padding:6px 8px;
+  font-size:14px;font-weight:500;color:var(--text);background:none;border:0;border-radius:6px;white-space:normal
+}
+.el-theme .edge-menu :is(.edge-menu-group a,.tab):is(:hover,[aria-current],.active) {
+  color:var(--accent);background:#20352e;box-shadow:none
+}
+@media(min-width:680px){
+  .el-theme .edge-menu-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .el-theme .edge-menu .edge-dashboard-tabs {grid-template-columns:repeat(4,minmax(0,1fr))}
+}

@@ -11,8 +11,20 @@
 <button class="edge-icon-button" type="button" data-edge-menu-toggle aria-controls="edge-shell-menu" aria-expanded="false" aria-label="Open menu" title="Menu"><img src="/assets/icons/menu.svg" alt="" width="24" height="24"></button>
 </div></header>
 <div id="edge-shell-menu" class="edge-menu" hidden><nav data-edge-menu-links class="edge-menu-links" aria-label="Edge Lab menu"></nav></div>
-<div class="edge-sport-nav" role="group" aria-label="Sport"><button data-sport="NBA" aria-pressed="true">NBA</button><button data-sport="NFL" aria-pressed="false">NFL</button><button data-sport="NHL" hidden>NHL</button><button data-sport="MLB" hidden>MLB</button><button data-sport="NCAAF" hidden>CFB</button></div>
-<nav class="edge-view-nav" aria-label="Research view"><button data-kind="games" aria-pressed="false">Games</button><a href="/nba.html" id="reviewed-props-link">Props</a><button data-kind="props" aria-pressed="true">Alt Lines</button><a href="/dashboard#plays">Parlays</a></nav>
+<div class="edge-sport-nav" role="group" aria-label="Sport">
+  <button data-sport="NBA" aria-pressed="true">NBA</button>
+  <button data-sport="NFL" aria-pressed="false">NFL</button>
+  <button data-sport="MLB" aria-pressed="false">MLB</button>
+  <button data-sport="NHL" aria-pressed="false">NHL</button>
+  <button data-sport="NCAAF" aria-pressed="false">CFB</button>
+</div>
+<nav class="edge-view-nav" aria-label="Board view">
+  <a href="/nba.html" id="research-home">Board</a>
+  <button data-kind="games" aria-pressed="false">Games</button>
+  <button data-kind="props" aria-pressed="true">Props</button>
+  <a href="/dashboard#props" id="mlb-props" hidden>Props</a>
+  <a href="/dashboard#plays">Slips</a>
+</nav>
 <p id="daily-chat-slate" class="muted" hidden><a>Today’s Chat Slate · Regular Lines &amp; Extra Cushion</a></p>
 <script type="module">
 const shortcut = document.getElementById('daily-chat-slate');
