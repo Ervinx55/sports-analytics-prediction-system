@@ -1,3 +1,4 @@
+import {providerPeriod} from './period-evidence.js';
 import {platformType,canonicalBookmaker} from './book-catalog.js';
 import {researchFreshness,assessPropQuote} from './prop-price-checks.js';
 import {latestResearchObservations,researchQuoteKey} from './research-observations.js';
@@ -50,12 +51,16 @@ export function normalizeGameResearch(data,league,now=Date.now()){
      const book=canonicalBookmaker(native);if(!book||!main)continue;
      const alternatives=['spread','total'].includes(marketType)&&Array.isArray(main.altLines)?main.altLines.slice(0,40):[];
      for(const [q,lineType] of [[main,'MAIN'],...alternatives.map(alt=>[alt,'ALTERNATE'])]){
-      if(!q||typeof q!=='object'||Array.isArray(q)||(q.period!==undefined&&q.period!==period))continue;
+      if(!q||typeof q!=='object'||Array.isArray(q))continue;
+      const evidence=providerPeriod(market.period,market.periodID,raw.period,raw.periodID,main.period,main.periodID,q.period,q.periodID);
+      const exact=period==='unverified'?(evidence||period):period;
+      if((period!=='unverified'&&evidence&&evidence!==period)||
+         (fallback&&odd==null&&exact==='1h'))continue;
       const line=['spread','total'].includes(marketType)?number(q.line):null,key=JSON.stringify([book,lineType,line]);
       if(lineType==='ALTERNATE'&&line===null)continue;
       if(books.has(key)){const prior=books.get(key);const stamps=[prior.updatedAt,q.updatedAt].map(Date.parse).filter(Number.isFinite);books.set(key,{...prior,available:false,odds:null,quoteConflict:true,updatedAt:stamps.length?new Date(Math.max(...stamps)).toISOString():null});continue;}
       const ambiguous=aliases.get(book)>1;
-      books.set(key,{book,side,period,lineType,line,odds:ambiguous?null:number(q.odds),available:ambiguous?false:q.available,updatedAt:q.updatedAt,...(ambiguous?{quoteConflict:true}:{})});
+      books.set(key,{book,side,period:exact,lineType,line,odds:ambiguous?null:number(q.odds),available:ambiguous?false:q.available,updatedAt:q.updatedAt,...(ambiguous?{quoteConflict:true}:{})});
      }
     }
     // Preserve ambiguous aliases as unavailable observations so older snapshots cannot revive them.

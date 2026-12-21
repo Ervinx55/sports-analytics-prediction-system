@@ -76,7 +76,7 @@ try{
   assert.equal(await page.locator('#scenarioOutput').textContent(),'');
   assert.ok((await page.locator('#scenarioStatus').textContent()).includes('Inputs changed'));
   // Exercise the NBA manual panel in isolation. No live API calls.
-  const nba=await readFile(resolve(root,'nba.html'),'utf8');
+  const nba=await readFile(resolve(root,'admin.html'),'utf8');
   await page.route(origin+'/manual-test',route=>route.fulfill({contentType:'text/html',
     body:nba.replace(/<script[^>]*>[\s\S]*?<\/script>/g,'').replace('</body>','<script type="module" src="/nba-manual-view.js"></script></body>')}));
   await page.route(origin+'/api/**',route=>route.fulfill({status:503,body:'{}'}));

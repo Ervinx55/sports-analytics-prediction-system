@@ -1,3 +1,4 @@
+import {providerPeriod} from '../period-evidence.js';
 const THE_ODDS_API_BASE = "https://api.the-odds-api.com/v4";
 const DEFAULT_BOARD_FRESH_MS = 5 * 60 * 1000;
 const DEFAULT_PROP_FRESH_MS = 10 * 60 * 1000;
@@ -458,6 +459,10 @@ export function normalizeTheOddsApiBoard(
               null
           });
 
+          const explicit=providerPeriod(market.period,market.periodID,outcome.period,market.market_scope);
+          // Featured spreads/totals use separate native keys from half/quarter markets.
+          const featured=['NBA','NFL','NCAAF','NCAAB'].includes(league)&&rawEvent.sport_key===SPORT_KEYS[league]&&['spreads','totals'].includes(marketKey);
+          if(explicit||featured)price.period=explicit||'game';
           if (marketKey === "h2h") {
             const hasDraw = (market?.outcomes || []).some(
               (row) => /^draw$/i.test(String(row?.name || ""))

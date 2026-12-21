@@ -45,6 +45,7 @@ await page.route('**/api/**',async route=>{
 });
 try{
  await page.goto('http://127.0.0.1:8787/nba.html');
+ await page.locator("#model-diagnostics > summary").click();
  const liveBoard=page.locator('#nba-live-decisions');
  await liveBoard.getByRole('heading',{name:'Test Player',exact:true}).waitFor();
  assert.equal(await liveBoard.locator('[data-player-market]').count(),1);
@@ -100,10 +101,10 @@ try{
  await page.locator('#close-detail').click();
  for(const width of [320,390]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`No horizontal overflow at ${width}px`);}
  await page.screenshot({path:'../deep-dives-mobile.png',fullPage:true});
- await page.goto('http://127.0.0.1:8787/nfl.html');await page.locator('.el-deep-dive').first().waitFor();await page.locator('.el-deep-dive summary').first().focus();await page.keyboard.press('Enter');assert.equal(await page.locator('.el-deep-dive').first().getAttribute('open'),'');
+ await page.goto('http://127.0.0.1:8787/nfl.html');await page.locator("#model-diagnostics > summary").click();await page.locator('.el-deep-dive').first().waitFor();await page.locator('.el-deep-dive summary').first().focus();await page.keyboard.press('Enter');assert.equal(await page.locator('.el-deep-dive').first().getAttribute('open'),'');
  await page.goto('http://127.0.0.1:8787/dashboard');await page.waitForTimeout(500);
  assert.equal(dashboardViews[0],'today');
- await page.locator('[data-edge-menu-toggle]').click();await page.locator('[data-tab="calibration"]').click();await page.waitForTimeout(50);await page.locator('[data-edge-menu-toggle]').click();await page.locator('[data-tab="results"]').click();
+ await page.goto("http://127.0.0.1:8787/dashboard#calibration");await page.waitForTimeout(50);await page.goto("http://127.0.0.1:8787/dashboard#results");
  await page.waitForFunction(()=>document.querySelector('#mGrades').textContent==='300'&&!document.querySelector('#refreshBtn').disabled);
  assert.equal(dashboardViews.at(-1),'results');assert.ok(dashboardViews.includes('calibration'));
  // Exercise published drafts separately from the legacy request-count fixture.

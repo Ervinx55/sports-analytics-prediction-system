@@ -103,6 +103,10 @@ export function mountReviewedPicks({
  const list=add(mount,'div',undefined,'live-cards reviewed-picks-list');
  const status=add(mount,'p','Loading published reviews…','reviewed-feed-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  add(mount,'p',archived?'Recent saved NFL records, not current plays or settlement grades.':sport==='NFL'?'Only upcoming reviewed NFL games are shown. Past and reported-only records are in NFL review history.':'Manual review · Recorded prices; check the current price with the book.','board-note');
+ if(board&&sport==='NFL'){
+  const link=add(mount,'a','NFL review history','reviewed-slips-archive-link');
+  link.href='/nfl-review-history.html';
+ }
  let data=null,failed=false,pending=null,disposed=false,lastFingerprint='';
  const expanded=new Set();
  const windowPicks=time=>{
@@ -126,8 +130,10 @@ export function mountReviewedPicks({
   for(const root of roots)for(const node of root.querySelectorAll('[data-reviewed-disclosure]')){const key=node.getAttribute('data-reviewed-disclosure');if(node.open)expanded.add(key);else expanded.delete(key);}
   for(const root of roots)root.replaceChildren();
   const destinations=new Map();
+  const noPriority=board&&current&&!picks.some(p=>!p.historyOnly&&!p.reviewUpdate&&timestamp(p.startsAt)>time&&['BUY','WATCH'].includes(p.decision));
   if(board){
-   if(current)for(const decision of ['BUY','WATCH']){
+   if(noPriority)add(list,'p',sport==='NFL'&&!picks.length?'No upcoming NFL reviews.':'No upcoming BUY or WATCH picks.','priority-empty');
+   if(current&&!noPriority)for(const decision of ['BUY','WATCH']){
     const picksForGroup=picks.filter(pick=>!pick.historyOnly&&!pick.reviewUpdate&&timestamp(pick.startsAt)>time&&pick.decision===decision);
     const group=add(list,'section',undefined,'priority-group');
     group.setAttribute('data-priority',decision);

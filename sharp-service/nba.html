@@ -43,44 +43,13 @@
     <a href="/nba.html" aria-current="page">Board</a>
     <a href="/research.html?kind=games&amp;sport=NBA">Games</a>
     <a href="/research.html?kind=props&amp;sport=NBA">Props</a>
-    <a href="/dashboard#plays">Slips</a>
+    <a href="/slips.html?sport=NBA">Slips</a>
   </nav>
 </div>
 <section id="model-buys" hidden></section>
 <section id="reviewed-picks" data-reviewed-picks-mount data-priority-board aria-label="Today’s reviewed picks"></section>
-<section id="reviewed-slips" data-reviewed-slips-mount data-board-slips aria-label="Active slips"></section>
+<section id="reviewed-slips" data-reviewed-slips-mount data-board-slips data-live-drafts aria-label="Active slips"></section>
 <details class="board-panel" id="other-reviews" hidden><summary>Other reviews</summary><div class="live-cards reviewed-picks-list" id="other-review-list"></div></details>
-<details id="manual-nba" class="card">
- <summary>Manual NBA props · import &amp; check lines</summary>
- <p>Research only. Enter both prices from one sportsbook for the full game. Lines stay in this tab for five minutes. Game details are user supplied. Model estimates assume the player plays a similar role. Uncalibrated research only. No automatic picks.</p>
- <form id="manual-form">
-  <label>Player<input name="player" required placeholder="Full name" maxlength="80"></label>
-  <label>Player team<select name="team" required></select></label>
-  <label>Away<select name="away" required></select></label>
-  <label>Home<select name="home" required></select></label>
-  <label>Tipoff · <span id="manual-zone"></span><input type="datetime-local" name="start" required></label>
-  <label>Market<select name="market" required></select></label>
-  <label>Line<input name="line" type="number" step="0.5" min="0.5" required></label>
-  <label>Sportsbook<input name="book" required list="manual-books" placeholder="DraftKings"></label>
-  <datalist id="manual-books"></datalist>
-  <label>Over<input name="over" required placeholder="-110"></label>
-  <label>Under<input name="under" required placeholder="-110"></label>
-  <label>Observed · local time<input type="datetime-local" name="observed" required></label>
-  <button type="submit">Add line</button>
- </form>
- <details><summary>Paste multiple lines or open a CSV</summary>
-  <p>One row per player and book, no header. Use commas or vertical bars and include the time zone on both timestamps. Markets are PTS, REB, AST, PRA and 3PT.</p>
-  <label>Player, team, away@home, tipoff, market, line, book, over, under, observed
-  <textarea id="manual-text" rows="4" maxlength="20000" placeholder="Full Name,HOU,HOU@DAL,2026-12-19T19:00-06:00,PTS,22.5,FanDuel,-115,-105,2026-12-19T18:45-06:00"></textarea></label>
-  <input id="manual-file" type="file" accept=".csv,.txt" aria-label="Open CSV">
-  <button id="manual-import" type="button">Import rows</button>
- </details>
- <p id="manual-message" role="status"></p>
- <button id="manual-check" type="button">Recheck public reports</button>
- <button id="manual-clear" type="button">Clear lines</button>
- <div id="manual-results"></div>
-</details>
-<script type="module" src="/nba-manual-view.js"></script>
 <details class="board-panel board-diagnostics" id="model-diagnostics"><summary>Model diagnostics</summary>
 <div data-edge-status-mount data-edge-status-sport="NBA"></div>
 <div data-nba-live-mount></div>

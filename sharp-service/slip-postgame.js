@@ -73,13 +73,40 @@ export function combineArchivedDrafts(archived,snapshot,now=Date.now()){
  const waiting=(snapshot?.slips??[]).filter(slip=>!ids.has(slip.id)&&
   slip.legs.some(leg=>Date.parse(leg.startsAt)<=now)).map(slip=>({
   id:slip.id,date:snapshot.date,title:slip.title,reviewedAt:slip.reviewedAt,book:slip.book,
-  legs:slip.legs.map(leg=>({selection:selection(leg,slip.platformType),
+  legs:slip.legs.map(leg=>({sport:leg.sport,selection:selection(leg,slip.platformType),
    market:leg.marketType,away:leg.away,home:leg.home,odds:leg.odds,result:null}))
  }));
  return [...archived,...waiting].sort((a,b)=>Date.parse(b.reviewedAt)-Date.parse(a.reviewedAt));
 }
 
-export async function mountSlipPostgame({document:doc=globalThis.document,mount,fetchImpl=globalThis.fetch,now=Date.now}={}){
+export function performanceBySport(drafts){
+ const stats=new Map();
+ const aliases={nba:'NBA',nfl:'NFL',nhl:'NHL',mlb:'MLB','college-football':'CFB','mens-college-basketball':'CBB','womens-college-basketball':'WCBB'};
+ for(const slip of drafts){
+  if(slip.supersededBy||slip.conditionalLine)continue;
+  const seen=new Set();
+  for(const leg of slip.legs){
+   const key=JSON.stringify([leg.eventId,leg.playerId,leg.market,leg.line,leg.side,leg.selection]);
+   if(seen.has(key))continue;
+   seen.add(key);
+   const source=sourceURL(leg.result?.source);
+   const url=source?new URL(source):null;
+   const direct={'www.azcardinals.com':'NFL','www.buccaneers.com':'NFL','www.nba.com':'NBA','www.nfl.com':'NFL','static.www.nfl.com':'NFL','statsdmz.nba.com':'NBA','api-web.nhle.com':'NHL'};
+   const league=url?.pathname.split('/').find(part=>Object.hasOwn(aliases,part));
+   const college=url?.hostname==='unlvrebels.com'&&url.pathname.startsWith('/sports/football/')||
+     url?.hostname==='theamerican.org'&&url.searchParams.get('path')==='football'?'CFB':
+     url?.hostname==='gopurpleaces.com'&&url.pathname.startsWith('/sports/mens-basketball/')||
+     url?.hostname==='hcuhuskies.com'&&url.searchParams.get('path')==='mbball'?'CBB':null;
+   const sport=leg.sport==='NCAAF'?'CFB':leg.sport||direct[url?.hostname]||aliases[league]||college||'Unclassified';
+   if(!stats.has(sport))stats.set(sport,{sport,WIN:0,LOSS:0,PUSH:0,PENDING:0,review:0});
+   const grade=gradeLeg(leg);
+   stats.get(sport)[['WIN','LOSS','PUSH','PENDING'].includes(grade)?grade:'review']++;
+  }
+ }
+ return [...stats.values()].sort((a,b)=>a.sport.localeCompare(b.sport));
+}
+
+export async function mountSlipPostgame({performance,document:doc=globalThis.document,mount,fetchImpl=globalThis.fetch,now=Date.now}={}){
  if(!mount)return;
  const add=(parent,tag,value,cl)=>{const x=doc.createElement(tag);if(value!=null)x.textContent=value;if(cl)x.className=cl;parent.append(x);return x;};
  mount.className='reviewed-slips-board';mount.setAttribute('aria-label','Postgame slip review');
@@ -96,11 +123,23 @@ export async function mountSlipPostgame({document:doc=globalThis.document,mount,
   get('/reviewed-slips.json').then(body=>validateReviewedSlips(body,now()))
  ]);
  if(history.status!=='fulfilled'&&latest.status!=='fulfilled'){
+  if(performance)performance.textContent='Grades unavailable.';
   report.textContent='Past slips are unavailable right now.';return;
  }
  const drafts=combineArchivedDrafts(history.value?.drafts??[],latest.value,now());
  if(history.status!=='fulfilled')add(mount,'p','Historical grades are unavailable. Showing only recent starts.','reviewed-slips-caption');
  else if(latest.status!=='fulfilled')add(mount,'p','Recent starts are unavailable. Showing saved grades.','reviewed-slips-caption');
+ if(performance){
+  performance.replaceChildren();
+  const rows=performanceBySport(drafts);
+  if(!rows.length)add(performance,'p','No graded records available.');
+  for(const row of rows){
+   const card=add(performance,'article',null,'result-tile');
+   add(card,'strong',row.sport);
+   add(card,'p',row.WIN+' hit · '+row.LOSS+' missed');
+   add(card,'small',row.PUSH+' pushes · '+row.PENDING+' pending · '+row.review+' need review');
+  }
+ }
  const labels={WIN:'Hit',LOSS:'Miss',PENDING:'Pending',PUSH:'Push',DNP:'Did not play','REBOOT REVIEW':'Possible Reboot','RULES NEEDED':'Needs entry rules'};
  const counts=Object.fromEntries(Object.keys(labels).map(key=>[key,0]));
  const earlier=drafts.filter(draft=>draft.supersededBy).length;

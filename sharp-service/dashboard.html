@@ -164,8 +164,8 @@
     </div></header>
     <div id="edge-shell-menu" class="edge-menu" hidden>
       <nav data-edge-menu-links class="edge-menu-links" aria-label="Edge Lab menu"></nav>
-      <p class="edge-menu-label">MLB dashboard</p>
-      <div role="tablist" class="tabs edge-dashboard-tabs" aria-label="MLB dashboard sections">
+      <p class="edge-menu-label" hidden>MLB dashboard</p>
+      <div hidden role="tablist" class="tabs edge-dashboard-tabs" aria-label="MLB dashboard sections">
         <button role="tab" class="tab active" data-tab="today">Overview</button>
         <button role="tab" class="tab" data-tab="plays">Slips</button>
         <button role="tab" class="tab" data-tab="props">Player Props</button>
@@ -175,7 +175,7 @@
         <button role="tab" class="tab" data-tab="calibration">Calibration</button>
         <button role="tab" class="tab" data-tab="system">System</button>
       </div>
-      <details class="edge-dashboard-tools"><summary>MLB health, counts &amp; probability guide</summary>
+      <details hidden class="edge-dashboard-tools"><summary>MLB health, counts &amp; probability guide</summary>
         <p class="sub" id="refreshCadence">Auto 60s</p>
         <div class="healthline"><span class="dot" id="healthDot"></span><span id="healthText">Connecting to live system…</span></div>
         <div class="metrics">
@@ -194,7 +194,7 @@
     <a href="/dashboard" aria-current="page">Board</a>
     <a href="/research.html?kind=games&amp;sport=MLB">Games</a>
     <a href="/dashboard#props">Props</a>
-    <a href="/dashboard#plays">Slips</a>
+    <a href="/slips.html?sport=MLB">Slips</a>
   </nav>
   </div>
 
@@ -215,7 +215,7 @@
   </section>
 
   <section class="section" id="plays">
-    <div id="plays-slips"><section id="reviewed-slips" data-reviewed-slips-mount data-board-slips aria-label="Active slips"></section></div>
+    <div id="plays-slips"><section id="reviewed-slips" data-reviewed-slips-mount data-board-slips data-live-drafts aria-label="Active slips"></section></div>
     <div class="section-title"><h2>Plays</h2><p>Cleared selections ranked by win likelihood; price and EV shown separately</p></div>
     <div data-nba-live-mount></div>
 

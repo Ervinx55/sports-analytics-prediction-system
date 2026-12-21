@@ -1,3 +1,4 @@
+import {providerPeriod} from '../period-evidence.js';
 import { canonicalBookmaker, bookmakerIds } from './bookmakers.js';
 const SHARPAPI_BASE = "https://api.sharpapi.io/api/v1";
 const DEFAULT_FRESH_MS = 60_000;
@@ -221,7 +222,10 @@ export function normalizeSharpApiBoardRows(rows, {
       event.status.display = "LIVE";
     }
     const [market, side] = target;
-    event._marketBooks[market][side][book] = normalizeBookRow(row);
+    const price=normalizeBookRow(row);
+    const period=providerPeriod(row.period,row.periodID,row.period_id,row.market_scope);
+    if(period)price.period=period;
+    event._marketBooks[market][side][book] = price;
   }
 
   return [...grouped.values()]

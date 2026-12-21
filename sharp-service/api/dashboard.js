@@ -1,3 +1,4 @@
+import {authorized} from '../lib/admin-access.js';
 import performanceHandler from '../handlers/nba-performance.js';
 import nbaLiveHandler from '../handlers/nba-live-decisions.js';
 import reviewedPicksHandler from '../handlers/reviewed-picks.js';
@@ -105,13 +106,22 @@ export default async function handler(req, res) {
   if(req.query?.winnerCapture==='1')return winnerHandler(req,res);
   if(req.query?.cfb==='1')return cfbHandler(req,res);
   if(req.query?.nbaLive==='1')return nbaLiveHandler(req,res);
+  const view=String(req.query.view||'today');
+  if(['all','calibration','sharp','system'].includes(view)||req.query?.edgeVnext==='1'){
+    res.setHeader('Cache-Control','private, no-store');
+    res.setHeader('Vary','Authorization');
+    if(!await authorized(req.headers?.authorization,process.env.EDGE_ADMIN_PASSWORD)){
+      res.setHeader('WWW-Authenticate','Basic realm="Edge Lab admin", charset="UTF-8"');
+      return res.status(401).json({error:'Admin sign-in required'});
+    }
+  }
   if (req.query?.edgeVnext === "1") return edgeVnextHandler(req, res);
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "GET only" });
   }
 
-  const view=String(req.query.view||'all');
+
   const extraSources={today:[],plays:['parlayCorrelation'],props:[],market:['movement','alerts'],sharp:['sharpGate'],results:['decisionResults'],calibration:['calibration','marketCalibration','sharpDisagreementCalibration','decisionFusionCalibration','playerPropFusionCalibration','playerPropClvCalibration','parlayCorrelationCalibration','decisionTimingCalibration','modelGovernance','outcomeAttribution'],system:['sharpSourceHealth','modelGovernance']};
   if(view!=='all'&&!Object.hasOwn(extraSources,view))return res.status(400).json({error:'Unknown dashboard view'});
   const sport = String(req.query.sport || "MLB").toUpperCase();

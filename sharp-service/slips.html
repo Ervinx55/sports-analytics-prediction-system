@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/edge-theme.css"><link rel="stylesheet" href="/edge-target.css">
+<link rel="stylesheet" href="/reviewed-slips.css"><link rel="stylesheet" href="/ink-mint.css">
+<title>Slips and performance · Edge Lab</title></head>
+<body class="el-theme edge-shell-page"><main class="slip-hub">
+<div class="edge-shell" data-edge-shell data-edge-sport="NBA" data-edge-view="slips">
+  <header class="edge-shell-header"><h1 class="edge-wordmark"><a href="/nba.html"><img class="ink-wordmark" src="/assets/edge-lab/cut-edge-wordmark.svg" width="388" height="112" alt="Edge Lab"></a></h1><div class="edge-shell-actions">
+    <button class="edge-icon-button" type="button" data-edge-menu-toggle aria-controls="edge-shell-menu" aria-expanded="false" aria-label="Open menu" title="Menu"><img src="/assets/icons/menu.svg" alt="" width="24" height="24"></button>
+  </div></header>
+  <div id="edge-shell-menu" class="edge-menu" hidden><nav data-edge-menu-links class="edge-menu-links" aria-label="Edge Lab menu"></nav></div>
+  <nav class="edge-sport-nav" aria-label="Sport"><a href="/nba.html" data-edge-sport-link="NBA">NBA</a><a href="/nfl.html" data-edge-sport-link="NFL">NFL</a><a href="/dashboard" data-edge-sport-link="MLB">MLB</a><a href="/research.html?kind=games&amp;sport=NHL" data-edge-sport-link="NHL">NHL</a><a href="/research.html?kind=games&amp;sport=NCAAF" data-edge-sport-link="NCAAF">CFB</a></nav>
+  <nav class="edge-view-nav" aria-label="Board view">
+    <a href="/nba.html">Board</a>
+    <a href="/research.html?kind=games&amp;sport=NBA">Games</a>
+    <a href="/research.html?kind=props&amp;sport=NBA">Props</a>
+    <a href="/slips.html" aria-current="page">Slips</a>
+  </nav>
+</div>
+<nav class="slip-tabs" aria-label="Slip views">
+ <a href="#active">Active</a><a href="#builder">Builder</a><a href="#saved">Saved</a><a href="#graded">Graded</a>
+</nav>
+<section id="active" data-panel>
+ <section data-reviewed-slips-mount data-board-slips data-live-drafts></section>
+ <p class="hub-note">Automatic drafts use recent public BUY reviews from separate games at one sportsbook. Prices and availability can change. Only published, graded records count toward results.</p>
+</section>
+<section id="builder" data-panel hidden><h2>Slip builder</h2>
+ <p>Choose “Add to builder” on a game or player quote. Combine sports here and check the final price with the platform.</p>
+ <div id="legs"></div><button id="save-slip" type="button">Save paper slip</button>
+</section>
+<section id="saved" data-panel hidden><h2>Saved slips</h2><p>Snapshots on this device only. Recheck prices before use.</p><div id="saved-list"></div></section>
+<section id="graded" data-panel hidden>
+ <h2>Performance</h2><p>Graded paper legs by sport. Repeated selections count once per slip. Earlier versions and conditional comparisons are excluded.</p>
+ <div id="performance" role="status">Loading grades…</div>
+ <nav class="hub-links"><a href="/nba-performance.html">Private NBA results</a><a href="/dashboard#results">MLB results</a><a href="/nfl-review-history.html">NFL reviews</a></nav>
+ <section id="grade-history"></section>
+</section>
+<p id="workspace-status" role="status"></p>
+</main><script type="module" src="/slips.js"></script><script type="module" src="/edge-navigation.js"></script></body></html>
