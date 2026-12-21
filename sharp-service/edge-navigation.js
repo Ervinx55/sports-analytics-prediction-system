@@ -1,24 +1,14 @@
 // Navigation points only to existing production pages and supported sections.
 const groups=[
- ['Boards',[
-  ['NBA board','/nba.html'],['NFL board','/nfl.html'],
+ ['Research',[
   ['Alt game lines','/research.html?kind=games&sport=NBA&includeAltLines=true'],
   ['Alt prop lines','/research.html?kind=props&sport=NBA&includeAltLines=true']
  ]],
- ['Picks & review',[
-  ['NBA reviewed picks','/nba.html#reviewed-picks'],['NFL reviewed picks','/nfl.html#reviewed-picks'],
-  ['Chat review queue','/chat-handoff.html'],['Graded slips','/slip-archive.html'],
-  ['NBA performance','/nba-performance.html'],['NFL history','/nfl-review-history.html']
+ ['My slips',[
+  ['Builder','/slips.html#builder'],['Saved slips','/slips.html#saved'],
+  ['Performance & grades','/slips.html#graded'],['NBA results','/nba-performance.html']
  ]],
- ['Tools',[
-  ['Probability Lab','/edge-vnext'],['Paper comparison','/paper-compare.html']
- ]],
- ['MLB dashboard',[
-  ['Overview','/dashboard'],['Slips','/dashboard#plays'],
-  ['Player props','/dashboard#props'],['Market','/dashboard#market'],
-  ['Sharp gate','/dashboard#sharp'],['Results','/dashboard#results'],
-  ['Calibration','/dashboard#calibration'],['System','/dashboard#system']
- ]]
+ ['MLB',[['Markets','/dashboard#market'],['Results','/dashboard#results']]]
 ];
 const path=value=>value.replace(/\.html$/,'').replace(/\/$/,'')||'/';
 // Only the parameters that select a board change the active navigation item.
@@ -33,8 +23,6 @@ if(shell){
  const dashboard=shell.querySelector('.edge-dashboard-tabs');
  if(links&&!links.children.length){
   for(const [name,entries] of groups){
-   // The dashboard has its own section controls. Never render both sets.
-   if(dashboard&&name==='MLB dashboard')continue;
    const group=document.createElement('div'),heading=document.createElement('p');
    group.className='edge-menu-group';
    heading.className='edge-menu-label';
@@ -57,7 +45,7 @@ if(shell){
   for(const link of shell.querySelectorAll('.edge-menu-links a,.edge-view-nav a')){
    const url=new URL(link.href);
    const onBoard=link.closest('.edge-view-nav')&&!research&&path(url.pathname)===board&&!url.hash;
-   const current=onBoard?(!dashboard||!['plays','props'].includes(view)):isCurrent(link.href);
+   const current=shell.dataset.edgeView==='slips'&&link.closest('.edge-view-nav')?url.pathname==='/slips.html':onBoard?(!dashboard||!['plays','props'].includes(view)):isCurrent(link.href);
    if(current)link.setAttribute('aria-current','page');
    else link.removeAttribute('aria-current');
   }
@@ -70,6 +58,11 @@ if(shell){
   const close=(restoreFocus=false)=>{menu.hidden=true;shell.dataset.menuOpen='false';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open menu');if(restoreFocus)toggle.focus();};
   toggle.addEventListener('click',()=>{if(!menu.hidden){close();return;}if(links){
    const sport=shell.dataset.edgeSport;
+   for(const link of links.querySelectorAll('a[href*="slips.html"]')){
+    const url=new URL(link.href);
+    url.searchParams.set('sport',sport);
+    link.href=url.pathname+url.search+url.hash;
+   }
    for(const link of links.querySelectorAll('a[href*="research.html"]')){
     const url=new URL(link.href);
     link.hidden=url.searchParams.get('kind')==='props'&&!['NBA','NFL'].includes(sport);
@@ -90,7 +83,7 @@ if(shell){
  const nav=document.createElement('nav');nav.className='edge-nav';nav.setAttribute('aria-label','Edge Lab navigation');
  const toggle=document.createElement('button');toggle.type='button';toggle.className='edge-nav-toggle';toggle.setAttribute('aria-controls','edge-navigation-links');toggle.setAttribute('aria-expanded','false');nav.append(toggle);
  const links=document.createElement('div');links.className='edge-nav-links';links.id='edge-navigation-links';nav.append(links);
- appendLinks(links,[...groups[0][1],...groups[2][1],['MLB dashboard','/dashboard'],['Slips','/dashboard#plays']]);
+ appendLinks(links,[['NBA reviewed picks','/nba.html#reviewed-picks'],['NFL reviewed picks','/nfl.html#reviewed-picks'],['Overview','/dashboard'],['Slips','/slips.html'],['Admin','/admin.html']]);
  const close=()=>{nav.dataset.open='false';toggle.setAttribute('aria-expanded','false');};
  toggle.addEventListener('click',()=>{const open=nav.dataset.open!=='true';nav.dataset.open=String(open);toggle.setAttribute('aria-expanded',String(open));});
  links.addEventListener('click',event=>{if(event.target.closest('a'))close();});

@@ -79,7 +79,7 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
  add(mount,'p',board?'All sports · Drafts only · No entry placed':'Manual review · Drafts, no entry placed · Recorded prices','reviewed-slips-caption');
  const status=add(mount,'p','Loading published drafts…','reviewed-slips-status');status.setAttribute('role','status');
  const list=add(mount,'div',undefined,'reviewed-slips-list');
- let data=null,failed=false,disposed=false,pending=null,lastFingerprint='';
+ let data=null,partial=false,failed=false,disposed=false,pending=null,lastFingerprint='';
  const expanded=new Set();
  const fingerprint=()=>JSON.stringify([reviewedDay(now()),failed,data?.publishedAt,data?.slips.map(slip=>[slip.id,reviewedSlipState(slip,{date:data.date,now:now()})])]);
  function render(){
@@ -88,28 +88,31 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
   for(const details of list.querySelectorAll('[data-slip-details]')){const key=details.getAttribute('data-slip-details');if(details.open)expanded.add(key);else expanded.delete(key);}
   list.replaceChildren();
   if(failed)status.textContent='Draft refresh failed. Saved details may be out of date; recheck lines and availability.';
-  else if(data)status.textContent=`Published ${formatCentralTime(data.publishedAt)} · Times in CT.`;
+  else if(partial)status.textContent='Some draft sources are unavailable. Coverage is incomplete.';
+  else if(data&&data.date!==reviewedDay(time))status.textContent='';
+  else if(data)status.textContent=`Draft snapshot ${formatCentralTime(data.publishedAt)} · Times in CT.`;
   else status.textContent='Loading published drafts…';
   if(!data){if(failed)add(list,'p','Published draft slips are unavailable. Try Refresh drafts.','reviewed-slips-empty');lastFingerprint=fingerprint();return;}
-  if(data.date!==reviewedDay(time)){add(list,'p','No published draft slips for today. Earlier snapshots are no longer current.','reviewed-slips-empty');lastFingerprint=fingerprint();return;}
-  const upcoming=data.slips.filter(slip=>reviewedSlipState(slip,{date:data.date,now:time}).status==='DRAFT');
-  if(board&&!failed)title.textContent='Active slips · '+upcoming.length;
-  if(!upcoming.length)add(list,'p',data.slips.length?'No upcoming draft slips. Started slips move to the graded archive.':'No published draft slips for today.','reviewed-slips-empty');
+  if(data.date!==reviewedDay(time)){add(list,'p',partial?'Current draft coverage is unavailable.':'No published draft slips for today. Earlier snapshots are no longer current.','reviewed-slips-empty');lastFingerprint=fingerprint();return;}
+  const upcoming=data.slips.filter(slip=>(!slip.id.startsWith('auto-')||!failed&&!reviewedSlipState(slip,{date:data.date,now:time}).quotesNeedRecheck)&&reviewedSlipState(slip,{date:data.date,now:time}).status==='DRAFT');
+  if(board&&!failed&&!partial)title.textContent='Active slips · '+upcoming.length;
+  if(!upcoming.length)add(list,'p',partial||failed?'No upcoming draft could be verified from the available sources.':data.slips.some(s=>s.id.startsWith('auto-'))?'No current automatic drafts.':data.slips.length?'No upcoming draft slips. Started slips move to the graded archive.':'No published draft slips for today.','reviewed-slips-empty');
   for(const slip of upcoming){
    const state=reviewedSlipState(slip,{date:data.date,now:time}),card=add(list,'article',undefined,'reviewed-slip-card');card.setAttribute('data-reviewed-slip',slip.id);
    const top=add(card,'div',undefined,'reviewed-slip-heading');add(top,'h3',slip.title);add(top,'span',failed?'Saved draft':'Draft','reviewed-slip-badge');
    add(card,'p',bookLabel(slip.book),'reviewed-slip-book');
    if(failed||state.quotesNeedRecheck)add(card,'p','Recorded quotes are over 5 minutes old or need a refresh. Recheck the exact lines, prices, and availability.','reviewed-slip-recheck');
-   else add(card,'p','Quotes recorded within 5 minutes. Confirm the exact lines and prices in the entry screen.','reviewed-slip-quote-note');
+   else if(!slip.id.startsWith('auto-'))add(card,'p','Quotes recorded within 5 minutes. Confirm the exact lines and prices in the entry screen.','reviewed-slip-quote-note');
    const estimate=draftPriceEstimate(slip);
    add(card,'p',slip.platformType==='dfs'?'Payout: check PrizePicks entry screen':`Recorded-price estimate: ${odds(estimate.american)} (${estimate.decimal.toFixed(2)} decimal)`,'reviewed-slip-estimate');
+   if(slip.id.startsWith('auto-'))add(card,'p','Individual review prices only · Combined value unverified','reviewed-slip-recheck');
    if(estimate)add(card,'p','Calculated from the individual recorded odds. The book’s actual parlay price may differ.','reviewed-slip-quote-note');
    const legs=add(card,'ol',undefined,'reviewed-slip-legs');
    for(const [index,leg] of slip.legs.entries()){
     const item=add(legs,'li',undefined,'reviewed-slip-leg');add(item,'h4',selection(leg,slip.platformType));
     add(item,'p',`${leg.away} at ${leg.home} · ${formatCentralTime(leg.startsAt)}`,'reviewed-slip-matchup');
     add(item,'p',slip.platformType==='dfs'?`Recorded line: ${leg.line} · ${bookLabel(leg.book)}`:`Recorded ${odds(leg.odds)} · ${bookLabel(leg.book)}`,'reviewed-slip-price');
-    add(item,'p',`Quote observed ${formatCentralTime(leg.quoteUpdatedAt,{seconds:true})}${time-stamp(leg.quoteUpdatedAt)>QUOTE_AGE_MS?' · Recheck':''}`,'reviewed-slip-quote-time');
+    add(item,'p',`${slip.id.startsWith('auto-')?'Review issued':'Quote observed'} ${formatCentralTime(leg.quoteUpdatedAt,{seconds:true})}${time-stamp(leg.quoteUpdatedAt)>QUOTE_AGE_MS?' · Recheck':''}`,'reviewed-slip-quote-time');
     if(validOdds(leg.priceLimit))add(item,'p',`Review price limit: ${odds(leg.priceLimit)} or better.`,'reviewed-slip-quote-note');
     const details=add(item,'details',undefined,'reviewed-slip-detail'),key=slip.id+':'+index;details.setAttribute('data-slip-details',key);details.open=expanded.has(key);add(details,'summary','Matchup and review');
     add(details,'p',leg.reviewNote,'reviewed-slip-review-note');
@@ -124,7 +127,28 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
  async function refresh(){
   if(disposed)return;
   pending?.abort();const request=new AbortController();pending=request;const timeout=setTimeoutImpl(()=>request.abort(),20000);refreshButton.setAttribute('aria-busy','true');
-  try{const response=await fetchImpl('/reviewed-slips.json',{cache:'no-store',signal:request.signal});if(!response.ok)throw Error('Unavailable');const body=validateReviewedSlips(await response.json(),now());if(pending===request&&!disposed){data=body;failed=false;}}
+  try{
+   const urls=['/reviewed-slips.json'];
+   if(mount.getAttribute('data-live-drafts')!==null)urls.push('/api/dashboard?reviewedPicks=1&activeDrafts=1');
+   const results=await Promise.allSettled(urls.map(async url=>{
+    const response=await fetchImpl(url,{cache:'no-store',signal:request.signal});
+    if(!response.ok)throw Error('Unavailable');
+    return validateReviewedSlips(await response.json(),now());
+   }));
+   const sources=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+   if(!sources.length)throw Error('No draft sources');
+   const today=sources.filter(s=>s.date===reviewedDay(now()));
+   const slips=new Map();
+   for(const source of today)for(const slip of source.slips){
+    const key=JSON.stringify(slip.legs.map(l=>[l.book,l.eventID,l.playerID,l.marketType,l.side,l.line]).sort());
+    if(!slips.has(key))slips.set(key,slip);
+   }
+   if(pending===request&&!disposed){
+    partial=sources.length<urls.length||sources.some(s=>s.partial);
+    data=today.length?{...today.at(-1),slips:[...slips.values()]}:sources[0];
+    failed=false;
+   }
+  }
   catch{if(pending===request&&!disposed)failed=true;}
   finally{clearTimeoutImpl(timeout);if(pending===request&&!disposed){refreshButton.setAttribute('aria-busy','false');render();}}
  }

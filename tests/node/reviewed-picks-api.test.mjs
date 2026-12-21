@@ -291,3 +291,24 @@ test('reported history keeps exact-key deduplication and private withdrawal supp
   [historyRow({id:103,previous_decision_id:102,recorded_at:stamp(-100),publication:null})]:captures));
  const res=await invoke({sport:'NFL'});assert.equal(res.code,200);assert.deepEqual(res.body.picks,[]);
 });
+
+test('automatic drafts use public upcoming BUYs only, across separate games at the same book',async t=>{
+ const base={book:'draftkings',issued_at:stamp(-120000)};
+ const rows=[row(base),row({...base,id:102,event_id:'sgo:b',publication:{...published,matchup:'Dallas @ Boston'}})];
+ setup(t,rows);
+ const get=async()=>{
+  const res=await invoke({activeDrafts:'1'});
+  assert.equal(res.code,200);
+  assert.equal(res.body.contract,'edge-reviewed-slips-v1');
+  return res.body.slips;
+ };
+ const [slip]=await get();
+ assert.equal(slip.status,'DRAFT');
+ assert.deepEqual(slip.legs.map(l=>l.journalId).sort(),['101','102']);
+ for(const patch of [{publication:{...published,visibility:'private'}},{event_id:'sgo:pacers'},{decision:'WATCH'},{issued_at:stamp(-300001)},{book:'fanduel'},{starts_at:stamp(-10)},{market_scope:'FIRST_HALF'},{odds:-130}]){
+  const original=rows[1];
+  rows[1]={...original,...patch};
+  assert.deepEqual(await get(),[],JSON.stringify(patch));
+  rows[1]=original;
+ }
+});

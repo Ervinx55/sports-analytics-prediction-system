@@ -1,3 +1,4 @@
+import {activeDrafts} from '../lib/active-drafts.js';
 // The recommendation journal is service-only. This endpoint publishes only
 // explicitly opted-in card fields; it never publishes conversation evidence,
 // tickets, model approvals, or a claim that a recorded price is still available.
@@ -108,7 +109,22 @@ export default async function handler(req,res){
  if(!sports.has(sport))return res.status(400).json({error:'Unsupported sport',picks:[]});
  const key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!key)return res.status(503).json({error:'Reviewed picks unavailable',picks:[]});
- const now=Date.now(),dateWindow=reviewedDateWindow(sport,now);
+ const now=Date.now();
+ try{
+  if(req.query?.activeDrafts==='1'){
+   const results=await Promise.allSettled(['NBA','NFL','MLB','NHL','NCAAF'].map(league=>publicReviews(league,key,now)));
+   const feeds=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+   if(!feeds.length)throw Error('No public feeds');
+   return res.status(200).json({...activeDrafts(feeds,now),partial:feeds.length!==results.length});
+  }
+  const body=await publicReviews(sport,key,now);
+  const needsMatchups=sport==='NBA'&&body.picks.some(pick=>pick.playerId&&Date.parse(pick.startsAt)>now);
+  const snapshot=needsMatchups?await explanationSnapshot().catch(()=>null):null;
+  return res.status(200).json(attachReviewedMatchups(body,snapshot,now));
+ }catch{return res.status(503).json({error:'Reviewed picks unavailable',picks:[]});}
+}
+async function publicReviews(sport,key,now){
+ const dateWindow=reviewedDateWindow(sport,now);
  const firstMidnight=Date.parse(dateWindow.fromDate+'T00:00:00Z'),lastMidnight=Date.parse(dateWindow.toDate+'T00:00:00Z');
  const base=(process.env.SUPABASE_URL||'https://yeoxroijaptomomshdii.supabase.co').replace(/\/$/,'');
  const headers={accept:'application/json',apikey:key};if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key;
@@ -119,7 +135,6 @@ export default async function handler(req,res){
   if(!response.ok)throw Error('Read unavailable');
   const rows=await response.json();if(!Array.isArray(rows)||rows.length>LIMIT)throw Error('Incomplete read');return rows;
  };
- try{
   const common={sport:'eq.'+sport,record_kind:'eq.recommendation',provenance:'eq.conversation',limit:String(LIMIT+1)};
   const rows=await read({...common,
    select:'id,recorded_at,issued_at,sport,event_id,starts_at,player_id,player_name,market_type,market_scope,side,line,odds,book,decision,previous_decision_id,record_kind,provenance,publication:context->publication',
@@ -133,9 +148,5 @@ export default async function handler(req,res){
   // A later private amendment must still remove its public predecessor. Read
   // only the identity/link metadata needed for that removal, never its contents.
   const amendments=ids.length?await read({...common,select:'id,previous_decision_id,recorded_at,sport,event_id,starts_at,player_id,market_type,market_scope,record_kind,provenance',previous_decision_id:'in.('+ids.join(',')+')'}):[];
-  const body=projectReviewedPicks(rows,{sport,now,amendments});
-  const needsMatchups=sport==='NBA'&&body.picks.some(pick=>pick.playerId&&Date.parse(pick.startsAt)>now);
-  const snapshot=needsMatchups?await explanationSnapshot().catch(()=>null):null;
-  return res.status(200).json(attachReviewedMatchups(body,snapshot,now));
- }catch{return res.status(503).json({error:'Reviewed picks unavailable',picks:[]});}
+  return projectReviewedPicks(rows,{sport,now,amendments});
 }

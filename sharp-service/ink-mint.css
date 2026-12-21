@@ -125,3 +125,26 @@ body.el-theme,body.el-theme.edge-shell-page,body.ink-lab-page {background:var(--
 .el-theme [data-priority-board] .reviewed-board-head{margin-bottom:12px}
 .el-theme [data-priority-board] .reviewed-board-head h2{font-size:16px}
 .el-theme .reviewed-picks-list:has(.priority-group){margin:0}
+
+.el-theme .fixture-card,.el-theme .slip-hub article,.el-theme .slip-hub #saved-list details {
+ min-width:0;border:1px solid var(--line);border-radius:14px;background:#161c21;padding:14px;overflow-wrap:anywhere
+}
+.el-theme .fixture-card{display:grid;gap:8px;align-content:start}
+.el-theme .fixture-title,.el-theme .hub-links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.el-theme .market-meta,.el-theme .market-price,.el-theme .market-risk,.el-theme .fixture-time{
+ display:block;font-size:13px;line-height:1.45;margin-top:5px;color:#c1cbd1;white-space:normal;overflow-wrap:anywhere
+}
+.el-theme .market-price,.el-theme .result-tile strong{color:var(--accent);font-weight:650}
+.el-theme .market-risk{color:#f1af9e}
+.el-theme .slip-hub{max-width:1080px;margin:auto;padding:16px;line-height:1.5}
+.el-theme .slip-tabs{display:flex;margin:20px 0;border-bottom:1px solid var(--line)}
+.el-theme .slip-tabs a{flex:1;text-decoration:none;padding:12px 0;text-align:center;color:#c4cdd0;font-size:14px}
+.el-theme .slip-tabs [aria-current]{color:var(--accent);border-bottom:2px solid currentColor}
+.el-theme .slip-hub :is(#legs,#saved-list,#performance){display:grid;gap:10px}
+.el-theme #performance{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.el-theme .slip-hub :is(p,small){color:#bdc9d0}
+.el-theme .slip-hub :is(#builder,#saved) button{padding:11px 14px;border-radius:9px;background:#223b33;color:#b5f3d6;border:1px solid #456457;cursor:pointer}
+.el-theme .slip-hub button:disabled{opacity:.5;cursor:default}
+.el-theme .slip-hub summary{cursor:pointer}
+.el-theme .hub-links{justify-content:flex-start;margin:16px 0;gap:16px}
+.el-theme .slip-hub [hidden]{display:none!important}

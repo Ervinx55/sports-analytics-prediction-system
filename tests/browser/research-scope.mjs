@@ -31,7 +31,9 @@ try{
   const base={eventID:'scope-game',league:'NBA',startsAt,status:{},matchup:{home:{id:'HOME_NBA',name:'Home'},away:{id:'AWAY_NBA',name:'Away'}}};
   if(url.pathname==='/api/board'){
    const node=side=>({oddID:`points-all-${period}-ou-${side}`,books:{draftkings:{...quote(220.5),...(alt?{altLines:[quote(222.5)]}:{})}}});
-   return route.fulfill({json:{source:'SportsGameOdds',fetchedAt:stamp,events:[{...base,league:url.searchParams.get('leagues'),markets:{total:{over:node('over'),under:node('under')}}}]}});
+   const league=url.searchParams.get('leagues');
+   const events=['alpha','beta'].map(eventID=>({...base,eventID,league,markets:{total:{over:node('over'),under:node('under')}}}));
+   return route.fulfill({json:{source:'SportsGameOdds',fetchedAt:stamp,providerObservations:[{league,provider:'SportsGameOdds',fetchedAt:stamp}],events}});
   }
   const player=lineType=>({prop:{playerID:'TEST_PLAYER_1_NBA',playerName:'Test Player',statID:market,periodID:period,lineType,over:{books:{draftkings:quote(lineType==='ALTERNATE'?3.5:2.5)}},under:{books:{draftkings:quote(lineType==='ALTERNATE'?3.5:2.5)}}},context:{features:{recentPlayerAverage:{value:25,gameCount:5},expectedMinutes:{value:30,gameCount:10}},baselineProjection:26},propReadiness:{contract:'nba-prop-readiness-v1',evidenceCheckedAt:stamp,summary:'Official report: QUESTIONABLE. Starting lineup is expected only; participation is not confirmed.',availability:{status:'QUESTIONABLE',sourceName:'NBA official injury report',sourceUrl:'https://ak-static.cms.nba.com/referee/injury/Injury-Report_fixture.pdf',publishedAt:stamp,retrievedAt:stamp,reason:'Fixture availability evidence.'},lineup:{status:'EXPECTED_STARTER',sourceName:'Fixture expected lineup',sourceUrl:'https://www.nba.com/players',retrievedAt:stamp,reason:'Expected starters are not confirmed starters.'}}});
   return route.fulfill({json:{contract:url.pathname==='/api/nflprops'?'nfl-multibook-research-v1':'nba-multibook-research-v1',source:'SportsGameOdds',generatedAt:stamp,candidates:[],bookCoverage:{configured:['draftkings']},events:[{...base,players:[player('MAIN'),...(alt?[player('ALTERNATE')]:[])]}]}});
@@ -59,7 +61,7 @@ try{
  const nflStart=requests.length;await page.locator('[data-sport="NFL"]').click();await page.locator('#cards > .research-market').first().waitFor();
  assert.ok(requests.slice(nflStart).some(u=>u.pathname==='/api/nflprops'&&u.searchParams.get('period')==='1h'));
  assert.ok(!requests.slice(nflStart).some(u=>u.searchParams.get('view')==='estimates'),'Full-game model is not requested for first-half alternatives');
- await page.locator('[data-kind="games"]').click();await page.locator('#cards > .research-market').first().waitFor();
+ await page.locator('[data-kind="games"]').click();await page.locator('#cards > .fixture-card > .research-market').first().waitFor();
  request=requests.filter(u=>u.pathname==='/api/board').at(-1);assert.equal(request.searchParams.get('period'),'1h');assert.equal(request.searchParams.get('includeAltLines'),'true');
  await page.locator('#other-league > details > summary').click();await page.locator('#league-code').fill('EPL');await page.locator('#league-form button').click();await page.locator('#research-board').filter({hasText:'EPL Game Markets'}).waitFor();
  // isDisabled() follows the wrapping label to its enabled select in
@@ -68,8 +70,26 @@ try{
  assert.equal(await page.locator('#scope-period option[value="1h"]').evaluate(option=>option.disabled),true);
  await page.locator('#scope-period').focus();await page.locator('#scope-period').press('End');
  assert.equal(await page.locator('#scope-period').inputValue(),'game');
- await page.locator('#cards > .research-market').first().waitFor();
+ await page.locator('#cards > .fixture-card > .research-market').first().waitFor();
  for(const width of [390,320]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Scope controls fit ${width}px`);}
+ await page.locator('[data-sport="NFL"]').click();
+ await page.locator('.fixture-card').first().waitFor();
+ for(const card of await page.locator('.fixture-card').all()){
+  await card.locator('.player-row-summary').first().click();
+  await card.getByRole('button',{name:'Add to builder'}).first().click();
+  await card.getByText('Added to builder',{exact:true}).waitFor();
+ }
+ await page.locator('.edge-view-nav').getByText('Slips').click();
+ await page.locator('.slip-tabs a[href="#builder"]').click();
+ await page.locator("#legs article").first().waitFor();
+ assert.equal(await page.locator('#legs article').count(),2);
+ assert.equal(await page.locator('.edge-view-nav a').first().getAttribute('href'),'/nfl.html');
+ await page.locator('#save-slip').click();
+ await page.locator('#saved-list summary').waitFor();
+ await page.reload();await page.locator('#saved-list summary').waitFor();
+ await page.locator('.slip-tabs a[href="#graded"]').click();
+ await page.locator('.result-tile').first().waitFor();
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  assert.deepEqual(errors,[]);console.log('PASS: visible scope selectors, native 1h/alternate/threes/combo requests, source-backed readiness, no first-half/full-game model mixing, mobile widths. Synthetic quotes only.');
 }catch(error){
  console.error('Research scope failure context',JSON.stringify({pageErrors:errors,requests:requests.map(url=>url.pathname+url.search),...(page?await page.evaluate(()=>({status:document.querySelector('#status')?.textContent??null,cards:document.querySelectorAll('#cards > .research-market').length,period:document.querySelector('#scope-period')?.value,firstHalfDisabled:document.querySelector('#scope-period option[value="1h"]')?.disabled})).catch(()=>({pageUnavailable:true})):{} )}));

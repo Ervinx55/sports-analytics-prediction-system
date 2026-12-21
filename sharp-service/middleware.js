@@ -1,0 +1,13 @@
+import {next} from '@vercel/functions';
+import {authorized} from './lib/admin-access.js';
+export const config={matcher:['/admin.html','/admin','/chat-handoff.html','/chat-handoff','/edge-vnext','/edge-vnext.html','/paper-compare','/paper-compare.html','/api/edge-vnext']};
+export default async function middleware(request){
+ const headers={'Cache-Control':'private, no-store','Vary':'Authorization'};
+ const secret=process.env.EDGE_ADMIN_PASSWORD;
+ if(!secret||secret.length<24)return new Response('Admin access has not been configured.',{status:503,headers});
+ if(!await authorized(request.headers.get('authorization'),secret)){
+  headers['WWW-Authenticate']='Basic realm="Edge Lab admin", charset="UTF-8"';
+  return new Response('Admin sign-in required.',{status:401,headers});
+ }
+ return next({headers});
+}

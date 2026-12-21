@@ -136,6 +136,7 @@ try{
    else if(url.pathname==='/api/edge-vnext')data=url.searchParams.get('mode')==='nba'?nba:url.searchParams.get('mode')==='board'?board:null;
    else if(url.pathname==='/api/nflmodel')data=nfl;
    else if(testingReviewedGames&&url.pathname==='/api/nbaprops'&&url.searchParams.get('view')==='research')data=propQuotes;
+   else if(url.pathname==='/api/dashboard'&&url.searchParams.get('activeDrafts')==='1')data={contract:'edge-reviewed-slips-v1',date:reviewedDay(now),publishedAt:stamp,slips:[]};
    else if(url.pathname==='/api/dashboard'&&url.searchParams.get('reviewedPicks')==='1'){
     const sport=url.searchParams.get('sport');reviewRequests.push(sport);
     if(testingReviewedGames&&sport==='NBA')data=nbaGameReviews;
@@ -236,6 +237,7 @@ try{
   await screenshot('probability-lab-'+width);
 
   await page.goto(origin+'/nfl.html');
+  await page.locator("#model-diagnostics > summary").click();
   const nflCard=page.locator('#cards article').first();
   await checkScoring(nflCard.locator('.team-scoring'));
   const stats=await nflCard.locator('.stats').innerText();
@@ -292,7 +294,7 @@ try{
   assert.match(await cfbCard.innerText(),/NOT CLEARED/);
   await noOverflow('CFB '+width);
   await screenshot('cfb-'+width);
-  const researchMarket=page.locator('#cards > .research-market').first();
+  const researchMarket=page.locator('#cards .research-market').first();
   await researchMarket.locator(':scope > summary').click();
   const unknownGame=researchMarket.locator('.quote-option').first();
   await readableGameCard(unknownGame,'Unmapped CFB game '+width);
@@ -325,7 +327,7 @@ try{
  await page.setViewportSize({width:390,height:844});
  await page.goto(origin+'/research.html?kind=games&sport=NBA');
  const gameReviewSection=page.locator('#reviewed-games'),denverReview=gameReviewSection.locator('[data-reviewed-pick="102752"]');
- await denverReview.waitFor();await page.locator('#cards > .research-market').first().waitFor();
+ await denverReview.waitFor();await page.locator('#cards .research-market').first().waitFor();
  assert.equal(await gameReviewSection.locator('[data-reviewed-pick]').count(),1);
  assert.match(await denverReview.locator(':scope > summary').innerText(),/Denver Nuggets -9\.5 · Full game/);
  assert.match(await denverReview.locator(':scope > summary').innerText(),/BetMGM · Recorded -110/);
@@ -353,8 +355,8 @@ try{
 
  // Reproduce the reported long-name layout at real mobile widths. Checking only
  // page overflow misses the bug: all text fits by wrapping into a 54/64px column.
- const atlantaMarket=page.locator('#cards > .research-market').filter({hasText:'Atlanta Hawks'});
- const longMarket=page.locator('#cards > .research-market').filter({hasText:'Oklahoma City Thunder'});
+ const atlantaMarket=page.locator('#cards .research-market').filter({hasText:'Atlanta Hawks'});
+ const longMarket=page.locator('#cards .research-market').filter({hasText:'Oklahoma City Thunder'});
  await atlantaMarket.waitFor();await longMarket.waitFor();
  for(const market of [atlantaMarket,longMarket])if(await market.getAttribute('open')===null)await market.locator(':scope > summary').click();
  const moreQuotes=atlantaMarket.locator('.more-quotes');await moreQuotes.locator(':scope > summary').click();
@@ -377,7 +379,7 @@ try{
   await readableGameCard(atlantaMarket.locator('.group-quotes .quote-option').last(),label+' alternate quote');
   await readableGameCard(longQuote,label+' long matchup');
   await readableGameCard(denverReview.locator('.reviewed-pick-card'),label+' reviewed game');
-  const compact=longMarket.locator(':scope > summary .game-matchup'),summary=longMarket.locator(':scope > summary');
+  const compact=longMarket.locator("..").locator(".fixture-title .game-matchup"),summary=longMarket.locator(':scope > summary');
   await summary.click(); // The compact identity is intentionally hidden while expanded.
   const compactBox=await compact.boundingBox(),summaryBox=await summary.boundingBox();
   assert.ok(compactBox.width>=summaryBox.width*.5,label+' compact matchup needs readable team-name space');
@@ -407,7 +409,7 @@ try{
  // Player cards keep the real portrait in the first track and readable text in
  // the second. A fix to the shared identity selector must not remove headshots.
  await page.goto(origin+'/research.html?kind=props&sport=NBA');
- const propMarket=page.locator('#cards > .research-market').first();await propMarket.waitFor();
+ const propMarket=page.locator('#cards .research-market').first();await propMarket.waitFor();
  const closedPhoto=propMarket.locator(':scope > summary .ink-summary-portrait');
  assert.equal(await closedPhoto.getAttribute('src'),'/assets/players/derrick-white.png');
  assert.equal(await closedPhoto.getAttribute('alt'),'');

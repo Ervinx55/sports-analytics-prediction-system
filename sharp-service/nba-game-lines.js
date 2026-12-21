@@ -46,7 +46,7 @@ export function withGameEstimate(row,games){
  const projected=row.marketType==='total'?game.projectedTotal:game.projectedHomeSpread;
  if(!Number.isFinite(projected))return row;
  const fullGameLine=row.marketType==='total'?projected.toFixed(1):game.home+' '+(projected>0?'+':'')+projected.toFixed(1);
- const reference={...row,fullGameLine,nbaLineEstimate:true,productionEligible:false};
+ const reference={...row,projectedScore:[game.projectedAwayPoints,game.projectedHomePoints].every(Number.isFinite)?game.away+" "+game.projectedAwayPoints.toFixed(1)+" · "+game.home+" "+game.projectedHomePoints.toFixed(1):null,fullGameLine,nbaLineEstimate:true,productionEligible:false};
  if(row.period!=='game'||row.priceCheck?.status!=='COMPARABLE')return {...reference,
   reason:row.period!=='game'?'Full-game projection only. The provider did not verify the quote period.':'Full-game projection only. '+(row.priceCheck?.summary||'No verified price pair.')};
  const estimate=lineEstimate(matches[0],row.marketType,row.side,row.line);

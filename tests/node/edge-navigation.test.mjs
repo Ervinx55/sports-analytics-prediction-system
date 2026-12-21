@@ -8,7 +8,7 @@ for (const [sport, file, home] of [
   ['NBA','nba.html','/nba.html'],
   ['MLB','dashboard.html','/dashboard']
 ]) {
-  test(sport+' board tabs stay in the right league and share a slip destination',()=>{
+  test(sport+' board tabs stay in the right league and preserve sport on the Slips page',()=>{
     const html=read(file);
     const nav=html.match(/<nav class="edge-view-nav"[^>]*>(.*?)<\/nav>/s)[1];
     const links=[...nav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)];
@@ -16,7 +16,7 @@ for (const [sport, file, home] of [
       ['Board',home],
       ['Games','/research.html?kind=games&sport='+sport],
       ['Props',sport==='MLB'?'/dashboard#props':'/research.html?kind=props&sport='+sport],
-      ['Slips','/dashboard#plays']
+      ['Slips','/slips.html?sport='+sport]
     ]);
   });
 }
