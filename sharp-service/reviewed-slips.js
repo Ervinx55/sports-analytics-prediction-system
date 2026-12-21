@@ -67,13 +67,16 @@ export function selection(leg,platformType){
 export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.querySelector('[data-reviewed-slips-mount]'),now=()=>Date.now(),fetchImpl=globalThis.fetch,setIntervalImpl=globalThis.setInterval,clearIntervalImpl=globalThis.clearInterval,setTimeoutImpl=globalThis.setTimeout,clearTimeoutImpl=globalThis.clearTimeout}={}){
  if(!mount)return null;
  const add=(parent,tag,value,className)=>{const node=doc.createElement(tag);if(value!==undefined)node.textContent=value;if(className)node.className=className;parent.append(node);return node;};
- mount.replaceChildren();mount.className='reviewed-slips-board';mount.setAttribute('aria-label','Reviewed draft slips');
- const head=add(mount,'div',undefined,'reviewed-slips-head');add(head,'h2','Reviewed draft slips');
+ const board=mount.getAttribute('data-board-slips')!==null;
+ mount.replaceChildren();mount.className='reviewed-slips-board';mount.setAttribute('aria-label',board?'Active slips':'Reviewed draft slips');
+ const head=add(mount,'div',undefined,'reviewed-slips-head');const title=add(head,'h2',board?'Active slips':'Reviewed draft slips');
  const refreshButton=add(head,'button','Refresh drafts','reviewed-slips-refresh');refreshButton.type='button';
+ if(!board){
  const archive=add(head,'a','Graded slip archive','reviewed-slips-archive-link');archive.href='/slip-archive.html';
  const paper=add(head,'a','Core + Add-on paper lab','reviewed-slips-archive-link');paper.href='/paper-compare.html';
  const watch=add(head,'a','Nov 30 Research Watchlist','reviewed-slips-archive-link');watch.href='/alt-watchlist-2026-11-30.html';
- add(mount,'p','Manual review · Drafts, no entry placed · Recorded prices','reviewed-slips-caption');
+ }
+ add(mount,'p',board?'All sports · Drafts only · No entry placed':'Manual review · Drafts, no entry placed · Recorded prices','reviewed-slips-caption');
  const status=add(mount,'p','Loading published drafts…','reviewed-slips-status');status.setAttribute('role','status');
  const list=add(mount,'div',undefined,'reviewed-slips-list');
  let data=null,failed=false,disposed=false,pending=null,lastFingerprint='';
@@ -81,6 +84,7 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
  const fingerprint=()=>JSON.stringify([reviewedDay(now()),failed,data?.publishedAt,data?.slips.map(slip=>[slip.id,reviewedSlipState(slip,{date:data.date,now:now()})])]);
  function render(){
   const time=now();
+  if(board)title.textContent=failed?'Slips · refresh needed':'Active slips';
   for(const details of list.querySelectorAll('[data-slip-details]')){const key=details.getAttribute('data-slip-details');if(details.open)expanded.add(key);else expanded.delete(key);}
   list.replaceChildren();
   if(failed)status.textContent='Draft refresh failed. Saved details may be out of date; recheck lines and availability.';
@@ -89,6 +93,7 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
   if(!data){if(failed)add(list,'p','Published draft slips are unavailable. Try Refresh drafts.','reviewed-slips-empty');lastFingerprint=fingerprint();return;}
   if(data.date!==reviewedDay(time)){add(list,'p','No published draft slips for today. Earlier snapshots are no longer current.','reviewed-slips-empty');lastFingerprint=fingerprint();return;}
   const upcoming=data.slips.filter(slip=>reviewedSlipState(slip,{date:data.date,now:time}).status==='DRAFT');
+  if(board&&!failed)title.textContent='Active slips · '+upcoming.length;
   if(!upcoming.length)add(list,'p',data.slips.length?'No upcoming draft slips. Started slips move to the graded archive.':'No published draft slips for today.','reviewed-slips-empty');
   for(const slip of upcoming){
    const state=reviewedSlipState(slip,{date:data.date,now:time}),card=add(list,'article',undefined,'reviewed-slip-card');card.setAttribute('data-reviewed-slip',slip.id);

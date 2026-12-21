@@ -46,9 +46,10 @@
     <a href="/dashboard#plays">Slips</a>
   </nav>
 </div>
-<section id="reviewed-picks" data-reviewed-picks-mount aria-label="Today’s reviewed picks"></section>
-<section id="reviewed-slips" data-reviewed-slips-mount aria-label="Reviewed draft slips"></section>
-<div data-edge-status-mount data-edge-status-sport="NBA"></div>
+<section id="model-buys" hidden></section>
+<section id="reviewed-picks" data-reviewed-picks-mount data-priority-board aria-label="Today’s reviewed picks"></section>
+<section id="reviewed-slips" data-reviewed-slips-mount data-board-slips aria-label="Active slips"></section>
+<details class="board-panel" id="other-reviews" hidden><summary>Other reviews</summary><div class="live-cards reviewed-picks-list" id="other-review-list"></div></details>
 <details id="manual-nba" class="card">
  <summary>Manual NBA props · import &amp; check lines</summary>
  <p>Research only. Enter both prices from one sportsbook for the full game. Lines stay in this tab for five minutes. Game details are user supplied. Model estimates assume the player plays a similar role. Uncalibrated research only. No automatic picks.</p>
@@ -80,6 +81,8 @@
  <div id="manual-results"></div>
 </details>
 <script type="module" src="/nba-manual-view.js"></script>
+<details class="board-panel board-diagnostics" id="model-diagnostics"><summary>Model diagnostics</summary>
+<div data-edge-status-mount data-edge-status-sport="NBA"></div>
 <div data-nba-live-mount></div>
 <section class="card" id="nba-research-forecast" aria-labelledby="nba-forecast-title">
  <div class="section-head"><h2 id="nba-forecast-title">Independent game forecast</h2><button type="button" id="nba-forecast-refresh">Refresh forecasts</button></div>
@@ -89,6 +92,7 @@
 </section>
 <section aria-labelledby="team-title"><div class="section-head"><div><h2 id="team-title">Team markets</h2><p class="muted">Model versus exact-book, same-line market probability. Difference is in percentage points (pp).</p></div></div><div id="team-status" class="status" role="status" aria-live="polite">Loading team estimates…</div><div id="team-metrics" class="metrics" hidden></div><div id="team-cards" class="cards"></div><button id="more-team" type="button" hidden></button><h3 class="subhead">Modeled, without a current paired quote</h3><div id="unpriced-cards" class="cards"></div><h3 class="subhead">Unavailable event estimates</h3><div id="unavailable-cards" class="cards"></div></section>
 <details class="quote-observations"><summary>Market quotes & matchup research</summary><section aria-labelledby="props-title"><div class="section-head"><div><h2 id="props-title">Player prop observations</h2><p class="muted">One card per player and market, with individual books and lines. Quotes do not clear a play.</p></div></div><div class="board-filters"><label>Find a player<input id="props-query" type="search" placeholder="Player, team, or market"></label></div><div id="props-status" class="status" role="status" aria-live="polite">Loading player markets…</div><div id="props-metrics" class="metrics" hidden></div><div id="props-cards" class="cards"></div><button id="more-props" type="button" hidden></button></section></details>
+</details>
 </main><script type="module" src="/reviewed-picks.js"></script><script type="module" src="/reviewed-slips.js"></script><script type="module">
 import {appendDeepDive,preserveDeepDives} from "./deep-dive.js";
 import {appendMatchupEvidence} from "./matchup-evidence.js";

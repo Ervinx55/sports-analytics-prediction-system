@@ -5,6 +5,7 @@
 </style><link rel="stylesheet" href="/edge-theme.css">
 <script type="module" src="/edge-navigation.js"></script>
 <link rel="stylesheet" href="/edge-target.css">
+<link rel="stylesheet" href="/reviewed-slips.css">
 
 <meta name="theme-color" content="#111419"><link rel="icon" type="image/svg+xml" href="/assets/edge-lab/cut-edge-icon.svg"><link rel="stylesheet" href="/ink-mint.css">
 </head><body class="el-theme el-nfl edge-shell-page"><main>
@@ -22,7 +23,10 @@
     <a href="/dashboard#plays">Slips</a>
   </nav>
 </div>
-<section id="reviewed-picks" data-reviewed-picks-mount data-reviewed-sport="NFL" aria-label="NFL reviewed picks"></section>
+<section id="reviewed-picks" data-reviewed-picks-mount data-priority-board data-reviewed-sport="NFL" aria-label="NFL reviewed picks"></section>
+<section id="reviewed-slips" data-reviewed-slips-mount data-board-slips aria-label="Active slips"></section>
+<details class="board-panel" id="other-reviews" hidden><summary>Other reviews</summary><div class="live-cards reviewed-picks-list" id="other-review-list"></div></details>
+<details class="board-panel board-diagnostics" id="model-diagnostics"><summary>Model diagnostics</summary>
 <section id="nfl-research-forecast" class="card" aria-labelledby="forecast-title" hidden>
 <h2 id="forecast-title">Independent game forecast</h2>
 <p class="muted">Research only · Automatic BUYs are off. These are score estimates from the independent model, not a market win probability.</p>
@@ -34,7 +38,8 @@
 <div class="notice"><strong>Automated models · research only</strong><br>Winner and spread probabilities currently come from market prices alone. Totals may blend market prices with an unvalidated model contribution, shown on each card. Player props show the independent research estimate separately. A market favorite is not a validated model prediction. Conflicting or missing starter evidence blocks team forecasts. Current-season injury and practice reports are shown where matched. Quantitative injury adjustments are not validated; final inactives remain unverified. NFL settlement tracking is not connected to this view.</div>
 <div class="controls"><select id="kind" aria-label="Market type"><option value="teams">Team markets</option><option value="props">Player props</option></select><input id="search" aria-label="Filter teams or players" placeholder="Filter team, player or market"><select id="game" aria-label="Game"><option value="">All games</option></select></div>
 <div id="status" role="status" aria-live="polite">Loading NFL team models…</div><div id="source" class="muted"></div><div id="cards" class="cards"></div>
-</main><script type="module" src="/reviewed-picks.js"></script><script type="module">
+</details>
+</main><script type="module" src="/reviewed-slips.js"></script><script type="module" src="/reviewed-picks.js"></script><script type="module">
 import {decisionPresentation,decisionTime} from './decision-display.js';
 import {deepDiveHtml,preserveDeepDives} from './deep-dive.js';
 import {modelRows,marketLabel,injurySourceSummary,injuryReportHtml,researchGameForecasts} from './nfl-view.js';

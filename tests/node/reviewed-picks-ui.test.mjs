@@ -29,13 +29,21 @@ class Element{
  querySelectorAll(selector){const selectors=selector.split(',').map(value=>value.trim());return descendants(this).filter(node=>selectors.some(value=>value[0]==='['?node.hasAttribute(value.slice(1,-1)):value[0]==='.'?node.className?.split(' ').includes(value.slice(1)):node.tag===value));}
  querySelector(selector){return this.querySelectorAll(selector)[0]??null;}
 }
-async function widget(initial,{clock=now,sport='NBA',kind='all',history=false}={}){
+async function widget(initial,{clock=now,sport='NBA',kind='all',history=false,board=false}={}){
  let time=clock,response={body:initial,ok:true},calls=0;const timers=[],requests=[];
  const document={activeElement:null},mount=new Element('section',document),refreshButton=new Element('button',document);
  mount.id='reviewed-picks';mount.setAttribute('data-reviewed-sport',sport);if(history)mount.setAttribute('data-reviewed-view','history');refreshButton.id='refresh';document.createElement=tag=>new Element(tag,document);document.getElementById=id=>id==='refresh'?refreshButton:null;
+ const other=new Element('div',document);
+ if(board){
+  mount.setAttribute('data-priority-board','');
+  const details=new Element('details',document);
+  details.append(new Element('summary',document),other);
+  const lookup=document.getElementById;
+  document.getElementById=id=>id==='other-review-list'?other:lookup(id);
+ }
  const controller=mountReviewedPicks({mount,document,kind,now:()=>time,fetchImpl:async(url,options)=>{calls++;requests.push({url,options});if(response.error)throw Error('Synthetic refresh error');return {ok:response.ok,json:async()=>response.body};},setIntervalImpl:(fn,ms)=>{timers.push({fn,ms});return timers.length;},clearIntervalImpl:()=>{},setTimeoutImpl:()=>0,clearTimeoutImpl:()=>{}});
  await new Promise(resolve=>setImmediate(resolve));
- return {mount,document,requests,timers,refreshButton,
+ return {mount,other,document,requests,timers,refreshButton,
   get rows(){return mount.querySelectorAll('[data-reviewed-pick]');},get text(){return mount.textContent;},get count(){return mount.querySelector('.reviewed-active-count').textContent;},get calls(){return calls;},
   async refresh(next=initial,{ok=true,error=false}={}){response={body:next,ok,error};await controller.refresh();},
   async manualRefresh(next=initial){response={body:next,ok:true};refreshButton.dispatch('click');await new Promise(resolve=>setImmediate(resolve));},
@@ -297,4 +305,34 @@ test('NFL prop summaries and details show the exact portrait but games do not',a
  assert.equal(cards['review-1'].querySelector('.target-player-portrait').src,summary.src);
  assert.equal(cards['unknown-player'].querySelector('.ink-summary-portrait').src,'/assets/icons/user.svg');
  assert.equal(cards['nfl-game'].querySelectorAll('.ink-summary-portrait,.target-player-portrait').length,0);
+});
+
+test('priority boards group fresh reviews, preserve game time order and retire expired picks',async()=>{
+ const view=await widget(feed([
+  pick({id:'avoid',decision:'AVOID'}),
+  pick({id:'watch',decision:'WATCH'}),
+  pick({id:'later'}),
+  pick({id:'first',startsAt:new Date(now+10000).toISOString()}),
+  pick({id:'changed',reviewUpdate:{decision:'AVOID',issuedAt:new Date(now-90000).toISOString(),note:'Price changed.'}})
+ ]),{board:true});
+ const ids=root=>root.querySelectorAll('[data-reviewed-pick]').map(node=>node.getAttribute('data-reviewed-pick'));
+ assert.deepEqual(view.mount.querySelectorAll('[data-priority]').map(ids),[['first','later'],['watch']]);
+ assert.deepEqual(ids(view.other),['avoid','changed']);
+ view.tick(now+10000);
+ assert.deepEqual(ids(view.mount),['later','watch']);
+ assert.match(view.other.textContent,/GAME STARTED/);
+ view.tick(now+121000);
+ assert.deepEqual(ids(view.mount),[]);
+ assert.equal(ids(view.other).length,5);
+ assert.doesNotMatch(view.other.textContent,/REVIEWED BUY/);
+});
+
+test('failed priority board refresh removes current recommendations until recovery',async()=>{
+ const view=await widget(feed(),{board:true});
+ await view.refresh(undefined,{error:true});
+ assert.equal(view.rows.length,0);
+ assert.match(view.other.textContent,/SAVED REVIEW/);
+ await view.refresh();
+ assert.equal(view.rows.length,1);
+ assert.equal(view.other.parentElement.hidden,true);
 });
