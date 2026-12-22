@@ -1,0 +1,568 @@
+[
+  {
+    "model": "31a5b080bdf88ff0ce6eb3b8c06c204e4bdd3e8693b1953cb919eb3a8aa2a0ce",
+    "fixed": {
+      "fit": {
+        "cutoff": 1795219200000,
+        "intercept": -0.034216564158337175,
+        "slope": 0.12642536860434506,
+        "n": 2032
+      },
+      "exported": 2800,
+      "holdout": 595,
+      "excluded": 173,
+      "games": 24,
+      "pass": 595,
+      "scores": {
+        "model": {
+          "brier": 0.2561,
+          "avg": 0.57707,
+          "hit": 0.51092,
+          "delta95": [
+            0,
+            0
+          ]
+        },
+        "calibrated": {
+          "brier": 0.24927,
+          "avg": 0.50177,
+          "hit": 0.51092,
+          "delta95": [
+            -0.01481,
+            0.00115
+          ]
+        },
+        "weighted": {
+          "brier": 0.2485,
+          "avg": 0.50083,
+          "hit": 0.51092,
+          "delta95": [
+            -0.01549,
+            0.0003
+          ]
+        },
+        "fair": {
+          "brier": 0.24844,
+          "avg": 0.49937,
+          "hit": 0.51092,
+          "delta95": [
+            -0.01566,
+            0.00035
+          ]
+        }
+      },
+      "filters": {
+        "rawDecision": {
+          "n": 430,
+          "wins": 226,
+          "losses": 204,
+          "units": -4.94575,
+          "roi": -0.0115
+        },
+        "weightOnlyDecision": {
+          "n": 369,
+          "wins": 191,
+          "losses": 178,
+          "units": -10.18778,
+          "roi": -0.02761
+        },
+        "calibratedDecision": {
+          "n": 142,
+          "wins": 62,
+          "losses": 80,
+          "units": -11.86246,
+          "roi": -0.08354
+        },
+        "decision": {
+          "n": 98,
+          "wins": 42,
+          "losses": 56,
+          "units": -8.50521,
+          "roi": -0.08679
+        }
+      },
+      "secondary": {
+        "n": 2,
+        "wins": 0,
+        "losses": 2,
+        "units": -2,
+        "roi": -1
+      },
+      "positiveOdds": {
+        "raw": {
+          "n": 113,
+          "wins": 51,
+          "losses": 62,
+          "units": -5.95,
+          "roi": -0.05265
+        },
+        "weighted": {
+          "n": 93,
+          "wins": 38,
+          "losses": 55,
+          "units": -11.32,
+          "roi": -0.12172
+        }
+      },
+      "removed": {
+        "n": 351,
+        "wins": 190,
+        "losses": 161,
+        "units": -2.12053,
+        "roi": -0.00604
+      },
+      "added": {
+        "n": 19,
+        "wins": 6,
+        "losses": 13,
+        "units": -5.68,
+        "roi": -0.29895
+      },
+      "byMarket": {
+        "points": {
+          "n": 7,
+          "wins": 5,
+          "losses": 2,
+          "units": 2.81479,
+          "roi": 0.40211
+        },
+        "assists": {
+          "n": 41,
+          "wins": 19,
+          "losses": 22,
+          "units": 0.15,
+          "roi": 0.00366
+        },
+        "rebounds": {
+          "n": 50,
+          "wins": 18,
+          "losses": 32,
+          "units": -11.47,
+          "roi": -0.2294
+        }
+      }
+    },
+    "rolling": {
+      "fit": {
+        "start": 1794700800000,
+        "days": 12
+      },
+      "exported": 2800,
+      "holdout": 1882,
+      "excluded": 918,
+      "games": 66,
+      "pass": 1882,
+      "scores": {
+        "model": {
+          "brier": 0.26261,
+          "avg": 0.58275,
+          "hit": 0.50266,
+          "delta95": [
+            0,
+            0
+          ]
+        },
+        "calibrated": {
+          "brier": 0.25099,
+          "avg": 0.50786,
+          "hit": 0.50266,
+          "delta95": [
+            -0.01701,
+            -0.00623
+          ]
+        },
+        "weighted": {
+          "brier": 0.24907,
+          "avg": 0.50554,
+          "hit": 0.50266,
+          "delta95": [
+            -0.01961,
+            -0.00747
+          ]
+        },
+        "fair": {
+          "brier": 0.24727,
+          "avg": 0.50169,
+          "hit": 0.50266,
+          "delta95": [
+            -0.02222,
+            -0.00846
+          ]
+        }
+      },
+      "filters": {
+        "rawDecision": {
+          "n": 1361,
+          "wins": 677,
+          "losses": 684,
+          "units": -97.63887,
+          "roi": -0.07174
+        },
+        "weightOnlyDecision": {
+          "n": 1167,
+          "wins": 581,
+          "losses": 586,
+          "units": -82.22444,
+          "roi": -0.07046
+        },
+        "calibratedDecision": {
+          "n": 466,
+          "wins": 192,
+          "losses": 274,
+          "units": -67.86734,
+          "roi": -0.14564
+        },
+        "decision": {
+          "n": 314,
+          "wins": 125,
+          "losses": 189,
+          "units": -49.68051,
+          "roi": -0.15822
+        }
+      },
+      "secondary": {
+        "n": 5,
+        "wins": 0,
+        "losses": 5,
+        "units": -5,
+        "roi": -1
+      },
+      "positiveOdds": {
+        "raw": {
+          "n": 294,
+          "wins": 122,
+          "losses": 172,
+          "units": -37.12,
+          "roi": -0.12626
+        },
+        "weighted": {
+          "n": 268,
+          "wins": 108,
+          "losses": 160,
+          "units": -35.87,
+          "roi": -0.13384
+        }
+      },
+      "removed": {
+        "n": 1102,
+        "wins": 574,
+        "losses": 528,
+        "units": -54.45836,
+        "roi": -0.04942
+      },
+      "added": {
+        "n": 55,
+        "wins": 22,
+        "losses": 33,
+        "units": -6.5,
+        "roi": -0.11818
+      },
+      "byMarket": {
+        "points": {
+          "n": 35,
+          "wins": 14,
+          "losses": 21,
+          "units": -7.21421,
+          "roi": -0.20612
+        },
+        "assists": {
+          "n": 144,
+          "wins": 59,
+          "losses": 85,
+          "units": -17.15137,
+          "roi": -0.11911
+        },
+        "rebounds": {
+          "n": 135,
+          "wins": 52,
+          "losses": 83,
+          "units": -25.31493,
+          "roi": -0.18752
+        }
+      }
+    }
+  },
+  {
+    "model": "880a76673cae94f50329671aaeb84254346348edaa6f4e7312a1f9910e442308",
+    "fixed": {
+      "fit": {
+        "cutoff": 1795219200000,
+        "intercept": -0.07949733533431422,
+        "slope": 0.2496412410965488,
+        "n": 1989
+      },
+      "exported": 2757,
+      "holdout": 595,
+      "excluded": 173,
+      "games": 24,
+      "pass": 595,
+      "scores": {
+        "model": {
+          "brier": 0.25691,
+          "avg": 0.57809,
+          "hit": 0.4958,
+          "delta95": [
+            0,
+            0
+          ]
+        },
+        "calibrated": {
+          "brier": 0.24853,
+          "avg": 0.5008,
+          "hit": 0.4958,
+          "delta95": [
+            -0.0157,
+            -0.00107
+          ]
+        },
+        "weighted": {
+          "brier": 0.24798,
+          "avg": 0.50007,
+          "hit": 0.4958,
+          "delta95": [
+            -0.01628,
+            -0.00159
+          ]
+        },
+        "fair": {
+          "brier": 0.24844,
+          "avg": 0.49984,
+          "hit": 0.4958,
+          "delta95": [
+            -0.01607,
+            -0.00087
+          ]
+        }
+      },
+      "filters": {
+        "rawDecision": {
+          "n": 427,
+          "wins": 223,
+          "losses": 204,
+          "units": -8.74103,
+          "roi": -0.02047
+        },
+        "weightOnlyDecision": {
+          "n": 370,
+          "wins": 195,
+          "losses": 175,
+          "units": -4.77685,
+          "roi": -0.01291
+        },
+        "calibratedDecision": {
+          "n": 128,
+          "wins": 57,
+          "losses": 71,
+          "units": -9.55028,
+          "roi": -0.07461
+        },
+        "decision": {
+          "n": 78,
+          "wins": 35,
+          "losses": 43,
+          "units": -4.08147,
+          "roi": -0.05233
+        }
+      },
+      "secondary": {
+        "n": 2,
+        "wins": 0,
+        "losses": 2,
+        "units": -2,
+        "roi": -1
+      },
+      "positiveOdds": {
+        "raw": {
+          "n": 113,
+          "wins": 53,
+          "losses": 60,
+          "units": -2.1,
+          "roi": -0.01858
+        },
+        "weighted": {
+          "n": 68,
+          "wins": 29,
+          "losses": 39,
+          "units": -5.6,
+          "roi": -0.08235
+        }
+      },
+      "removed": {
+        "n": 356,
+        "wins": 190,
+        "losses": 166,
+        "units": -7.15956,
+        "roi": -0.02011
+      },
+      "added": {
+        "n": 7,
+        "wins": 2,
+        "losses": 5,
+        "units": -2.5,
+        "roi": -0.35714
+      },
+      "byMarket": {
+        "points": {
+          "n": 9,
+          "wins": 7,
+          "losses": 2,
+          "units": 4.51853,
+          "roi": 0.50206
+        },
+        "assists": {
+          "n": 37,
+          "wins": 16,
+          "losses": 21,
+          "units": -2.41,
+          "roi": -0.06514
+        },
+        "rebounds": {
+          "n": 32,
+          "wins": 12,
+          "losses": 20,
+          "units": -6.19,
+          "roi": -0.19344
+        }
+      }
+    },
+    "rolling": {
+      "fit": {
+        "start": 1794700800000,
+        "days": 12
+      },
+      "exported": 2757,
+      "holdout": 1877,
+      "excluded": 880,
+      "games": 66,
+      "pass": 1877,
+      "scores": {
+        "model": {
+          "brier": 0.26094,
+          "avg": 0.58143,
+          "hit": 0.49068,
+          "delta95": [
+            0,
+            0
+          ]
+        },
+        "calibrated": {
+          "brier": 0.25041,
+          "avg": 0.50837,
+          "hit": 0.49068,
+          "delta95": [
+            -0.01522,
+            -0.00583
+          ]
+        },
+        "weighted": {
+          "brier": 0.24861,
+          "avg": 0.50559,
+          "hit": 0.49068,
+          "delta95": [
+            -0.01786,
+            -0.0068
+          ]
+        },
+        "fair": {
+          "brier": 0.2472,
+          "avg": 0.50126,
+          "hit": 0.49068,
+          "delta95": [
+            -0.02023,
+            -0.00724
+          ]
+        }
+      },
+      "filters": {
+        "rawDecision": {
+          "n": 1344,
+          "wins": 667,
+          "losses": 677,
+          "units": -98.8715,
+          "roi": -0.07357
+        },
+        "weightOnlyDecision": {
+          "n": 1147,
+          "wins": 568,
+          "losses": 579,
+          "units": -86.48853,
+          "roi": -0.0754
+        },
+        "calibratedDecision": {
+          "n": 465,
+          "wins": 200,
+          "losses": 265,
+          "units": -56.58928,
+          "roi": -0.1217
+        },
+        "decision": {
+          "n": 287,
+          "wins": 118,
+          "losses": 169,
+          "units": -42.63079,
+          "roi": -0.14854
+        }
+      },
+      "secondary": {
+        "n": 9,
+        "wins": 2,
+        "losses": 7,
+        "units": -4.59,
+        "roi": -0.51
+      },
+      "positiveOdds": {
+        "raw": {
+          "n": 294,
+          "wins": 125,
+          "losses": 169,
+          "units": -31.35,
+          "roi": -0.10663
+        },
+        "weighted": {
+          "n": 201,
+          "wins": 79,
+          "losses": 122,
+          "units": -30.35,
+          "roi": -0.151
+        }
+      },
+      "removed": {
+        "n": 1087,
+        "wins": 560,
+        "losses": 527,
+        "units": -61.49071,
+        "roi": -0.05657
+      },
+      "added": {
+        "n": 30,
+        "wins": 11,
+        "losses": 19,
+        "units": -5.25,
+        "roi": -0.175
+      },
+      "byMarket": {
+        "points": {
+          "n": 60,
+          "wins": 30,
+          "losses": 30,
+          "units": -1.5446,
+          "roi": -0.02574
+        },
+        "assists": {
+          "n": 120,
+          "wins": 44,
+          "losses": 76,
+          "units": -25.19118,
+          "roi": -0.20993
+        },
+        "rebounds": {
+          "n": 107,
+          "wins": 44,
+          "losses": 63,
+          "units": -15.89501,
+          "roi": -0.14855
+        }
+      }
+    }
+  }
+]
