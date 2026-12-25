@@ -70,7 +70,12 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    if(nflEstimates){
     data.candidates=[];
     ready(message+'Quotes loaded. Frozen NFL estimates are loading… ');onChange(state);
-    const modelResult=await modelRequest;
+    let modelResult=await modelRequest;
+    // A transient gateway error should not discard a successful quote load.
+    if(current===sequence&&data.partialCoverage&&data.source==='SharpAPI'&&
+       !estimateController.signal.aborted&&(!modelResult||[502,504].includes(modelResult.response.status))){
+     modelResult=await get('/api/nflprops?view=estimates',estimateController.signal).catch(()=>null);
+    }
     if(current!==sequence)return;
     const model=modelResult?.data;
     const usable=modelResult?.response.ok&&Array.isArray(model?.candidates)&&model.oddsProvider===data.source&&researchFreshness(model.generatedAt,model.generatedAt,now())==='CURRENT';

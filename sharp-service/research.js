@@ -383,7 +383,7 @@ function render(){
    if(row.period==='game'&&Number.isFinite(f?.usageRate?.value))evidence.push('Usage '+pct(f.usageRate.value));
    if(row.period==='game'&&Number.isFinite(row.propReadiness?.projectedMinutes)&&row.propReadiness.projectedMinutes>=0)evidence.push(row.propReadiness.projectedMinutes+' projected min');
    if(evidence.length)add(heading,'span',evidence.join(' · '),'market-meta');
-   const risk=row.propReadiness?.summary||(!row.matchupIdentity?'Matchup unverified':'Research only · Check availability');
+   const risk=row.historyMatch&&row.supplemental?'ESPN game log · '+row.historyMatch.team+' · Roster name match only. Availability unverified.':row.propReadiness?.summary||(!row.matchupIdentity?'Matchup unverified':'Research only · Check availability');
    add(heading,'span',risk,'market-risk');
   }
   add(head,'span',row.kind==='games'?'Back to markets':'Back to players','player-row-back');icon(head,'chevron-right','player-row-chevron');
