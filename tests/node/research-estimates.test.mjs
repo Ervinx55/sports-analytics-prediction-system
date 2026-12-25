@@ -94,3 +94,38 @@ test('NFL conditional moneyline, alternate spreads and totals never substitute t
  assert.ok(rawNflEstimate({...base,line:43.5},m).probability<.5);
  assert.equal(rawNflEstimate({...base,line:43},m),null);
 });
+
+import {normalizeSharpApiBoardRows} from '../../sharp-service/lib/sharpapi-provider.js';
+import {normalizeGameResearch} from '../../sharp-service/research-comparison.js';
+test('sport-specific main lines verify only for their own league and period',()=>{
+ for(const [league,sport,spread,total] of [['NHL','hockey','puck_line','total_goals'],['MLB','baseball','run_line','total_runs']]){
+  const rows=['home','away','over','under'].map((selection_type,i)=>({event_id:'a',sport,league,is_main_line:true,
+   home_team:'Home',away_team:'Away',event_start_time:base.startsAt,sportsbook:'draftkings',
+   market_type:i<2?spread:total,selection_type,line:[-1.5,1.5,5.5,5.5][i],odds_american:-110,timestamp:iso(-1)}));
+  const read=()=>normalizeGameResearch({events:normalizeSharpApiBoardRows(rows,{league,now,mainRequest:true}),
+   providerObservations:[{league,provider:'SharpAPI',fetchedAt:iso(-1)}]},league,now);
+  assert.equal(read().length,4);
+  assert.ok(read().every(r=>r.period==='game'&&r.market===.5));
+  for(const r of rows)r.market_ref={label:league==='MLB'?'First 5':'First period'};
+  assert.ok(read().every(r=>r.market===null));
+ }
+});
+test('NFL whole-number totals and spreads exclude pushes on both sides',()=>{
+ const m={version:'NFL Team Markets v3-shadow',independentHomeMargin:4,independentTotal:43};
+ const p=(marketType,side,line)=>rawNflEstimate({marketType,side,line,priceCheck:{conditionalMarketProbability:.5}},m).conditional;
+ assert.ok(p('total','OVER',42)>.5);
+ assert.ok(Math.abs(p('total','OVER',42)+p('total','UNDER',42)-1)<1e-10);
+ assert.ok(Math.abs(p('spread','HOME',-3)+p('spread','AWAY',3)-1)<1e-10);
+});
+test('daily scoreboards accept missing future dates but reject historical gaps',async t=>{
+ let fail=false;
+ t.mock.method(globalThis,'fetch',async url=>{
+  assert.match(url.searchParams.get('dates'),/^\d{8}$/);
+  return {ok:!fail&&url.searchParams.get('dates')!==new Date(Date.now()+86400000).toISOString().slice(0,10).replaceAll('-',''),json:async()=>({events:[]})};
+ });
+ const run=recentScores=>({method:'GET',query:{recentScores}});
+ const res={setHeader(){},status(code){return {json:()=>code}}};
+ assert.equal(await recentScores(run('NHL'),res),200);
+ fail=true;
+ assert.equal(await recentScores(run('NBA'),res),503);
+});

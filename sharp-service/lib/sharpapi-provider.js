@@ -229,9 +229,11 @@ export function normalizeSharpApiBoardRows(rows, {
     const featured=mainRequest && event.league===league && String(row.league).toUpperCase()===league &&
       ((league==='NFL' && normalizedSport(row)==='FOOTBALL') ||
        (row.is_main_line===true && ({NBA:'BASKETBALL',NCAAB:'BASKETBALL',NCAAF:'FOOTBALL',MLB:'BASEBALL',NHL:'HOCKEY',WNBA:'BASKETBALL'})[league]===normalizedSport(row))) &&
-      ['moneyline','point_spread','total_points'].includes(row.market_type) &&
+      (['moneyline','point_spread','total_points'].includes(row.market_type) ||
+       (league==='NHL'&&['puck_line','total_goals'].includes(row.market_type)) ||
+       (league==='MLB'&&['run_line','total_runs'].includes(row.market_type))) &&
       (row.is_main_line===undefined || row.is_main_line===true) &&
-      !/half|quarter|period|regulation|alternate|inning|first five|\b(?:[1-4]q|q[1-4]|[12]h|h[12])\b/i.test(ref?.label || '');
+      !/half|quarter|period|regulation|alternate|inning|first (?:five|5)|f5|\b(?:[1-4]q|q[1-4]|[12]h|h[12])\b/i.test(ref?.label || '');
     const period=providerPeriod(row.period,row.periodID,row.period_id,row.market_scope,
       ref?.period,ref?.period_id,ref?.periodID,ref?.market_scope,featured?'game':null);
     if(period)price.period=period;

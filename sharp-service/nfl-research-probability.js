@@ -21,13 +21,25 @@ function normalCdf(x, meanValue, standardDeviation) {
   );
 }
 
+// Half-point boundaries remove the probability mass of a tie or push.
+function conditionalEstimate(margin,sigma){
+ const win=normalCdf(margin-.5,0,sigma);
+ const loss=normalCdf(-margin-.5,0,sigma);
+ return {conditional:win/(win+loss)};
+}
+
 export function rawNflEstimate(row,m){
  if(!Number.isFinite(m.independentHomeMargin)||!Number.isFinite(m.independentTotal)||
     m.independentTotal<=Math.abs(m.independentHomeMargin)||m.version!=='NFL Team Markets v3-shadow')return null;
  const team=['HOME','AWAY'].includes(row.side);
  const sign=row.side==='HOME'?1:-1;
  if(row.marketType==='moneyline'&&team&&row.line==null&&Number.isFinite(row.priceCheck?.conditionalMarketProbability))
-  return {conditional:normalCdf(sign*m.independentHomeMargin,0,13.6)};
+  return conditionalEstimate(sign*m.independentHomeMargin,13.6);
+ if(Number.isInteger(row.line)&&Number.isFinite(row.priceCheck?.conditionalMarketProbability)){
+  if(row.marketType==='spread'&&team)return conditionalEstimate(sign*m.independentHomeMargin+row.line,13.6);
+  if(row.marketType==='total'&&row.line>0&&['OVER','UNDER'].includes(row.side))
+   return conditionalEstimate((row.side==='OVER'?1:-1)*(m.independentTotal-row.line),13.8);
+ }
  if(row.priceCheck?.status!=='COMPARABLE'||!Number.isFinite(row.line)||Math.abs(row.line%1)!==.5)return null;
  if(row.marketType==='spread'&&team)return {probability:normalCdf(sign*m.independentHomeMargin+row.line,0,13.6)};
  if(row.marketType==='total'&&row.line>0&&['OVER','UNDER'].includes(row.side))

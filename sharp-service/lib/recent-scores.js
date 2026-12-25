@@ -1,6 +1,6 @@
 // Fixed, public scoreboards only. No client-supplied upstream URLs or dates.
 const leagues={
- MLB:['baseball/mlb',28],NHL:['hockey/nhl',35],NBA:['basketball/nba',21],
+ MLB:['baseball/mlb',28],NHL:['hockey/nhl',21],NBA:['basketball/nba',21],
  NFL:['football/nfl',84],NCAAF:['football/college-football',84],
  NCAAB:['basketball/mens-college-basketball',35],WNBA:['basketball/wnba',35],
  MLS:['soccer/usa.1',98],EPL:['soccer/eng.1',98]
@@ -36,20 +36,35 @@ async function collect(league,now){
  const games=new Map(),bad=new Set();
  // Small windows keep college slates below the provider's event limit.
  const width=league==='NCAAB'?4:league==='NCAAF'?14:21;
- const ranges=[[0,3]];
+ const daily=league==='NHL'||league==='NBA';
+ const ranges=daily?Array.from({length:days+4},(_,i)=>[3-i,3-i]):[[0,3]];
+ const deadline=AbortSignal.timeout(17000);
+ let missing=0;
+ if(!daily)
  for(let i=1;i<=days;i+=width)ranges.push([-Math.min(days,i+width-1),-i]);
  let cursor=0;
  async function worker(){
   while(cursor<ranges.length){
    const [a,b]=ranges[cursor++];
    const url=new URL('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard');
-   url.searchParams.set('dates',day(a)+'-'+day(b));url.searchParams.set('limit','1000');
+   const limit=daily?200:1000;
+   url.searchParams.set('dates',daily?day(a):day(a)+'-'+day(b));
+   url.searchParams.set('limit',String(limit));
    if(league==='NCAAB')url.searchParams.set('groups','50');
    if(league==='NCAAF')url.searchParams.set('groups','80');
-   const response=await fetch(url,{signal:AbortSignal.timeout(5500)});
-   if(!response.ok)throw Error('Scoreboard unavailable');
-   const {events}=await response.json();
-   if(!Array.isArray(events)||events.length>=1000)throw Error('Incomplete scoreboard');
+   if(deadline.aborted)throw Error('Scoreboard timeout');
+   let events;
+   try{
+    const response=await fetch(url,{signal:AbortSignal.any([deadline,AbortSignal.timeout(5000)]),headers:{accept:'application/json'}});
+    if(!response.ok)throw Error('Scoreboard unavailable');
+    ({events}=await response.json());
+    if(!Array.isArray(events)||events.length>=limit)throw Error('Incomplete scoreboard');
+   }catch(error){
+    // Never skip a date in the historical sample. An absent future date
+    // cannot match any event, so other scheduled games remain usable.
+    if(!daily||a<=0)throw error;
+    missing++;continue;
+   }
    for(const event of events){
     const g=extractGame(event,league,now);if(!g)continue;
     if(games.has(g.id)&&JSON.stringify(games.get(g.id))!==JSON.stringify(g))bad.add(g.id);
@@ -58,7 +73,7 @@ async function collect(league,now){
   }
  }
  await Promise.all(Array.from({length:4},worker));
- return {league,generatedAt:new Date(now).toISOString(),games:[...games.values()].filter(g=>!bad.has(g.id)),productionEligible:false};
+ return {league,generatedAt:new Date(now).toISOString(),missingUpcomingDates:missing,games:[...games.values()].filter(g=>!bad.has(g.id)),productionEligible:false};
 }
 export async function recentScores(req,res){
  const league=req.query.recentScores;

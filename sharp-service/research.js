@@ -90,19 +90,23 @@ const refreshNba=$('nba-lines')&&mountNbaForecast({tempo:true,
  }
 });
 
-let scores=null,scoreRequest;
+let scores=null,scoreRequest,scoreFailure=false;
 function loadScores(state){
- scoreRequest?.abort();scores=null;
+ scoreRequest?.abort();scores=null;scoreFailure=false;
  const league=state.sport;
  if(state.kind!=='games'||!['NHL','MLB','NCAAB','NCAAF','NBA','NFL','WNBA','MLS','EPL'].includes(league)||
     league==='NFL'&&state.scope.period==='game')return;
  const controller=scoreRequest=new AbortController();
  fetch('/api/dashboard?recentScores='+league,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])})
   .then(r=>r.ok?r.json():null).then(data=>{
-   if(controller!==scoreRequest||data?.league!==league||!Array.isArray(data.games))return;
+   if(controller!==scoreRequest||controller.signal.aborted)return;
+   if(data?.league!==league||!Array.isArray(data.games))throw Error('No scores');
    scores=data;
    if(loader.state.status==='ready'){render();if($('detail').open)drawDetail();}
-  }).catch(()=>{ /* Quotes remain usable without the supplementary scoreboard. */ });
+  }).catch(()=>{ if(controller===scoreRequest&&!controller.signal.aborted){
+   scoreFailure=true;
+   if(loader.state.status==='ready')render();
+  } });
 }
 const loader=createResearchLoader({onChange:state=>{
 
@@ -204,7 +208,7 @@ function renderShortlist(){
 function conditionalPrice(row){
  const value=row.priceCheck?.conditionalMarketProbability;
  if(!Number.isFinite(value)||row.available!==true||row.quoteConflict||row.freshness!=='CURRENT')return null;
- if(Number.isFinite(row.nflForecast?.conditional))return 'All percentages exclude ties';
+ if(Number.isFinite(row.nflForecast?.conditional))return row.marketType==='moneyline'?'All percentages exclude ties':'All percentages exclude pushes';
  return 'No-vig market '+pct(value)+(row.marketType==='moneyline'?' excluding ties':' excluding pushes');
 }
 function quoteOption(parent,row,comparisons){
@@ -282,6 +286,7 @@ function render(){
   const complete=groups.filter(g=>g.rows.some(r=>r.available!==false&&r.freshness==='CURRENT'&&(Number.isFinite(r.model)&&Number.isFinite(r.market)||Number.isFinite(r.nflForecast?.conditional)))).length;
   const priced=groups.filter(g=>g.rows.some(r=>r.available!==false&&r.freshness==='CURRENT'&&(Number.isFinite(r.market)||Number.isFinite(r.priceCheck?.conditionalMarketProbability)))).length;
   coverage.textContent=complete+' of '+groups.length+' markets with model and edge · '+priced+' with no-vig prices · Research only';
+  if(complete<groups.length&&scoreFailure)coverage.textContent+=' · Recent score history unavailable';
  }
  const study=$('nfl-study');
  if(study){
