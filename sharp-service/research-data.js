@@ -74,7 +74,7 @@ export function normalizeResearch(data, sport, now = Date.now(),quoteSport=sport
    const conflict=q.matchupIdentityStatus==='CONFLICT';
    const estimateBound=estimate?.matchupIdentity&&(!q.matchupIdentity||q.matchupIdentity.teamId===estimate.matchupIdentity.teamId&&q.matchupIdentity.opponentTeamId===estimate.matchupIdentity.opponentTeamId);
    const matchupIdentity=conflict?null:q.matchupIdentity||estimate?.matchupIdentity||null;
-   return {...q,id:JSON.stringify(id),sport:'NFL',context:conflict?null:q.context||(estimateBound?estimate.context??null:null),matchupIdentity,matchupIdentityStatus:conflict?'CONFLICT':matchupIdentity?'VERIFIED':'UNVERIFIED',position:matchupIdentity?.position||q.position,
+   return {...q,workloadSample:q.workloadSample??estimate?.workloadSample,id:JSON.stringify(id),sport:'NFL',context:conflict?null:q.context||(estimateBound?estimate.context??null:null),matchupIdentity,matchupIdentityStatus:conflict?'CONFLICT':matchupIdentity?'VERIFIED':'UNVERIFIED',position:matchupIdentity?.position||q.position,
     weatherRisk:estimate?.weatherRisk??q.weatherRisk,model:estimate?.model??null,market:q.market,status:q.available===false?'UNAVAILABLE':estimate?'SHADOW':'QUOTE ONLY',reason:q.available===false?q.reason:estimate?.reason||'No independent estimate is available for this exact quote. Player context remains unverified.'};
   });
  }
@@ -106,7 +106,7 @@ export function normalizeResearch(data, sport, now = Date.now(),quoteSport=sport
   }
  } else for(const row of data.candidates){if(!row||typeof row!=='object')continue;
   const name=displayPlayerName(row.playerName,row.playerID);
-  add({weatherRisk:row.weatherRisk,...matchupMetadata(row,row,sport),eventID:text(row.eventID),startsAt:row.startsAt,playerID:text(row.playerID),player:name.name,nameSource:name.source,marketType:text(row.statID)||text(row.marketType)||'Unknown market',period:periodText(row.period||row.periodID),lineType:row.lineType||'MAIN',side:text(row.side).toUpperCase(),line:numeric(row.line),book:text(row.bestBook)||text(row.book)||'Unavailable',available:row.available,odds:row.bestOdds??row.odds,updatedAt:row.updatedAt,away:text(row.away),home:text(row.home),provider:text(data.oddsProvider)||text(data.source),model:probability(row.rawIndependentProbability),market:probability(row.marketFairProbability),status:'SHADOW',reason:text(row.reason)||'Independent estimate is for research. Production influence has not been earned; live injury adjustments are unavailable.',quoteState:text(row.quoteState)});
+  add({workloadSample:row.workloadSample,weatherRisk:row.weatherRisk,...matchupMetadata(row,row,sport),eventID:text(row.eventID),startsAt:row.startsAt,playerID:text(row.playerID),player:name.name,nameSource:name.source,marketType:text(row.statID)||text(row.marketType)||'Unknown market',period:periodText(row.period||row.periodID),lineType:row.lineType||'MAIN',side:text(row.side).toUpperCase(),line:numeric(row.line),book:text(row.bestBook)||text(row.book)||'Unavailable',available:row.available,odds:row.bestOdds??row.odds,updatedAt:row.updatedAt,away:text(row.away),home:text(row.home),provider:text(data.oddsProvider)||text(data.source),model:probability(row.rawIndependentProbability),market:probability(row.marketFairProbability),status:'SHADOW',reason:text(row.reason)||'Independent estimate is for research. Production influence has not been earned; live injury adjustments are unavailable.',quoteState:text(row.quoteState)});
  }
  const latest=latestResearchObservations(rows,now);
  if(sport!=='NBA')return latest;

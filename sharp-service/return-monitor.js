@@ -61,6 +61,7 @@ export function statusFor(row,index,now=Date.now()){
   return ageOk(r.reportedAt,now,24*3600000);
  });
  if(!candidates.length)return;
+ if(new Set(candidates.map(r=>r.athlete).filter(Boolean)).size>1)return {hold:true,label:'Ambiguous player identity'};
  const officials=candidates.filter(r=>r.official).sort((a,b)=>b.reportedAt-a.reportedAt);
  if(new Set(candidates.map(r=>club(r.team))).size!==1||officials.length>1&&officials[0].reportedAt===officials[1].reportedAt)return {hold:true,label:'Conflicting injury reports'};
  const news=candidates.filter(r=>!r.official).sort((a,b)=>b.reportedAt-a.reportedAt)[0];
@@ -112,7 +113,7 @@ export function createReturnMonitor({read=fetch,clock=Date.now,onChange}){
 
 // Re-use observed production at comparable workloads. A reported cap
 // truncates opportunity, it is not a guarantee of playing that many minutes.
-export function adjustedReturn(row,report){
+export function adjustedReturn(row,report,now=Date.now()){
  if(!report)return row;
  const apply=(label,model,reason)=>({...row,model,returnLabel:label,reason,liveStatus:report.label,
   productionEligible:false,productionWeight:0,status:model==null?'QUOTE ONLY':'SHADOW'});
@@ -125,10 +126,12 @@ export function adjustedReturn(row,report){
  if(!volume)return {...row,liveStatus:report.label+' · '+pending};
  if(!report.active&&row.propReadiness?.availability?.status==='QUESTIONABLE')return block('Participation pending');
  const unit=row.sport==='NBA'?'min':'snaps';
+ if(!['NBA','NFL'].includes(row.sport))return row;
  const sample=row.workloadSample??{units:row.historyMatch?.minutesPlayed,values:row.playerSample};
  const {units,values}=sample;
- if(volume.full&&row.model!=null&&!row.returnLabel)return {...row,liveStatus:report.label+' · No restriction reported'};
- if(!Array.isArray(units)||!Array.isArray(values)||units.length!==values.length||units.length<6||
+ if(volume.full&&row.model!=null&&!row.returnLabel&&!row.historyMatch?.season)return {...row,liveStatus:report.label+' · No restriction reported'};
+ if(row.historyMatch?.asOf&&(!ageOk(row.historyMatch.asOf,now,300000)&&!row.workloadSample)||
+    !Array.isArray(units)||!Array.isArray(values)||units.length!==values.length||units.length<6||
     !units.every(v=>Number.isFinite(v)&&v>0)||!values.every(Number.isFinite)||row.period!=='game'||
     !['OVER','UNDER'].includes(row.side)||row.line%1!==.5||row.lineType!=='MAIN'||
     ['OUT','DOUBTFUL','SOURCE_CONFLICT'].includes(row.propReadiness?.availability?.status)||

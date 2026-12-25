@@ -166,7 +166,15 @@ function current(row){
  if(row.liveStatus)row=loader.state.rows.find(r=>r.id===row.id)??row;
  const base=row.supplemental?{...row,model:null,status:'QUOTE ONLY',reason:row.originalReason,supplemental:false,returnLabel:null}:row;
  const now=Date.now(),fresh=primaryEstimate(base);
- return adjustedReturn(supplementalEstimate(fresh,scores,now),statusFor(fresh,monitor.index,now));
+ const status=statusFor(fresh,monitor.index,now);
+ const ready=fresh.propReadiness;
+ // Only a newer official report for this game can supersede a cached NBA designation.
+ if(status?.official&&status.active&&ready?.availability&&ready.availability.status!=='SOURCE_CONFLICT'&&
+    status.reportedAt>Date.parse(ready.availability.publishedAt)){
+  fresh.propReadiness={...ready,availability:{...ready.availability,status:'AVAILABLE',publishedAt:new Date(status.reportedAt).toISOString(),sourceUrl:null,reason:null},
+   summary:'Updated official availability · Available. Workload and participation remain separate.'};
+ }
+ return adjustedReturn(supplementalEstimate(fresh,scores,now),status);
 }
 function primaryEstimate(row){
  // Recompute on each render, including saved quotes and expired snapshots.
@@ -422,7 +430,7 @@ function render(){
   if(metrics.length===1&&metrics[0].startsWith('No-vig market'))metrics.push('No matched model');
   if(offeredPrice(row)!==null&&Number.isFinite(row.model))metrics.push('One side only · Includes book margin');
   if(row.nflForecast?.historyOnly)metrics.push('Team history only · QB conflict');
-  if(row.supplemental||row.returnLabel)metrics.push(row.kind==='games'?'Recent results':row.returnLabel?row.returnLabel:row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
+  if(row.model!=null&&(row.supplemental||row.returnLabel))metrics.push(row.kind==='games'?'Recent results':row.returnLabel?row.returnLabel:row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
   if(metrics.length)add(heading,'span',metrics.join(' · '),'market-meta');
   if(!game){
    if(row.weatherRisk?.label)add(heading,'span',row.weatherRisk.label,row.weatherRisk.hold?'market-risk':'market-meta');
