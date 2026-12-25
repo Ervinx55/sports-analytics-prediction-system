@@ -1,4 +1,4 @@
-import {recoverPropQuotes} from '../lib/prop-failover.js';
+import {recoverPropQuotes,sharpPropBackup} from '../lib/prop-failover.js';
 import {weatherRisk} from '../lib/nfl-weather.js';
 import {researchPropsResponse,researchScopeQuery} from '../lib/nba-research-props.js';
 import {bookmakerQuery} from '../lib/bookmakers.js';
@@ -257,6 +257,7 @@ function mergePropAndBoardEvents(propEvents = [], boardEvents = []) {
 }
 
 async function resolveNflPropProvider({
+  researchOnly=false,
   sportsGameOddsKey,
   sharpApiKey,
   theOddsApiKey,
@@ -323,8 +324,10 @@ async function resolveNflPropProvider({
 
   if (sharpApiKey) {
     try {
+      const backup=researchOnly?await sharpPropBackup({league:'NFL',apiKey:sharpApiKey}).catch(()=>null):null;
       const [props, board] = await Promise.all([
-        fetchSharpApiNflProps({
+        backup?{events:backup.body.events.map(({players,...event})=>({...event,
+          providerEventID:event.eventID.slice('sharpapi:'.length),props:players.map(p=>p.prop)}))}:fetchSharpApiNflProps({
           apiKey: sharpApiKey,
           books,
           startsAfter,
@@ -540,6 +543,7 @@ export default async function handler(req, res) {
 
     const [provider, nflData, playerData] = await Promise.all([
       resolveNflPropProvider({
+        researchOnly:req.query.view==='estimates'&&!req.query.books&&!req.query.startsAfter&&!req.query.startsBefore,
         sportsGameOddsKey: apiKey,
         sharpApiKey,
         theOddsApiKey,

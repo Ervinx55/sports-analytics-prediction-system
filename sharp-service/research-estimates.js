@@ -58,11 +58,14 @@ export function supplementalEstimate(row,data,now=Date.now()){
  const half=Number.isFinite(row.line)&&Math.abs(row.line%1)===.5;
  if(row.kind!=='games'){
   const a=row.playerSample;
+  const log=row.historyMatch;
+  const historical=log?.source==='ESPN_GAME_LOG'&&['SharpAPI','The Odds API'].includes(row.provider)&&
+   row.matchupIdentityStatus==='UNVERIFIED'&&log.asOf<=now&&now-log.asOf<=300000;
   if(row.sport!=='NBA'||row.period!=='game'||!half||!['OVER','UNDER'].includes(row.side)||
-     row.matchupIdentityStatus!=='VERIFIED'||!Array.isArray(a)||a.length<6||a.length>12||
+     (row.matchupIdentityStatus!=='VERIFIED'&&!historical)||!Array.isArray(a)||a.length<6||a.length>12||
      !a.every(n=>Number.isSafeInteger(n)&&n>=0)||['OUT','DOUBTFUL','QUESTIONABLE','SOURCE_CONFLICT'].includes(row.propReadiness?.availability?.status)||row.propReadiness?.lineup?.status==='SOURCE_CONFLICT')return row;
   const wins=a.filter(n=>row.side==='OVER'?n>row.line:n<row.line).length;
-  return apply((wins+1)/(a.length+2),'Experimental player model · '+wins+' of '+a.length+' verified same-team appearances at this line, smoothed with one win and one loss. Assumes participation. No minutes or injury adjustment.');
+  return apply((wins+1)/(a.length+2),(historical?'Experimental ESPN game log · '+log.team+' · Exact roster name match only. Participation unverified. ':'Experimental player model · ')+wins+' of '+a.length+' verified same-team appearances at this line, smoothed with one win and one loss. Assumes participation. No minutes or injury adjustment.');
  }
  if(row.sport==='NFL'&&row.period==='game'||row.sport==='NBA'&&row.period==='game'&&row.nbaLineEstimate)return row;
  const pairs=history(row,data,now);
