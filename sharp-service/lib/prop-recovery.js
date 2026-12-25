@@ -40,7 +40,7 @@ export function nflSample(log,club,stat,season,now){
  }
  return [...rows.values()].sort((a,b)=>b.time-a.time).slice(0,12).map(g=>g.value);
 }
-export async function recoverNflHistory(events,candidates,season,{rosters=publicRosterService,read=fetch,now=Date.now()}={}){
+export async function recoverNflHistory(events,candidates,season,{stats=[],rosters=publicRosterService,read=fetch,now=Date.now()}={}){
  const key=(eventID,name,stat)=>JSON.stringify([eventID,name,stat]);
  const covered=new Set(candidates.map(c=>key(c.eventID,c.playerName,c.statID)));
  const jobs=[];
@@ -71,7 +71,7 @@ export async function recoverNflHistory(events,candidates,season,{rosters=public
      player.historyCount=sample.length;
      if(sample.length<6)continue;
      player.playerSample=sample;
-     player.historyMatch={source:'ESPN_GAME_LOG',team:club===t.espnTeamId?t.teamName:"Previous team",season:archive?year:undefined,athlete:p.espnPlayerID,asOf:now};
+     player.historyMatch={rosterTeam:t.teamName,roles:archive&&season===2026&&p.espnPlayerID==='3116385'?backfieldRoles(stats,player.prop.statID):undefined,source:'ESPN_GAME_LOG',team:club===t.espnTeamId?t.teamName:"Previous team",season:archive?year:undefined,athlete:p.espnPlayerID,asOf:now};
     }
     if(players.some(p=>p.historyCount>0))break;
     }
@@ -79,4 +79,29 @@ export async function recoverNflHistory(events,candidates,season,{rosters=public
   }
  }
  await Promise.allSettled(jobs.map(run=>run()));
+}
+
+// Each completed team game contributes once. Require two active backs
+// so the comparison covers a shared backfield in both samples.
+export function backfieldRoles(stats,stat){
+ const field={receiving_receptions:'receptions',receiving_yards:'receiving_yards',rushing_yards:'rushing_yards'}[stat];
+ if(!field)return;
+ const games=new Map();
+ for(const r of stats){
+  if(+r.season!==2026||r.season_type!=='REG'||!(+r.week>=1&&+r.week<16)||r.position!=='RB'||
+    !(r.team==='SEA'||['LA','LAR'].includes(r.opponent_team))||!r.game_id||!r.player_id)continue;
+  const volume=Number(r.carries)+Number(r.targets);
+  if(!Number.isSafeInteger(volume)||volume<=0||r[field]==null||r[field]===''||!Number.isSafeInteger(+r[field]))continue;
+  if(!games.has(r.game_id))games.set(r.game_id,new Map());
+  const game=games.get(r.game_id);
+  if(game.has(r.player_id))return;
+  game.set(r.player_id,{volume,value:+r[field],team:r.team});
+ }
+ const lead=[],secondary=[],sources=new Set();
+ for(const game of games.values()){
+  const [a,b]=[...game.values()].sort((x,y)=>y.volume-x.volume);
+  if(!b||a.volume===b.volume)continue;
+  lead.push(a.value);secondary.push(b.value);sources.add(a.team==='SEA'?'team':'opponent');
+ }
+ if(lead.length>=6&&sources.size===2)return {lead,secondary,stat};
 }
