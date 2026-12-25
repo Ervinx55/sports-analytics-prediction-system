@@ -70,7 +70,7 @@ function render(){
  $('forecast-games').innerHTML=forecasts.map(r=>{
   const margin=r.margin===0?'Projected margin: even':'Projected margin: '+esc(r.margin>0?r.home:r.away)+' by '+Math.abs(r.margin).toFixed(1);
   const qb=r.homeQB&&r.awayQB?'<p class="muted">QB sources agree: '+esc(r.awayQB)+' / '+esc(r.homeQB)+'. Not a final inactive check.</p>':'';
-  return '<article class="forecast-row"><h3>'+esc(r.away)+' '+r.awayScore+' · '+esc(r.home)+' '+r.homeScore+'</h3><p>'+margin+' · Projected total '+r.total.toFixed(1)+'</p><p class="muted">Pregame estimate · '+esc(forecastTime(r.asOf))+'. No quantitative injury adjustment.</p>'+qb+'</article>';
+  return '<article class="forecast-row"><h3>'+esc(r.away)+' '+r.awayScore+' · '+esc(r.home)+' '+r.homeScore+'</h3><p>'+margin+' · Projected total '+r.total.toFixed(1)+'</p><p class="muted">Pregame estimate · '+esc(forecastTime(r.asOf))+'. '+(r.injuryImpact?.players?.length?'Experimental injury adjustment · Away '+esc(r.injuryImpact.awayPoints)+' pts · Home '+esc(r.injuryImpact.homePoints)+' pts':'No quantitative injury adjustment.')+'</p>'+qb+'</article>';
  }).join('');
  $('status').className='';$('status').textContent=rows.length+' of '+all.length+' upcoming markets and forecast checks · '+(data.generatedAt?'Updated '+new Date(data.generatedAt).toLocaleString():'Update time unavailable');
  $('source').textContent=(data.oddsProvider?'Odds provider: '+data.oddsProvider+'. ':'')+'No automated NFL recommendations are enabled. Estimates older than 10 minutes are marked stale. '+injurySourceSummary(data.sourceHealth?.injuries);

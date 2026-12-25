@@ -58,3 +58,39 @@ test('NFL games display quotes first, survive outages and skip the model for fir
  await loader.load('NFL','games',{period:'1h'});
  assert.equal(calls.filter(s=>s==='/api/nflmodel').length,2);
 });
+
+import {normalizeSharpApiBoardRows} from '../../sharp-service/lib/sharpapi-provider.js';
+import {normalizeTheOddsApiBoard} from '../../sharp-service/lib/the-odds-api-provider.js';
+import {normalizeGameResearch} from '../../sharp-service/research-comparison.js';
+const readBoard=(events,provider='SharpAPI')=>normalizeGameResearch({
+ events,providerObservations:[{league:'NFL',provider,fetchedAt:generatedAt}]},'NFL',now);
+test('NFL main feed verifies scoped two-sided prices and preserves conflicting periods',()=>{
+ const prices=['over','under'].map(selection_type=>({event_id:'test',sport:'football',league:'NFL',
+  home_team:row.home,away_team:row.away,event_start_time:row.startsAt,sportsbook:'draftkings',
+  market_type:'total_points',selection_type,line:47.5,odds_american:-110,timestamp:generatedAt}));
+ const read=(mainRequest=true)=>readBoard(normalizeSharpApiBoardRows(prices,{league:'NFL',now,mainRequest}));
+ assert.equal(read().length,2);
+ assert.ok(read().every(r=>r.period==='game'&&r.market===.5));
+ assert.ok(read(false).every(r=>r.period==='unverified'&&r.market===null));
+ prices[1].market_ref={period_id:'1h'};
+ assert.ok(read().every(r=>r.market===null));
+ delete prices[1].market_ref;
+ prices[1].line=48.5;
+ assert.ok(read().every(r=>r.market===null));
+ prices.forEach((q,i)=>Object.assign(q,{line:i?-3:3,market_type:'point_spread',selection_type:i?'home':'away'}));
+ assert.equal(read()[0].priceCheck.conditionalMarketProbability,.5);
+ assert.equal(read()[0].market,null);
+});
+test('NFL h2h excludes ties, stale and missing opposite prices',()=>{
+ const outcomes=[row.home,row.away].map(name=>({name,price:-110}));
+ const market={key:'h2h',outcomes,last_update:generatedAt};
+ const read=()=>readBoard(normalizeTheOddsApiBoard([{id:'h',sport_key:'americanfootball_nfl',commence_time:row.startsAt,
+  home_team:row.home,away_team:row.away,bookmakers:[{key:'fanduel',markets:[market]}]}],{league:'NFL',now}),'The Odds API');
+ assert.equal(read()[0].priceCheck.conditionalMarketProbability,.5);
+ assert.equal(read()[0].market,null);
+ market.last_update=new Date(now-3600000).toISOString();
+ assert.equal(read()[0].priceCheck.conditionalMarketProbability,undefined);
+ market.last_update=generatedAt;
+ outcomes.pop();
+ assert.equal(read()[0].priceCheck.conditionalMarketProbability,undefined);
+});

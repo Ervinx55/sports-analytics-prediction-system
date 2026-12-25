@@ -183,3 +183,40 @@ test("historical replay keeps the existing disabled-availability forecast semant
   input.depthCharts = [];
   assert.equal(projectEvent(input).available, true);
 });
+
+test('verified injury effects enter both scores before blending and never leak into replay',()=>{
+  const input=fixture(), base=projectEvent(input);
+  const row={season:2026,week:10,team:'BAL',seasonType:'REG',playerId:'00-0039999',position:'WR',reportStatus:'Out'};
+  input.injuryData={contract:'nflverse-injury-evidence-v1',status:'AVAILABLE',season:2026,
+    fetchedAt:input.asOf,sourceUpdatedAt:input.asOf,rows:[row]};
+  const read=()=>projectEvent(input);
+  const out=read();
+  assert.equal(out.model.independentTotal,base.model.independentTotal-.3);
+  assert.ok(out.model.projectedHomeMargin<base.model.projectedHomeMargin);
+  assert.ok(out.model.projectedTotal<base.model.projectedTotal);
+  assert.equal(projectEvent({...input,disableAvailabilityAdjustments:true}).gameContext.injuryImpact.adjustmentApplied,false);
+  row.position='CB';
+  assert.ok(read().model.projectedTotal>base.model.projectedTotal);
+  assert.ok(read().model.projectedHomeMargin<base.model.projectedHomeMargin);
+  row.reportStatus='Questionable';
+  assert.equal(read().model.projectedTotal,base.model.projectedTotal);
+  Object.assign(row,{position:'QB',playerName:'Jacoby Brissett',reportStatus:'Out'});
+  assert.equal(read().available,false);
+  input.injuryData.sourceUpdatedAt='2026-11-10T12:00:00Z';
+  assert.equal(read().model.projectedTotal,base.model.projectedTotal);
+});
+
+test("injury research caps unit losses and ignores conflicting and undated reports",async()=>{
+  const {injuryImpact}=await import('../../sharp-service/lib/nfl-injury-impact.js');
+  const reports=Array.from({length:8},(_,i)=>({team:'BAL',position:'T',reportStatus:'Doubtful',playerId:String(i)}));
+  const evidence={status:'REPORT_OBSERVED',reports,sourceUpdatedAt:'2026-11-16T19:00:00Z'};
+  const read=()=>injuryImpact(evidence,'BAL','LAC',false);
+  assert.equal(read().homePoints,-1.2);
+  reports.length=1;
+  assert.equal(read().homePoints,-.2);
+  evidence.cbs={comparisons:[{team:'BAL',playerId:'0',comparison:'DIFFERENT'}]};
+  assert.equal(read().homePoints,0);
+  evidence.sourceUpdatedAt=null;
+  evidence.cbs.comparisons=[];
+  assert.equal(read().homePoints,0);
+});

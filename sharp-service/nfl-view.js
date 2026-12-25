@@ -34,7 +34,7 @@ export function researchGameForecasts(data,now=Date.now()){
     ![margin,total].every(Number.isFinite)||total<=0||total>150||Math.abs(margin)>total)return [];
   seen.add(id);
   return [{id,home,away,startsAt:event.startsAt,asOf:readiness.asOf,margin,total,
-   homeQB:event.gameContext?.homeQB,awayQB:event.gameContext?.awayQB,
+   injuryImpact:event.gameContext?.injuryImpact,homeQB:event.gameContext?.homeQB,awayQB:event.gameContext?.awayQB,
    homeScore:Math.round((total+margin)/2),awayScore:Math.round((total-margin)/2)}];
  }).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));
 }

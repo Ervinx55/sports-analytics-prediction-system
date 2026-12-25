@@ -43,12 +43,16 @@ export function appendNflForecast(parent,row,game,add){
  add(box,'strong',row.away+' '+score(game.away)+' · '+row.home+' '+score(game.home));
  add(box,'p','Projected total '+score(game.total)+' · '+(game.margin===0?'Even':(game.margin>0?row.home:row.away)+' by '+score(Math.abs(game.margin))));
  const ctx=game.context,weather=ctx?.weather;
- const report=ctx?.injuries;
+ const report=ctx?.injuries,impact=ctx?.injuryImpact;
+ const injuryText=impact?.players?.length ?
+  'Experimental injury adjustment before blending · Away '+score(impact.awayPoints)+' pts · Home '+score(impact.homePoints)+' pts · '+
+  impact.players.map(p=>[p.team,p.name,p.position,p.status].join(' ')).join(', ') :
+  report?.status==='REPORT_OBSERVED'?'No eligible injury adjustments':'Injuries unverified · No adjustment';
  const inputs=[ctx?.awayQB,ctx?.homeQB].filter(Boolean).join(' / ');
  add(box,'small',['NFL research · '+new Date(game.generatedAt).toISOString().slice(11,16)+' UTC',
   inputs?'QB '+inputs:'QB names unavailable',
   weather?.controlledEnvironment?'Indoor conditions':weather?.available&&Number.isFinite(game.weather)?
    'Weather adjustment '+score(game.weather)+' pts before blending':'Weather unavailable',
-  report?.status==='REPORT_OBSERVED'?'Injury reports for context only':'Injuries unverified'
+  injuryText
  ].join(' · '));
 }

@@ -155,6 +155,11 @@ function renderShortlist(){
  add(target,'p','These are counts, not joint win probabilities or money at risk. Selections from different games are not proven independent.','muted');
 }
 
+function conditionalPrice(row){
+ const value=row.priceCheck?.conditionalMarketProbability;
+ if(!Number.isFinite(value)||row.available!==true||row.quoteConflict||row.freshness!=='CURRENT')return null;
+ return 'No-vig market '+pct(value)+(row.marketType==='moneyline'?' excluding ties':' excluding pushes');
+}
 function quoteOption(parent,row,comparisons){
  const isGame=row.kind==='games';
  const option=add(parent,'article',undefined,'target-player-card quote-option'+(isGame?' game-quote-card':''));option.dataset.quoteId=row.id;
@@ -182,6 +187,7 @@ function quoteOption(parent,row,comparisons){
    const cell=add(compare,'div');add(cell,'small','Gap');add(cell,'strong',difference(row));
   }
   if(!compare.childElementCount)compare.remove();
+  if(conditionalPrice(row))add(option,'p',conditionalPrice(row),'market-meta');
   if(!unavailable&&row.market==null&&row.priceCheck?.summary)add(option,'p',row.priceCheck.summary,'market-meta');
  }else if(row.fullGameLine&&!unavailable&&row.model==null){
   const cell=add(compare,'div');
@@ -303,7 +309,8 @@ function render(){
    const metrics=[];
    if(available&&Number.isFinite(row.model))metrics.push('Model '+pct(row.model));
    if(available&&Number.isFinite(row.market))metrics.push('No-vig market '+pct(row.market));
-   if(!metrics.length)metrics.push('Quote only');
+   if(conditionalPrice(row))metrics.push(conditionalPrice(row));
+   if(!metrics.length)metrics.push('Quote only · '+(row.priceCheck?.summary||row.reason));
    add(heading,'span',metrics.join(' · '),'market-meta');
   }else if(available&&(Number.isFinite(row.model)||Number.isFinite(row.market)))add(heading,'span','Model '+pct(row.model)+' · No-vig market '+pct(row.market),'market-meta');
   if(!game){

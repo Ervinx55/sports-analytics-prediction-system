@@ -145,6 +145,7 @@ function normalizedSport(row) {
 
 export function normalizeSharpApiBoardRows(rows, {
   league,
+  mainRequest = false,
   books = [],
   startsAfter = null,
   startsBefore = null,
@@ -223,7 +224,15 @@ export function normalizeSharpApiBoardRows(rows, {
     }
     const [market, side] = target;
     const price=normalizeBookRow(row);
-    const period=providerPeriod(row.period,row.periodID,row.period_id,row.market_scope);
+    // Require the main-line endpoint AND the exact NFL Atlas market ID.
+    const ref=row.market_ref;
+    const featured=mainRequest && league==='NFL' && event.league==='NFL' &&
+      String(row.league).toUpperCase()==='NFL' && normalizedSport(row)==='FOOTBALL' &&
+      ['moneyline','point_spread','total_points'].includes(row.market_type) &&
+      (row.is_main_line===undefined || row.is_main_line===true) &&
+      !/half|quarter|period|regulation|alternate|\b(?:[1-4]q|q[1-4]|[12]h|h[12])\b/i.test(ref?.label || '');
+    const period=providerPeriod(row.period,row.periodID,row.period_id,row.market_scope,
+      ref?.period,ref?.period_id,ref?.periodID,ref?.market_scope,featured?'game':null);
     if(period)price.period=period;
     event._marketBooks[market][side][book] = price;
   }
@@ -655,7 +664,7 @@ export async function fetchSharpApiBoardLeague(options) {
   });
   const events = normalizeSharpApiBoardRows(
     result.payload?.data || [],
-    options
+    {...options, mainRequest:true}
   );
   return {
     league: String(options.league || "").toUpperCase(),
