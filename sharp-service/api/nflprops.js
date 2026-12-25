@@ -1,4 +1,4 @@
-import {sharpPropBackup} from '../lib/prop-failover.js';
+import {recoverPropQuotes} from '../lib/prop-failover.js';
 import {weatherRisk} from '../lib/nfl-weather.js';
 import {researchPropsResponse,researchScopeQuery} from '../lib/nba-research-props.js';
 import {bookmakerQuery} from '../lib/bookmakers.js';
@@ -463,7 +463,7 @@ export default async function handler(req, res) {
     const options={league:'NFL',requestedBooks:bookmakerQuery(req.query.books),...scope};
     let result=await researchPropsResponse(options);
     if(result.status===503&&result.body?.reason==='NFL_RESEARCH_QUOTES_UNAVAILABLE'){
-      try{result=(await sharpPropBackup(options))??result;}catch{ /* Preserve the provider error. */ }
+      result=await recoverPropQuotes(result,options);
     }
     // Game-level weather also covers alternate lines with no exact estimate.
     if(result.body?.events?.length){

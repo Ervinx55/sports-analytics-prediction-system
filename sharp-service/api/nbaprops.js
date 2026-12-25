@@ -1,4 +1,4 @@
-import {sharpPropBackup} from '../lib/prop-failover.js';
+import {recoverPropQuotes} from '../lib/prop-failover.js';
 import {propSamples} from '../lib/nba-prop-samples.js';
 import {nbaBackup} from '../lib/nba-odds-backup.js';
 import {enrichQuoteExplanations,explanationSnapshot} from '../lib/nba-explanation-snapshot.js';
@@ -41,7 +41,7 @@ export async function nbaResearchResponse({loadBackup=nbaBackup,loadQuotes=resea
  const result=await loadQuotes(options);
  if(result.status===503 && result.body?.reason==="NBA_RESEARCH_QUOTES_UNAVAILABLE"){
   try{const backup=await loadBackup(options);if(backup)return backup;}catch{}
-  try{return (await sharpPropBackup({...options,league:'NBA'}))??result;}catch{return result;}
+  return recoverPropQuotes(result,{...options,league:'NBA'});
  }
  if(result.status!==200)return result;
  const evidence=Promise.resolve().then(()=>loadPlayerEvidence(result.body)).catch(()=>null);
