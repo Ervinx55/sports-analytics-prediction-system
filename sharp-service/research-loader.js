@@ -28,10 +28,12 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    let modelRequest=Promise.resolve(null);
    const cfb=kind==='games'&&sport==='NCAAF'&&scope.period==='game';let cfbPayload=null;
    const nflEstimates=kind==='props'&&sport==='NFL'&&scope.period==='game'&&!scope.includeAltLines;
-   if(nflEstimates||cfb){
+   const nflGames=kind==='games'&&sport==='NFL'&&scope.period==='game';
+   let nflSnapshot=nflGames?{loading:true}:null;
+   if(nflEstimates||cfb||nflGames){
     estimateController=new AbortController();abortEstimate=()=>estimateController.abort();request.signal.addEventListener('abort',abortEstimate,{once:true});
     estimateTimer=setTimeout(abortEstimate,cfb?8000:40000);
-    modelRequest=get(cfb?'/api/dashboard?cfb=1':'/api/nflprops?view=estimates',estimateController.signal).catch(()=>null);
+    modelRequest=get(nflGames?'/api/nflmodel':cfb?'/api/dashboard?cfb=1':'/api/nflprops?view=estimates',estimateController.signal).catch(()=>null);
    }
    const quoteResult=await quoteRequest;
    if(current!==sequence)return;
@@ -53,8 +55,14 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
     let rows=kind==='games'?normalizeGameResearch(data,sport,now()):normalizeResearch(data,sport,now());
     if(cfb)rows=attachCfbForecasts(rows,cfbPayload,now());
     const bookCoverage=kind==='games'?{...data.bookCoverage,configured:[...new Set(rows.map(r=>r.book))].sort()}:data.bookCoverage??null;
-    state={sport,kind,scope,status:'ready',rows,generatedAt:data.generatedAt||data.fetchedAt,provider:data.oddsProvider||data.source,bookCoverage,coverage:data.coverage||data.researchCoverage||null,message,cfbSummary:cfbPayload?{forecastPayload:cfbPayload,evaluation:cfbPayload.evaluation,coverage:cfbPayload.coverage,prospective:cfbPayload.prospective}:null};
+    state={sport,kind,scope,status:'ready',rows,nflSnapshot,generatedAt:data.generatedAt||data.fetchedAt,provider:data.oddsProvider||data.source,bookCoverage,coverage:data.coverage||data.researchCoverage||null,message,cfbSummary:cfbPayload?{forecastPayload:cfbPayload,evaluation:cfbPayload.evaluation,coverage:cfbPayload.coverage,prospective:cfbPayload.prospective}:null};
    };
+   if(nflGames){
+    ready(message);onChange(state);
+    const result=await modelRequest;
+    if(current!==sequence)return;
+    nflSnapshot=result?.response.ok?result.data:null;
+   }
    if(nflEstimates){
     data.candidates=[];
     ready(message+'Quotes loaded. Frozen NFL estimates are loading… ');onChange(state);

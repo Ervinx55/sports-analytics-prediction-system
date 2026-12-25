@@ -134,7 +134,12 @@ try{
    let data;
    if(url.pathname==='/api/matchups')data=matchupFixture(url,testingReviewedGames?gameNow:now);
    else if(url.pathname==='/api/edge-vnext')data=url.searchParams.get('mode')==='nba'?nba:url.searchParams.get('mode')==='board'?board:null;
-   else if(url.pathname==='/api/nflmodel')data=nfl;
+   else if(url.pathname==='/api/nflmodel')data=testingReviewedGames?{
+    league:'NFL',productionEligible:false,generatedAt:gameStamp,events:[{
+     ...gameQuotes('NFL').events[0],available:true,forecastReadiness:{available:true,historicalReplay:false},
+     model:{productionEligible:false,projectedTotal:41,projectedHomeMargin:5},markets:[]
+    }]
+   }:nfl;
    else if(testingReviewedGames&&url.pathname==='/api/nbaprops'&&url.searchParams.get('view')==='research')data=propQuotes;
    else if(url.pathname==='/api/dashboard'&&url.searchParams.get('activeDrafts')==='1')data={contract:'edge-reviewed-slips-v1',date:reviewedDay(now),publishedAt:stamp,slips:[]};
    else if(url.pathname==='/api/dashboard'&&url.searchParams.get('reviewedPicks')==='1'){
@@ -348,6 +353,12 @@ try{
  holdGameQuotes=false;assert.equal(typeof releaseGameQuotes,'function');releaseGameQuotes();
  await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
  await page.locator('[data-sport="NFL"]').click();await gameReviewSection.locator('[data-reviewed-pick="nfl-game"]').waitFor();
+ await page.locator('#cards .nfl-forecast').waitFor();
+ assert.match(await page.locator('#cards .nfl-forecast').innerText(),/Projected total 41.0/);
+ await page.locator('#nfl-study summary').click();
+ assert.match(await page.locator('#nfl-study').innerText(),/Total 36.4/);
+ assert.match(await page.locator('#nfl-study').innerText(),/Under 44.5 · PASS/);
+ assert.doesNotMatch(await page.locator('#cards').innerText(),/Houston Texans/);
  assert.equal(await gameReviewSection.locator('[data-reviewed-pick]').count(),1);
  assert.match(await gameReviewSection.innerText(),/Buffalo Bills \+3\.5 · Full game/);
  assert.doesNotMatch(await gameReviewSection.innerText(),/Denver Nuggets|Jaden McDaniels|Bo Nix/);await noOverflow('Reviewed NFL Games 390');
