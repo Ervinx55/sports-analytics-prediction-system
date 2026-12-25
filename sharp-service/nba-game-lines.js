@@ -34,15 +34,25 @@ export function lineEstimate(game,market,side,line){
 
 export function withGameEstimate(row,games){
  if(row.sport!=='NBA'||row.kind!=='games'||!['game','unverified'].includes(row.period)||row.available!==true||
-    row.quoteConflict||row.model!=null||!['spread','total'].includes(row.marketType))return row;
+    row.quoteConflict||row.model!=null||!['moneyline','spread','total'].includes(row.marketType))return row;
  const home=club(row.home),away=club(row.away);
  if(!home||!away||home===away)return row;
  for(const [id,code] of [[row.homeID,home],[row.awayID,away]]){
-  if(id&&/_NBA$/i.test(id)&&club(id.slice(0,-4))!==code)return row;
+  if(id&&/_NBA$/i.test(id)&&club(id.slice(0,-4).replaceAll('_',' '))!==code)return row;
  }
  const matches=games.filter(g=>club(g.home)===home&&club(g.away)===away&&Date.parse(g.startsAt)===Date.parse(row.startsAt));
  if(matches.length!==1)return row;
  const game=matches[0];
+ if(row.marketType==='moneyline'){
+  const {homeWinProbability:h,awayWinProbability:a}=game;
+  if(!['HOME','AWAY'].includes(row.side)||![h,a].every(p=>Number.isFinite(p)&&p>=0&&p<=1)||Math.abs(h+a-1)>1e-8)return row;
+  const probability=row.side==='HOME'?h:a;
+  const comparable=row.period==='game'&&row.priceCheck?.status==='COMPARABLE'&&Number.isFinite(row.market);
+  return {...row,nbaLineEstimate:true,productionEligible:false,
+   fullGameLine:row.player+' win '+(probability*100).toFixed(1)+'%',
+   model:comparable?probability:null,status:comparable?'SHADOW':'QUOTE ONLY',
+   reason:'Experimental full-game win estimate. No injury or rotation adjustment. Research only.'};
+ }
  const projected=row.marketType==='total'?game.projectedTotal:game.projectedHomeSpread;
  if(!Number.isFinite(projected))return row;
  const fullGameLine=row.marketType==='total'?projected.toFixed(1):game.home+' '+(projected>0?'+':'')+projected.toFixed(1);

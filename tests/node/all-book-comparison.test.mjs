@@ -61,7 +61,7 @@ test('draw-capable two-way moneylines cannot imply an unconditional win probabil
 });
 test('fallback provider quotes stay visible while unverified period is withheld from comparisons',()=>{
  const startsAt='2026-11-14T20:00:00Z';
- const theOdds=normalizeTheOddsApiBoard([{id:'o1',sport_title:'NBA',sport_key:'basketball_nba',home_team:'Home',away_team:'Away',commence_time:startsAt,bookmakers:[{key:'fanduel',markets:[{key:'h2h',last_update:stamp,outcomes:[{name:'Home',price:-110},{name:'Away',price:-110}]}]}]}],{league:'NBA',now});
+ const theOdds=normalizeTheOddsApiBoard([{id:'o1',sport_title:'NBA',home_team:'Home',away_team:'Away',commence_time:startsAt,bookmakers:[{key:'fanduel',markets:[{key:'h2h',last_update:stamp,outcomes:[{name:'Home',price:-110},{name:'Away',price:-110}]}]}]}],{league:'NBA',now});
  const sharp=normalizeSharpApiBoardRows(['home','away'].map(side=>({event_id:'s1',event_start_time:startsAt,sportsbook:'fanduel',league:'NBA',sport:'basketball',home_team:'Home',away_team:'Away',market_type:'moneyline',selection_type:side,odds_american:-110,timestamp:stamp})),{league:'NBA',now});
  for(const [events,provider] of [[theOdds,'The Odds API'],[sharp,'SharpAPI']]){
   assert.ok(events.length>0);
@@ -98,4 +98,33 @@ test('duplicate aliases, different lines, periods and games cannot inflate compa
  assert.equal(comparisons.get(other.id).eligibleBooks,1);
  assert.equal(comparisons.get(original.id).best,true);
  assert.equal(compareResearchPrices(rows,now+300001).get(original.id).eligibleBooks,0);
+});
+
+test('NBA main moneylines require exact provider evidence and fresh opposite prices',()=>{
+ const startsAt='2026-11-14T20:00:00Z';
+ const rows=(events,provider)=>normalizeGameResearch({events,providerObservations:[{league:'NBA',provider,fetchedAt:stamp}]},'NBA',now);
+ const odds=(period,awayTime=stamp)=>rows(normalizeTheOddsApiBoard([{
+  id:'mia-bos',sport_key:'basketball_nba',home_team:'Boston Celtics',away_team:'Miami Heat',commence_time:startsAt,
+  bookmakers:[{key:'draftkings',markets:[{key:'h2h',last_update:awayTime,period,outcomes:[
+   {name:'Boston Celtics',price:-230},{name:'Miami Heat',price:190}
+  ]}]}]
+ }],{league:'NBA',now}),'The Odds API');
+ const pair=odds();
+ assert.equal(pair.length,2);
+ assert.ok(pair.every(r=>r.period==='game'&&r.priceCheck.status==='COMPARABLE'));
+ assert.ok(Math.abs(pair.find(r=>r.side==='HOME').market-(230/330)/(230/330+100/290))<1e-10);
+ for(const group of [odds('reg'),odds(null,'2026-11-14T12:00:00Z')]){
+  assert.equal(group.length,2);
+  assert.ok(group.every(r=>r.market===null));
+ }
+ const sharp=(extra={})=>rows(normalizeSharpApiBoardRows(['home','away'].map(side=>({
+  event_id:'s1',event_start_time:startsAt,sportsbook:'draftkings',league:'NBA',sport:'basketball',
+  home_team:'Boston Celtics',away_team:'Miami Heat',market_type:'moneyline',is_main_line:true,
+  selection_type:side,odds_american:-110,timestamp:stamp,...extra
+ })),{league:'NBA',now,mainRequest:true}),'SharpAPI');
+ assert.equal(sharp().length,2);
+ assert.ok(sharp().every(r=>r.period==='game'&&r.market===.5));
+ for(const extra of [{is_main_line:false},{market_ref:{label:'First Half'}},{period:'reg'}]){
+  assert.ok(sharp(extra).every(r=>r.market===null));
+ }
 });
