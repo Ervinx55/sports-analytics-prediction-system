@@ -1,3 +1,5 @@
+import {nflGameResearch,appendNflForecast} from './nfl-game-research.js';
+import {houPhi,renderStudy} from './nfl-scenarios.js';
 import {addLeg} from './slip-store.js';
 import {getTeamIdentity} from './team-identity.js';
 import {mountNbaForecast,nbaForecastSnapshot} from './nba-forecast-view.js';
@@ -82,6 +84,12 @@ function current(row){
  // Recompute on each render, including saved quotes and expired snapshots.
  const base=row.nbaLineEstimate?{...row,model:null,fullGameLine:null,projectedScore:null,nbaLineEstimate:false,status:'QUOTE ONLY',reason:'Refresh forecasts and prices for a current estimate.'}:row;
  const fresh=refreshResearchRow(base);
+ if(fresh.sport==='NFL'&&fresh.kind==='games'&&loader.state.scope?.period==='game'&&fresh.period!=='1h'){
+  const result=nflGameResearch(fresh,loader.state.nflSnapshot);
+  const model=result.probability??null;
+  return {...fresh,nflForecast:result,model,productionEligible:false,
+   status:fresh.status==='UNAVAILABLE'?'UNAVAILABLE':model===null?'QUOTE ONLY':'SHADOW',reason:result.reason};
+ }
  if(!nbaSnapshot||fresh.sport!=='NBA'||fresh.kind!=='games')return fresh;
  return withGameEstimate(fresh,nbaForecastSnapshot(nbaSnapshot).rows);
 }
@@ -164,7 +172,18 @@ function quoteOption(parent,row,comparisons){
  add(copy,'p',quoteScope(row),'quote-scope');
  add(copy,'p',`${bookLabel(row.book)} · ${unavailable?'Quote unavailable':priceLabel(row)}`,'quote target-card-book');
  const compare=add(option,'div',undefined,'comparison target-card-metrics');
- if(row.fullGameLine&&!unavailable&&row.model==null){
+ if(row.nflForecast){
+  const values=[['Model',row.model],['No-vig market',row.market]];
+  for(const [name,value] of values){
+   if(!Number.isFinite(value))continue;
+   const cell=add(compare,'div');add(cell,'small',name);add(cell,'strong',pct(value));
+  }
+  if(values.every(([,v])=>Number.isFinite(v))){
+   const cell=add(compare,'div');add(cell,'small','Gap');add(cell,'strong',difference(row));
+  }
+  if(!compare.childElementCount)compare.remove();
+  if(!unavailable&&row.market==null&&row.priceCheck?.summary)add(option,'p',row.priceCheck.summary,'market-meta');
+ }else if(row.fullGameLine&&!unavailable&&row.model==null){
   const cell=add(compare,'div');
   add(cell,'small',row.marketType==='total'?'Full-game total':'Full-game spread');
   add(cell,'strong',row.fullGameLine);
@@ -203,6 +222,17 @@ function render(){
  const rows=filterResearch(all,{query:$('query').value,book:$('book').value,market:$('market').value,freshness:$('freshness').value,side:$('side').value,game:$('game').value,status:$('research-status').value}).filter(row=>!$('best-prices').checked||comparisons.get(row.id)?.best);
  const allGroups=groupResearchRows(all),groups=sortResearchGroups(groupResearchRows(rows),$('sort').value);
  $('refresh').disabled=state.status==='loading';$('count').textContent=state.status==='ready'?allGroups.length:'—';$('modeled').textContent=state.status==='ready'?allGroups.filter(g=>g.rows.some(r=>r.model!==null&&r.available!==false)).length:'—';$('fresh').textContent=state.status==='ready'?allGroups.filter(g=>g.rows.some(r=>r.freshness==='CURRENT'&&r.available!==false)).length:'—';$('saved-count').textContent=saved.size;
+ const study=$('nfl-study');
+ if(study){
+  study.hidden=state.sport!=='NFL'||state.kind!=='games'||state.scope?.period!=='game'||shortlist;
+  if(!study.hidden){
+   renderStudy(study,add,pct);
+   if(!study.dataset.initialized){
+    study.open=all.some(r=>r.away===houPhi.away&&r.home===houPhi.home&&Date.parse(r.startsAt)===Date.parse(houPhi.kickoff));
+    if(state.status==='ready')study.dataset.initialized='true';
+   }
+  }
+ }
  renderCfbSummary(state,all);renderShortlist();
  const isCfb=state.sport==='NCAAF'&&state.kind==='games';$('play-readiness').textContent=isCfb?'CFB predictions · research only':state.kind==='games'?'Game quotes · research only':'Player props · research only';for(const p of $('play-readiness').parentElement.querySelectorAll('p'))p.hidden=state.kind==='games';
  $('research-board').textContent=`${state.sport==='NCAAF'?'CFB':state.sport} ${state.kind==='games'?'Game Markets':'Player Props'}`;
@@ -243,6 +273,8 @@ function render(){
    const title=add(parent,'div',undefined,'fixture-title');
    appendGameMatchup(title,{sport:first.sport,away:{name:first.away,id:first.awayID},home:{name:first.home,id:first.homeID},separator:'at',compact:true});
    add(title,'span',tipoff(first.startsAt)+' · Research only','fixture-time');
+   if(first.nflForecast?.game)appendNflForecast(parent,first,first.nflForecast.game,add);
+   else if(first.nflForecast)add(parent,'p',first.nflForecast.reason,'market-meta');
    const projection=markets.flatMap(g=>g.rows).find(r=>r.projectedScore&&r.period==='game');
    if(projection)add(parent,'p','Projected score · '+projection.projectedScore);
   }
@@ -267,7 +299,13 @@ function render(){
   const best=comparisons.get(row.id)?.best&&available;
   add(heading,'span',[game?null:researchMarketLabel(row.marketType),researchPeriodLabel(group.period),side,row.line].filter(x=>x!=null).join(' · '),'player-row-market');
   add(heading,'span',(best?'Best same-line price · ':'')+bookLabel(row.book)+' · '+(available?priceLabel(row):'Recheck quote'),'market-price');
-  if(available&&(Number.isFinite(row.model)||Number.isFinite(row.market)))add(heading,'span','Model '+pct(row.model)+' · No-vig market '+pct(row.market),'market-meta');
+  if(row.nflForecast){
+   const metrics=[];
+   if(available&&Number.isFinite(row.model))metrics.push('Model '+pct(row.model));
+   if(available&&Number.isFinite(row.market))metrics.push('No-vig market '+pct(row.market));
+   if(!metrics.length)metrics.push('Quote only');
+   add(heading,'span',metrics.join(' · '),'market-meta');
+  }else if(available&&(Number.isFinite(row.model)||Number.isFinite(row.market)))add(heading,'span','Model '+pct(row.model)+' · No-vig market '+pct(row.market),'market-meta');
   if(!game){
    const f=row.context?.features;
    const dvp=f?.defenseVsPosition?.value??row.context?.opponentAllowanceByPosition?.[row.position]?.[row.marketType]?.value;
@@ -356,11 +394,14 @@ function drawDetail(){
 
  }else if(row.platformType==='exchange')section('Why the exchange cost is unverified','This provider record does not identify the exact contract and executable order book. Americanized indicative odds cannot substitute for an ask price, size, fees and settlement terms. No cost-based probability or expected profit is shown.');
 
- else section('What the percentages mean','Model chance: '+pct(row.model)+'. Market-implied chance (no vig): '+pct(row.market)+'. This market figure is not an independent forecast. It requires fresh, complete outcome prices from the exact book, market and line. Integer lines can push, so their unconditional percentage is withheld. A gap does not prove an advantage.');
+ else if(row.nflForecast){
+  if(row.nflForecast.game)appendNflForecast(body,row,row.nflForecast.game,add);
+  section('NFL forecast',row.nflForecast.reason);
+ }else section('What the percentages mean','Model chance: '+pct(row.model)+'. Market-implied chance (no vig): '+pct(row.market)+'. This market figure is not an independent forecast. It requires fresh, complete outcome prices from the exact book, market and line. Integer lines can push, so their unconditional percentage is withheld. A gap does not prove an advantage.');
  if(row.freshness!=='CURRENT')section('Quotes need refreshing',row.freshness==='STALE'?'These quotes exceed the freshness limit. The market comparison is hidden until fresh prices arrive.':'We cannot verify when these quotes were updated. The market comparison is hidden.');
 
  if(row.cfbForecast){appendTeamScoring(body,row.cfbForecast.teamScoringContext);appendCfbExplanation(body,row.cfbForecast);}
- if(row.kind==='games'){section('Game market rules','Compare only the same period, outcome structure and line. Regulation and full-game markets can settle differently. Provider prices do not confirm identical house rules, limits or account eligibility.');section('Sources and decision status','Source: '+(row.provider||'Unknown')+'. Quote updated '+date(row.updatedAt)+'. Provider fetched '+date(row.generatedAt)+(row.cfbForecast?'. Independent CFB research estimate attached; not approved for PLAY.':'. No game model is attached to these quotes; check the cleared team plays page for current decisions.'));section('Market reference','The reference excludes this book. It uses the median no-vig chance from at least two other sharp books, or at least three other sportsbooks. Books may share information; this is not a validated probability or a count of independent samples.');const technical=add(body,'details',undefined,'source-details');technical.open=expanded;add(technical,'summary','Source identity & quote history');add(technical,'p',`Event ID: ${row.eventID||'N/A'} · Period: ${row.period||'N/A'} · Quote observed ${date(row.updatedAt)}`);if(row.observationHistory?.length)for(const old of row.observationHistory)add(technical,'p',`Historical observation · ${date(old.updatedAt)} · ${bookLabel(old.book)} · ${old.side} ${old.line??''} · ${old.available===false?'unavailable':odds(old.odds)}`);else add(technical,'p','No older observations returned in this response.');return;}
+ if(row.kind==='games'){section('Game market rules','Compare only the same period, outcome structure and line. Regulation and full-game markets can settle differently. Provider prices do not confirm identical house rules, limits or account eligibility.');section('Sources and decision status','Source: '+(row.provider||'Unknown')+'. Quote updated '+date(row.updatedAt)+'. Provider fetched '+date(row.generatedAt)+(row.nflForecast?'. NFL research only. Check reviewed picks for cleared decisions.':row.cfbForecast?'. Independent CFB research estimate attached; not approved for PLAY.':'. No game model is attached to these quotes; check the cleared team plays page for current decisions.'));section('Market reference','The reference excludes this book. It uses the median no-vig chance from at least two other sharp books, or at least three other sportsbooks. Books may share information; this is not a validated probability or a count of independent samples.');const technical=add(body,'details',undefined,'source-details');technical.open=expanded;add(technical,'summary','Source identity & quote history');add(technical,'p',`Event ID: ${row.eventID||'N/A'} · Period: ${row.period||'N/A'} · Quote observed ${date(row.updatedAt)}`);if(row.observationHistory?.length)for(const old of row.observationHistory)add(technical,'p',`Historical observation · ${date(old.updatedAt)} · ${bookLabel(old.book)} · ${old.side} ${old.line??''} · ${old.available===false?'unavailable':odds(old.odds)}`);else add(technical,'p','No older observations returned in this response.');return;}
 
  const evidence=[];
  if(row.propReadiness){
