@@ -220,3 +220,28 @@ test("injury research caps unit losses and ignores conflicting and undated repor
   evidence.cbs.comparisons=[];
   assert.equal(read().homePoints,0);
 });
+
+import {nflGameResearch} from '../../sharp-service/nfl-game-research.js';
+test('QB disagreement supports a separate historical comparison without releasing a projection',()=>{
+ const input=fixture();
+ input.schedule[0].home_qb_name='Tyler Huntley';
+ for(const team of ['BAL','LAC'])for(let i=1;i<=6;i++)input.schedule.push({
+  game_id:team+i,season:'2026',game_type:'REG',gameday:'2026-10-0'+i,week:String(i),
+  home_team:team,away_team:'ATL',home_score:team==='BAL'?23:18,away_score:20
+ });
+ const result=projectEvent(input);
+ assert.equal(result.available,false);
+ assert.deepEqual(result.markets,[]);
+ assert.equal(result.model,undefined);
+ const snapshot={league:'NFL',productionEligible:false,generatedAt:input.asOf,events:[result]};
+ const base={eventID:result.eventID,startsAt:result.startsAt,away:result.matchup.away.name,home:result.matchup.home.name,
+  period:'game',marketType:'total',line:44.5,side:'OVER',freshness:'CURRENT',available:true,priceCheck:{status:'COMPARABLE'},market:.5};
+ const read=patch=>nflGameResearch({...base,...patch},snapshot,Date.parse(input.asOf));
+ assert.equal(read({}).probability,1/14);
+ assert.equal(read({side:'UNDER'}).probability,13/14);
+ assert.equal(read({marketType:'moneyline',side:'HOME',line:null,priceCheck:{conditionalMarketProbability:.4}}).conditional,13/14);
+ assert.equal(read({marketType:'spread',side:'HOME',line:-1.5}).probability,13/14);
+ for(const patch of [{period:'1h'},{available:false},{freshness:'STALE'},{line:43},{home:'wrong'}])assert.equal(read(patch).historyOnly,undefined);
+ result.forecastReadiness.reasons.push('missing QB');
+ assert.equal(read({}).historyOnly,undefined);
+});

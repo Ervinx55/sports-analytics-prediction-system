@@ -1338,7 +1338,21 @@ function projectEvent({
     }
   }
   if (!disableAvailabilityAdjustments && readinessReasons.length) {
-    return unavailable(readinessReasons, gameContext);
+    const held = unavailable(readinessReasons, gameContext);
+    // Keep the starter-dependent projection blocked. Expose completed scores
+    // separately for the research page only when disagreement is the sole hold.
+    if (readinessReasons.every(reason => reason.includes(" conflicts with depth-chart QB1 "))) {
+      const cutoff = [game.gameday, asOf.slice(0,10)].sort()[0];
+      const prior = team => teamGameHistory(schedule, season, team, cutoff)
+        .filter(g => g.gameId && g.season === season && g.week < number(game.week) &&
+          [g.pointsFor,g.pointsAgainst].every(n => Number.isInteger(n) && n >= 0 && n < 100));
+      const h = prior(home), a = prior(away);
+      const common = new Set(h.filter(g => a.some(x => x.gameId === g.gameId)).map(g => g.gameId));
+      const scores = rows => rows.filter(g => !common.has(g.gameId)).map(g => [g.pointsFor,g.pointsAgainst]);
+      if ([h,a].every(rows => new Set(rows.map(g => g.gameId)).size === rows.length))
+        held.recentResults = {home:scores(h),away:scores(a),productionEligible:false};
+    }
+    return held;
   }
   const forecastReadiness = { ...readinessBase, available: true, reasons: [] };
   const qbAdjustment = disableAvailabilityAdjustments

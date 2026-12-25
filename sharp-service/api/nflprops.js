@@ -1,3 +1,4 @@
+import {sharpPropBackup} from '../lib/prop-failover.js';
 import {weatherRisk} from '../lib/nfl-weather.js';
 import {researchPropsResponse,researchScopeQuery} from '../lib/nba-research-props.js';
 import {bookmakerQuery} from '../lib/bookmakers.js';
@@ -459,7 +460,11 @@ export default async function handler(req, res) {
     let scope;
     try { scope=researchScopeQuery(req.query,'NFL'); }
     catch(error) { return res.status(400).json({error:'INVALID_RESEARCH_SCOPE',reason:error.message,events:[],candidates:[],productionEligible:false}); }
-    const result = await researchPropsResponse({league:'NFL',requestedBooks:bookmakerQuery(req.query.books),...scope});
+    const options={league:'NFL',requestedBooks:bookmakerQuery(req.query.books),...scope};
+    let result=await researchPropsResponse(options);
+    if(result.status===503&&result.body?.reason==='NFL_RESEARCH_QUOTES_UNAVAILABLE'){
+      try{result=(await sharpPropBackup(options))??result;}catch{ /* Preserve the provider error. */ }
+    }
     // Game-level weather also covers alternate lines with no exact estimate.
     if(result.body?.events?.length){
       const events=result.body.events;

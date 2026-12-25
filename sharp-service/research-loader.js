@@ -47,6 +47,7 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    if(!response.ok||request.signal.aborted)throw Error('Unavailable');
    const identity=data.sourceHealth?.playerIdentity,count=v=>Number.isSafeInteger(v)&&v>=0?v:0;
    let message=identity?count(identity.matched)+' roster-matched market records; '+count(identity.excluded)+' withheld for roster mismatch or ambiguity; '+count(identity.unverified)+' unverified. ':'';
+   if(data.partialCoverage)message+=data.source+' backup · Limited full-game prices. Player identity and availability unverified. ';
    const coverage=data.coverage||data.researchCoverage;
    if(scope.period!=='game'||scope.includeAltLines)message+=researchPeriodLabel(scope.period)+' · '+(scope.includeAltLines?'main and alternate quotes':'main quotes')+'. This scope has no new validated model attached. ';
    if(coverage?.marketsWithoutQuotes?.length)message+='No quotes returned for '+coverage.marketsWithoutQuotes.map(researchMarketLabel).join(', ')+'. ';

@@ -370,6 +370,7 @@ function render(){
   if(conditionalPrice(row))metrics.push(conditionalPrice(row));
   if(!metrics.length)metrics.push(row.freshness!=='CURRENT'?'Refresh quote':row.priceCheck?.summary||row.reason||'No verified price pair');
   if(metrics.length===1&&metrics[0].startsWith('No-vig market'))metrics.push('No matched model');
+  if(row.nflForecast?.historyOnly)metrics.push('Team history only · QB conflict');
   if(row.supplemental)metrics.push(row.kind==='games'?'Recent results':'Player history');
   if(metrics.length)add(heading,'span',metrics.join(' · '),'market-meta');
   if(!game){
