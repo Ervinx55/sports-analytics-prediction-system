@@ -47,6 +47,7 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    if(!response.ok||request.signal.aborted)throw Error('Unavailable');
    const identity=data.sourceHealth?.playerIdentity,count=v=>Number.isSafeInteger(v)&&v>=0?v:0;
    let message=identity?count(identity.matched)+' roster-matched market records; '+count(identity.excluded)+' withheld for roster mismatch or ambiguity; '+count(identity.unverified)+' unverified. ':'';
+   if(data.partialCoverage)message+=data.source+' backup · Limited full-game prices. Player identity and availability unverified. ';
    const coverage=data.coverage||data.researchCoverage;
    if(scope.period!=='game'||scope.includeAltLines)message+=researchPeriodLabel(scope.period)+' · '+(scope.includeAltLines?'main and alternate quotes':'main quotes')+'. This scope has no new validated model attached. ';
    if(coverage?.marketsWithoutQuotes?.length)message+='No quotes returned for '+coverage.marketsWithoutQuotes.map(researchMarketLabel).join(', ')+'. ';
@@ -69,7 +70,12 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    if(nflEstimates){
     data.candidates=[];
     ready(message+'Quotes loaded. Frozen NFL estimates are loading… ');onChange(state);
-    const modelResult=await modelRequest;
+    let modelResult=await modelRequest;
+    // A transient gateway error should not discard a successful quote load.
+    if(current===sequence&&data.partialCoverage&&data.source==='SharpAPI'&&
+       !estimateController.signal.aborted&&(!modelResult||[502,504].includes(modelResult.response.status))){
+     modelResult=await get('/api/nflprops?view=estimates',estimateController.signal).catch(()=>null);
+    }
     if(current!==sequence)return;
     const model=modelResult?.data;
     const usable=modelResult?.response.ok&&Array.isArray(model?.candidates)&&model.oddsProvider===data.source&&researchFreshness(model.generatedAt,model.generatedAt,now())==='CURRENT';

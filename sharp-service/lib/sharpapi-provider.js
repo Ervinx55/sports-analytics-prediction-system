@@ -527,6 +527,7 @@ export async function fetchSharpApiOdds({
   apiKey,
   league,
   market = "main",
+  researchProps = false,
   live = null,
   startsAfter = null,
   startsBefore = null,
@@ -546,6 +547,7 @@ export async function fetchSharpApiOdds({
     String(league || "").toLowerCase();
   const paramsBase = {
     league: leagueSlug,
+    researchProps,
     market,
     startsAfter,
     startsBefore,
@@ -572,6 +574,7 @@ export async function fetchSharpApiOdds({
 
   const work = (async () => {
     const rows = [];
+    const deadline=Date.now()+11000;
     let cursor = null;
     let pages = 0;
     try {
@@ -583,12 +586,24 @@ export async function fetchSharpApiOdds({
         if (live === "true" || live === "false") {
           url.searchParams.set("is_live", live);
         }
-        if (market === "main") {
+        if (researchProps) {
+          url.searchParams.set("is_player_prop", "true");
+          url.searchParams.set("period", "full_game");
+          url.searchParams.set("sportsbook", "draftkings,fanduel,betmgm,caesars");
+        }
+        if (market === "main" || researchProps) {
           url.searchParams.set("is_main_line", "true");
         }
         if (cursor) url.searchParams.set("cursor", cursor);
 
-        const payload = await fetchPage(url, apiKey, timeoutMs);
+        // Do not discard usable prop pages if a later cursor fails.
+        let payload;
+        try {
+          payload = await fetchPage(url, apiKey, timeoutMs);
+        } catch (error) {
+          if (researchProps && rows.length && cursor) break;
+          throw error;
+        }
         const pageRows = Array.isArray(payload?.data) ? payload.data : [];
         rows.push(...pageRows);
         pages += 1;
@@ -607,6 +622,7 @@ export async function fetchSharpApiOdds({
           payload?.pagination?.has_more
             ? payload?.pagination?.next_cursor || null
             : null;
+        if (researchProps && Date.now() >= deadline) break;
       } while (cursor && pages < Math.max(1, maxPages));
 
       const payload = {

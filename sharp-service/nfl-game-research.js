@@ -1,6 +1,36 @@
 import {rawNflEstimate} from './nfl-research-probability.js';
 import {researchFreshness} from './prop-price-checks.js';
 
+function historyComparison(row,event){
+ const sample=event.recentResults;
+ if(!sample||sample.productionEligible!==false||event.available!==false||
+    event.forecastReadiness?.historicalReplay!==false||event.forecastReadiness.available!==false||
+    !event.forecastReadiness.reasons?.length||!event.forecastReadiness.reasons.every(r=>r.includes(' conflicts with depth-chart QB1 '))||
+    row.period!=='game'||row.freshness!=='CURRENT'||row.available!==true||row.quoteConflict)return null;
+ const {home,away}=sample;
+ if(![home,away].every(a=>Array.isArray(a)&&a.length>=5&&a.length<=12&&a.every(pair=>
+  Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isInteger(n)&&n>=0&&n<100))))return null;
+ const count=Math.min(home.length,away.length);
+ const pairs=home.slice(0,count).concat(away.slice(0,count).map(([a,h])=>[h,a]));
+ const {marketType,side,line}=row;
+ const ml=marketType==='moneyline';
+ if(ml?line!=null:!Number.isFinite(line)||!Number.isInteger(line*2))return null;
+ const conditional=ml||Number.isInteger(line);
+ if(conditional?!Number.isFinite(row.priceCheck?.conditionalMarketProbability):
+    row.priceCheck?.status!=='COMPARABLE'||!Number.isFinite(row.market))return null;
+ let margin;
+ if((ml||marketType==='spread')&&['HOME','AWAY'].includes(side))
+  margin=([h,a])=>(side==='HOME'?h-a:a-h)+(ml?0:line);
+ else if(marketType==='total'&&line>0&&['OVER','UNDER'].includes(side))
+  margin=([h,a])=>(side==='OVER'?1:-1)*(h+a-line);
+ else return null;
+ const outcomes=pairs.map(margin).filter(x=>x!==0);
+ if(outcomes.length<10)return null;
+ const p=(1+outcomes.filter(x=>x>0).length)/(2+outcomes.length);
+ return {historyOnly:true,[conditional?'conditional':'probability']:p,
+  reason:event.reason+' Starter forecast on hold. Research only · '+count+' prior nflverse games per team, with one win and loss added for smoothing. No QB, injury, weather or opponent-strength adjustment.'};
+}
+
 // A score is a game-level forecast. A probability belongs to one exact contract.
 export function nflGameResearch(row, snapshot, now=Date.now()){
  const blocked=reason=>({reason});
@@ -18,7 +48,7 @@ export function nflGameResearch(row, snapshot, now=Date.now()){
  if(e.available!==true||ready?.available!==true||ready.historicalReplay!==false||
     m?.productionEligible!==false||!Number.isFinite(m.projectedTotal)||!Number.isFinite(m.projectedHomeMargin)||
     m.projectedTotal<=Math.abs(m.projectedHomeMargin))
-  return blocked(typeof e.reason==='string'&&e.reason||'NFL forecast inputs are incomplete.');
+  return historyComparison(row,e)??blocked(typeof e.reason==='string'&&e.reason||'NFL forecast inputs are incomplete.');
  const game={total:m.projectedTotal,margin:m.projectedHomeMargin,
   away:(m.projectedTotal-m.projectedHomeMargin)/2,home:(m.projectedTotal+m.projectedHomeMargin)/2,
   context:e.gameContext,weather:m.weatherAdjustmentPoints,generatedAt:snapshot.generatedAt};

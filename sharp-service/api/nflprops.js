@@ -1,3 +1,4 @@
+import {recoverPropQuotes,sharpPropBackup} from '../lib/prop-failover.js';
 import {weatherRisk} from '../lib/nfl-weather.js';
 import {researchPropsResponse,researchScopeQuery} from '../lib/nba-research-props.js';
 import {bookmakerQuery} from '../lib/bookmakers.js';
@@ -256,6 +257,7 @@ function mergePropAndBoardEvents(propEvents = [], boardEvents = []) {
 }
 
 async function resolveNflPropProvider({
+  researchOnly=false,
   sportsGameOddsKey,
   sharpApiKey,
   theOddsApiKey,
@@ -322,8 +324,10 @@ async function resolveNflPropProvider({
 
   if (sharpApiKey) {
     try {
+      const backup=researchOnly?await sharpPropBackup({league:'NFL',apiKey:sharpApiKey}).catch(()=>null):null;
       const [props, board] = await Promise.all([
-        fetchSharpApiNflProps({
+        backup?{events:backup.body.events.map(({players,...event})=>({...event,
+          providerEventID:event.eventID.slice('sharpapi:'.length),props:players.map(p=>p.prop)}))}:fetchSharpApiNflProps({
           apiKey: sharpApiKey,
           books,
           startsAfter,
@@ -459,7 +463,11 @@ export default async function handler(req, res) {
     let scope;
     try { scope=researchScopeQuery(req.query,'NFL'); }
     catch(error) { return res.status(400).json({error:'INVALID_RESEARCH_SCOPE',reason:error.message,events:[],candidates:[],productionEligible:false}); }
-    const result = await researchPropsResponse({league:'NFL',requestedBooks:bookmakerQuery(req.query.books),...scope});
+    const options={league:'NFL',requestedBooks:bookmakerQuery(req.query.books),...scope};
+    let result=await researchPropsResponse(options);
+    if(result.status===503&&result.body?.reason==='NFL_RESEARCH_QUOTES_UNAVAILABLE'){
+      result=await recoverPropQuotes(result,options);
+    }
     // Game-level weather also covers alternate lines with no exact estimate.
     if(result.body?.events?.length){
       const events=result.body.events;
@@ -535,6 +543,7 @@ export default async function handler(req, res) {
 
     const [provider, nflData, playerData] = await Promise.all([
       resolveNflPropProvider({
+        researchOnly:req.query.view==='estimates'&&!req.query.books&&!req.query.startsAfter&&!req.query.startsBefore,
         sportsGameOddsKey: apiKey,
         sharpApiKey,
         theOddsApiKey,
