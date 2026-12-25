@@ -697,10 +697,15 @@ export default async function handler(req, res) {
       const {events, shadowPlays, methodology, leagueBaseline, ...estimates} = body;
       const profile=snapProfiles(playerData,nflData.schedule,new Date().toISOString());
       const lookup=new Map(provider.events.map(event=>[event.eventID,event]));
+      const workloads=new Map();
       for(const candidate of estimates.candidates){
         const event=lookup.get(candidate.eventID);
-        if(event)candidate.workloadSample=profile(event,candidate);
+        const key=JSON.stringify([candidate.eventID,candidate.startsAt,candidate.playerName,candidate.statID]);
+        if(!event||workloads.has(key))continue;
+        const sample=profile(event,candidate);
+        if(sample)workloads.set(key,sample);
       }
+      if(workloads.size)estimates.workloads=Object.fromEntries(workloads);
       if(provider.source==='SharpAPI'&&estimates.candidates.length)
         res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=45, must-revalidate');
       return res.status(200).json(estimates);
