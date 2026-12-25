@@ -878,7 +878,7 @@ async function evaluateBackup(body){
   const weatherByEvent=await loadEventWeatherContexts(events,{schedule:nflData.schedule,season});
   events.forEach((event,i)=>{body.events[i].weatherRisk=weatherRisk(weatherByEvent.get(event));});
   const {candidates}=await evaluateProps({provider:{events,backupResearch:true},nflData,playerData,season,weatherByEvent});
-  await recoverNflHistory(body.events,candidates,season).catch(()=>{});
+  await recoverNflHistory(body.events,candidates,season,{stats:playerData.playerStats}).catch(()=>{});
   return candidates.filter(c=>c.productionEligible===false&&Number.isFinite(c.rawIndependentProbability))
     .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability})=>({
        eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability,

@@ -62,7 +62,7 @@ function quoteMetrics(row,comparison){
   const model=row.nflForecast.conditional,market=row.priceCheck.conditionalMarketProbability;
   return [['Model',pct(model)],['No-vig market',pct(market)],['Edge',((model-market)*100).toFixed(1)+' pp']];
  }
- const archive=row.supplemental&&row.historyMatch?.season;
+ const archive=row.supplemental&&!row.returnLabel&&row.historyMatch?.season;
  if(valid(row.model))metrics.push([archive?archive+' model':'Model',pct(row.model)]);
  if(valid(row.market)&&row.freshness==='CURRENT'){
   metrics.push(['No-vig market',pct(row.market)]);
@@ -132,7 +132,7 @@ const loader=createResearchLoader({onChange:state=>{
 function button(parent,text,handler){const node=add(parent,'button',text);node.type='button';node.onclick=handler;return node;}
 
 function current(row){
- const base=row.supplemental?{...row,model:null,status:'QUOTE ONLY',reason:row.originalReason,supplemental:false}:row;
+ const base=row.supplemental?{...row,model:null,status:'QUOTE ONLY',reason:row.originalReason,supplemental:false,returnLabel:null}:row;
  return supplementalEstimate(primaryEstimate(base),scores);
 }
 function primaryEstimate(row){
@@ -296,7 +296,9 @@ function render(){
   coverage.textContent=complete+' of '+groups.length+' markets with model and edge · '+priced+' with no-vig prices · Research only';
   const single=groups.filter(g=>g.rows.some(r=>hasComparison(r)&&offeredPrice(r)!==null)&&!g.rows.some(r=>hasComparison(r)&&Number.isFinite(r.market))).length;
   if(single)coverage.textContent+=' · '+single+' use break-even odds including the book margin';
-  const archived=groups.filter(g=>g.rows.some(hasComparison)&&g.rows.every(r=>!hasComparison(r)||r.supplemental&&r.historyMatch?.season)).length;
+  const archived=groups.filter(g=>g.rows.some(hasComparison)&&g.rows.every(r=>!hasComparison(r)||r.supplemental&&!r.returnLabel&&r.historyMatch?.season)).length;
+  const scenarios=groups.filter(g=>g.rows.some(r=>hasComparison(r)&&r.returnLabel)).length;
+  if(scenarios)coverage.textContent+=' · '+scenarios+' return scenarios';
   if(archived)coverage.textContent=coverage.textContent.replace('markets with model and edge','markets with comparisons')+' · '+(complete-archived)+' with model and edge · '+archived+' historical only';
   if(state.kind==='props')coverage.textContent+=' · Auto-refresh on';
   if(complete<groups.length&&scoreFailure)coverage.textContent+=' · Recent score history unavailable';
@@ -385,7 +387,7 @@ function render(){
   if(metrics.length===1&&metrics[0].startsWith('No-vig market'))metrics.push('No matched model');
   if(offeredPrice(row)!==null&&Number.isFinite(row.model))metrics.push('One side only · Includes book margin');
   if(row.nflForecast?.historyOnly)metrics.push('Team history only · QB conflict');
-  if(row.supplemental)metrics.push(row.kind==='games'?'Recent results':row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
+  if(row.supplemental)metrics.push(row.kind==='games'?'Recent results':row.returnLabel?row.returnLabel:row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
   if(metrics.length)add(heading,'span',metrics.join(' · '),'market-meta');
   if(!game){
    if(row.weatherRisk?.label)add(heading,'span',row.weatherRisk.label,row.weatherRisk.hold?'market-risk':'market-meta');
@@ -397,7 +399,7 @@ function render(){
    if(row.period==='game'&&Number.isFinite(f?.usageRate?.value))evidence.push('Usage '+pct(f.usageRate.value));
    if(row.period==='game'&&Number.isFinite(row.propReadiness?.projectedMinutes)&&row.propReadiness.projectedMinutes>=0)evidence.push(row.propReadiness.projectedMinutes+' projected min');
    if(evidence.length)add(heading,'span',evidence.join(' · '),'market-meta');
-   const risk=row.historyMatch&&row.supplemental?'ESPN game log · '+row.historyMatch.team+' · Roster name match only. Availability unverified.':row.propReadiness?.summary||(!row.matchupIdentity?'Matchup unverified':'Research only · Check availability');
+   const risk=row.returnLabel?'Workload uncertain · Participation unverified':row.historyMatch&&row.supplemental?'ESPN game log · '+row.historyMatch.team+' · Roster name match only. Availability unverified.':row.propReadiness?.summary||(!row.matchupIdentity?'Matchup unverified':'Research only · Check availability');
    add(heading,'span',risk,'market-risk');
   }
   add(head,'span',row.kind==='games'?'Back to markets':'Back to players','player-row-back');icon(head,'chevron-right','player-row-chevron');

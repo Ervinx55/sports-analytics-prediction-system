@@ -1,3 +1,4 @@
+import {returnScenario} from './return-scenarios.js';
 import {offeredPrice} from './prop-comparisons.js';
 // Supplemental research only. These distributions never grant clearance.
 const name=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -67,6 +68,8 @@ export function supplementalEstimate(row,data,now=Date.now()){
      !a.every(n=>Number.isSafeInteger(n)&&(n>=0||row.sport==='NFL'&&row.marketType.endsWith('_yards')))||['OUT','DOUBTFUL','QUESTIONABLE','SOURCE_CONFLICT'].includes(row.propReadiness?.availability?.status)||row.propReadiness?.lineup?.status==='SOURCE_CONFLICT')return row;
   const wins=a.filter(n=>row.side==='OVER'?n>row.line:n<row.line).length;
   const prior=historical&&log.season;
+  const scenario=prior&&returnScenario(row,now);
+  if(scenario)return {...apply(scenario.probability,scenario.reason),returnLabel:scenario.label};
   if(prior)return apply((wins+1)/(a.length+2),prior+' historical comparison only · '+log.team+' · '+wins+' of '+a.length+' appearances, smoothed with one win and one loss. No current role or availability adjustment. Do not use as a current forecast.');
   return apply((wins+1)/(a.length+2),(historical?'Experimental ESPN game log · '+log.team+' · Roster match only. Participation unverified. ':'Experimental player model · ')+wins+' of '+a.length+' verified same-team appearances at this line, smoothed with one win and one loss. Assumes participation. No minutes or injury adjustment.');
  }
