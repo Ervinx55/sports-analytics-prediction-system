@@ -1,3 +1,4 @@
+import {weatherRisk} from './nfl-weather.js';
 import { gunzipSync } from "node:zlib";
 import { normalizeTeam, parseCsv } from "./nfl-model.js";
 import { projectGameScriptScenarios } from "./nfl-game-script.js";
@@ -992,6 +993,10 @@ function projectPlayerOpportunity({
   const opponentFactor = Number.isFinite(opponentSnapshot?.defYppAllowed)
     ? clamp(opponentSnapshot.defYppAllowed / 5.6, 0.92, 1.08)
     : 1;
+  const airTargets=history.filter(r=>num(r.receiving_air_yards)!==null&&num(r.targets)>0);
+  const attempts=airTargets.reduce((n,r)=>n+num(r.targets),0);
+  const deep=attempts>=10 && airTargets.reduce((n,r)=>n+num(r.receiving_air_yards),0)/attempts>=12;
+  const risk=weatherRisk(weatherContext,deep);
   const weatherYardageFactor = weatherContext?.controlledEnvironment
     ? 1
     : Number.isFinite(weatherContext?.windMph) && weatherContext.windMph >= 18
@@ -1018,7 +1023,7 @@ function projectPlayerOpportunity({
     }).filter(Number.isFinite);
     const attemptShare = clamp(adaptiveWeightedShare(attemptShareRaw).value ?? 0.98, 0.75, 1);
     const attemptsMean = passAttempts * attemptShare;
-    const yardsMean = attemptsMean * ypa * opponentFactor * weatherYardageFactor;
+    const yardsMean = attemptsMean * ypa * opponentFactor * weatherYardageFactor * risk.factor;
     const tdMean = attemptsMean * tdRate * clamp(
       Number.isFinite(marketContext.total) ? marketContext.total / 44 : 1,
       0.82,
@@ -1055,7 +1060,7 @@ function projectPlayerOpportunity({
     const ypt = clamp(0.82 * yptRaw + 0.18 * 7.8, 4.0, 13.5);
     const receptionsMean = targetsMean * catchRate;
     const receivingYardsMean =
-      targetsMean * ypt * opponentFactor * weatherYardageFactor;
+      targetsMean * ypt * opponentFactor * weatherYardageFactor * risk.factor;
 
     projections.targets = distribution(
       targetsMean,
@@ -1154,7 +1159,8 @@ function projectPlayerOpportunity({
       teamSpread: marketContext.teamSpread,
       total: marketContext.total,
       opponentYardageFactor: Number(opponentFactor.toFixed(4)),
-      weatherYardageFactor: Number(weatherYardageFactor.toFixed(4)),
+      weatherYardageFactor: Number((weatherYardageFactor*risk.factor).toFixed(4)),
+      weatherRisk:risk,
       gameScriptShadow
     },
     featureAvailability: {
@@ -1409,7 +1415,14 @@ function gradePropMarket(prop, opportunity, {
         reason = "Shadow edge clears provisional EV and probability gates.";
       }
 
+      const risk=opportunity.environment?.weatherRisk;
+      if(risk && side==='over' && /^(passing|receiving)_/.test(prop.statID)){
+        if(risk.hold)shadowStatus='PASS';
+        else if(risk.review && shadowStatus==='PLAY')shadowStatus='WATCH';
+        if(risk.hold||risk.review)reason=risk.label+'. Weather review required before considering an over.';
+      }
       candidates.push({
+        weatherRisk:risk,
         playerName: prop.playerName,
         playerID: prop.playerID || null,
         statID: prop.statID,

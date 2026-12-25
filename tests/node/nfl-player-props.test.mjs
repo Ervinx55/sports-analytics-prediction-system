@@ -473,3 +473,18 @@ test('compact NFL estimate response preserves identical frozen candidates and om
   for(const [k,v] of Object.entries(env)){if(v===undefined)delete process.env[k];else process.env[k]=v;}
  }
 });
+
+test('rain plus gusts reduce receiving yards, hold overs and leave rushing/reception counts independent',()=>{
+ const project=weatherContext=>projectPlayerOpportunity({playerName:'Jayden Reed',event,schedule,
+   season:2026,playerStats,snapCounts,ngs,depthCharts,weatherContext});
+ const base=project({available:true,windMph:11});
+ const wet=project({available:true,windMph:11,window:{wetHours:4,persistent:true,peakWind:12,peakGust:24}});
+ assert.ok(wet.projections.receiving_yards.mean<base.projections.receiving_yards.mean);
+ assert.deepEqual(wet.projections.receiving_receptions,base.projections.receiving_receptions);
+ const side={books:{draftkings:{odds:-110,line:10.5,available:true}}};
+ for(const opportunity of [base,wet]){
+  const over=gradePropMarket({statID:'receiving_yards',over:side,under:side},opportunity).find(c=>c.side==='over');
+  assert.equal(over.shadowStatus,'PASS');
+  assert.match(over.reason,/Hold passing/);
+ }
+});
