@@ -7,10 +7,15 @@ const nhlNames=new Map([
  ['was capitals',['23','washington capitals']],
  ['la kings',['8','los angeles kings']]
 ]);
+const cfbNames=new Map([
+ ['james madison',['256','james madison dukes']],
+ ['north carolina',['153','north carolina tar heels']],
+ ['central michigan',['2117','central michigan chippewas']]
+]);
 function sameTeam(sport,quote,display,id){
  if(!name(quote)||!name(display))return false;
  if(name(quote)===name(display))return true;
- const alias=sport==='NHL'&&nhlNames.get(name(quote));
+ const alias=(sport==='NHL'?nhlNames:sport==='NCAAF'?cfbNames:null)?.get(name(quote));
  return alias&&alias[0]===id&&alias[1]===name(display);
 }
 const samples=new WeakMap();

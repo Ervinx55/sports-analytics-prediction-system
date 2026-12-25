@@ -141,3 +141,20 @@ test('NHL abbreviated names require the exact scheduled ESPN team, opponent and 
  assert.equal(supplementalEstimate({...row,home:'LA Kings'},data,now).model,null);
  assert.equal(supplementalEstimate(row,{...data,games:data.games.map(g=>({...g,home:'8'}))},now).model,null);
 });
+test('college football limits the scoreboard to one week and verifies the school ID',async t=>{
+ const queries=[];
+ t.mock.method(globalThis,'fetch',async url=>{
+  queries.push(url.searchParams);
+  return {ok:true,json:async()=>({events:[]})};
+ });
+ const response=await recentScores({method:'GET',query:{recentScores:'NCAAF'}},{setHeader(){},status(code){return {json:()=>code}}});
+ assert.equal(response,200);
+ assert.equal(queries.filter(q=>q.get('dates').includes('-')).length,12);
+ assert.ok(queries.every(q=>q.get('groups')==='80'&&q.get('limit')==='200'));
+ const data=scores('NCAAF');
+ data.games[0].homeName='North Carolina Tar Heels';
+ for(const g of data.games)if(g.home==='H')g.home='153';
+ const row={...base,sport:'NCAAF',home:'North Carolina'};
+ assert.equal(supplementalEstimate(row,data,now).model,11/12);
+ assert.equal(supplementalEstimate({...row,home:'North Carolina State'},data,now).model,null);
+});

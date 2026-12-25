@@ -35,9 +35,10 @@ async function collect(league,now){
  const [path,days]=leagues[league],day=n=>new Date(now+n*86400000).toISOString().slice(0,10).replaceAll('-','');
  const games=new Map(),bad=new Set();
  // Small windows keep college slates below the provider's event limit.
- const width=league==='NCAAB'?4:league==='NCAAF'?14:21;
+ const width=league==='NCAAB'?4:league==='NCAAF'?7:21;
  const daily=league==='NHL'||league==='NBA';
- const ranges=daily?Array.from({length:days+4},(_,i)=>[3-i,3-i]):[[0,3]];
+ const ranges=daily?Array.from({length:days+4},(_,i)=>[3-i,3-i]):
+  league==='NCAAF'?[[0,0],[1,1],[2,2],[3,3]]:[[0,3]];
  const deadline=AbortSignal.timeout(17000);
  let missing=0;
  if(!daily)
@@ -47,8 +48,8 @@ async function collect(league,now){
   while(cursor<ranges.length){
    const [a,b]=ranges[cursor++];
    const url=new URL('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard');
-   const limit=daily?200:1000;
-   url.searchParams.set('dates',daily?day(a):day(a)+'-'+day(b));
+   const limit=daily||league==='NCAAF'?200:1000;
+   url.searchParams.set('dates',a===b?day(a):day(a)+'-'+day(b));
    url.searchParams.set('limit',String(limit));
    if(league==='NCAAB')url.searchParams.set('groups','50');
    if(league==='NCAAF')url.searchParams.set('groups','80');
@@ -62,7 +63,7 @@ async function collect(league,now){
    }catch(error){
     // Never skip a date in the historical sample. An absent future date
     // cannot match any event, so other scheduled games remain usable.
-    if(!daily||a<=0)throw error;
+    if(a!==b||a<=0)throw error;
     missing++;continue;
    }
    for(const event of events){
