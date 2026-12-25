@@ -1,3 +1,4 @@
+import {returnFeed} from '../lib/return-feed.js';
 import cryptoCandlesHandler from "../lib/crypto-candles-handler.js";
 import {
   getSportsGameOddsUsageSnapshot
@@ -168,6 +169,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "GET only" });
   }
 
+  if(req.query?.returns){
+    const report=await returnFeed(req.query.returns);
+    res.setHeader('Cache-Control','public, max-age=0, s-maxage=15');
+    return res.status(report?200:400).json(report??{error:'Unsupported league'});
+  }
   const body = await buildProviderStatus();
 
   res.setHeader(
