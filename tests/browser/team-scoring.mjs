@@ -133,6 +133,7 @@ try{
   if(url.pathname.startsWith('/api/')){
    let data;
    if(url.pathname==='/api/matchups')data=matchupFixture(url,testingReviewedGames?gameNow:now);
+   else if(url.pathname==='/api/dashboard'&&url.searchParams.has('recentScores'))data={league:url.searchParams.get('recentScores'),generatedAt:gameStamp,games:[],productionEligible:false};
    else if(testingReviewedGames&&url.pathname==='/api/nbaavailability')data={};
    else if(testingReviewedGames&&url.pathname==='/api/dashboard'&&url.searchParams.get('nbaForecast')==='1')data={
     status:'RESEARCH_SHADOW',historyComplete:true,productionEligible:false,automaticBuyEnabled:false,generatedAt:gameStamp,
@@ -252,7 +253,7 @@ try{
   const nflCard=page.locator('#cards article').first();
   await checkScoring(nflCard.locator('.team-scoring'));
   const stats=await nflCard.locator('.stats').innerText();
-  assert.match(stats,/Independent forecast\s+Unavailable/);
+  assert.doesNotMatch(stats,/Independent forecast|Unavailable|Edge/);
   assert.match(stats,/Market-implied chance \(no vig\)\s+62\.5%/);
   assert.match(await nflCard.innerText(),/SHADOW/);assert.match(await nflCard.innerText(),/NOT CLEARED/);
   assert.match(await nflCard.innerText(),/independent model contribution is 0%/);

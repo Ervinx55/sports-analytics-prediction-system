@@ -67,6 +67,7 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
   const model=group.conflicting||row.available===false?null:agreed(primary,'modelProbability'),fair=group.conflicting||row.available===false?null:agreed(primary,'marketProbability');
   const metrics=add(selection,'div',undefined,'compare target-card-metrics');
   for(const [title,value] of [['Model',formatProbability(model)],['Market',formatProbability(fair)],['Edge',model!==null&&fair!==null&&model>=0&&model<=1&&fair>=0&&fair<=1?formatNumber((model-fair)*100,{suffix:' pp'}):'N/A']]){
+   if(value==='N/A')continue;
    const cell=add(metrics,'div');add(cell,'small',title);add(cell,'strong',value);
   }
   const reasons=group.latest.flatMap(r=>Array.isArray(r.reasons)?r.reasons:[]);
@@ -90,7 +91,9 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
    const current=group.current.has(record),key=JSON.stringify([group.key,record.modelHash,record.decisionId,record.issuedAt]);
    const detail=add(details,'details');detail.setAttribute('data-nba-evaluation',key);detail.open=expanded.has(key);
    add(detail,'summary',`${current?'Cleared':'Research'} evaluation · ${modelName(record)} · service ${text(record.status)||'N/A'}`);
-   add(detail,'p',`${current?'Approved model estimate':'Research estimate (no current production clearance)'}: ${formatProbability(record.modelProbability)} · Recorded market no-vig estimate: ${formatProbability(record.marketProbability)}`);
+   const modelText=formatProbability(record.modelProbability),marketText=formatProbability(record.marketProbability);
+   if(modelText!=='N/A')add(detail,'p',`${current?'Approved model estimate':'Research estimate (no current production clearance)'}: ${modelText}`);
+   if(marketText!=='N/A')add(detail,'p','Recorded market no-vig estimate: '+marketText);
    if(finite(record.ev))add(detail,'p',`Recorded EV: ${formatNumber(record.ev*100,{suffix:'%'})}`);
    add(detail,'p',`Service decision status: ${text(record.status)||'N/A'} · Decision recorded: ${formatCentralTime(record.issuedAt,{seconds:true})} · Valid until ${formatCentralTime(record.validUntil,{seconds:true})}`);
    add(detail,'p',`Model identifier: ${text(record.modelHash)||'N/A'} · Protocol: ${text(record.validationProtocol)||'N/A'}`,'technical-id');

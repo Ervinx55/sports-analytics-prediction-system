@@ -1,3 +1,4 @@
+import {recentScores} from '../lib/recent-scores.js';
 import {authorized} from '../lib/admin-access.js';
 import performanceHandler from '../handlers/nba-performance.js';
 import nbaLiveHandler from '../handlers/nba-live-decisions.js';
@@ -125,6 +126,7 @@ async function publicNbaForecast(req,res){
 }
 
 export default async function handler(req, res) {
+  if(req.query?.recentScores)return recentScores(req,res);
   if(req.query?.nbaForecast==='1')return publicNbaForecast(req,res);
   if(req.query?.nbaPerformance==="1")return performanceHandler(req,res);
   if(req.query?.matchups==='1')return publicMatchupsHandler(req,res);

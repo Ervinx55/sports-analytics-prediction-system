@@ -1,3 +1,4 @@
+import {supplementalEstimate} from "../../sharp-service/research-estimates.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -57,7 +58,7 @@ function render(body,checkedAt=now){
   deep.push(row);const node=new Element('details');
   node.textContent=buildDeepDive(row,options).sections.map(section=>section.text).join('\n');parent.append(node);
  };
- new Function('document','appendDeepDive','appendMatchupEvidence','preserveDeepDives','appendDecision','assessPropQuote','setNbaQuoteNames','normalizeResearch','groupResearchRows','filterResearch','displayPlayerName','formatCentralTime','formatProbability','shortReason','bookLabel','data','now',source+'\nrenderProps(data,now);')(document,appendDeepDive,(parent,row,options)=>appendMatchupEvidence(parent,row,{...options,document,now:checkedAt}),()=>{},()=>{},assessPropQuote,setNbaQuoteNames,normalizeResearch,groupResearchRows,filterResearch,displayPlayerName,formatCentralTime,formatProbability,shortReason,bookLabel,body,checkedAt);
+ new Function('supplementalEstimate','document','appendDeepDive','appendMatchupEvidence','preserveDeepDives','appendDecision','assessPropQuote','setNbaQuoteNames','normalizeResearch','groupResearchRows','filterResearch','displayPlayerName','formatCentralTime','formatProbability','shortReason','bookLabel','data','now',source+'\nrenderProps(data,now);')(supplementalEstimate,document,appendDeepDive,(parent,row,options)=>appendMatchupEvidence(parent,row,{...options,document,now:checkedAt}),()=>{},()=>{},assessPropQuote,setNbaQuoteNames,normalizeResearch,groupResearchRows,filterResearch,displayPlayerName,formatCentralTime,formatProbability,shortReason,bookLabel,body,checkedAt);
  return {text:nodes.get('props-cards').textContent,nodes,deep};
 }
 

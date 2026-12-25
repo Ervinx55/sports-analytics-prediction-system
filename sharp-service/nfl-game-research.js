@@ -1,3 +1,4 @@
+import {rawNflEstimate} from './nfl-research-probability.js';
 import {researchFreshness} from './prop-price-checks.js';
 
 // A score is a game-level forecast. A probability belongs to one exact contract.
@@ -25,15 +26,18 @@ export function nflGameResearch(row, snapshot, now=Date.now()){
  if(row.period!=='game')return quoteOnly('Full-game forecast only. The quote period is unverified or differs.');
  if(row.freshness!=='CURRENT'||row.available!==true||row.quoteConflict)
   return quoteOnly('Refresh this quote before comparing prices.');
- if(row.marketType!=='total'||!Number.isFinite(row.line)||!Number.isInteger(row.line-.5)||
-    row.lineType!=='MAIN'||!['OVER','UNDER'].includes(row.side))
-  return quoteOnly('No independent probability for this contract. Use the game forecast above.');
- const markets=Array.isArray(e.markets)?e.markets.filter(x=>x?.marketType==='total'&&
+ const raw=rawNflEstimate(row,m);
+ const fallback=reason=>raw?{game,...raw,reason:'Uncalibrated NFL margin and scoring model before market weighting. Research only.'}:quoteOnly(reason);
+ const sides=row.marketType==='total'?['OVER','UNDER']:['HOME','AWAY'];
+ if(!['spread','total'].includes(row.marketType)||!Number.isFinite(row.line)||!Number.isInteger(row.line-.5)||
+    row.lineType!=='MAIN'||!sides.includes(row.side))
+  return fallback('No independent probability for this contract. Use the game forecast above.');
+ const markets=Array.isArray(e.markets)?e.markets.filter(x=>x?.marketType===row.marketType&&
   x.side===row.side.toLowerCase()&&x.line===row.line):[];
  const pick=markets[0];
  if(markets.length!==1||pick.probabilitySource!=='market_blend'||!(pick.independentContributionWeight>0)||
     !Number.isFinite(pick.modelProbability)||pick.modelProbability<0||pick.modelProbability>1)
-  return quoteOnly('No matching model estimate at this exact total.');
+  return fallback('No matching model estimate at this exact line.');
  return {game,probability:pick.modelProbability,reason:'Experimental NFL forecast blended with market prices. Research only.'};
 }
 

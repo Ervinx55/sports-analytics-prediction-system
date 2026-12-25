@@ -461,13 +461,17 @@ export function normalizeTheOddsApiBoard(
 
           const explicit=providerPeriod(market.period,market.periodID,market.period_id,outcome.period,outcome.periodID,outcome.period_id,outcome.market_scope,market.market_scope);
           // Featured spreads/totals use separate native keys from half/quarter markets.
-          const featured=['NBA','NFL','NCAAF','NCAAB'].includes(league)&&rawEvent.sport_key===SPORT_KEYS[league]&&['spreads','totals'].includes(marketKey);
+          const featured=['NBA','NFL','NCAAF','NCAAB','MLB','NHL'].includes(league)&&rawEvent.sport_key===SPORT_KEYS[league]&&['spreads','totals'].includes(marketKey);
           const nflMain=league==='NFL' && rawEvent.sport_key===SPORT_KEYS.NFL &&
             (featured || marketKey==='h2h');
-          const nbaWinner=league==='NBA' && rawEvent.sport_key===SPORT_KEYS.NBA &&
+          const mainWinner=['NBA','NCAAF','NCAAB','MLB','NHL'].includes(league) && rawEvent.sport_key===SPORT_KEYS[league] &&
             marketKey==='h2h' && market.outcomes.length===2 &&
-            [rawEvent.home_team,rawEvent.away_team].every(team=>market.outcomes.some(o=>o.name===team));
-          if(explicit||featured||nflMain||nbaWinner)price.period=(nflMain||nbaWinner)?providerPeriod('game',explicit):explicit||'game';
+            [rawEvent.home_team,rawEvent.away_team].every(team=>market.outcomes.some(o=>o?.name===team));
+          const leagueDraw=league==='MLS'&&rawEvent.sport_key===SPORT_KEYS.MLS&&marketKey==='h2h'&&
+            market.outcomes.length===3&&market.outcomes.some(o=>/^draw$/i.test(o?.name))&&
+            [rawEvent.home_team,rawEvent.away_team].every(team=>market.outcomes.some(o=>o?.name===team));
+          if(leagueDraw)price.period=providerPeriod('reg',explicit);
+          else if(explicit||featured||nflMain||mainWinner)price.period=(nflMain||mainWinner)?providerPeriod('game',explicit):explicit||'game';
           if (marketKey === "h2h") {
             const hasDraw = (market?.outcomes || []).some(
               (row) => /^draw$/i.test(String(row?.name || ""))

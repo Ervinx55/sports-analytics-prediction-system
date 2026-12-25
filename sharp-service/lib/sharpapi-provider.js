@@ -228,10 +228,10 @@ export function normalizeSharpApiBoardRows(rows, {
     const ref=row.market_ref;
     const featured=mainRequest && event.league===league && String(row.league).toUpperCase()===league &&
       ((league==='NFL' && normalizedSport(row)==='FOOTBALL') ||
-       (league==='NBA' && normalizedSport(row)==='BASKETBALL' && row.is_main_line===true)) &&
+       (row.is_main_line===true && ({NBA:'BASKETBALL',NCAAB:'BASKETBALL',NCAAF:'FOOTBALL',MLB:'BASEBALL',NHL:'HOCKEY',WNBA:'BASKETBALL'})[league]===normalizedSport(row))) &&
       ['moneyline','point_spread','total_points'].includes(row.market_type) &&
       (row.is_main_line===undefined || row.is_main_line===true) &&
-      !/half|quarter|period|regulation|alternate|\b(?:[1-4]q|q[1-4]|[12]h|h[12])\b/i.test(ref?.label || '');
+      !/half|quarter|period|regulation|alternate|inning|first five|\b(?:[1-4]q|q[1-4]|[12]h|h[12])\b/i.test(ref?.label || '');
     const period=providerPeriod(row.period,row.periodID,row.period_id,row.market_scope,
       ref?.period,ref?.period_id,ref?.periodID,ref?.market_scope,featured?'game':null);
     if(period)price.period=period;

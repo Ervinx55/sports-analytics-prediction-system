@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {extractGame,recentScores} from '../../sharp-service/lib/recent-scores.js';
+import {supplementalEstimate} from '../../sharp-service/research-estimates.js';
+import {rawNflEstimate} from '../../sharp-service/nfl-research-probability.js';
+import {propSamples} from '../../sharp-service/lib/nba-prop-samples.js';
+import {RESEARCH_PROP_MARKETS} from '../../sharp-service/research-scope.js';
+const now=Date.parse('2026-12-25T14:00:00Z'),iso=n=>new Date(now+n).toISOString();
+const base={sport:'NHL',kind:'games',marketType:'total',line:5.5,side:'OVER',period:'game',
+ home:'Home',away:'Away',startsAt:iso(60000),available:true,freshness:'CURRENT',market:.51,priceCheck:{status:'COMPARABLE'},model:null};
+function scores(league='NHL'){
+ const target={time:now+60000,id:'next',homeName:'Home',awayName:'Away',home:'H',away:'A'};
+ return {league,generatedAt:iso(-1),productionEligible:false,games:[target,...Array.from({length:10},(_,i)=>({
+  time:now-86400000*(i+1),id:String(i),home:i%2?'H':'B',away:i%2?'C':'A',game:[4,2],reg:[2,2],'1h':[1,0]
+ }))]};
+}
+test('supplemental estimates price the exact period and side without enabling production',()=>{
+ for(const sport of ['MLB','NHL','NBA','NCAAF','NCAAB','WNBA']){
+  const predict=change=>supplementalEstimate({...base,sport,...change},scores(sport),now);
+  assert.equal(predict({}).model,11/12);
+  assert.equal(predict({side:'UNDER'}).model,1/12);
+  assert.equal(predict({lineType:'ALTERNATE',line:6.5}).model,1/12);
+  assert.equal(predict({marketType:'moneyline',line:null,side:'AWAY'}).model,1/12);
+  assert.equal(predict({marketType:'spread',line:-1.5,side:'HOME'}).model,11/12);
+  assert.equal(predict({marketType:'spread',line:1.5,side:'AWAY'}).model,1/12);
+  assert.equal(predict({}).productionEligible,false);
+  assert.equal(predict({model:.67}).model,.67);
+ }
+ for(const sport of ['NHL','MLS','EPL']){
+  const estimate=side=>supplementalEstimate({...base,sport,marketType:'threeWay',period:'reg',line:null,side},scores(sport),now).model;
+  assert.equal(estimate('DRAW'),11/13);
+  assert.equal(estimate('HOME')+estimate('AWAY')+estimate('DRAW'),1);
+ }
+ for(const sport of ['NBA','NFL','WNBA','NCAAF','NCAAB'])
+  assert.equal(supplementalEstimate({...base,sport,period:'1h'},scores(sport),now).model,1/12);
+});
+test('missing, stale, mixed or ambiguous history and invalid prices are withheld',()=>{
+ for(const change of [{home:'Other'},{startsAt:iso(50000)},{available:false},{quoteConflict:true},{period:'unverified'},
+  {freshness:'STALE'},{priceCheck:{status:'NOT_COMPARABLE'}},{market:null},{line:6},{sport:'NFL'}])
+  assert.equal(supplementalEstimate({...base,...change},scores(),now).model,null);
+ const data=scores();
+ for(const patch of [{generatedAt:iso(-600001)},{generatedAt:iso(10)},{games:[...data.games,data.games[0]]},
+  {games:data.games.slice(0,-1)},{productionEligible:true},{league:'MLB'}])
+  assert.equal(supplementalEstimate(base,{...data,...patch},now).model,null);
+});
+test('exact scoreboard periods use completed segments only and discard live events',()=>{
+ const competitor=(homeAway,id)=>({team:{id,displayName:id},homeAway,score:'6',linescores:[{value:1},{value:2},{value:3}]});
+ const e={id:1,date:iso(-200),status:{type:{state:'post',completed:true}},competitions:[{competitors:[competitor('home','H'),competitor('away','A')]}]};
+ assert.deepEqual(extractGame(e,'NHL',now).reg,[6,6]);
+ assert.deepEqual(extractGame(e,'NCAAB',now)['1h'],[1,1]);
+ assert.deepEqual(extractGame(e,'NBA',now)['1h'],[3,3]);
+ assert.equal(extractGame(e,'MLB',now)['1h'],undefined);
+ e.status.type.state='in';assert.equal(extractGame(e,'NFL',now),null);
+});
+test('recent score endpoint shares simultaneous reads and rejects custom sources',async t=>{
+ let calls=0;
+ t.mock.method(globalThis,'fetch',async url=>{
+  calls++;assert.equal(url.hostname,'site.api.espn.com');
+  return {ok:true,json:async()=>({events:[]})};
+ });
+ const run=query=>recentScores({method:'GET',query},{setHeader(){},status(code){return {json:data=>({code,data})}}});
+ assert.equal((await run({recentScores:'arbitrary'})).code,400);
+ assert.equal((await run({recentScores:'MLB',url:'other'})).code,400);
+ assert.equal(calls,0);
+ const [a,b]=await Promise.all([run({recentScores:'MLB'}),run({recentScores:'MLB'})]);
+ assert.equal(a.code,200);assert.deepEqual(a,b);assert.equal(calls,3);
+});
+test('NBA prop sample verifies stat totals, same-team appearances and injury conflicts',()=>{
+ const history=Array.from({length:6},(_,id)=>({summary:{id:String(id),startsAt:iso(-(id+1)*86400000),observedAt:iso(-2),
+  players:[{id:'p',teamId:'T',minutes:30,points:19,rebounds:5,assists:2,threePointersMade:2}],
+  backupEvidence:{retrievedAt:iso(-2),bdlGameID:id,sourceSha256:'h',playerCrosswalk:[{teamId:'T',sgoPlayerID:'p',bdlPlayerID:1}]}},
+  archiveSha256:'h',raw:{id,status:'Final',home_team:{players:[{player:{id:1},min:'30:00',pts:19,ast:2,reb:5,fg3m:2}]}}}));
+ const event={eventID:'next',startsAt:base.startsAt},binding={...event,contract:'sgo-event-roster-v1',teamId:'T',playerID:'p'};
+ const sample=propSamples({history,generatedAt:iso(-1)},now);
+ for(const statID of RESEARCH_PROP_MARKETS.NBA){
+  const playerSample=sample(event,{explanationBinding:binding,prop:{statID,playerID:'p'}});
+  assert.equal(playerSample.length,6);
+  if(statID==='points+rebounds+assists')assert.equal(playerSample[0],26);
+  const prop={...base,kind:'props',sport:'NBA',marketType:statID,line:1.5,playerSample,matchupIdentityStatus:'VERIFIED'};
+  assert.equal(supplementalEstimate(prop,null,now).model,7/8);
+  for(const patch of [{matchupIdentityStatus:'CONFLICT'},{period:'1h'},{propReadiness:{availability:{status:'OUT'}}},{playerSample:playerSample.slice(1)}])
+   assert.equal(supplementalEstimate({...prop,...patch},null,now).model,null);
+ }
+ history[0].archiveSha256='wrong';
+ assert.equal(propSamples({history,generatedAt:iso(-1)},now)(event,{explanationBinding:binding,prop:{statID:'points',playerID:'p'}}),null);
+});
+test('NFL conditional moneyline, alternate spreads and totals never substitute the book price',()=>{
+ const m={version:'NFL Team Markets v3-shadow',independentHomeMargin:3,independentTotal:43};
+ const ml={marketType:'moneyline',side:'HOME',line:null,priceCheck:{conditionalMarketProbability:.8}};
+ assert.ok(rawNflEstimate(ml,m).conditional<.65);
+ assert.equal(rawNflEstimate(ml,m).probability,undefined);
+ assert.equal(rawNflEstimate({...ml,priceCheck:{}},m),null);
+ assert.ok(rawNflEstimate({...base,marketType:'spread',side:'HOME',line:-2.5},m).probability>.5);
+ assert.ok(rawNflEstimate({...base,line:43.5},m).probability<.5);
+ assert.equal(rawNflEstimate({...base,line:43},m),null);
+});

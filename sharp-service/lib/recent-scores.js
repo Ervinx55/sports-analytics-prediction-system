@@ -1,0 +1,80 @@
+// Fixed, public scoreboards only. No client-supplied upstream URLs or dates.
+const leagues={
+ MLB:['baseball/mlb',28],NHL:['hockey/nhl',35],NBA:['basketball/nba',21],
+ NFL:['football/nfl',84],NCAAF:['football/college-football',84],
+ NCAAB:['basketball/mens-college-basketball',35],WNBA:['basketball/wnba',35],
+ MLS:['soccer/usa.1',98],EPL:['soccer/eng.1',98]
+};
+const cache=new Map();
+const value=x=>typeof x==='number'||(typeof x==='string'&&/^\d+$/.test(x))?Number(x):NaN;
+const score=x=>Number.isSafeInteger(x)&&x>=0&&x<300;
+export function extractGame(event,league,now){
+ const c=event?.competitions?.[0],teams=c?.competitors;
+ const time=Date.parse(event?.date),status=event?.status?.type;
+ if(!event?.id||!Number.isFinite(time)||teams?.length!==2||!Array.isArray(teams)||!status||
+   /cancel|postpon|delay|suspend|abandon|forfeit/i.test(status.name))return null;
+ const home=teams.find(t=>t.homeAway==='home'),away=teams.find(t=>t.homeAway==='away');
+ if(!home?.team?.id||!away?.team?.id||home.team.id===away.team.id||!home.team.displayName||!away.team.displayName)return null;
+ const game={id:String(event.id),time,home:String(home.team.id),away:String(away.team.id)};
+ if(status.state==='pre'&&time>now)return {...game,homeName:home.team.displayName,awayName:away.team.displayName};
+ if(!status.completed||status.state!=='post'||time>=now)return null;
+ const points=[home,away].map(t=>value(t.score));
+ if(!points.every(score))return null;
+ const soccer=['EPL','MLS'].includes(league);
+ if(!soccer)game.game=points;
+ else if(!/penalt|extra time/i.test(status.detail||''))game.reg=points;
+ const periods=league==='NHL'?3:league==='NCAAB'?1:2;
+ if(league!=='MLB'&&!soccer){
+  const parts=[home,away].map(t=>Array.isArray(t.linescores)?t.linescores.slice(0,periods).map(l=>value(l.value)):[]);
+  if(parts.every((a,i)=>a.length===periods&&a.every(score)&&a.reduce((x,y)=>x+y,0)<=points[i]))
+   game[league==='NHL'?'reg':'1h']=parts.map(a=>a.reduce((x,y)=>x+y,0));
+ }
+ return game;
+}
+async function collect(league,now){
+ const [path,days]=leagues[league],day=n=>new Date(now+n*86400000).toISOString().slice(0,10).replaceAll('-','');
+ const games=new Map(),bad=new Set();
+ // Small windows keep college slates below the provider's event limit.
+ const width=league==='NCAAB'?4:league==='NCAAF'?14:21;
+ const ranges=[[0,3]];
+ for(let i=1;i<=days;i+=width)ranges.push([-Math.min(days,i+width-1),-i]);
+ let cursor=0;
+ async function worker(){
+  while(cursor<ranges.length){
+   const [a,b]=ranges[cursor++];
+   const url=new URL('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard');
+   url.searchParams.set('dates',day(a)+'-'+day(b));url.searchParams.set('limit','1000');
+   if(league==='NCAAB')url.searchParams.set('groups','50');
+   if(league==='NCAAF')url.searchParams.set('groups','80');
+   const response=await fetch(url,{signal:AbortSignal.timeout(5500)});
+   if(!response.ok)throw Error('Scoreboard unavailable');
+   const {events}=await response.json();
+   if(!Array.isArray(events)||events.length>=1000)throw Error('Incomplete scoreboard');
+   for(const event of events){
+    const g=extractGame(event,league,now);if(!g)continue;
+    if(games.has(g.id)&&JSON.stringify(games.get(g.id))!==JSON.stringify(g))bad.add(g.id);
+    games.set(g.id,g);
+   }
+  }
+ }
+ await Promise.all(Array.from({length:4},worker));
+ return {league,generatedAt:new Date(now).toISOString(),games:[...games.values()].filter(g=>!bad.has(g.id)),productionEligible:false};
+}
+export async function recentScores(req,res){
+ const league=req.query.recentScores;
+ if(req.method!=='GET'||typeof league!=='string'||!Object.hasOwn(leagues,league)||Object.keys(req.query).length!==1)
+  return res.status(400).json({error:'Expected a supported league only'});
+ let entry=cache.get(league);
+ const now=Date.now();
+ if(!entry||entry.until<=now){
+  entry={until:now+240000,promise:collect(league,now)};cache.set(league,entry);
+ }
+ try{
+  const data=await entry.promise;
+  res.setHeader('Cache-Control','public, max-age=0, s-maxage=90');
+  return res.status(200).json(data);
+ }catch{
+  entry.until=Math.min(entry.until,Date.now()+30000);
+  return res.status(503).json({error:'Recent scores unavailable'});
+ }
+}
