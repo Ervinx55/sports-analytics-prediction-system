@@ -142,6 +142,7 @@ test('NHL abbreviated names require the exact scheduled ESPN team, opponent and 
  assert.equal(supplementalEstimate(row,{...data,games:data.games.map(g=>({...g,home:'8'}))},now).model,null);
 });
 test('college football limits the scoreboard to one week and verifies the school ID',async t=>{
+ t.mock.method(Date,'now',()=>Date.parse('2026-10-10T12:00Z'));
  const queries=[];
  t.mock.method(globalThis,'fetch',async url=>{
   queries.push(url.searchParams);
@@ -157,4 +158,18 @@ test('college football limits the scoreboard to one week and verifies the school
  const row={...base,sport:'NCAAF',home:'North Carolina'};
  assert.equal(supplementalEstimate(row,data,now).model,11/12);
  assert.equal(supplementalEstimate({...row,home:'North Carolina State'},data,now).model,null);
+});
+test('bowl history requires matching regular season schedules for both participants',async t=>{
+ t.mock.method(Date,'now',()=>now);
+ const team=(homeAway,id)=>({homeAway,team:{id,displayName:id},score:{value:14}});
+ const event=(id,date,h,a,state)=>({id,date,season:{year:2026},status:{type:{state,completed:state==='post'}},
+  competitions:[{competitors:[team('home',h),team('away',a)]}]});
+ t.mock.method(globalThis,'fetch',async url=>{
+  const id=url.pathname.split('/').at(-2);
+  if(url.pathname.endsWith('/scoreboard'))return {ok:true,json:async()=>({events:[event('s',iso(60000),'1','2','pre')]})};
+  return {ok:true,json:async()=>({team:{id},events:[event(id,iso(-600000),id,'3','post')]})};
+ });
+ const data=await recentScores({method:'GET',query:{recentScores:'NCAAF'}},{setHeader(){},status(code){return {json:x=>x}}});
+ assert.equal(data.games.length,3);
+ assert.deepEqual(data.games.find(g=>g.id==='1').game,[14,14]);
 });

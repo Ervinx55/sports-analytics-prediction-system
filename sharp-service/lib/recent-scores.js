@@ -1,3 +1,4 @@
+import {validateSchedule} from './cfb-sources.js';
 // Fixed, public scoreboards only. No client-supplied upstream URLs or dates.
 const leagues={
  MLB:['baseball/mlb',28],NHL:['hockey/nhl',21],NBA:['basketball/nba',21],
@@ -18,7 +19,7 @@ export function extractGame(event,league,now){
  const game={id:String(event.id),time,home:String(home.team.id),away:String(away.team.id)};
  if(status.state==='pre'&&time>now)return {...game,homeName:home.team.displayName,awayName:away.team.displayName};
  if(!status.completed||status.state!=='post'||time>=now)return null;
- const points=[home,away].map(t=>value(t.score));
+ const points=[home,away].map(t=>value(t.score?.value??t.score));
  if(!points.every(score))return null;
  const soccer=['EPL','MLS'].includes(league);
  if(!soccer)game.game=points;
@@ -31,6 +32,40 @@ export function extractGame(event,league,now){
  }
  return game;
 }
+// During bowl season a regular-season team schedule covers the historical
+// sample without requiring a large multi-week conference scoreboard.
+async function bowlHistory(games,bad,now,deadline){
+ const targets=[...games.values()].filter(g=>g.time>now&&!bad.has(g.id));
+ const teams=[...new Set(targets.flatMap(g=>[g.home,g.away]))].slice(0,32);
+ const year=new Date(now).getUTCFullYear()-(new Date(now).getUTCMonth()===0?1:0);
+ const verified=new Set();
+ let cursor=0;
+ async function worker(){
+  while(cursor<teams.length&&!deadline.aborted){
+   const id=teams[cursor++];
+   if(!/^\d+$/.test(id))continue;
+   try{
+    const url=new URL('https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/'+id+'/schedule');
+    url.searchParams.set('season',String(year));url.searchParams.set('seasontype','2');
+    const response=await fetch(url,{signal:AbortSignal.any([deadline,AbortSignal.timeout(5000)])});
+    if(!response.ok)continue;
+    const payload=await response.json();
+    validateSchedule(payload,id,year,new Date(now).toISOString());
+    for(const e of payload.events){
+     const c=e.competitions[0];
+     const g=extractGame({...e,date:c.date||e.date,status:c.status||e.status},'NCAAF',now);
+     if(!g?.game)continue;
+     if(games.has(g.id)&&JSON.stringify(games.get(g.id))!==JSON.stringify(g))bad.add(g.id);
+     games.set(g.id,g);
+    }
+    verified.add(id);
+   }catch{ /* Withhold the entire matchup if either schedule is invalid. */ }
+  }
+ }
+ await Promise.all(Array.from({length:4},worker));
+ for(const g of targets)if(!verified.has(g.home)||!verified.has(g.away))bad.add(g.id);
+ if(targets.length&&!targets.some(g=>!bad.has(g.id)))throw Error('College schedules unavailable');
+}
 async function collect(league,now){
  const [path,days]=leagues[league],day=n=>new Date(now+n*86400000).toISOString().slice(0,10).replaceAll('-','');
  const games=new Map(),bad=new Set();
@@ -41,7 +76,8 @@ async function collect(league,now){
   league==='NCAAF'?[[0,0],[1,1],[2,2],[3,3]]:[[0,3]];
  const deadline=AbortSignal.timeout(17000);
  let missing=0;
- if(!daily)
+ const bowls=league==='NCAAF'&&[0,11].includes(new Date(now).getUTCMonth());
+ if(!daily&&!bowls)
  for(let i=1;i<=days;i+=width)ranges.push([-Math.min(days,i+width-1),-i]);
  let cursor=0;
  async function worker(){
@@ -63,7 +99,7 @@ async function collect(league,now){
    }catch(error){
     // Never skip a date in the historical sample. An absent future date
     // cannot match any event, so other scheduled games remain usable.
-    if(a!==b||a<=0)throw error;
+    if(a!==b||a<=0&&!bowls)throw error;
     missing++;continue;
    }
    for(const event of events){
@@ -74,6 +110,10 @@ async function collect(league,now){
   }
  }
  await Promise.all(Array.from({length:4},worker));
+ if(bowls){
+  if(missing===ranges.length)throw Error('College slate unavailable');
+  await bowlHistory(games,bad,now,deadline);
+ }
  return {league,generatedAt:new Date(now).toISOString(),missingUpcomingDates:missing,games:[...games.values()].filter(g=>!bad.has(g.id)),productionEligible:false};
 }
 export async function recentScores(req,res){

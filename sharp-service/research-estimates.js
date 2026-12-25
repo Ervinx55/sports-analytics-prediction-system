@@ -71,5 +71,5 @@ export function supplementalEstimate(row,data,now=Date.now()){
  else return row;
  const wins=pairs.filter(result).length;
  return apply((wins+1)/(pairs.length+(row.marketType==='threeWay'?3:2)),
-  'Experimental recent-results model · '+pairs.length/2+' ESPN games per team for this period. One observation added per outcome for smoothing. No lineup, weather or strength-of-schedule adjustment.');
+  'Experimental recent-results model · '+(row.sport==='NCAAF'&&[0,11].includes(new Date(now).getUTCMonth())?'Regular season · ':'')+pairs.length/2+' ESPN games per team for this period. One observation added per outcome for smoothing. No lineup, weather or strength-of-schedule adjustment.');
 }
