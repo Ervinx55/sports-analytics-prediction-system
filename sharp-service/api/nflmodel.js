@@ -1,3 +1,4 @@
+import weatherChecks from '../handlers/nflweather.js';
 import {
   leagueBaselines,
   loadNflData,
@@ -49,6 +50,7 @@ function dateWindow(query) {
 }
 
 export default async function handler(req, res) {
+  if(req.headers?.["user-agent"]==="vercel-cron/1.0")return weatherChecks(req,res);
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "GET only" });
@@ -172,7 +174,7 @@ export default async function handler(req, res) {
 
     res.setHeader(
       "Cache-Control",
-      "public, max-age=0, s-maxage=120, stale-while-revalidate=180"
+      "no-store"
     );
     return res.status(200).json({
       version: "NFL Team Markets v3-shadow",

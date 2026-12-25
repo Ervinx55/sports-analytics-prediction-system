@@ -1780,3 +1780,18 @@ export function resetProviderProtectionForTests() {
   state.usage.fetchedAt = 0;
   state.usage.inFlight = null;
 }
+
+// Fixed provider namespace for pregame forecasts. Never store odds or player data.
+export function nflWeatherStore(){
+  const config=sharedConfig();
+  if(!config)return null;
+  const key=id=>createHash('sha256').update('nfl-weather-v1|'+id).digest('hex');
+  return {
+    async read(id){return (await readSharedCache(config,key(id)))?.payload??null;},
+    async save(id,payload){
+      const ttl=30*86400_000;
+      await writeSharedCache(config,{key:key(id),provider:'nfl-weather',payload,statusCode:200,
+        fetchedAt:Date.parse(payload.checkedAt),freshMs:ttl,staleMs:ttl});
+    }
+  };
+}

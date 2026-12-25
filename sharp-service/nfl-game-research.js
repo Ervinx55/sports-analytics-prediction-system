@@ -53,6 +53,6 @@ export function appendNflForecast(parent,row,game,add){
   inputs?'QB '+inputs:'QB names unavailable',
   weather?.controlledEnvironment?'Indoor conditions':weather?.available&&Number.isFinite(game.weather)?
    'Weather adjustment '+score(game.weather)+' pts before blending':'Weather unavailable',
-  injuryText
- ].join(' · '));
+  ctx?.weatherRisk?.label,injuryText
+ ].filter(Boolean).join(' · '));
 }

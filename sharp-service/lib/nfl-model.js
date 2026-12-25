@@ -1,3 +1,6 @@
+import {dueCheckpoint} from './nfl-kickoff.js';
+import {nflWeatherStore} from './provider-protection.js';
+import {gameWindow,weatherRisk} from './nfl-weather.js';
 import { injuryImpact } from './nfl-injury-impact.js';
 import { loadNflInjuryData, nflInjuryEvidence, nflInjurySourceHealth } from './nfl-injury-evidence.js';
 
@@ -239,10 +242,11 @@ async function fetchJsonCached(url, ttlMs = 10 * 60 * 1000) {
   const hit = cache.get(url);
   if (hit && now - hit.at < ttlMs) return hit.json;
 
-  const response = await fetchWithRetry(url, {
+  const response = await fetch(url, {
     headers: { accept: "application/json" },
-    cache: "no-store"
+    signal: AbortSignal.timeout(5500), cache: "no-store"
   });
+  if(!response.ok)throw Error('Weather feed unavailable');
   const json = await response.json();
   cache.set(url, { at: Date.now(), json });
   return json;
@@ -794,6 +798,7 @@ function nearestHourlyWeather(hourly, startsAt) {
 }
 
 async function loadWeatherContext({
+  scheduled=false,
   event,
   schedule,
   season,
@@ -822,27 +827,22 @@ async function loadWeatherContext({
     };
   }
 
-  const scheduleTemperature = number(game?.temp);
-  const scheduleWind = number(game?.wind);
-  if (scheduleTemperature !== null || scheduleWind !== null) {
-    const totalAdjustmentPoints = weatherTotalAdjustment({
-      temperatureF: scheduleTemperature,
-      windMph: scheduleWind,
-      windGustMph: null,
-      precipitationProbability: null
-    });
-    return {
-      available: true,
-      controlledEnvironment: false,
-      source: "nflverse_schedule_weather",
-      roof: roof || null,
-      temperatureF: scheduleTemperature,
-      windMph: scheduleWind,
-      windGustMph: null,
-      precipitationProbability: null,
-      totalAdjustmentPoints,
-      warning: null
-    };
+  // Schedule temperatures do not include gusts or precipitation. Never use
+  // the nominal home stadium for an unmatched or neutral-site matchup.
+  if (!game || game.location==='Neutral') {
+    return {available:false,controlledEnvironment:false,totalAdjustmentPoints:0,
+      warning:'Outdoor venue not verified.'};
+  }
+
+  const minute=dueCheckpoint(event.startsAt,Date.now());
+  if(!scheduled && minute && game.game_id){
+    const startsAt=new Date(event.startsAt).toISOString();
+    const id=[game.game_id,startsAt,minute].join('|');
+    const snapshot=await nflWeatherStore()?.read(id).catch(()=>null);
+    const age=Date.now()-Date.parse(snapshot?.checkedAt);
+    if(snapshot?.complete && snapshot.startsAt===startsAt && snapshot.minute===minute &&
+        snapshot.gameId===game.game_id && snapshot.weather?.window && age>=0 && age<5*60_000)
+      return {...snapshot.weather,checkpoint:minute,checkedAt:snapshot.checkedAt};
   }
 
   const coordinates = STADIUM_COORDINATES[homeTeam];
@@ -874,6 +874,7 @@ async function loadWeatherContext({
     hourly: [
       "temperature_2m",
       "precipitation_probability",
+      "precipitation",
       "wind_speed_10m",
       "wind_gusts_10m",
       "weather_code"
@@ -886,7 +887,7 @@ async function loadWeatherContext({
   try {
     const forecast = await fetchJsonCached(
       `${OPEN_METEO_FORECAST_URL}?${params.toString()}`,
-      20 * 60 * 1000
+      scheduled ? 0 : daysAway <= 2/24 ? 60_000 : 15*60_000
     );
     const point = nearestHourlyWeather(forecast?.hourly, event?.startsAt);
     if (!point) {
@@ -898,6 +899,7 @@ async function loadWeatherContext({
       source: "open_meteo",
       roof: roof || null,
       ...point,
+      window:gameWindow(forecast.hourly,event.startsAt),
       totalAdjustmentPoints: weatherTotalAdjustment(point),
       warning: null
     };
@@ -1320,6 +1322,7 @@ function projectEvent({
     availability,
     injuries: nflInjuryEvidence({ data: injuryData, schedule, season, homeTeam: home, awayTeam: away, startsAt: event.startsAt, asOf }),
     weather: weatherContext,
+    weatherRisk:weatherRisk(weatherContext),
     sourceHealth
   };
   const readinessReasons = Object.entries(availability).flatMap(([side, context]) =>
@@ -1623,6 +1626,10 @@ function projectEvent({
   };
 }
 
+export async function loadNflSchedule(){
+  return parseCsv(await fetchTextCached(NFLVERSE_GAMES_URL,5*60_000));
+}
+
 async function loadNflData(season) {
   const [gamesText, currentStatsText, previousStatsText, depthResult, injuryData] =
     await Promise.all([
@@ -1659,6 +1666,7 @@ async function loadNflData(season) {
 }
 
 export {
+  STADIUM_COORDINATES,
   NFLVERSE_GAMES_URL,
   NFLVERSE_STATS_URL,
   NFLVERSE_DEPTH_CHART_URL,

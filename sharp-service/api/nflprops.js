@@ -1,7 +1,9 @@
+import {weatherRisk} from '../lib/nfl-weather.js';
 import {researchPropsResponse,researchScopeQuery} from '../lib/nba-research-props.js';
 import {bookmakerQuery} from '../lib/bookmakers.js';
 import {
   leagueBaselines,
+  loadNflSchedule,
   loadNflData,
   normalizeTeam,
   seasonForDate,
@@ -458,6 +460,17 @@ export default async function handler(req, res) {
     try { scope=researchScopeQuery(req.query,'NFL'); }
     catch(error) { return res.status(400).json({error:'INVALID_RESEARCH_SCOPE',reason:error.message,events:[],candidates:[],productionEligible:false}); }
     const result = await researchPropsResponse({league:'NFL',requestedBooks:bookmakerQuery(req.query.books),...scope});
+    // Game-level weather also covers alternate lines with no exact estimate.
+    if(result.body?.events?.length){
+      const events=result.body.events;
+      try {
+        const schedule=await loadNflSchedule();
+        const contexts=await loadEventWeatherContexts(events,{schedule,season:seasonForDate(new Date())});
+        for(const event of events)event.weatherRisk=weatherRisk(contexts.get(event));
+      } catch {
+        for(const event of events)event.weatherRisk=weatherRisk(null);
+      }
+    }
     return res.status(result.status).json(result.body);
   }
   const apiKey = process.env.SPORTS_ODDS_API_KEY;
@@ -690,7 +703,7 @@ export default async function handler(req, res) {
 
     res.setHeader(
       "Cache-Control",
-      `public, max-age=0, s-maxage=${refreshPolicy.suggestedSeconds}, stale-while-revalidate=${Math.max(60, refreshPolicy.suggestedSeconds * 3)}`
+      "no-store"
     );
     res.setHeader("X-NFL-Props-Cache", provider.cacheStatus || "MIXED");
     res.setHeader(
@@ -715,6 +728,7 @@ export default async function handler(req, res) {
         marketFirst: true,
         distinctBookLines: true,
         pointInTimeGuard: true,
+        weatherPolicy:'Research only. Four hours of wind, gusts and precipitation. Weather holds override passing and receiving overs. Receptions and rushing estimates remain baseline-only.',
         projectionFlow:
           "rolling player baseline -> validated residual adjustment from team plays/pass-rush split/player role/opponent/weather -> distribution",
         liveSources: [

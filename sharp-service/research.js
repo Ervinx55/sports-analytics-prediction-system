@@ -1,3 +1,4 @@
+import {dueCheckpoint} from './lib/nfl-kickoff.js';
 import {nflGameResearch,appendNflForecast} from './nfl-game-research.js';
 import {houPhi,renderStudy} from './nfl-scenarios.js';
 import {addLeg} from './slip-store.js';
@@ -176,6 +177,7 @@ function quoteOption(parent,row,comparisons){
  add(copy,'p',`${side} ${row.line??(row.kind==='games'?'':'N/A')} ${researchMarketLabel(row.marketType)}`.replace(/\s+/g,' ').trim(),'selection target-card-selection');
  add(copy,'p',quoteScope(row),'quote-scope');
  add(copy,'p',`${bookLabel(row.book)} · ${unavailable?'Quote unavailable':priceLabel(row)}`,'quote target-card-book');
+ if(row.weatherRisk?.label)add(option,'p',row.weatherRisk.label,row.weatherRisk.hold?'market-risk':'market-meta');
  const compare=add(option,'div',undefined,'comparison target-card-metrics');
  if(row.nflForecast){
   const values=[['Model',row.model],['No-vig market',row.market]];
@@ -314,6 +316,7 @@ function render(){
    add(heading,'span',metrics.join(' · '),'market-meta');
   }else if(available&&(Number.isFinite(row.model)||Number.isFinite(row.market)))add(heading,'span','Model '+pct(row.model)+' · No-vig market '+pct(row.market),'market-meta');
   if(!game){
+   if(row.weatherRisk?.label)add(heading,'span',row.weatherRisk.label,row.weatherRisk.hold?'market-risk':'market-meta');
    const f=row.context?.features;
    const dvp=f?.defenseVsPosition?.value??row.context?.opponentAllowanceByPosition?.[row.position]?.[row.marketType]?.value;
    const evidence=[];
@@ -538,7 +541,24 @@ $('research-filter-toggle').addEventListener('click',()=>{const panel=$('researc
 
 $('refresh').onclick=()=>loader.load(loader.state.sport,loader.state.kind,scopeOptions());$('more').onclick=()=>{shown+=24;render();};$('shortlist-toggle').onclick=()=>{shortlist=!shortlist;shown=24;populate();render();};$('close-detail').onclick=()=>{$('detail').close();selected=null;};$('detail').addEventListener('close',()=>{selected=null;});
 
-setInterval(()=>{render();if($('detail').open)drawDetail();},60000);
+const weatherRefreshes=new Set();
+function refreshPregame(){
+ const state=loader.state;
+ if(state.sport!=='NFL'||state.status!=='ready'||document.hidden)return;
+ const keys=new Set();
+ for(const row of state.rows){
+  const minute=dueCheckpoint(row.startsAt,Date.now());
+  if(!minute)continue;
+  const key=JSON.stringify([state.kind,row.eventID,row.startsAt,minute]);
+  if(!weatherRefreshes.has(key)&&!(Date.parse(state.generatedAt)>=Date.parse(row.startsAt)-minute*60000))keys.add(key);
+ }
+ if(keys.size){
+  for(const key of keys)weatherRefreshes.add(key);
+  loader.load('NFL',state.kind,state.scope);
+ }
+}
+document.addEventListener('visibilitychange',refreshPregame);
+setInterval(()=>{refreshPregame();render();if($('detail').open)drawDetail();},60000);
 function restoreBoard(){
  const params=new URLSearchParams(location.search);
  const requestedSport=(params.get('sport')||'NBA').toUpperCase();
