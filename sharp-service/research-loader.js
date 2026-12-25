@@ -102,6 +102,8 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
     const model=modelResult?.data;
     const usable=modelResult?.response.ok&&Array.isArray(model?.candidates)&&model.oddsProvider===data.source&&researchFreshness(model.generatedAt,model.generatedAt,now())==='CURRENT';
     data.candidates=usable?model.candidates:[];
+    if(usable&&model.workloads)data.candidates=data.candidates.map(c=>({...c,
+     workloadSample:model.workloads[JSON.stringify([c.eventID,c.startsAt,c.playerName,c.statID])]}));
     if(!usable)message+='Frozen model estimates are unavailable; current quotes can still be researched. ';
    }
    if(cfb){

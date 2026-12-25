@@ -104,6 +104,27 @@ try{
  await page.locator('.slip-tabs a[href="#graded"]').click();
  await page.locator('.result-tile').first().waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ // Availability and workload must update independently of the price refresh.
+ await page.unroute('**/api/**');
+ const fixed='2026-12-25T18:00:00.000Z';
+ await page.clock.install({time:new Date(fixed)});
+ let calls=0,reads=0;
+ await page.route('**/api/**',async route=>{
+ if(route.request().url().includes('providerstatus')){reads++;
+ return route.fulfill({json:{sport:'NBA',asOf:Date.parse(fixed),rows:[{player:'Test Player',team:'Home',athlete:'12',reportedAt:Date.parse(fixed)+reads-10,status:reads===1?'Out':'Active',note:'Player will play 15 minutes tonight.'}]}});}
+ if(!route.request().url().includes('/api/nbaprops'))return route.fulfill({json:{}});
+ calls++;
+ const quote={line:2.5,odds:-110,available:true,updatedAt:fixed};
+ const player={prop:{playerID:'TEST_PLAYER_1_NBA',playerName:'Test Player',statID:'points',periodID:'game',lineType:'MAIN',over:{books:{draftkings:quote}},under:{books:{draftkings:quote}}},historyMatch:{source:'ESPN_GAME_LOG',team:'Home',athlete:'12',minutesPlayed:Array(6).fill(30),asOf:Date.parse(fixed)},playerSample:[1,2,3,4,5,6]};
+ return route.fulfill({json:{contract:'nba-multibook-research-v1',source:'SharpAPI',partialCoverage:true,generatedAt:fixed,events:[{eventID:'a',league:'NBA',startsAt:'2026-12-25T20:00:00.000Z',matchup:{home:{name:'Home'},away:{name:'Away'}},players:[player]}]}});
+ });
+ await page.goto(baseUrl+'/research.html?kind=props&sport=NBA');
+ await page.getByText(/ESPN · Out/).first().waitFor();
+ assert.doesNotMatch(await page.locator('#cards').innerText(),/Model [0-9]/);
+ await page.clock.fastForward(46000);
+ await page.getByText(/Return scenario · 15 min/).first().waitFor();
+ assert.match(await page.locator('#cards').innerText(),/Model 25.0% · No-vig market 50.0% · Edge -25.0 pp/);
+ assert.equal(calls,1);assert.equal(reads,2);assert.deepEqual(errors,[]);
  assert.deepEqual(errors,[]);console.log('PASS: visible scope selectors, native 1h/alternate/threes/combo requests, source-backed readiness, no first-half/full-game model mixing, mobile widths. Synthetic quotes only.');
 }catch(error){
  console.error('Research scope failure context',JSON.stringify({pageErrors:errors,requests:requests.map(url=>url.pathname+url.search),...(page?await page.evaluate(()=>({status:document.querySelector('#status')?.textContent??null,cards:document.querySelectorAll('#cards > .research-market').length,period:document.querySelector('#scope-period')?.value,firstHalfDisabled:document.querySelector('#scope-period option[value="1h"]')?.disabled})).catch(()=>({pageUnavailable:true})):{} )}));

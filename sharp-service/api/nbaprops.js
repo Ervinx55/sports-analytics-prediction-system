@@ -52,8 +52,8 @@ export async function nbaResearchResponse({loadBackup=nbaBackup,loadQuotes=resea
  const evaluatedAt=options.now??Date.now();
  const sample=propSamples(await explanation,evaluatedAt);
  for(const event of enriched.events)for(const player of event.players){
-  const values=sample(event,player);
-  if(values)player.playerSample=values;
+  const sampleData=sample(event,player,true);
+  if(sampleData){player.playerSample=sampleData.values;player.workloadSample=sampleData;}
  }
  return {...result,body:boundResearchResponse(withNbaPropReadiness(enriched,evaluatedAt,snapshot),{now:evaluatedAt})};
 }

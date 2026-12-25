@@ -1,3 +1,5 @@
+import {returnFeed} from '../lib/return-feed.js';
+import {monitorIndex,statusFor} from '../return-monitor.js';
 import {
   scorePlayerPropTensorflowShadow,
   tensorflowShadowMetadata
@@ -653,6 +655,7 @@ export default async function handler(req, res) {
       (d) => d.games || []
     );
     const feedCache = new Map();
+    const injuries=monitorIndex('MLB',board.events?.length?await returnFeed('MLB'):null,null);
     const results = [];
 
     for (const event of board.events || []) {
@@ -693,10 +696,15 @@ export default async function handler(req, res) {
         const side = playerSide(feed, player.id);
         if (!side) continue;
 
-        const projection =
+        const team=event.matchup[side].name;
+        const update=statusFor({sport:'MLB',home:event.matchup.home.name,away:event.matchup.away.name,
+          verifiedTeam:team,player:player.name,startsAt:event.startsAt},injuries);
+        let projection =
           prop.statID === "pitching_strikeouts"
             ? pitcherProjection(feed, player, side)
             : battingProjection(feed, player, side, prop.statID);
+
+        if(update)projection=applyPitchReport(projection,update,prop.statID);
 
         for (const line of lines) {
           const exact = exactLineMarket(prop, line);
@@ -734,7 +742,7 @@ export default async function handler(req, res) {
                     best.bestOdds
                   );
 
-            const grade = candidateStatus({
+            const grade = projection.returnScenario ? {status:'PASS',reason:projection.methodology} : candidateStatus({
               projection,
               startsAt: event.startsAt,
               pairedBooks: exact.pairedBooks,
@@ -861,4 +869,14 @@ export default async function handler(req, res) {
       detail: error instanceof Error ? error.message : String(error)
     });
   }
+}
+
+export function applyPitchReport(projection,update,stat){
+ if(update.hold||update.limited)return {available:false,temporary:true,reason:update.label+' · Availability or workload unresolved'};
+ if(!projection.available||stat!=='pitching_strikeouts'||!update.volume||update.volume.full)return projection;
+ const usual=projection.inputs?.pitchesPerStart;
+ if(!(usual>0))return {available:false,temporary:true,reason:'Pitch limit reported without verified pitch history'};
+ const cap=update.volume.high;
+ return {...projection,lambda:projection.lambda*Math.min(1,cap/usual),returnScenario:true,
+  inputs:{...projection.inputs,reportedPitchLimit:cap},methodology:'Research only · Expected strikeouts scaled to the reported pitch limit of '+cap+'.'};
 }

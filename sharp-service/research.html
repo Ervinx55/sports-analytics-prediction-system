@@ -73,6 +73,11 @@ window.addEventListener('pageshow', refreshSlateShortcut);
 <label class="scope-market-label">Load market<select id="scope-market"><option value="">All supported markets</option></select></label>
 <button id="apply-scope" type="submit">Load markets</button>
 </form>
+<details id="return-watch" class="scope-note" hidden>
+ <summary id="return-summary">Injury updates</summary>
+ <p id="return-info"></p>
+ <div id="return-list"></div>
+</details>
 <p id="metric-coverage" class="scope-note" hidden></p>
 <p id="scope-note" class="scope-note">Available markets depend on the current quotes returned by each platform.</p>
 <div id="research-filters" class="board-filter-options" hidden><p class="filter-caption">Filters &amp; sort</p>

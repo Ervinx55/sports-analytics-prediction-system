@@ -134,7 +134,8 @@ try{
    let data;
    if(url.pathname==='/api/matchups')data=matchupFixture(url,testingReviewedGames?gameNow:now);
    else if(url.pathname==='/api/dashboard'&&url.searchParams.has('recentScores'))data={league:url.searchParams.get('recentScores'),generatedAt:gameStamp,games:[],productionEligible:false};
-   else if(testingReviewedGames&&url.pathname==='/api/nbaavailability')data={};
+   else if(url.pathname==='/api/nbaavailability')data={};
+   else if(url.pathname==='/api/providerstatus'&&/^\?returns=(NBA|NFL|NCAAF|MLB|NHL)$/.test(url.search))data={sport:url.searchParams.get('returns'),asOf:Date.now(),rows:[]};
    else if(testingReviewedGames&&url.pathname==='/api/dashboard'&&url.searchParams.get('nbaForecast')==='1')data={
     status:'RESEARCH_SHADOW',historyComplete:true,productionEligible:false,automaticBuyEnabled:false,generatedAt:gameStamp,
     scoreboardCoverage:{upcomingAvailable:true,daysAvailable:21,daysRequested:21},

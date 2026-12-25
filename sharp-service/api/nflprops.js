@@ -1,4 +1,4 @@
-import {singlePriceEstimates,recoverNflHistory} from '../lib/prop-recovery.js';
+import {singlePriceEstimates,recoverNflHistory,snapProfiles} from '../lib/prop-recovery.js';
 import {recoverPropQuotes,sharpPropBackup} from '../lib/prop-failover.js';
 import {weatherRisk} from '../lib/nfl-weather.js';
 import {researchPropsResponse,researchScopeQuery} from '../lib/nba-research-props.js';
@@ -695,6 +695,17 @@ export default async function handler(req, res) {
       // Same frozen calculations and exact quote candidates; omit the repeated
       // per-event/player analysis that the comparison workspace does not use.
       const {events, shadowPlays, methodology, leagueBaseline, ...estimates} = body;
+      const profile=snapProfiles(playerData,nflData.schedule,new Date().toISOString());
+      const lookup=new Map(provider.events.map(event=>[event.eventID,event]));
+      const workloads=new Map();
+      for(const candidate of estimates.candidates){
+        const event=lookup.get(candidate.eventID);
+        const key=JSON.stringify([candidate.eventID,candidate.startsAt,candidate.playerName,candidate.statID]);
+        if(!event||workloads.has(key))continue;
+        const sample=profile(event,candidate);
+        if(sample)workloads.set(key,sample);
+      }
+      if(workloads.size)estimates.workloads=Object.fromEntries(workloads);
       if(provider.source==='SharpAPI'&&estimates.candidates.length)
         res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=45, must-revalidate');
       return res.status(200).json(estimates);
@@ -878,7 +889,9 @@ async function evaluateBackup(body){
   const weatherByEvent=await loadEventWeatherContexts(events,{schedule:nflData.schedule,season});
   events.forEach((event,i)=>{body.events[i].weatherRisk=weatherRisk(weatherByEvent.get(event));});
   const {candidates}=await evaluateProps({provider:{events,backupResearch:true},nflData,playerData,season,weatherByEvent});
-  await recoverNflHistory(body.events,candidates,season,{stats:playerData.playerStats}).catch(()=>{});
+  const profile=snapProfiles(playerData,nflData.schedule,new Date().toISOString());
+  for(const event of body.events)for(const player of event.players)player.workloadSample=profile(event,player.prop);
+  await recoverNflHistory(body.events,candidates,season,{stats:playerData.playerStats,schedule:nflData.schedule}).catch(()=>{});
   return candidates.filter(c=>c.productionEligible===false&&Number.isFinite(c.rawIndependentProbability))
     .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability})=>({
        eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability,

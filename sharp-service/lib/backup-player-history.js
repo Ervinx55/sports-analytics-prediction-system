@@ -43,7 +43,7 @@ export async function addBackupHistory(result,{rosters=publicRosterService,histo
     const games=(prior?.games??log.games).slice(0,12);
     if(games.length<6||games.some(g=>!(g.time<log.asOf&&g.minutes>0)||keys.some(k=>!Number.isSafeInteger(g[k])||g[k]<0)))continue;
     player.playerSample=games.map(g=>keys.reduce((sum,k)=>sum+g[k],0));
-    player.historyMatch={...(prior?{minutesPlayed:games.map(g=>g.minutes),threes:games.map(g=>g['3PT'])}:{}),source:'ESPN_GAME_LOG',athlete,season:prior?.season,team:club.teamName,asOf:log.asOf};
+    player.historyMatch={minutesPlayed:games.map(g=>g.minutes),threes:games.map(g=>g['3PT']),source:'ESPN_GAME_LOG',athlete,season:prior?.season,team:club.teamName,asOf:log.asOf};
    }
   }
  }

@@ -1,3 +1,4 @@
+import {createReturnMonitor,statusFor,adjustedReturn} from './return-monitor.js';
 import {offeredPrice,hasComparison} from './prop-comparisons.js';
 import {supplementalEstimate} from './research-estimates.js';
 import {dueCheckpoint} from './lib/nfl-kickoff.js';
@@ -113,10 +114,40 @@ function loadScores(state){
    if(loader.state.status==='ready')render();
   } });
 }
+function showReports(index){
+ const watch=$('return-watch');
+ if(!watch||index?.sport!==loader.state.sport)return;
+ watch.hidden=false;
+ const list=$('return-list'),rows=loader.state.rows;
+ const teams=new Set(rows.flatMap(r=>[r.home,r.away]).map(t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'')));
+ const records=[...index.official,...index.recent].filter(r=>!teams.size||teams.has(r.team.toLowerCase().replace(/[^a-z0-9]/g,'')));
+ const items=new Map();
+ for(const r of records){
+  const key=(r.team+r.player).toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(!items.has(key))items.set(key,r);
+ }
+ $('return-summary').textContent='Injury updates · '+(items.size?items.size+' player reports':index.recent.length||index.official.length?'No matching reports':'No fresh reports')+' · '+centralClock.format(index.checked)+' CT';
+ $('return-info').textContent='Checks every 30 seconds while this page is visible. Missing reports do not establish availability. '+(loader.state.kind==='games'?'Game context only.':'Workload changes require a matching player and an explicit report.');
+ list.replaceChildren();
+ for(const r of items.values()){
+  add(list,'strong',r.player+' · '+r.team+' · '+r.status);
+  add(list,'p',(r.official?'NBA official':'ESPN')+' · '+date(new Date(r.reportedAt).toISOString())+' · '+(r.note||r.reason||'No workload details'),'muted');
+ }
+}
+const monitor=createReturnMonitor({onChange:index=>{
+ if(loader.state.sport!==index.sport)return;
+ showReports(index);
+ if(loader.state.status==='ready'){render();if($('detail').open)drawDetail();}
+}});
 const loader=createResearchLoader({onChange:state=>{
 
  if($('nba-lines'))$('nba-lines').hidden=state.sport!=='NBA'||state.kind!=='games'||state.scope?.period!=='game';
- if(state.status==='loading')loadScores(state);
+ if(state.status==='loading'){
+  loadScores(state);
+  if($('return-watch'))$('return-watch').hidden=true;
+  monitor.check(state.sport);
+ }
+ if(monitor.index)showReports(monitor.index);
  if(state.status==='loading'&&$('nba-lines')&&!$('nba-lines').hidden)refreshNba(false);
  if(state.status==='loading'){$('detail').close();selected=null;}else populate();
 
@@ -132,8 +163,18 @@ const loader=createResearchLoader({onChange:state=>{
 function button(parent,text,handler){const node=add(parent,'button',text);node.type='button';node.onclick=handler;return node;}
 
 function current(row){
+ if(row.liveStatus)row=loader.state.rows.find(r=>r.id===row.id)??row;
  const base=row.supplemental?{...row,model:null,status:'QUOTE ONLY',reason:row.originalReason,supplemental:false,returnLabel:null}:row;
- return supplementalEstimate(primaryEstimate(base),scores);
+ const now=Date.now(),fresh=primaryEstimate(base);
+ const status=statusFor(fresh,monitor.index,now);
+ const ready=fresh.propReadiness;
+ // Only a newer official report for this game can supersede a cached NBA designation.
+ if(status?.official&&status.active&&ready?.availability&&ready.availability.status!=='SOURCE_CONFLICT'&&
+    status.reportedAt>Date.parse(ready.availability.publishedAt)){
+  fresh.propReadiness={...ready,availability:{...ready.availability,status:'AVAILABLE',publishedAt:new Date(status.reportedAt).toISOString(),sourceUrl:null,reason:null},
+   summary:'Updated official availability · Available. Workload and participation remain separate.'};
+ }
+ return adjustedReturn(supplementalEstimate(fresh,scores,now),status);
 }
 function primaryEstimate(row){
  // Recompute on each render, including saved quotes and expired snapshots.
@@ -252,7 +293,7 @@ function quoteOption(parent,row,comparisons){
   if(row.marketType!=='moneyline'||row.model==null)add(option,'p',title+' · '+row.fullGameLine,'muted');
   if(row.model==null)add(option,'p','Price comparison withheld','muted');
  }
- add(option,'p',unavailable?(row.quoteConflict?'Conflicting observations; current price withheld.':'Latest quote unavailable.'):isGame||row.supplemental?(row.reason||'Game quote comparison. Model approval and availability unverified.'):shortReason(row.reason,'Model approval and availability unverified.'),'target-card-reason');
+ add(option,'p',unavailable?(row.quoteConflict?'Conflicting observations; current price withheld.':'Latest quote unavailable.'):isGame||row.supplemental||row.liveStatus?(row.reason||'Game quote comparison. Model approval and availability unverified.'):shortReason(row.reason,'Model approval and availability unverified.'),'target-card-reason');
  appendMatchupEvidence(option,row,{sport:row.sport||loader.state.sport});
  const research=add(option,'details',undefined,'target-research-details');research.dataset.researchGroup='quote:'+row.id;research.open=expandedGroups.has(research.dataset.researchGroup);
  const summary=add(research,'summary');summary.dataset.focusKey='research:'+row.id;add(summary,'span','Research & matchup details');icon(summary,'chevron-down','target-research-chevron');
@@ -298,6 +339,8 @@ function render(){
   if(single)coverage.textContent+=' · '+single+' use break-even odds including the book margin';
   const archived=groups.filter(g=>g.rows.some(hasComparison)&&g.rows.every(r=>!hasComparison(r)||r.supplemental&&!r.returnLabel&&r.historyMatch?.season)).length;
   const scenarios=groups.filter(g=>g.rows.some(r=>hasComparison(r)&&r.returnLabel)).length;
+   const held=groups.filter(g=>g.rows.some(r=>r.liveStatus)&&g.rows.every(r=>r.model==null)).length;
+  if(held)coverage.textContent+=' · '+held+' awaiting player evidence';
   if(scenarios)coverage.textContent+=' · '+scenarios+' return scenarios';
   if(archived)coverage.textContent=coverage.textContent.replace('markets with model and edge','markets with comparisons')+' · '+(complete-archived)+' with model and edge · '+archived+' historical only';
   if(state.kind==='props')coverage.textContent+=' · Auto-refresh on';
@@ -387,7 +430,7 @@ function render(){
   if(metrics.length===1&&metrics[0].startsWith('No-vig market'))metrics.push('No matched model');
   if(offeredPrice(row)!==null&&Number.isFinite(row.model))metrics.push('One side only · Includes book margin');
   if(row.nflForecast?.historyOnly)metrics.push('Team history only · QB conflict');
-  if(row.supplemental)metrics.push(row.kind==='games'?'Recent results':row.returnLabel?row.returnLabel:row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
+  if(row.model!=null&&(row.supplemental||row.returnLabel))metrics.push(row.kind==='games'?'Recent results':row.returnLabel?row.returnLabel:row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
   if(metrics.length)add(heading,'span',metrics.join(' · '),'market-meta');
   if(!game){
    if(row.weatherRisk?.label)add(heading,'span',row.weatherRisk.label,row.weatherRisk.hold?'market-risk':'market-meta');
@@ -399,7 +442,7 @@ function render(){
    if(row.period==='game'&&Number.isFinite(f?.usageRate?.value))evidence.push('Usage '+pct(f.usageRate.value));
    if(row.period==='game'&&Number.isFinite(row.propReadiness?.projectedMinutes)&&row.propReadiness.projectedMinutes>=0)evidence.push(row.propReadiness.projectedMinutes+' projected min');
    if(evidence.length)add(heading,'span',evidence.join(' · '),'market-meta');
-   const risk=row.returnLabel?'Workload uncertain · Participation unverified':row.historyMatch&&row.supplemental?'ESPN game log · '+row.historyMatch.team+' · Roster name match only. Availability unverified.':row.propReadiness?.summary||(!row.matchupIdentity?'Matchup unverified':'Research only · Check availability');
+   const risk=row.liveStatus|| (row.returnLabel?'Workload uncertain · Participation unverified':row.historyMatch&&row.supplemental?'ESPN game log · '+row.historyMatch.team+' · Roster name match only. Availability unverified.':row.propReadiness?.summary||(!row.matchupIdentity?'Matchup unverified':'Research only · Check availability'));
    add(heading,'span',risk,'market-risk');
   }
   add(head,'span',row.kind==='games'?'Back to markets':'Back to players','player-row-back');icon(head,'chevron-right','player-row-chevron');
@@ -462,6 +505,7 @@ function drawDetail(){
  add(body,'p',bookLabel(row.book)+' · '+priceLabel(row)+' · '+date(row.startsAt),'muted');
 
  if(row.available===false)section('Quote unavailable',row.reason||'The latest observation is unavailable. An earlier price is not current.');
+ if(row.liveStatus)section('Injury and workload update',row.liveStatus+' · '+row.reason);
  section('NOT CLEARED — research only',row.model===null&&!Number.isFinite(row.nflForecast?.conditional)?'This line has no validated prediction attached. Platform checks and player availability still matter.':'The model is still being tested. Its estimated chance has not earned approval for live plays.','decision-summary');
 
  appendComparison(body,row,comparisonIndex().get(row.id));
@@ -639,7 +683,9 @@ function refreshPregame(){
  }
 }
 function checkUpdates(){
- if(document.hidden||loader.busy)return;
+ if(document.hidden)return;
+ monitor.check(loader.state.sport);
+ if(loader.busy)return;
  refreshPregame();
  if(loader.state.kind==='props')loader.refreshDue();
 }
