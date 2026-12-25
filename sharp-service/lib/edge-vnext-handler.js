@@ -72,7 +72,7 @@ function dateForOffset(iso,days){
   const d=new Date(Date.parse(iso+"T12:00:00Z") + days*86400000);
   return d.toISOString().slice(0,10);
 }
-async function fetchNbaBaseline(target, audit=false, quotes=false, tempo=false) {
+export async function fetchNbaBaseline(target, audit=false, quotes=false, tempo=false) {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(target)||
      new Date(target+"T00:00:00Z").toISOString().slice(0,10)!==target)
     throw Error("Valid NBA slate date YYYY-MM-DD required");

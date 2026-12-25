@@ -134,7 +134,7 @@ try{
    let data;
    if(url.pathname==='/api/matchups')data=matchupFixture(url,testingReviewedGames?gameNow:now);
    else if(testingReviewedGames&&url.pathname==='/api/nbaavailability')data={};
-   else if(testingReviewedGames&&url.pathname==='/api/edge-vnext'&&url.searchParams.get('mode')==='nba')data={
+   else if(testingReviewedGames&&url.pathname==='/api/dashboard'&&url.searchParams.get('nbaForecast')==='1')data={
     status:'RESEARCH_SHADOW',historyComplete:true,productionEligible:false,automaticBuyEnabled:false,generatedAt:gameStamp,
     scoreboardCoverage:{upcomingAvailable:true,daysAvailable:21,daysRequested:21},
     rows:[{...nbaRow,home:'BOS',away:'ATL',startsAt:gameStart,modelOrigin:'INDEPENDENT_UNCALIBRATED_NBA_MARGIN_BASELINE',calibrationState:'NOT_VALIDATED'}]

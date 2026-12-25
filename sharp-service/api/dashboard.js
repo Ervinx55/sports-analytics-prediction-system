@@ -6,7 +6,7 @@ import publicMatchupsHandler from '../handlers/public-matchups.js';
 import winnerHandler from '../handlers/winner-forecasts.js';
 import cfbHandler from '../handlers/cfb-forecasts.js';
 import {currentDecisionCard,sportPropCard} from '../current-card.js';
-import edgeVnextHandler from "../lib/edge-vnext-handler.js";
+import edgeVnextHandler,{fetchNbaBaseline} from "../lib/edge-vnext-handler.js";
 import {
   getSportsGameOddsUsageSnapshot
 } from "../lib/provider-protection.js";
@@ -99,7 +99,33 @@ function settled(result) {
   };
 }
 
+// Only today's public ESPN projections. No caller-selected dates, audit or book requests.
+const nbaCache=new Map();
+async function publicNbaForecast(req,res){
+  if(req.method!=='GET')return res.status(405).json({error:'GET only'});
+  if(Object.keys(req.query).some(key=>!['nbaForecast','tempo'].includes(key)))return res.status(400).json({error:'Invalid forecast parameters'});
+  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date());
+  const tempo=req.query.tempo==='1';
+  let entry=nbaCache.get(tempo);
+  if(!entry||entry.day!==day||entry.until<=Date.now()){
+    entry={day,until:Date.now()+120000,pending:fetchNbaBaseline(day,false,false,tempo)};
+    nbaCache.set(tempo,entry);
+  }
+  try{
+    const {status,generatedAt,historyComplete,scoreboardCoverage,rows,boxes}=await entry.pending;
+    if(!historyComplete)entry.until=Math.min(entry.until,Date.now()+15000);
+    res.setHeader('Cache-Control','public, max-age=0, s-maxage=60');
+    return res.status(200).json({status,generatedAt,historyComplete,scoreboardCoverage,rows,boxes,
+      productionEligible:false,automaticBuyEnabled:false});
+  }catch{
+    entry.until=Math.min(entry.until,Date.now()+15000);
+    res.setHeader('Cache-Control','no-store');
+    return res.status(503).json({status:'UNAVAILABLE',rows:[]});
+  }
+}
+
 export default async function handler(req, res) {
+  if(req.query?.nbaForecast==='1')return publicNbaForecast(req,res);
   if(req.query?.nbaPerformance==="1")return performanceHandler(req,res);
   if(req.query?.matchups==='1')return publicMatchupsHandler(req,res);
   if(req.query?.reviewedPicks==='1')return reviewedPicksHandler(req,res);
