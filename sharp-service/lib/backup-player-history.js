@@ -33,6 +33,7 @@ export async function addBackupHistory(result,{rosters=publicRosterService,histo
   while(cursor<Math.min(work.length,64)&&clock()<deadline){
    const {club,athlete,players}=work[cursor++];
    const log=await history({team:club.teamName,athlete}).catch(()=>null);
+   for(const player of players)player.historyCount=log?.games?.length??0;
    if(log?.productionEligible!==false||log.teamId!==club.espnTeamId||log.athlete!==athlete||
       !(log.asOf<=clock()&&clock()-log.asOf<=300000)||!Array.isArray(log.games))continue;
    for(const player of players){

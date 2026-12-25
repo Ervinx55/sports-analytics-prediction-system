@@ -1,3 +1,4 @@
+import {offeredPrice,hasComparison} from './prop-comparisons.js';
 import {supplementalEstimate} from './research-estimates.js';
 import {dueCheckpoint} from './lib/nfl-kickoff.js';
 import {nflGameResearch,appendNflForecast} from './nfl-game-research.js';
@@ -69,6 +70,9 @@ function quoteMetrics(row,comparison){
    metrics.unshift(['Other books',pct(comparison.referenceProbability)]);
    metrics.push(['Price gap',((comparison.referenceProbability-row.market)*100).toFixed(1)+' pp']);
   }
+ }else if(valid(row.model)&&offeredPrice(row)!==null){
+  const implied=offeredPrice(row);
+  metrics.push(['Market (break-even)',pct(implied)],['Edge vs price',((row.model-implied)*100).toFixed(1)+' pp']);
  }else if(row.freshness==='CURRENT'&&row.platformType==='sportsbook'&&Number.isFinite(row.odds)&&Math.abs(row.odds)>=100){
   const price=row.odds;
   metrics.push(['Break-even',pct(price>0?100/(100+price):-price/(100-price))]);
@@ -117,7 +121,10 @@ const loader=createResearchLoader({onChange:state=>{
 
  render();
 
- if(state.status==='ready'&&selected&&$('detail').open){selected=state.rows.find(row=>row.id===selected.id)||selected;drawDetail();}
+ if(state.status==='ready'&&selected&&$('detail').open){
+  const updated=state.rows.find(row=>row.id===selected.id);
+  if(updated){selected=updated;drawDetail();}else $('detail').close();
+ }
 
 }});
 
@@ -283,9 +290,12 @@ function render(){
  const coverage=$('metric-coverage');
  coverage.hidden=!groups.length;
  if(groups.length){
-  const complete=groups.filter(g=>g.rows.some(r=>r.available!==false&&r.freshness==='CURRENT'&&(Number.isFinite(r.model)&&Number.isFinite(r.market)||Number.isFinite(r.nflForecast?.conditional)))).length;
+  const complete=groups.filter(g=>g.rows.some(hasComparison)).length;
   const priced=groups.filter(g=>g.rows.some(r=>r.available!==false&&r.freshness==='CURRENT'&&(Number.isFinite(r.market)||Number.isFinite(r.priceCheck?.conditionalMarketProbability)))).length;
   coverage.textContent=complete+' of '+groups.length+' markets with model and edge · '+priced+' with no-vig prices · Research only';
+  const single=groups.filter(g=>g.rows.some(r=>hasComparison(r)&&offeredPrice(r)!==null)&&!g.rows.some(r=>hasComparison(r)&&Number.isFinite(r.market))).length;
+  if(single)coverage.textContent+=' · '+single+' use break-even odds including the book margin';
+  if(state.kind==='props')coverage.textContent+=' · Auto-refresh on';
   if(complete<groups.length&&scoreFailure)coverage.textContent+=' · Recent score history unavailable';
  }
  const study=$('nfl-study');
@@ -346,7 +356,7 @@ function render(){
   }
   for(const group of markets){
   const priority=r=>r.available===false||r.quoteConflict?20:r.freshness!=='CURRENT'?19:
-   ((Number.isFinite(r.model)&&Number.isFinite(r.market)||Number.isFinite(r.nflForecast?.conditional))?0:Number.isFinite(comparisons.get(r.id)?.referenceProbability)?4:Number.isFinite(r.market)?8:12)+
+   ((Number.isFinite(r.model)&&Number.isFinite(r.market)||Number.isFinite(r.nflForecast?.conditional))?0:hasComparison(r)?2:Number.isFinite(comparisons.get(r.id)?.referenceProbability)?4:Number.isFinite(r.market)?8:12)+
    (r.lineType==='ALTERNATE'?2:0)+(comparisons.get(r.id)?.best?0:1);
   const sorted=[...group.rows].sort((a,b)=>priority(a)-priority(b)||(a.line??0)-(b.line??0)||bookLabel(a.book).localeCompare(bookLabel(b.book))||(['OVER','HOME'].includes(a.side)?0:1)-(['OVER','HOME'].includes(b.side)?0:1));
   const row=sorted[0],card=add(parent,'details',undefined,'player-market-row research-market');card.dataset.marketKey=group.key;card.dataset.researchGroup='market:'+group.key;card.open=expandedGroups.has(card.dataset.researchGroup);
@@ -370,6 +380,7 @@ function render(){
   if(conditionalPrice(row))metrics.push(conditionalPrice(row));
   if(!metrics.length)metrics.push(row.freshness!=='CURRENT'?'Refresh quote':row.priceCheck?.summary||row.reason||'No verified price pair');
   if(metrics.length===1&&metrics[0].startsWith('No-vig market'))metrics.push('No matched model');
+  if(offeredPrice(row)!==null&&Number.isFinite(row.model))metrics.push('One side only · Includes book margin');
   if(row.nflForecast?.historyOnly)metrics.push('Team history only · QB conflict');
   if(row.supplemental)metrics.push(row.kind==='games'?'Recent results':'Player history');
   if(metrics.length)add(heading,'span',metrics.join(' · '),'market-meta');
@@ -622,8 +633,16 @@ function refreshPregame(){
   loader.load('NFL',state.kind,state.scope);
  }
 }
-document.addEventListener('visibilitychange',refreshPregame);
-setInterval(()=>{refreshPregame();render();if($('detail').open)drawDetail();},60000);
+function checkUpdates(){
+ if(document.hidden||loader.busy)return;
+ refreshPregame();
+ if(loader.state.kind==='props')loader.refreshDue();
+}
+document.addEventListener('visibilitychange',checkUpdates);
+window.addEventListener('pageshow',checkUpdates);
+window.addEventListener('online',checkUpdates);
+setInterval(checkUpdates,15000);
+setInterval(()=>{render();if($('detail').open)drawDetail();},60000);
 function restoreBoard(){
  const params=new URLSearchParams(location.search);
  const requestedSport=(params.get('sport')||'NBA').toUpperCase();
