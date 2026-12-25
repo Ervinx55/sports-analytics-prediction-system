@@ -40,12 +40,14 @@ async function fetchJson(url) {
 }
 
 function dateWindow(query) {
+  // Coalesce default board reads without altering explicitly requested windows.
+  const windowStart = Math.floor(Date.now() / 60000) * 60000;
   const startsAfter = query.startsAfter
     ? String(query.startsAfter)
-    : new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    : new Date(windowStart - 60 * 60 * 1000).toISOString();
   const startsBefore = query.startsBefore
     ? String(query.startsBefore)
-    : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    : new Date(windowStart + 7 * 24 * 60 * 60 * 1000).toISOString();
   return { startsAfter, startsBefore };
 }
 

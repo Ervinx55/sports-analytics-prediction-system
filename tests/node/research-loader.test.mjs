@@ -68,3 +68,13 @@ test('withheld roster mismatches are disclosed without exposing source error det
  const loader=createResearchLoader({fetchImpl:async()=>({ok:true,json:async()=>({events:[],sourceHealth:{playerIdentity:{matched:12,excluded:3,unverified:0,error:'secret'}}})})});
  await loader.load('NBA');assert.match(loader.state.message,/3.*withheld/);assert.doesNotMatch(loader.state.message,/secret/);
 });
+test('a rate-limited secondary feed is visible when all configured providers fail',async()=>{
+ const loader=createResearchLoader({fetchImpl:async()=>Response.json({
+  events:[],unavailableLeagues:[{league:'NHL',status:401}],
+  providerFailures:[{league:'NHL',status:403},{league:'NHL',status:429},{league:'NHL',status:401}]
+ })});
+ await loader.load('NHL','games');
+ assert.equal(loader.state.status,'error');
+ assert.match(loader.state.message,/rate limited/);
+ assert.deepEqual(loader.state.rows,[]);
+});

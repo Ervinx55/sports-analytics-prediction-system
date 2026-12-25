@@ -54,7 +54,12 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    if(coverage?.alternateRowsTruncated)message+='Some alternate lines were omitted by the response limit. ';
    if(coverage?.responseTruncatedMarketRecords)message+=coverage.responseTruncatedMarketRecords+' whole markets were omitted to keep the response within its size limit. Choose one market to narrow the refresh. ';
    if(coverage?.eventsComplete===false||data.providerObservations?.some(p=>p.eventsComplete===false))message+='Partial provider coverage: some games could not be collected in this bounded refresh. ';
-   if(kind==='games'&&data.unavailableLeagues?.some(p=>p.league===sport))throw Error('League unavailable');
+   if(kind==='games'&&data.unavailableLeagues?.some(p=>p.league===sport)){
+    const limited=data.providerFailures?.some(p=>p.league===sport&&p.status===429);
+    state={sport,kind,scope,status:'error',rows:[],message:limited?
+     sport+' game prices are temporarily rate limited. Wait for provider capacity before refreshing.':
+     sport+' game prices are unavailable from the configured feeds. Please retry later.'};return;
+   }
    const ready=message=>{
     let rows=kind==='games'?normalizeGameResearch(data,sport,now()):normalizeResearch(data,sport,now());
     if(cfb)rows=attachCfbForecasts(rows,cfbPayload,now());

@@ -775,6 +775,7 @@ export default async function handler(req, res) {
 
   res.setHeader(
     "Cache-Control",
+    unavailable.length ? "no-store" : researchScope ? `public, max-age=0, s-maxage=${Math.min(180,refreshPolicy.suggestedSeconds)}, must-revalidate` :
     `public, max-age=0, s-maxage=${refreshPolicy.suggestedSeconds}, stale-while-revalidate=${Math.max(60, refreshPolicy.suggestedSeconds * 2)}, stale-if-error=300`
   );
   res.setHeader("X-Provider-Cache", providerCache.status);
