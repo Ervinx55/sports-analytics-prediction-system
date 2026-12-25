@@ -89,3 +89,21 @@ test('unverified periods can show an independent reference only, never a price c
  assert.equal(withGameEstimate({...q,marketType:'spread'},[row]).fullGameLine,'DEN '+row.projectedHomeSpread.toFixed(1));
  assert.equal(withGameEstimate({...q,period:'1h'},[row]).fullGameLine,undefined);
 });
+
+test('Boston vs Miami winner uses the matched side and withholds unverified comparisons',()=>{
+ const forecast={home:'BOS',away:'MIA',startsAt,homeWinProbability:.63,awayWinProbability:.37};
+ const quote={kind:'games',sport:'NBA',marketType:'moneyline',period:'game',startsAt,
+  home:'Boston Celtics',away:'Miami Heat',homeID:'BOSTON_CELTICS_NBA',awayID:'MIAMI_HEAT_NBA',
+  player:'Boston Celtics',side:'HOME',available:true,model:null,market:.65,priceCheck:{status:'COMPARABLE'}};
+ const attach=(change={},games=[forecast])=>withGameEstimate({...quote,...change},games);
+ assert.equal(attach().model,.63);
+ assert.equal(attach().productionEligible,false);
+ assert.equal(attach({side:'AWAY',player:'Miami Heat'}).model,.37);
+ assert.match(attach({period:'unverified',market:null}).fullGameLine,/Boston Celtics win 63.0%/);
+ for(const change of [{period:'unverified'},{period:'reg'},{period:'1h'},{priceCheck:{status:'NOT_COMPARABLE'}},
+  {market:null},{available:false},{homeID:'MIAMI_HEAT_NBA'},{startsAt:asOf},{quoteConflict:true}]){
+  assert.equal(attach(change).model,null);
+ }
+ assert.equal(attach({},[forecast,forecast]).model,null);
+ assert.equal(attach({},[{...forecast,awayWinProbability:null}]).model,null);
+});

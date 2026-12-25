@@ -464,7 +464,10 @@ export function normalizeTheOddsApiBoard(
           const featured=['NBA','NFL','NCAAF','NCAAB'].includes(league)&&rawEvent.sport_key===SPORT_KEYS[league]&&['spreads','totals'].includes(marketKey);
           const nflMain=league==='NFL' && rawEvent.sport_key===SPORT_KEYS.NFL &&
             (featured || marketKey==='h2h');
-          if(explicit||featured||nflMain)price.period=nflMain?providerPeriod('game',explicit):explicit||'game';
+          const nbaWinner=league==='NBA' && rawEvent.sport_key===SPORT_KEYS.NBA &&
+            marketKey==='h2h' && market.outcomes.length===2 &&
+            [rawEvent.home_team,rawEvent.away_team].every(team=>market.outcomes.some(o=>o.name===team));
+          if(explicit||featured||nflMain||nbaWinner)price.period=(nflMain||nbaWinner)?providerPeriod('game',explicit):explicit||'game';
           if (marketKey === "h2h") {
             const hasDraw = (market?.outcomes || []).some(
               (row) => /^draw$/i.test(String(row?.name || ""))

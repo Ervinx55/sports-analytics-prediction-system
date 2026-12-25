@@ -133,6 +133,12 @@ try{
   if(url.pathname.startsWith('/api/')){
    let data;
    if(url.pathname==='/api/matchups')data=matchupFixture(url,testingReviewedGames?gameNow:now);
+   else if(testingReviewedGames&&url.pathname==='/api/nbaavailability')data={};
+   else if(testingReviewedGames&&url.pathname==='/api/edge-vnext'&&url.searchParams.get('mode')==='nba')data={
+    status:'RESEARCH_SHADOW',historyComplete:true,productionEligible:false,automaticBuyEnabled:false,generatedAt:gameStamp,
+    scoreboardCoverage:{upcomingAvailable:true,daysAvailable:21,daysRequested:21},
+    rows:[{...nbaRow,home:'BOS',away:'ATL',startsAt:gameStart,modelOrigin:'INDEPENDENT_UNCALIBRATED_NBA_MARGIN_BASELINE',calibrationState:'NOT_VALIDATED'}]
+   };
    else if(url.pathname==='/api/edge-vnext')data=url.searchParams.get('mode')==='nba'?nba:url.searchParams.get('mode')==='board'?board:null;
    else if(url.pathname==='/api/nflmodel')data=testingReviewedGames?{
     league:'NFL',productionEligible:false,generatedAt:gameStamp,events:[{
@@ -384,9 +390,11 @@ try{
   assert.deepEqual(await atlantaQuote.locator('.player-name .team-name').allTextContents(),['Atlanta Hawks','Boston Celtics']);
   assert.match(layout.selectionText,/^(?:Atlanta Hawks|Boston Celtics) moneyline$/i);
   assert.match(layout.bookText,/(?:Pinnacle|DraftKings) · -110/);
-  assert.match(await atlantaQuote.locator('.target-card-reason').innerText(),/Game quote comparison only\. Use the cleared plays page for model decisions\./,'The explanation stays complete');
+  assert.match(await atlantaQuote.locator('.target-card-reason').innerText(),/Experimental full-game win estimate/,'The explanation stays complete');
   assert.match(await atlantaQuote.locator('.target-card-meta').innerText(),/NOT CLEARED/);
-  assert.equal(await atlantaQuote.locator('.target-card-metrics strong').first().innerText(),'N/A','Presentation cannot add an independent model probability');
+  assert.deepEqual(await atlantaQuote.locator('.target-card-metrics small').allTextContents(),['Model','No-vig market','Edge']);
+  assert.match(await atlantaQuote.locator('.target-card-metrics').innerText(),/12.5 pp/);
+  assert.deepEqual(await longQuote.locator('.target-card-metrics strong').allTextContents(),['50.0%']);
   await readableGameCard(atlantaMarket.locator('.group-quotes .quote-option').last(),label+' alternate quote');
   await readableGameCard(longQuote,label+' long matchup');
   await readableGameCard(denverReview.locator('.reviewed-pick-card'),label+' reviewed game');

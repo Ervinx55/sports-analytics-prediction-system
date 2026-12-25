@@ -224,10 +224,11 @@ export function normalizeSharpApiBoardRows(rows, {
     }
     const [market, side] = target;
     const price=normalizeBookRow(row);
-    // Require the main-line endpoint AND the exact NFL Atlas market ID.
+    // Require the main-line endpoint AND the exact league, sport and main market type.
     const ref=row.market_ref;
-    const featured=mainRequest && league==='NFL' && event.league==='NFL' &&
-      String(row.league).toUpperCase()==='NFL' && normalizedSport(row)==='FOOTBALL' &&
+    const featured=mainRequest && event.league===league && String(row.league).toUpperCase()===league &&
+      ((league==='NFL' && normalizedSport(row)==='FOOTBALL') ||
+       (league==='NBA' && normalizedSport(row)==='BASKETBALL' && row.is_main_line===true)) &&
       ['moneyline','point_spread','total_points'].includes(row.market_type) &&
       (row.is_main_line===undefined || row.is_main_line===true) &&
       !/half|quarter|period|regulation|alternate|\b(?:[1-4]q|q[1-4]|[12]h|h[12])\b/i.test(ref?.label || '');
