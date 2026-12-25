@@ -31,7 +31,7 @@ export const TEAM_REGISTRY = Object.freeze([
   {"sport":"NBA","espnTeamId":"28","name":"Toronto Raptors","abbreviation":"TOR","aliases":["Toronto Raptors","Raptors","Toronto","TOR","toronto raptors"],"logoSrc":"/assets/team-logos/nba/tor.png"},
   {"sport":"NBA","espnTeamId":"26","name":"Utah Jazz","abbreviation":"UTA","aliases":["Utah Jazz","Jazz","Utah","UTAH","utah jazz","UTA"],"logoSrc":"/assets/team-logos/nba/utah.png"},
   {"sport":"NBA","espnTeamId":"27","name":"Washington Wizards","abbreviation":"WAS","aliases":["Washington Wizards","Wizards","Washington","WSH","washington wizards","WAS"],"logoSrc":"/assets/team-logos/nba/wsh.png"},
-  {"sport":"NFL","espnTeamId":"22","name":"Arizona Cardinals","abbreviation":"ARI","aliases":["Arizona Cardinals","Cardinals","Arizona","ARI","arizona cardinals"],"logoSrc":"https://a.espncdn.com/i/teamlogos/nfl/500/ari.png"},
+  {"sport":"NFL","espnTeamId":"22","name":"Arizona Cardinals","abbreviation":"ARI","aliases":["Arizona Cardinals","ARI Cardinals","Cardinals","Arizona","ARI","arizona cardinals"],"logoSrc":"https://a.espncdn.com/i/teamlogos/nfl/500/ari.png"},
   {"sport":"NFL","espnTeamId":"1","name":"Atlanta Falcons","abbreviation":"ATL","aliases":["Atlanta Falcons","Falcons","Atlanta","ATL","atlanta falcons"],"logoSrc":"https://a.espncdn.com/i/teamlogos/nfl/500/atl.png"},
   {"sport":"NFL","espnTeamId":"33","name":"Baltimore Ravens","abbreviation":"BAL","aliases":["Baltimore Ravens","Ravens","Baltimore","BAL","baltimore ravens"],"logoSrc":"https://a.espncdn.com/i/teamlogos/nfl/500/bal.png"},
   {"sport":"NFL","espnTeamId":"2","name":"Buffalo Bills","abbreviation":"BUF","aliases":["Buffalo Bills","Bills","Buffalo","BUF","buffalo bills"],"logoSrc":"https://a.espncdn.com/i/teamlogos/nfl/500/buf.png"},

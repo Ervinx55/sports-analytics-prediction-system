@@ -41,6 +41,9 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    if(!response.ok&&response.status===429&&Array.isArray(data?.providerFailures)&&data.providerFailures.some(f=>f?.objectBudgetBlocked===true)){
     state={sport,kind,scope,status:'error',rows:[],message:'Provider quota is exhausted. Live quotes are unavailable until quota resets or another configured provider supplies data. Repeated refreshes will not restore the exhausted quota.'};return;
    }
+   if(response.status===503){
+    state={sport,kind,scope,status:'error',rows:[],message:sport+(kind==='props'?' player prop':' game')+' quotes are temporarily unavailable. Model comparisons require current prices. Please retry later.'};return;
+   }
    if(!response.ok||request.signal.aborted)throw Error('Unavailable');
    const identity=data.sourceHealth?.playerIdentity,count=v=>Number.isSafeInteger(v)&&v>=0?v:0;
    let message=identity?count(identity.matched)+' roster-matched market records; '+count(identity.excluded)+' withheld for roster mismatch or ambiguity; '+count(identity.unverified)+' unverified. ':'';

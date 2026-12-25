@@ -55,7 +55,7 @@ const STADIUM_COORDINATES = {
 };
 
 const TEAM_ALIASES = new Map(Object.entries({
-  arizonacardinals: "ARI", ari: "ARI",
+  arizonacardinals: "ARI", aricardinals: "ARI", ari: "ARI",
   atlantafalcons: "ATL", atl: "ATL",
   baltimoreravens: "BAL", bal: "BAL",
   buffalobills: "BUF", buf: "BUF",

@@ -474,17 +474,23 @@ import {matchupEvidenceHtml,hydrateMatchupEvidence} from "./matchup-evidence.js"
   const fmtSignedPercent = (x) => typeof x!=="number"||!Number.isFinite(x) ? "N/A" : (x>=0?"+":"")+x.toFixed(2)+"%";
   const fmtOdds = (x) => x == null ? "—" : (Number(x)>0?"+":"")+Number(x);
   const fmtTime = (x) => formatCentralTime(x);
-  const probCompare = (model, market) => `
-    <div class="prob-compare">
-      <div class="prob-box model-prob">
-        <div class="prob-label">MODEL</div>
-        <div class="prob-value">${fmtPct(model)}</div>
-      </div>
-      <div class="prob-box market-prob">
-        <div class="prob-label">MARKET</div>
-        <div class="prob-value">${fmtPct(market)}</div>
-      </div>
-    </div>`;
+  const marketEdge = row => {
+    const model=row.model_probability,market=row.market_fair_probability;
+    if(![model,market].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return null;
+    return (model-market)*100;
+  };
+  const edgeStat = row => marketEdge(row)===null?'':`<div class="stat"><div class="k">Edge (pp)</div><div class="v">${fmtPP(marketEdge(row))}</div></div>`;
+  const priceStats = row => [
+    marketEdge(row)===null?'':`<span>Edge ${fmtPP(marketEdge(row))}</span>`,
+    Number.isFinite(row.ev_pct)?`<span>EV ${fmtSignedPercent(row.ev_pct)}</span>`:''
+  ].filter(Boolean).join(' · ');
+  const probCompare = (model, market) => {
+    const valid=x=>Number.isFinite(x)&&x>=0&&x<=1;
+    const values=[['MODEL',model,'model-prob'],['MARKET',market,'market-prob']].filter(([,v])=>valid(v));
+    if(!values.length)return '<div class="muted">No matched forecast or market price</div>';
+    return '<div class="prob-compare">'+values.map(([label,value,style])=>
+      `<div class="prob-box ${style}"><div class="prob-label">${label}</div><div class="prob-value">${fmtPct(value)}</div></div>`).join('')+'</div>';
+  };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
   let DATA = null;
   let loadingView=false,queuedRefresh=false;
@@ -714,8 +720,8 @@ import {matchupEvidenceHtml,hydrateMatchupEvidence} from "./matchup-evidence.js"
   function marketWhy(m){
     const status=m?.status||"PASS";
     const reason=String(m?.reason||"").trim();
-    const edge=Number(m?.edge_pct_points);
-    const ev=Number(m?.ev_pct);
+    const edge=Number.isFinite(m?.edge_pct_points)?m.edge_pct_points:NaN;
+    const ev=Number.isFinite(m?.ev_pct)?m.ev_pct:NaN;
     const parts=[];
 
     if(status==="PLAY"){
@@ -986,7 +992,7 @@ import {matchupEvidenceHtml,hydrateMatchupEvidence} from "./matchup-evidence.js"
         ${buys?'<a href="#plays" data-open-tab="plays">View cleared selections →</a>':''}
         <details><summary>Review exact markets</summary>
         ${group.map(m=>`<div class="dashboard-market-row"><div><strong>${esc(m.market_label)}</strong><div class="pick">${esc(m.best_book||'Book unavailable')} · ${fmtOdds(m.best_odds)}</div></div>${statusBadge(m)}
-          <div class="dashboard-row-metrics">${probCompare(m.model_probability,m.market_fair_probability)}<div class="pick">Edge ${fmtPP(m.edge_pct_points)} · EV ${fmtSignedPercent(m.ev_pct)}</div></div>
+          <div class="dashboard-row-metrics">${probCompare(m.model_probability,m.market_fair_probability)}<div class="pick">${priceStats(m)}</div></div>
           ${matchupEvidenceHtml({...m,kind:'games'},{sport:m.sport||card.sport||'MLB',scope:'dashboard-overview'})}
           ${m.status==='PLAY'?'<a href="#plays" data-open-tab="plays">Open BUY card</a>':decisionDetails(m,'team','overview')}
         </div>`).join('')}
@@ -1122,7 +1128,7 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
           <div class="grid4">
             <div class="stat"><div class="k">Play At</div><div class="v">${fmtOdds(g.best_odds)}</div><div class="small">${esc(g.best_book||"—")}</div></div>
             <div class="stat">${probCompare(g.model_probability,g.market_fair_probability)}</div>
-            <div class="stat"><div class="k">Edge (pp)</div><div class="v">${fmtPP(g.edge_pct_points)}</div></div>
+            ${edgeStat(g)}
             <div class="stat"><div class="k">Modeled EV</div><div class="v ${Number(g.ev_pct)>=0?"positive":"negative"}">${g.ev_pct==null?"—":(Number(g.ev_pct)>=0?"+":"")+Number(g.ev_pct).toFixed(2)+"%"}</div></div>
           </div>
           <p class="dashboard-short-reason">${esc(conciseReason(g))}</p>
@@ -1178,7 +1184,7 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
         <p class="dashboard-selection">${esc(propSelection(p))}</p>
         <div class="pick">${esc(p.best_book||'Book unavailable')} · ${fmtOdds(p.best_odds)}</div>
         ${probCompare(p.model_probability,p.market_fair_probability)}
-        <div class="dashboard-counts"><span>Edge ${fmtPP(p.edge_pct_points)}</span><span>EV ${fmtSignedPercent(p.ev_pct)}</span></div>
+        <div class="dashboard-counts">${priceStats(p)}</div>
         <p class="dashboard-short-reason">${esc(conciseReason(p))}</p>
         ${matchupEvidenceHtml(p,{sport:p.sport||card.sport||'MLB',scope:'dashboard-prop-buys'})}
         ${decisionDetails(p,'prop','prop-buys')}
@@ -1267,7 +1273,7 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
       <div class="candidate-head"><div><h3 class="dashboard-player-name">${esc(playerDisplay(p).name)}</h3><div class="pick">${esc(p.away_team)} @ ${esc(p.home_team)} · ${fmtTime(p.starts_at)}</div></div>${statusBadge(p)}</div>
       <p class="dashboard-selection">${esc(propSelection(p))}</p><div class="pick">${esc(p.best_book||'Book unavailable')} · ${fmtOdds(p.best_odds)}</div>
       ${probCompare(p.model_probability,p.market_fair_probability)}
-      <div class="dashboard-counts"><span>Edge ${fmtPP(p.edge_pct_points)}</span><span>EV ${fmtSignedPercent(p.ev_pct)}</span></div>
+      <div class="dashboard-counts">${priceStats(p)}</div>
       <p class="dashboard-short-reason">${esc(conciseReason(p))}</p>
       ${matchupEvidenceHtml(p,{sport:p.sport||card.sport||'MLB',scope:'dashboard-prop-grade'})}
       ${p.status==='PLAY'?'<a href="#plays" data-open-tab="plays">Open full BUY card →</a>':decisionDetails(p,'prop','prop-grade')}
@@ -1402,7 +1408,7 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
         <div class="grid4">
           <div class="stat"><div class="k">Decision</div><div class="v">${esc(r.decisionStatus||"—")}</div></div>
           <div class="stat">${probCompare(r.model_probability,r.market_fair_probability)}</div>
-          <div class="stat"><div class="k">Edge (pp)</div><div class="v">${fmtPP(r.edge_pct_points)}</div></div>
+          ${edgeStat(r)}
           <div class="stat"><div class="k">Price</div><div class="v">${fmtOdds(r.best_odds)}</div><div class="small">${esc(r.best_book||"—")}</div></div>
         </div>
         <div class="why ${resultWhyClass(r)}">${esc(teamResultWhy(r))}</div>
@@ -1425,7 +1431,7 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
         <div class="grid4">
           <div class="stat"><div class="k">Decision</div><div class="v">${esc(r.decisionStatus||"—")}</div></div>
           <div class="stat">${probCompare(r.model_probability,r.market_fair_probability)}</div>
-          <div class="stat"><div class="k">Edge (pp)</div><div class="v">${fmtPP(r.edge_pct_points)}</div></div>
+          ${edgeStat(r)}
           <div class="stat"><div class="k">Price</div><div class="v">${fmtOdds(r.best_odds)}</div><div class="small">${esc(r.best_book||"—")}</div></div>
         </div>
         <div class="why ${resultWhyClass(r)}">${esc(propResultWhy(r))}</div>
@@ -1454,7 +1460,7 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
               <div class="grid4">
                 <div class="stat"><div class="k">Type</div><div class="v">PROP</div></div>
                 <div class="stat">${probCompare(r.model_probability,r.market_fair_probability)}</div>
-                <div class="stat"><div class="k">Edge (pp)</div><div class="v">${fmtPP(r.edge_pct_points)}</div></div>
+                ${edgeStat(r)}
                 <div class="stat"><div class="k">Price</div><div class="v">${fmtOdds(r.best_odds)}</div><div class="small">${esc(r.best_book||"—")}</div></div>
               </div>
               <div class="why ${resultWhyClass(r)}">${esc(propResultWhy(r))}</div>
@@ -1474,7 +1480,7 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
             <div class="grid4">
               <div class="stat"><div class="k">Type</div><div class="v">${esc(String(r.market_type||"TEAM").toUpperCase())}</div></div>
               <div class="stat">${probCompare(r.model_probability,r.market_fair_probability)}</div>
-              <div class="stat"><div class="k">Edge (pp)</div><div class="v">${fmtPP(r.edge_pct_points)}</div></div>
+              ${edgeStat(r)}
               <div class="stat"><div class="k">Price</div><div class="v">${fmtOdds(r.best_odds)}</div><div class="small">${esc(r.best_book||"—")}</div></div>
             </div>
             <div class="why ${resultWhyClass(r)}">${esc(teamResultWhy(r))}</div>

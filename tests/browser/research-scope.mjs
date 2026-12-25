@@ -24,6 +24,13 @@ try{
  await page.route('**/api/**',async route=>{
   const url=new URL(route.request().url());requests.push(url);
   if(url.pathname==='/api/matchups')return route.fulfill({json:{status:'UNAVAILABLE',teams:[]}});
+  if(url.pathname==='/api/dashboard'&&url.searchParams.has('recentScores')){
+   const league=url.searchParams.get('recentScores');
+   const games=[{id:'next',home:'H',away:'A',homeName:'Home',awayName:'Away',time:Date.parse(startsAt)},
+    ...Array.from({length:10},(_,i)=>({id:String(i),time:Date.parse(stamp)-(i+1)*86400000,
+      home:i%2?'H':'X',away:i%2?'Y':'A',game:[110,113],'1h':[51,48]}))];
+   return route.fulfill({json:{league,generatedAt:stamp,games,productionEligible:false}});
+  }
   if(url.pathname==='/api/dashboard')return route.fulfill({json:{reviewedPicks:[],status:'UNAVAILABLE'}});
   const period=url.searchParams.get('period')||'game',alt=url.searchParams.get('includeAltLines')==='true';
   const market=url.searchParams.get('markets')?.split(',')[0]||(url.pathname==='/api/nflprops'?'rushing_yards':'points');
@@ -63,6 +70,8 @@ try{
  assert.ok(!requests.slice(nflStart).some(u=>u.searchParams.get('view')==='estimates'),'Full-game model is not requested for first-half alternatives');
  await page.locator('[data-kind="games"]').click();await page.locator('#cards > .fixture-card > .research-market').first().waitFor();
  request=requests.filter(u=>u.pathname==='/api/board').at(-1);assert.equal(request.searchParams.get('period'),'1h');assert.equal(request.searchParams.get('includeAltLines'),'true');
+ await page.locator('#cards .market-meta').filter({hasText:/Model .*No-vig market .*Edge .*Recent results/}).first().waitFor();
+ assert.match(await page.locator('#metric-coverage').innerText(),/2 of 2 markets with model and edge/);
  await page.locator('#other-league > details > summary').click();await page.locator('#league-code').fill('EPL');await page.locator('#league-form button').click();await page.locator('#research-board').filter({hasText:'EPL Game Markets'}).waitFor();
  // isDisabled() follows the wrapping label to its enabled select in
  // Playwright. Check this option's native state, then prove keyboard input
@@ -72,6 +81,11 @@ try{
  assert.equal(await page.locator('#scope-period').inputValue(),'game');
  await page.locator('#cards > .fixture-card > .research-market').first().waitFor();
  for(const width of [390,320]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Scope controls fit ${width}px`);}
+ for(const league of ['MLB','NHL']){
+  await page.locator('[data-sport="'+league+'"]').click();
+  await page.locator('#cards .market-meta').filter({hasText:/Model .*No-vig market .*Edge .*Recent results/}).first().waitFor();
+  assert.match(await page.locator('#metric-coverage').innerText(),/2 of 2 markets with model and edge/);
+ }
  await page.locator('[data-sport="NFL"]').click();
  await page.locator('.fixture-card').first().waitFor();
  for(const card of await page.locator('.fixture-card').all()){

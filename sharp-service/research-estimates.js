@@ -1,0 +1,83 @@
+// Supplemental research only. These distributions never grant clearance.
+const name=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
+// Match a provider abbreviation only when the scoreboard confirms both
+// the expected ESPN ID and full name. The logo registry is display-only.
+const nhlNames=new Map([
+ ['cbj blue jackets',['29','columbus blue jackets']],
+ ['was capitals',['23','washington capitals']],
+ ['la kings',['8','los angeles kings']]
+]);
+const cfbNames=new Map([
+ ['northwestern',['77','northwestern wildcats']],
+ ['virginia',['258','virginia cavaliers']],
+ ['pittsburgh',['221','pittsburgh panthers']],
+ ['pitt',['221','pittsburgh panthers']],
+ ['illinois',['356','illinois fighting illini']],
+ ['marshall',['276','marshall thundering herd']],
+ ['ucf',['2116','ucf knights']],
+ ['minnesota',['135','minnesota golden gophers']],
+ ['james madison',['256','james madison dukes']],
+ ['north carolina',['153','north carolina tar heels']],
+ ['central michigan',['2117','central michigan chippewas']]
+]);
+function sameTeam(sport,quote,display,id){
+ if(!name(quote)||!name(display))return false;
+ if(name(quote)===name(display))return true;
+ const alias=(sport==='NHL'?nhlNames:sport==='NCAAF'?cfbNames:null)?.get(name(quote));
+ return alias&&alias[0]===id&&alias[1]===name(display);
+}
+const samples=new WeakMap();
+function history(row,data,now){
+ if(data?.league!==row.sport||data.productionEligible!==false||!Array.isArray(data.games))return null;
+ const age=now-Date.parse(data.generatedAt),start=Date.parse(row.startsAt);
+ if(!Number.isFinite(age)||age<0||age>600000||!(start>now))return null;
+ let cache=samples.get(data);if(!cache){cache=new Map();samples.set(data,cache);}
+ const key=JSON.stringify([start,row.home,row.away,row.period]);
+ if(cache.has(key))return cache.get(key);
+ const matches=data.games.filter(g=>g.time===start&&sameTeam(row.sport,row.home,g.homeName,g.home)&&sameTeam(row.sport,row.away,g.awayName,g.away));
+ if(matches.length!==1){cache.set(key,null);return null;}
+ const target=matches[0],seen=new Set(),home=[],away=[];
+ for(const g of data.games.filter(g=>g.time<Date.parse(data.generatedAt)&&g.id!==target.id).sort((a,b)=>b.time-a.time)){
+  const score=g[row.period];
+  if(!Array.isArray(score)||score.length!==2||!score.every(n=>Number.isInteger(n)&&n>=0)||seen.has(g.id))continue;
+  seen.add(g.id);
+  // Never count a head-to-head meeting twice.
+  if(g.home===target.home||g.away===target.home)home.push(g.home===target.home?score:[score[1],score[0]]);
+  else if(g.home===target.away||g.away===target.away)away.push(g.away===target.away?score:[score[1],score[0]]);
+ }
+ const n=Math.min(home.length,away.length,12);
+ const pairs=n>=5?[...home.slice(0,n),...away.slice(0,n)]:null;
+ cache.set(key,pairs);return pairs;
+}
+export function supplementalEstimate(row,data,now=Date.now()){
+ if(row.model!=null||row.available!==true||row.quoteConflict||row.priceCheck?.status!=='COMPARABLE'||
+    row.freshness!=='CURRENT'||!Number.isFinite(row.market)||!(Date.parse(row.startsAt)>now)||
+    !['1h','game','reg'].includes(row.period))return row;
+ const apply=(probability,reason)=>({...row,model:probability,reason,status:'SHADOW',supplemental:true,
+  originalReason:row.reason,productionEligible:false,productionWeight:0});
+ const half=Number.isFinite(row.line)&&Math.abs(row.line%1)===.5;
+ if(row.kind!=='games'){
+  const a=row.playerSample;
+  if(row.sport!=='NBA'||row.period!=='game'||!half||!['OVER','UNDER'].includes(row.side)||
+     row.matchupIdentityStatus!=='VERIFIED'||!Array.isArray(a)||a.length<6||a.length>12||
+     !a.every(n=>Number.isSafeInteger(n)&&n>=0)||['OUT','DOUBTFUL','QUESTIONABLE','SOURCE_CONFLICT'].includes(row.propReadiness?.availability?.status)||row.propReadiness?.lineup?.status==='SOURCE_CONFLICT')return row;
+  const wins=a.filter(n=>row.side==='OVER'?n>row.line:n<row.line).length;
+  return apply((wins+1)/(a.length+2),'Experimental player model · '+wins+' of '+a.length+' verified same-team appearances at this line, smoothed with one win and one loss. Assumes participation. No minutes or injury adjustment.');
+ }
+ if(row.sport==='NFL'&&row.period==='game'||row.sport==='NBA'&&row.period==='game'&&row.nbaLineEstimate)return row;
+ const pairs=history(row,data,now);
+ if(!pairs)return row;
+ let result;
+ if(row.marketType==='total'&&half&&['OVER','UNDER'].includes(row.side))
+  result=([h,a])=>row.side==='OVER'?h+a>row.line:h+a<row.line;
+ else if(row.marketType==='spread'&&half&&['HOME','AWAY'].includes(row.side))
+  result=([h,a])=>(row.side==='HOME'?h-a:a-h)+row.line>0;
+ else if(row.marketType==='moneyline'&&row.period==='game'&&['HOME','AWAY'].includes(row.side)&&!pairs.some(([h,a])=>h===a))
+  result=([h,a])=>row.side==='HOME'?h>a:a>h;
+ else if(row.marketType==='threeWay'&&['reg','1h'].includes(row.period)&&['HOME','AWAY','DRAW'].includes(row.side))
+  result=([h,a])=>row.side===(h>a?'HOME':h<a?'AWAY':'DRAW');
+ else return row;
+ const wins=pairs.filter(result).length;
+ return apply((wins+1)/(pairs.length+(row.marketType==='threeWay'?3:2)),
+  'Experimental recent-results model · '+(row.sport==='NCAAF'&&[0,11].includes(new Date(now).getUTCMonth())?'Regular season · ':'')+pairs.length/2+' ESPN games per team for this period. One observation added per outcome for smoothing. No lineup, weather or strength-of-schedule adjustment.');
+}

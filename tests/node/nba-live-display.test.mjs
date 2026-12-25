@@ -158,10 +158,10 @@ test('newer PASS or conflicting same-model records cannot resurrect an older cle
  }
 });
 
-test('malformed probabilities remain N/A instead of numerical research confidence',async()=>{
+test('malformed probabilities never display as research estimates',async()=>{
  for(const probability of [-.2,1.2,'0.9',null]){
   const view=await widget(body([row({modelProbability:probability})]));
-  assert.match(view.text,/Research estimate[^\n]*N\/A/);
+  assert.doesNotMatch(view.text,/Research estimate[^\n]*N\/A/);
   assert.doesNotMatch(view.text,/Research estimate[^\n]*(?:-20\.0%|120\.0%)/);
  }
 });
@@ -322,7 +322,7 @@ test('numeric sorting follows displayed agreement and keeps ambiguous or missing
   row({playerID:'RUDY_GOBERT_1_NBA',playerName:'Rudy Gobert',modelProbability:0,marketProbability:0,edge:0,ev:0})
  ]));
  const ambiguous=view.cards.find(card=>heading(card)==='Kevin Durant');
- assert.ok(ambiguous.querySelector('.compare').querySelectorAll('strong').every(cell=>cell.textContent==='N/A'));
+ assert.equal(ambiguous.querySelector('.compare').querySelectorAll('strong').length,0);
  for(const sort of ['model','market','edge','ev']){
   view.filter('Sort',sort);const names=view.cards.map(heading);
   assert.equal(names[0],'Derrick White',sort);

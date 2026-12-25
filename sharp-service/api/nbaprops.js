@@ -1,3 +1,4 @@
+import {propSamples} from '../lib/nba-prop-samples.js';
 import {nbaBackup} from '../lib/nba-odds-backup.js';
 import {enrichQuoteExplanations,explanationSnapshot} from '../lib/nba-explanation-snapshot.js';
 import {protectedSportsGameOddsFetch} from '../lib/provider-protection.js';
@@ -44,6 +45,11 @@ export async function nbaResearchResponse({loadBackup=nbaBackup,loadQuotes=resea
  const evidence=Promise.resolve().then(()=>loadPlayerEvidence(result.body)).catch(()=>null);
  const [enriched,snapshot]=await Promise.all([enrichQuoteExplanations(result.body,explanation),evidence]);
  const evaluatedAt=options.now??Date.now();
+ const sample=propSamples(await explanation,evaluatedAt);
+ for(const event of enriched.events)for(const player of event.players){
+  const values=sample(event,player);
+  if(values)player.playerSample=values;
+ }
  return {...result,body:boundResearchResponse(withNbaPropReadiness(enriched,evaluatedAt,snapshot),{now:evaluatedAt})};
 }
 export default async function handler(req,res){
