@@ -95,10 +95,10 @@ try{
  assert.equal(await page.locator('#query').evaluate(node=>node===document.activeElement),true);
  await page.locator('#book').selectOption('pinnacle');assert.equal(await page.locator('#cards .research-market').count(),1);
  await openResearch();assert.match(await page.locator('.comparison').first().innerText(),/50.0%/);
- assert.match(await page.locator('.comparison').first().innerText(),/Market/);
- assert.match(await page.locator('.comparison small').filter({hasText:'Market'}).first().getAttribute('title'),/no vig/);
+ assert.match(await page.locator('.comparison').first().innerText(),/No-vig market/);
+ assert.match(await page.locator('.comparison small').filter({hasText:'No-vig market'}).first().getAttribute('title'),/no vig/);
  await page.locator('#book').selectOption('prizepicks');
- assert.doesNotMatch(await page.locator('.comparison').first().innerText(),/\d+\.\d+%/);
+ assert.equal(await page.locator('#cards .comparison').count(),0);
  await openResearch();await page.getByRole('button',{name:'Why isn’t this cleared?'}).first().click();
  await page.locator('.payout-worksheet summary').click();
  await page.getByLabel('Entry amount ($)',{exact:true}).fill('10');
@@ -152,12 +152,12 @@ try{
  assert.equal(await page.locator('#modeled').innerText(),'0');
  await page.locator('#book').selectOption('pinnacle');
  await openResearch();await page.getByRole('button',{name:'Why isn’t this cleared?'}).first().click();
- assert.match(await page.locator('#detail-body').innerText(),/Model chance: N\/A/);
+ assert.doesNotMatch(await page.locator('#detail-body').innerText(),/Model (?:chance: )?(?:N\/A|[0-9.]+%)/);
  if(!await page.locator('#detail-body .source-details').evaluate(e=>e.open))await page.locator('#detail-body .source-details summary').click();
  assert.equal(await page.locator('#detail-body .source-details').evaluate(e=>e.open),true);
  releaseNflModel();
  await page.waitForFunction(()=>document.querySelector('#modeled').textContent==='1');
- assert.match(await page.locator('#detail-body').innerText(),/Model chance: 60.0%/);
+ assert.match(await page.locator('#detail-body').innerText(),/Model 60\.0%/);
  assert.equal(await page.locator('#detail').evaluate(e=>e.open),true);
  assert.equal(await page.locator('#detail-body .source-details').evaluate(e=>e.open),true);
  await page.getByRole('button',{name:'Close quote details'}).click();

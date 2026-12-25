@@ -55,23 +55,25 @@ export function mountNbaForecast({list,status,button,document,request=fetch,cloc
     add(article,'strong','Model total · '+row.projectedTotal.toFixed(1));
     add(article,'p',row.away+' '+row.projectedAwayPoints.toFixed(1)+' · '+row.home+' '+row.projectedHomePoints.toFixed(1));
    }else add(article,'p','Total unavailable · insufficient scoring history');
-   if(tempo)appendTempo(article,row,add,snapshot.boxes||[],report,clock());
+   if(tempo&&snapshot.boxes)appendTempo(article,row,add,snapshot.boxes||[],report,clock());
    if(row.totalModelVersion)appendLineInputs(article,row,add,clock);
    add(article,'p','Tipoff: '+formatCentralTime(row.startsAt),'muted');
   }
  }
- button.addEventListener('click',async()=>{
+ async function refresh(includeTempo=tempo){
   if(button.disabled)return;
   snapshot=null;lastKey=null;onChange(null);list.replaceChildren();button.disabled=true;status.textContent='Loading independent forecasts…';
   try{
-   const pending=tempo?readReport():null;
-   const response=await request('/api/edge-vnext?mode=nba&live=1'+(tempo?'&tempo=1':''),{cache:'no-store',signal:AbortSignal.timeout(25000)});
+   const pending=includeTempo?readReport():null;
+   const response=await request('/api/dashboard?nbaForecast=1'+(includeTempo?'&tempo=1':''),{cache:'no-store',signal:AbortSignal.timeout(25000)});
    if(!response.ok)throw new Error('Forecast request failed');
    const data=await response.json();report=await pending;snapshot=data??{};render();
-  }catch{status.textContent='Could not load NBA forecasts. Select Refresh forecasts to retry.';}
+  }catch{status.textContent='Could not load NBA forecasts. Select Refresh forecasts to retry.';onChange(null);}
   finally{button.disabled=false;}
- });
+ }
+ button.addEventListener('click',()=>refresh());
  interval(render,30_000);
+ return refresh;
 }
 
 if(typeof document!=='undefined'){

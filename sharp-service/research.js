@@ -73,7 +73,7 @@ const saved=new Map(),expandedGroups=new Set(),viewedQuotes=new Set();let shortl
 const reviewedGames=mountReviewedGames();
 
 let nbaSnapshot=null;
-if($('nba-lines'))mountNbaForecast({tempo:true,
+const refreshNba=$('nba-lines')&&mountNbaForecast({tempo:true,
  list:$('nba-lines-list'),status:$('nba-lines-status'),button:$('load-nba-lines'),document,
  onChange:snapshot=>{
   nbaSnapshot=snapshot;
@@ -84,7 +84,7 @@ if($('nba-lines'))mountNbaForecast({tempo:true,
 const loader=createResearchLoader({onChange:state=>{
 
  if($('nba-lines'))$('nba-lines').hidden=state.sport!=='NBA'||state.kind!=='games'||state.scope?.period!=='game';
- if(state.status==='loading'&&$('nba-lines')&&!$('nba-lines').hidden)$('load-nba-lines').click();
+ if(state.status==='loading'&&$('nba-lines')&&!$('nba-lines').hidden)refreshNba(false);
  if(state.status==='loading'){$('detail').close();selected=null;}else populate();
 
  render();
@@ -197,7 +197,9 @@ function quoteOption(parent,row,comparisons){
  if(row.weatherRisk?.label)add(option,'p',row.weatherRisk.label,row.weatherRisk.hold?'market-risk':'market-meta');
  const compare=add(option,'div',undefined,'comparison target-card-metrics');
  for(const [name,value] of quoteMetrics(row)){
-  const cell=add(compare,'div');add(cell,'small',name);add(cell,'strong',value);
+  const cell=add(compare,'div');const label=add(cell,'small',name);
+  if(name==='No-vig market')label.title='Market probability with bookmaker margin removed (no vig)';
+  add(cell,'strong',value);
  }
  if(!compare.childElementCount)compare.remove();
  if(conditionalPrice(row))add(option,'p',conditionalPrice(row),'market-meta');
