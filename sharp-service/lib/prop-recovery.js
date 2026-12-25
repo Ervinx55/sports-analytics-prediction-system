@@ -1,4 +1,5 @@
-import {independentProbability} from './nfl-player-props.js';
+import {normalizeTeam} from './nfl-model.js';
+import {independentProbability,pointInTimeRows} from './nfl-player-props.js';
 import {publicRosterService} from './public-rosters.js';
 
 // Unpaired prices never enter gradePropMarket. Collect the independent
@@ -40,10 +41,11 @@ export function nflSample(log,club,stat,season,now){
  }
  return [...rows.values()].sort((a,b)=>b.time-a.time).slice(0,12).map(g=>g.value);
 }
-export async function recoverNflHistory(events,candidates,season,{stats=[],rosters=publicRosterService,read=fetch,now=Date.now()}={}){
+export async function recoverNflHistory(events,candidates,season,{stats=[],schedule=[],rosters=publicRosterService,read=fetch,now=Date.now()}={}){
  const key=(eventID,name,stat)=>JSON.stringify([eventID,name,stat]);
  const covered=new Set(candidates.map(c=>key(c.eventID,c.playerName,c.statID)));
  const jobs=[];
+ const eligible=pointInTimeRows(stats,{schedule,cutoff:new Date(now).toISOString()});
  for(const event of events){
   const missing=event.players.filter(({prop:p})=>!covered.has(key(event.eventID,p.playerName,p.statID)));
   if(!missing.length||jobs.length>=8)continue;
@@ -65,13 +67,14 @@ export async function recoverNflHistory(events,candidates,season,{stats=[],roste
     const clubs=new Set(Object.values(log.events??{}).map(e=>e.team?.id).filter(Boolean));
     if(archive&&clubs.size!==1)continue;
     const club=archive?[...clubs][0]:t.espnTeamId;
+    const team=normalizeTeam(t.teamName),opponent=normalizeTeam(teams.find(c=>c!==t).teamName);
     const players=missing.filter(item=>item.prop.playerName===name);
     for(const player of players){
      const sample=nflSample(log,club,player.prop.statID,year,now);
      player.historyCount=sample.length;
      if(sample.length<6)continue;
      player.playerSample=sample;
-     player.historyMatch={rosterTeam:t.teamName,roles:archive&&season===2026&&p.espnPlayerID==='3116385'?backfieldRoles(stats,player.prop.statID):undefined,source:'ESPN_GAME_LOG',team:club===t.espnTeamId?t.teamName:"Previous team",season:archive?year:undefined,athlete:p.espnPlayerID,asOf:now};
+     player.historyMatch={rosterTeam:t.teamName,roles:archive&&p.position==='RB'&&team&&opponent?backfieldRoles(eligible,player.prop.statID,{team,opponent,season}):undefined,source:'ESPN_GAME_LOG',team:club===t.espnTeamId?t.teamName:"Previous team",season:archive?year:undefined,athlete:p.espnPlayerID,asOf:now};
     }
     if(players.some(p=>p.historyCount>0))break;
     }
@@ -83,13 +86,13 @@ export async function recoverNflHistory(events,candidates,season,{stats=[],roste
 
 // Each completed team game contributes once. Require two active backs
 // so the comparison covers a shared backfield in both samples.
-export function backfieldRoles(stats,stat){
+export function backfieldRoles(stats,stat,{team,opponent,season}){
  const field={receiving_receptions:'receptions',receiving_yards:'receiving_yards',rushing_yards:'rushing_yards'}[stat];
  if(!field)return;
  const games=new Map();
  for(const r of stats){
-  if(+r.season!==2026||r.season_type!=='REG'||!(+r.week>=1&&+r.week<16)||r.position!=='RB'||
-    !(r.team==='SEA'||['LA','LAR'].includes(r.opponent_team))||!r.game_id||!r.player_id)continue;
+  if(+r.season!==season||r.season_type!=='REG'||!(+r.week>=1&&+r.week<=18)||r.position!=='RB'||
+    !(r.team===team||normalizeTeam(r.opponent_team)===opponent)||!r.game_id||!r.player_id)continue;
   const volume=Number(r.carries)+Number(r.targets);
   if(!Number.isSafeInteger(volume)||volume<=0||r[field]==null||r[field]===''||!Number.isSafeInteger(+r[field]))continue;
   if(!games.has(r.game_id))games.set(r.game_id,new Map());
@@ -101,7 +104,37 @@ export function backfieldRoles(stats,stat){
  for(const game of games.values()){
   const [a,b]=[...game.values()].sort((x,y)=>y.volume-x.volume);
   if(!b||a.volume===b.volume)continue;
-  lead.push(a.value);secondary.push(b.value);sources.add(a.team==='SEA'?'team':'opponent');
+  lead.push(a.value);secondary.push(b.value);sources.add(a.team===team?'team':'opponent');
  }
  if(lead.length>=6&&sources.size===2)return {lead,secondary,stat};
+}
+
+// Pair each box score to its offensive snaps by team, athlete and game.
+// Only include past weeks whose publication window has elapsed.
+export function snapProfiles(data,schedule,cutoff){
+ const snaps=new Map(),groups=new Map();
+ const key=r=>JSON.stringify([r.game_id,r.team,clean(r.player??r.player_display_name)]);
+ for(const r of pointInTimeRows(data.snapCounts,{schedule,cutoff,source:'snap_counts'})){
+  if(!r.game_id||!r.team||!r.player)continue;
+  const k=key(r);
+  snaps.set(k,snaps.has(k)?null:Number(r.offense_snaps));
+ }
+ for(const r of pointInTimeRows(data.playerStats,{schedule,cutoff})){
+  if(!r.player_display_name||!r.player_id||!r.game_id||r.season_type!=='REG')continue;
+  const n=snaps.get(key(r));
+  if(!Number.isInteger(n)||n<=0||n>120)continue;
+  const name=clean(r.player_display_name);
+  if(!groups.has(name))groups.set(name,[]);
+  groups.get(name).push({r,n});
+ }
+ const fields={receiving_receptions:'receptions',receiving_yards:'receiving_yards',rushing_yards:'rushing_yards',passing_yards:'passing_yards',passing_touchdowns:'passing_tds'};
+ return (event,prop)=>{
+  const field=fields[prop.statID];
+  if(!field)return;
+  const teams=[event.matchup.home.name,event.matchup.away.name];
+  const rows=(groups.get(clean(prop.playerName))??[]).filter(({r})=>teams.some(t=>normalizeTeam(t)===r.team)&&r[field]!=null&&r[field]!==''&&Number.isInteger(+r[field]));
+  if(rows.length<6||new Set(rows.map(x=>x.r.player_id)).size!==1||new Set(rows.map(x=>x.r.team)).size!==1||new Set(rows.map(x=>x.r.game_id)).size!==rows.length)return;
+  const sample=rows.sort((a,b)=>b.r.season-a.r.season||b.r.week-a.r.week).slice(0,12);
+  return {team:teams.find(t=>normalizeTeam(t)===sample[0].r.team),units:sample.map(x=>x.n),values:sample.map(x=>+x.r[field])};
+ };
 }

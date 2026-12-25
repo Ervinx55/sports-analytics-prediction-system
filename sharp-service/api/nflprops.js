@@ -1,4 +1,4 @@
-import {singlePriceEstimates,recoverNflHistory} from '../lib/prop-recovery.js';
+import {singlePriceEstimates,recoverNflHistory,snapProfiles} from '../lib/prop-recovery.js';
 import {recoverPropQuotes,sharpPropBackup} from '../lib/prop-failover.js';
 import {weatherRisk} from '../lib/nfl-weather.js';
 import {researchPropsResponse,researchScopeQuery} from '../lib/nba-research-props.js';
@@ -878,7 +878,9 @@ async function evaluateBackup(body){
   const weatherByEvent=await loadEventWeatherContexts(events,{schedule:nflData.schedule,season});
   events.forEach((event,i)=>{body.events[i].weatherRisk=weatherRisk(weatherByEvent.get(event));});
   const {candidates}=await evaluateProps({provider:{events,backupResearch:true},nflData,playerData,season,weatherByEvent});
-  await recoverNflHistory(body.events,candidates,season,{stats:playerData.playerStats}).catch(()=>{});
+  const profile=snapProfiles(playerData,nflData.schedule,new Date().toISOString());
+  for(const event of body.events)for(const player of event.players)player.workloadSample=profile(event,player.prop);
+  await recoverNflHistory(body.events,candidates,season,{stats:playerData.playerStats,schedule:nflData.schedule}).catch(()=>{});
   return candidates.filter(c=>c.productionEligible===false&&Number.isFinite(c.rawIndependentProbability))
     .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability})=>({
        eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability,

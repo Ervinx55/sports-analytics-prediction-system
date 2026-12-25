@@ -23,7 +23,7 @@ export function propSamples(snapshot,now){
    index.get(key).push({time,id:s.id,p:{...p,threePointersMade:threes}});
   }
  }
- return (event,player)=>{
+ return (event,player,includeWorkload=false)=>{
   const b=player.explanationBinding,prop=player.prop;
   if(b?.contract!=='sgo-event-roster-v1'||b.eventID!==event.eventID||b.playerID!==prop?.playerID||
     Date.parse(b.startsAt)!==Date.parse(event.startsAt)||!(Date.parse(event.startsAt)>now)||prop.periodID==='1h')return null;
@@ -32,6 +32,7 @@ export function propSamples(snapshot,now){
   const a=(index.get(JSON.stringify([b.playerID,b.teamId]))||[]).filter(g=>g.id!==event.eventID)
    .sort((a,b)=>b.time-a.time).slice(0,12);
   if(a.length<6||a.some(({p})=>parts.some(k=>!Number.isSafeInteger(p[k])||p[k]<0)))return null;
-  return a.map(({p})=>parts.reduce((v,k)=>v+p[k],0));
+  const values=a.map(({p})=>parts.reduce((v,k)=>v+p[k],0));
+  return includeWorkload?{values,units:a.map(g=>g.p.minutes)}:values;
  };
 }
