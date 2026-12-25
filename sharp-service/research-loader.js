@@ -5,13 +5,24 @@ import {providerLeague} from './league-codes.js';
 import {attachCfbForecasts} from './cfb-research.js';
 import {researchScopeQuery,researchPeriodLabel,researchMarketLabel} from './research-scope.js';
 export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.now}={}){
+ let busy=false,loadedOptions={},nextRead=Infinity,failures=0;
  let state={sport:'NBA',kind:'props',status:'idle',rows:[],message:''},sequence=0,controller;
- return {get state(){return state;},async load(sport,kind='props',options={}){
+ return {get busy(){return busy;},get state(){return state;},
+ async refreshDue(){
+  if(busy||state.kind!=='props'||now()<nextRead)return;
+  return this.load(state.sport,state.kind,loadedOptions,true);
+ },
+ async load(sport,kind='props',options={},background=false){
   sport=providerLeague(sport);
   if(!['props','games'].includes(kind)||(kind==='props'?!['NBA','NFL'].includes(sport):!(/^[A-Z0-9][A-Z0-9_-]{0,39}$/).test(sport)))throw Error('Unsupported sport or view');
   const scope=researchScopeQuery(options,sport,kind);
   const current=++sequence;controller?.abort();const request=new AbortController();controller=request;
-  state={sport,kind,scope,status:'loading',rows:[],message:'Loading current research…'};onChange(state);
+  busy=true;nextRead=Infinity;loadedOptions=options;
+  const prior=background&&state.status==='ready'?state:null;
+  if(!background)failures=0;
+  if(!prior){
+   state={sport,kind,scope,status:'loading',rows:[],message:'Loading current research…'};onChange(state);
+  }
   const timer=setTimeout(()=>request.abort(),sport==='NFL'?65000:45000);
   const get=async(url,signal=request.signal)=>{const response=await fetchImpl(url,{signal,cache:'no-store'});return {response,data:await response.json()};};
   let estimateController,estimateTimer,abortEstimate;
@@ -39,10 +50,10 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    if(current!==sequence)return;
    const {response,data}=quoteResult;
    if(!response.ok&&response.status===429&&Array.isArray(data?.providerFailures)&&data.providerFailures.some(f=>f?.objectBudgetBlocked===true)){
-    state={sport,kind,scope,status:'error',rows:[],message:'Provider quota is exhausted. Live quotes are unavailable until quota resets or another configured provider supplies data. Repeated refreshes will not restore the exhausted quota.'};return;
+    state={sport,kind,scope,status:'error',rows:[],quota:true,message:'Provider quota is exhausted. Live quotes are unavailable until quota resets or another configured provider supplies data. Repeated refreshes will not restore the exhausted quota.'};return;
    }
    if(response.status===503){
-    state={sport,kind,scope,status:'error',rows:[],message:sport+(kind==='props'?' player prop':' game')+' quotes are temporarily unavailable. Model comparisons require current prices. Please retry later.'};return;
+    state={sport,kind,scope,status:'error',rows:[],limited:data?.backupCoverage?.status===429,message:sport+(kind==='props'?' player prop':' game')+' quotes are temporarily unavailable. Model comparisons require current prices. Please retry later.'};return;
    }
    if(!response.ok||request.signal.aborted)throw Error('Unavailable');
    const identity=data.sourceHealth?.playerIdentity,count=v=>Number.isSafeInteger(v)&&v>=0?v:0;
@@ -67,7 +78,8 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
     state={sport,kind,scope,status:'ready',rows,nflSnapshot,generatedAt:data.generatedAt||data.fetchedAt,provider:data.oddsProvider||data.source,bookCoverage,coverage:data.coverage||data.researchCoverage||null,message,cfbSummary:cfbPayload?{forecastPayload:cfbPayload,evaluation:cfbPayload.evaluation,coverage:cfbPayload.coverage,prospective:cfbPayload.prospective}:null};
    };
    if(nflGames){
-    ready(message);onChange(state);
+    ready(message);
+    onChange(state);
     const result=await modelRequest;
     if(current!==sequence)return;
     nflSnapshot=result?.response.ok?result.data:null;
@@ -79,7 +91,7 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    }else if(nflEstimates){
     modelRequest=get('/api/nflprops?view=estimates',estimateController.signal).catch(()=>null);
     data.candidates=[];
-    ready(message+'Quotes loaded. Frozen NFL estimates are loading… ');onChange(state);
+    if(!prior){ready(message+'Quotes loaded. Frozen NFL estimates are loading… ');onChange(state);}
     let modelResult=await modelRequest;
     // A transient gateway error should not discard a successful quote load.
     if(current===sequence&&data.partialCoverage&&data.source==='SharpAPI'&&
@@ -100,7 +112,22 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
     else message+='Independent CFB winner estimates are research only, not cleared plays. Historical holdout: '+(cfbPayload.evaluation?.holdout?.n??0)+' games. ';
    }
    ready(message);
+   if(nflEstimates&&data.events?.length&&!data.candidates?.length)state.missingBatch=true;
   }catch{if(current!==sequence)return;state={sport,kind,scope,status:'error',rows:[],message:'Research unavailable. The provider request failed or timed out. Refresh to retry.'};}
-  finally{clearTimeout(timer);clearTimeout(estimateTimer);if(abortEstimate)request.signal.removeEventListener('abort',abortEstimate);estimateController?.abort();if(current===sequence)onChange(state);}
+  finally{clearTimeout(timer);clearTimeout(estimateTimer);if(abortEstimate)request.signal.removeEventListener('abort',abortEstimate);estimateController?.abort();if(current===sequence){
+    busy=false;
+    if(kind==='props'){
+     const failed=state.status==='error'||state.missingBatch;
+     failures=failed?failures+1:0;
+     const retry=state.quota?1800000:state.limited?300000:Math.min(240000,60000*2**(failures-1));
+     const age=now()-Date.parse(state.generatedAt);
+     const delay=failed?retry:Math.max(60000,210000-(Number.isFinite(age)?Math.max(0,age):0));
+     nextRead=now()+delay;
+     if(prior&&state.status==='error')state={...prior,message:'Update unavailable. Only current prices are comparable.'};
+     if(failed)state.message=state.message.replace(/(Please retry later\.|Refresh to retry\.)/g,'')+' Automatic retry scheduled.';
+    }
+    onChange(state);
+   }}
+
  }};
 }

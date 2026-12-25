@@ -1,3 +1,4 @@
+import {offeredPrice} from './prop-comparisons.js';
 import {assessPropQuote,platformType} from './prop-price-checks.js';
 import {latestResearchObservations,researchQuoteKey} from './research-observations.js';
 export {latestResearchObservations,researchQuoteKey} from './research-observations.js';
@@ -68,7 +69,7 @@ export function normalizeResearch(data, sport, now = Date.now(),quoteSport=sport
   const index=new Map(estimates.map(r=>[key(r),r]));
   return quotes.map(q=>{
    const match=q.available!==false&&!q.quoteConflict?index.get(key(q)):null,id=JSON.parse(q.id);
-   const estimate=q.provider==='SharpAPI'&&(!Number.isFinite(q.market)||q.priceCheck?.status!=='COMPARABLE'||
+   const estimate=q.provider==='SharpAPI'&&(((!Number.isFinite(q.market)||q.priceCheck?.status!=='COMPARABLE')&&offeredPrice(q)===null)||
      q.home!==match?.home||q.away!==match?.away||q.freshness!=='CURRENT')?null:match;id[0]='NFL';
    const conflict=q.matchupIdentityStatus==='CONFLICT';
    const estimateBound=estimate?.matchupIdentity&&(!q.matchupIdentity||q.matchupIdentity.teamId===estimate.matchupIdentity.teamId&&q.matchupIdentity.opponentTeamId===estimate.matchupIdentity.opponentTeamId);
@@ -128,7 +129,7 @@ export function filterResearch(rows,{query='',book='',market='',freshness='',sid
 export function refreshResearchRow(row, now=Date.now()) {
  if(row.available===false||row.quoteConflict)return {...row,model:null,market:null,status:'UNAVAILABLE',priceQuote:row.priceQuote?{...row.priceQuote,available:false}:null};
  if(row.kind==='games'){const priceCheck=assessGameQuote(row,now);const age=now-Date.parse(row.cfbForecast?.generatedAt);const expired=row.cfbForecast&&(!Number.isFinite(age)||age<0||age>30*60000);return {...row,...(expired?{model:null,cfbForecast:null,status:'QUOTE ONLY',reason:'CFB forecast expired; refresh the research board.'}:{}),priceCheck,freshness:priceCheck.freshness,market:priceCheck.marketProbability};}
- if(row.priceCheck){const priceCheck=assessPropQuote({book:row.book,quote:row.priceQuote,opposite:row.oppositeQuote,generatedAt:row.generatedAt,now});return {...row,priceCheck,freshness:priceCheck.freshness,market:priceCheck.marketProbability};}
+ if(row.priceCheck){const priceCheck=assessPropQuote({book:row.book,quote:row.priceQuote,opposite:row.oppositeQuote,generatedAt:row.generatedAt,now});return {...row,...(priceCheck.freshness!=='CURRENT'?{model:null}:{}),priceCheck,freshness:priceCheck.freshness,market:priceCheck.marketProbability};}
  const freshness=quoteFreshness(row.updatedAt,row.generatedAt,now);
  return {...row,freshness,market:freshness==='CURRENT'&&quoteFreshness(row.oppositeUpdatedAt,row.generatedAt,now)==='CURRENT'?row.market:null};
 }

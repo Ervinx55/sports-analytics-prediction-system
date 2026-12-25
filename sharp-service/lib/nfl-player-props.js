@@ -301,10 +301,10 @@ async function optionalCsv(url) {
 }
 
 async function loadNflPlayerData(season) {
-  const current = await fetchCsv(NFLVERSE_PLAYER_STATS_URL(season));
-  const prior = await optionalCsv(NFLVERSE_PLAYER_STATS_URL(season - 1));
-  const [snapsCurrent, snapsPrior, ngsPassing, ngsReceiving, ngsRushing, injuryData] =
+  const [current, prior, snapsCurrent, snapsPrior, ngsPassing, ngsReceiving, ngsRushing, injuryData] =
     await Promise.all([
+      fetchCsv(NFLVERSE_PLAYER_STATS_URL(season)),
+      optionalCsv(NFLVERSE_PLAYER_STATS_URL(season - 1)),
       optionalCsv(NFLVERSE_SNAP_COUNTS_URL(season)),
       optionalCsv(NFLVERSE_SNAP_COUNTS_URL(season - 1)),
       optionalCsv(NFLVERSE_NGS_URL("passing")),

@@ -1,3 +1,4 @@
+import {offeredPrice} from './prop-comparisons.js';
 // Supplemental research only. These distributions never grant clearance.
 const name=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
 // Match a provider abbreviation only when the scoreboard confirms both
@@ -50,8 +51,8 @@ function history(row,data,now){
  cache.set(key,pairs);return pairs;
 }
 export function supplementalEstimate(row,data,now=Date.now()){
- if(row.model!=null||row.available!==true||row.quoteConflict||row.priceCheck?.status!=='COMPARABLE'||
-    row.freshness!=='CURRENT'||!Number.isFinite(row.market)||!(Date.parse(row.startsAt)>now)||
+ if(row.model!=null||row.available!==true||row.quoteConflict||row.freshness!=='CURRENT'||
+    ((row.priceCheck?.status!=='COMPARABLE'||!Number.isFinite(row.market))&&offeredPrice(row)===null)||!(Date.parse(row.startsAt)>now)||
     !['1h','game','reg'].includes(row.period))return row;
  const apply=(probability,reason)=>({...row,model:probability,reason,status:'SHADOW',supplemental:true,
   originalReason:row.reason,productionEligible:false,productionWeight:0});
@@ -61,11 +62,13 @@ export function supplementalEstimate(row,data,now=Date.now()){
   const log=row.historyMatch;
   const historical=log?.source==='ESPN_GAME_LOG'&&['SharpAPI','The Odds API'].includes(row.provider)&&
    row.matchupIdentityStatus==='UNVERIFIED'&&log.asOf<=now&&now-log.asOf<=300000;
-  if(row.sport!=='NBA'||row.period!=='game'||!half||!['OVER','UNDER'].includes(row.side)||
+  if((row.sport!=='NBA'&&!(row.sport==='NFL'&&historical))||row.period!=='game'||!half||!['OVER','UNDER'].includes(row.side)||
      (row.matchupIdentityStatus!=='VERIFIED'&&!historical)||!Array.isArray(a)||a.length<6||a.length>12||
-     !a.every(n=>Number.isSafeInteger(n)&&n>=0)||['OUT','DOUBTFUL','QUESTIONABLE','SOURCE_CONFLICT'].includes(row.propReadiness?.availability?.status)||row.propReadiness?.lineup?.status==='SOURCE_CONFLICT')return row;
+     !a.every(n=>Number.isSafeInteger(n)&&(n>=0||row.sport==='NFL'&&row.marketType.endsWith('_yards')))||['OUT','DOUBTFUL','QUESTIONABLE','SOURCE_CONFLICT'].includes(row.propReadiness?.availability?.status)||row.propReadiness?.lineup?.status==='SOURCE_CONFLICT')return row;
   const wins=a.filter(n=>row.side==='OVER'?n>row.line:n<row.line).length;
-  return apply((wins+1)/(a.length+2),(historical?'Experimental ESPN game log · '+log.team+' · Exact roster name match only. Participation unverified. ':'Experimental player model · ')+wins+' of '+a.length+' verified same-team appearances at this line, smoothed with one win and one loss. Assumes participation. No minutes or injury adjustment.');
+  const prior=historical&&log.season;
+  if(prior)return apply((wins+1)/(a.length+2),prior+' historical comparison only · '+log.team+' · '+wins+' of '+a.length+' appearances, smoothed with one win and one loss. No current role or availability adjustment. Do not use as a current forecast.');
+  return apply((wins+1)/(a.length+2),(historical?'Experimental ESPN game log · '+log.team+' · Roster match only. Participation unverified. ':'Experimental player model · ')+wins+' of '+a.length+' verified same-team appearances at this line, smoothed with one win and one loss. Assumes participation. No minutes or injury adjustment.');
  }
  if(row.sport==='NFL'&&row.period==='game'||row.sport==='NBA'&&row.period==='game'&&row.nbaLineEstimate)return row;
  const pairs=history(row,data,now);

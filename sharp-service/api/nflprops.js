@@ -1,3 +1,4 @@
+import {singlePriceEstimates,recoverNflHistory} from '../lib/prop-recovery.js';
 import {recoverPropQuotes,sharpPropBackup} from '../lib/prop-failover.js';
 import {weatherRisk} from '../lib/nfl-weather.js';
 import {researchPropsResponse,researchScopeQuery} from '../lib/nba-research-props.js';
@@ -481,7 +482,7 @@ export default async function handler(req, res) {
       try{
         const candidates=await Promise.race([
           evaluateBackup(body),
-          new Promise(resolve=>{timer=setTimeout(()=>resolve([]),27000);})
+          new Promise(resolve=>{timer=setTimeout(()=>resolve([]),37000);})
         ]);
         if(Buffer.byteLength(JSON.stringify(candidates))+Buffer.byteLength(JSON.stringify(body))<3100000)
           body.candidates=candidates;
@@ -826,6 +827,7 @@ async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}
         });
 
         const graded = gradePropMarket(prop, opportunity);
+        if(provider.backupResearch)graded.push(...singlePriceEstimates(prop,opportunity));
         candidates.push(
           ...graded.map((candidate) => ({
             eventID: event.eventID,
@@ -875,7 +877,8 @@ async function evaluateBackup(body){
   const [nflData,playerData]=await Promise.all([loadNflData(season),loadNflPlayerData(season)]);
   const weatherByEvent=await loadEventWeatherContexts(events,{schedule:nflData.schedule,season});
   events.forEach((event,i)=>{body.events[i].weatherRisk=weatherRisk(weatherByEvent.get(event));});
-  const {candidates}=await evaluateProps({provider:{events},nflData,playerData,season,weatherByEvent});
+  const {candidates}=await evaluateProps({provider:{events,backupResearch:true},nflData,playerData,season,weatherByEvent});
+  await recoverNflHistory(body.events,candidates,season).catch(()=>{});
   return candidates.filter(c=>c.productionEligible===false&&Number.isFinite(c.rawIndependentProbability))
     .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability})=>({
        eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability,
