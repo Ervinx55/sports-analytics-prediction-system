@@ -459,10 +459,12 @@ export function normalizeTheOddsApiBoard(
               null
           });
 
-          const explicit=providerPeriod(market.period,market.periodID,outcome.period,market.market_scope);
+          const explicit=providerPeriod(market.period,market.periodID,market.period_id,outcome.period,outcome.periodID,outcome.period_id,outcome.market_scope,market.market_scope);
           // Featured spreads/totals use separate native keys from half/quarter markets.
           const featured=['NBA','NFL','NCAAF','NCAAB'].includes(league)&&rawEvent.sport_key===SPORT_KEYS[league]&&['spreads','totals'].includes(marketKey);
-          if(explicit||featured)price.period=explicit||'game';
+          const nflMain=league==='NFL' && rawEvent.sport_key===SPORT_KEYS.NFL &&
+            (featured || marketKey==='h2h');
+          if(explicit||featured||nflMain)price.period=nflMain?providerPeriod('game',explicit):explicit||'game';
           if (marketKey === "h2h") {
             const hasDraw = (market?.outcomes || []).some(
               (row) => /^draw$/i.test(String(row?.name || ""))

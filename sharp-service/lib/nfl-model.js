@@ -1,3 +1,4 @@
+import { injuryImpact } from './nfl-injury-impact.js';
 import { loadNflInjuryData, nflInjuryEvidence, nflInjurySourceHealth } from './nfl-injury-evidence.js';
 
 const NFLVERSE_GAMES_URL =
@@ -1324,6 +1325,15 @@ function projectEvent({
   const readinessReasons = Object.entries(availability).flatMap(([side, context]) =>
     context.reasons.map((reason) => `${side === "home" ? home : away}: ${reason}`)
   );
+  // A starter ruled out invalidates the QB assumption. Never guess the backup.
+  if (gameContext.injuries.sourceUpdatedAt) {
+    for (const r of gameContext.injuries.reports) {
+      const starter = r.team === home ? gameContext.homeQB : gameContext.awayQB;
+      if (r.position === 'QB' && r.reportStatus === 'Out' &&
+          normalizePlayerName(starter) === normalizePlayerName(r.playerName))
+        readinessReasons.push(r.team + ': expected quarterback reported Out. Recheck starter.');
+    }
+  }
   if (!disableAvailabilityAdjustments && readinessReasons.length) {
     return unavailable(readinessReasons, gameContext);
   }
@@ -1335,11 +1345,13 @@ function projectEvent({
         availability.away.adjustmentPoints
       );
 
+  const impact = injuryImpact(gameContext.injuries, home, away, disableAvailabilityAdjustments);
+  gameContext.injuryImpact = impact;
   const independentHomeMargin =
     homeField +
     2.55 * (homePower.composite - awayPower.composite) +
     restAdjustment +
-    qbAdjustment;
+    qbAdjustment + impact.homeMargin;
 
   const leaguePoints = baseline.pointsFor.mean || 22.5;
   const homeExpected =
@@ -1359,7 +1371,7 @@ function projectEvent({
     weatherContext?.totalAdjustmentPoints || 0
   );
   const independentTotal = clamp(
-    baseIndependentTotal + weatherAdjustment,
+    baseIndependentTotal + weatherAdjustment + impact.total,
     30,
     62
   );

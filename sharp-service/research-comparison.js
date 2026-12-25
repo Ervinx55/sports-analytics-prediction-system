@@ -17,6 +17,11 @@ export function assessGameQuote(row,now=Date.now()){
  if(!shape||pair.length!==shape.sides.length||!shape.sides.every(s=>pair.some(p=>p.side===s&&p.period===row.period&&(p.lineType||'MAIN')===(row.lineType||'MAIN')&&validPrice(p)&&researchFreshness(p.updatedAt,row.generatedAt,now)==='CURRENT')))reasons.push('Fresh same-book prices for every exact outcome, line scope and period are required.');
  if(row.marketType==='spread'&&(!pair.every(p=>number(p.line)!==null)||pair.reduce((sum,p)=>sum+p.line,0)!==0))reasons.push('Opposing spread lines must be exact negatives.');
  if(row.marketType==='total'&&(!pair.every(p=>number(p.line)!==null&&p.line>=0&&p.line===row.line)))reasons.push('Opposing total lines must match exactly.');
+ // For refundable outcomes the two prices describe a conditional split only.
+ if(!reasons.length && row.league==='NFL' && row.period==='game' &&
+    (row.marketType==='moneyline' || (['spread','total'].includes(row.marketType)&&Number.isInteger(row.line)))){
+  result.conditionalMarketProbability=implied(q.odds)/pair.reduce((sum,p)=>sum+implied(p.odds),0);
+ }
  if(['spread','total'].includes(row.marketType)&&Number.isInteger(row.line))reasons.push('This integer line can push; an unconditional chance requires push modeling.');
  if(row.marketType==='moneyline'&&(row.period==='reg'||row.period==='1h'||row.league==='NFL'||row.sportID==='SOCCER'))reasons.push('A draw or tie can affect this two-way market; an unconditional chance requires settlement and push modeling.');
  if(reasons.length)return {...result,summary:reasons[0]};

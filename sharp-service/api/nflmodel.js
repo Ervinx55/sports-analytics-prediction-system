@@ -204,11 +204,11 @@ export default async function handler(req, res) {
           "nflverse schedule/game data",
           "nflverse weekly team statistics",
           "nflverse daily depth charts",
-          "nflverse current-season injury/practice reports (evidence only)",
+          "nflverse current-season injury/practice reports (experimental team adjustments)",
           "Open-Meteo outdoor forecasts"
         ],
         injuryPolicy:
-          "Current-season injury/practice reports are matched by season, week, team and GSIS player ID. No quantitative injury adjustment is applied; final inactives remain unverified.",
+          "Current-season injury/practice reports are matched by season, week, team and GSIS player ID. Experimental pre-blend adjustment per Out/Doubtful player is 0.3/0.2 points lost on offense or conceded on defense, capped at 1.2 per unit. Requires a recent file timestamp or exact CBS agreement. Questionable, practice-only and conflicting reports are excluded. Final inactives remain unverified.",
         quarterbackReadinessPolicy:
           "Current forecasts require one schedule game matching both teams, season and the America/New_York source date, with the schedule QB and one unambiguous daily depth-chart QB1 agreeing. Dated depth evidence must be at or before both forecast time and kickoff, and no more than 48 hours old at that cutoff. Missing, stale, ambiguous or conflicting evidence blocks the forecast; source agreement does not confirm final actives.",
         calibration:
