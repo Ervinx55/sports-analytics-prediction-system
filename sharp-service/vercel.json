@@ -10,7 +10,10 @@
       "maxDuration": 30
     },
     "api/nflmodel.js": {
-      "maxDuration": 30
+      "maxDuration": 60
+    },
+    "api/nflprops.js": {
+      "maxDuration": 60
     },
     "api/nbaavailability.py": {
       "maxDuration": 60

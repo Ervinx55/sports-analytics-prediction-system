@@ -475,8 +475,20 @@ export default async function handler(req, res) {
     if(result.status===503&&result.body?.reason==='NFL_RESEARCH_QUOTES_UNAVAILABLE'){
       result=await recoverPropQuotes(result,options);
     }
-    // Game-level weather also covers alternate lines with no exact estimate.
-    if(result.body?.events?.length){
+    if(result.status===200&&result.body.source==='SharpAPI'&&result.body.events.length){
+      const body=result.body;
+      let timer;
+      try{
+        const candidates=await Promise.race([
+          evaluateBackup(body),
+          new Promise(resolve=>{timer=setTimeout(()=>resolve([]),27000);})
+        ]);
+        if(Buffer.byteLength(JSON.stringify(candidates))+Buffer.byteLength(JSON.stringify(body))<3100000)
+          body.candidates=candidates;
+      }catch{ /* Preserve the backup prices without attaching estimates. */ }
+      finally{clearTimeout(timer);}
+      body.sameBatchEstimates=true;
+    }else if(result.body?.events?.length){
       const events=result.body.events;
       try {
         const schedule=await loadNflSchedule();
@@ -567,157 +579,7 @@ export default async function handler(req, res) {
       loadNflPlayerData(season)
     ]);
 
-    const events = provider.events || [];
-
-    const teams = new Set();
-    for (const event of events) {
-      for (const side of ["home", "away"]) {
-        const team = normalizeTeam(
-          event?.matchup?.[side]?.name || event?.matchup?.[side]?.short
-        );
-        if (team) teams.add(team);
-      }
-    }
-    for (const row of nflData.stats || []) {
-      if ([season, season - 1].includes(Number(row.season)) && row.team) {
-        teams.add(row.team);
-      }
-    }
-
-    const snapshots = new Map();
-    for (const team of teams) {
-      snapshots.set(
-        team,
-        teamSnapshot(
-          nflData.schedule,
-          nflData.stats,
-          season,
-          team
-        )
-      );
-    }
-    const baseline = leagueBaselines([...snapshots.values()]);
-
-    const eventResults = [];
-    const candidates = [];
-    const projectionInputIndex = createProjectionInputIndex({
-      schedule: nflData.schedule,
-      playerStats: playerData.playerStats,
-      snapCounts: playerData.snapCounts,
-      ngs: playerData.ngs,
-      depthCharts: nflData.depthCharts
-    });
-
-    const weatherContexts = await loadEventWeatherContexts(events, {
-      schedule: nflData.schedule, season
-    });
-    for (const event of events) {
-      const weatherContext = weatherContexts.get(event);
-
-      const playerResults = [];
-      const projectOpportunity = createEventOpportunityProjector({
-        event,
-        schedule: nflData.schedule,
-        season,
-        playerStats: playerData.playerStats,
-        snapCounts: playerData.snapCounts,
-        ngs: playerData.ngs,
-        depthCharts: nflData.depthCharts,
-        projectionInputIndex,
-        injuryData: nflData.injuryData,
-        asOf: new Date(Date.now()).toISOString(),
-        weatherContext
-      });
-      for (const prop of event.props) {
-        const eventTeams = [
-          normalizeTeam(
-            event?.matchup?.home?.name || event?.matchup?.home?.short
-          ),
-          normalizeTeam(
-            event?.matchup?.away?.name || event?.matchup?.away?.short
-          )
-        ].filter(Boolean);
-        const identity = projectionInputIndex.identity(
-          prop.playerName,
-          eventTeams
-        );
-        const effectiveTeam =
-          prop.teamSide === "home"
-            ? normalizeTeam(
-                event?.matchup?.home?.name ||
-                event?.matchup?.home?.short
-              )
-            : prop.teamSide === "away"
-              ? normalizeTeam(
-                  event?.matchup?.away?.name ||
-                  event?.matchup?.away?.short
-                )
-              : identity.team;
-        const opponent = eventTeams.find(
-          (team) => team !== effectiveTeam
-        );
-        const providerTeam =
-          prop.teamSide === "home"
-            ? eventTeams.find((team) =>
-                team === normalizeTeam(
-                  event?.matchup?.home?.name ||
-                  event?.matchup?.home?.short
-                )
-              )
-            : prop.teamSide === "away"
-              ? eventTeams.find((team) =>
-                  team === normalizeTeam(
-                    event?.matchup?.away?.name ||
-                    event?.matchup?.away?.short
-                  )
-                )
-              : null;
-        const opportunity = projectOpportunity({
-          playerName: prop.playerName,
-          preferredTeam: providerTeam,
-          preferredPosition: prop.playerPosition,
-          opponentSnapshot: opponent ? snapshots.get(opponent) : null
-        });
-
-        const graded = gradePropMarket(prop, opportunity);
-        candidates.push(
-          ...graded.map((candidate) => ({
-            eventID: event.eventID,
-            startsAt: event.startsAt,
-            away: event.matchup.away.name,
-            home: event.matchup.home.name,
-            ...candidate
-          }))
-        );
-
-        playerResults.push({
-          prop,
-          opportunity,
-          candidates: graded
-        });
-      }
-
-      eventResults.push({
-        eventID: event.eventID,
-        startsAt: event.startsAt,
-        matchup: event.matchup,
-        markets: event.markets,
-        weather: weatherContext,
-        players: playerResults
-      });
-    }
-
-    candidates.sort((a, b) => {
-      const rank = { PLAY: 0, WATCH: 1, PASS: 2 };
-      const statusDiff =
-        (rank[a.shadowStatus] ?? 9) - (rank[b.shadowStatus] ?? 9);
-      if (statusDiff) return statusDiff;
-      return (b.evPct ?? -999) - (a.evPct ?? -999);
-    });
-
-    const shadowPlays = candidates.filter(
-      (candidate) => candidate.shadowStatus === "PLAY"
-    );
+    const {baseline,candidates,eventResults,shadowPlays}=await evaluateProps({provider,nflData,playerData,season});
 
     res.setHeader(
       "Cache-Control",
@@ -847,4 +709,177 @@ export default async function handler(req, res) {
       providerFailures: error?.providerFailures || []
     });
   }
+}
+
+
+async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}){
+    const events = provider.events || [];
+
+    const teams = new Set();
+    for (const event of events) {
+      for (const side of ["home", "away"]) {
+        const team = normalizeTeam(
+          event?.matchup?.[side]?.name || event?.matchup?.[side]?.short
+        );
+        if (team) teams.add(team);
+      }
+    }
+    for (const row of nflData.stats || []) {
+      if ([season, season - 1].includes(Number(row.season)) && row.team) {
+        teams.add(row.team);
+      }
+    }
+
+    const snapshots = new Map();
+    for (const team of teams) {
+      snapshots.set(
+        team,
+        teamSnapshot(
+          nflData.schedule,
+          nflData.stats,
+          season,
+          team
+        )
+      );
+    }
+    const baseline = leagueBaselines([...snapshots.values()]);
+
+    const eventResults = [];
+    const candidates = [];
+    const projectionInputIndex = createProjectionInputIndex({
+      schedule: nflData.schedule,
+      playerStats: playerData.playerStats,
+      snapCounts: playerData.snapCounts,
+      ngs: playerData.ngs,
+      depthCharts: nflData.depthCharts
+    });
+
+    const weatherContexts = weatherByEvent ?? await loadEventWeatherContexts(events, {
+      schedule: nflData.schedule, season
+    });
+    for (const event of events) {
+      const weatherContext = weatherContexts.get(event);
+
+      const playerResults = [];
+      const projectOpportunity = createEventOpportunityProjector({
+        event,
+        schedule: nflData.schedule,
+        season,
+        playerStats: playerData.playerStats,
+        snapCounts: playerData.snapCounts,
+        ngs: playerData.ngs,
+        depthCharts: nflData.depthCharts,
+        projectionInputIndex,
+        injuryData: nflData.injuryData,
+        asOf: new Date(Date.now()).toISOString(),
+        weatherContext
+      });
+      for (const prop of event.props) {
+        const eventTeams = [
+          normalizeTeam(
+            event?.matchup?.home?.name || event?.matchup?.home?.short
+          ),
+          normalizeTeam(
+            event?.matchup?.away?.name || event?.matchup?.away?.short
+          )
+        ].filter(Boolean);
+        const identity = projectionInputIndex.identity(
+          prop.playerName,
+          eventTeams
+        );
+        const effectiveTeam =
+          prop.teamSide === "home"
+            ? normalizeTeam(
+                event?.matchup?.home?.name ||
+                event?.matchup?.home?.short
+              )
+            : prop.teamSide === "away"
+              ? normalizeTeam(
+                  event?.matchup?.away?.name ||
+                  event?.matchup?.away?.short
+                )
+              : identity.team;
+        const opponent = eventTeams.find(
+          (team) => team !== effectiveTeam
+        );
+        const providerTeam =
+          prop.teamSide === "home"
+            ? eventTeams.find((team) =>
+                team === normalizeTeam(
+                  event?.matchup?.home?.name ||
+                  event?.matchup?.home?.short
+                )
+              )
+            : prop.teamSide === "away"
+              ? eventTeams.find((team) =>
+                  team === normalizeTeam(
+                    event?.matchup?.away?.name ||
+                    event?.matchup?.away?.short
+                  )
+                )
+              : null;
+        const opportunity = projectOpportunity({
+          playerName: prop.playerName,
+          preferredTeam: providerTeam,
+          preferredPosition: prop.playerPosition,
+          opponentSnapshot: opponent ? snapshots.get(opponent) : null
+        });
+
+        const graded = gradePropMarket(prop, opportunity);
+        candidates.push(
+          ...graded.map((candidate) => ({
+            eventID: event.eventID,
+            startsAt: event.startsAt,
+            away: event.matchup.away.name,
+            home: event.matchup.home.name,
+            ...candidate
+          }))
+        );
+
+        playerResults.push({
+          prop,
+          opportunity,
+          candidates: graded
+        });
+      }
+
+      eventResults.push({
+        eventID: event.eventID,
+        startsAt: event.startsAt,
+        matchup: event.matchup,
+        markets: event.markets,
+        weather: weatherContext,
+        players: playerResults
+      });
+    }
+
+    candidates.sort((a, b) => {
+      const rank = { PLAY: 0, WATCH: 1, PASS: 2 };
+      const statusDiff =
+        (rank[a.shadowStatus] ?? 9) - (rank[b.shadowStatus] ?? 9);
+      if (statusDiff) return statusDiff;
+      return (b.evPct ?? -999) - (a.evPct ?? -999);
+    });
+
+    const shadowPlays = candidates.filter(
+      (candidate) => candidate.shadowStatus === "PLAY"
+    );
+
+    return {baseline,candidates,eventResults,shadowPlays};
+}
+
+// Price and grade the same pregame batch. A failed model cannot erase prices.
+async function evaluateBackup(body){
+  const season=seasonForDate(new Date());
+  const events=body.events.map(({players,...event})=>({...event,props:players.map(p=>p.prop)}));
+  const [nflData,playerData]=await Promise.all([loadNflData(season),loadNflPlayerData(season)]);
+  const weatherByEvent=await loadEventWeatherContexts(events,{schedule:nflData.schedule,season});
+  events.forEach((event,i)=>{body.events[i].weatherRisk=weatherRisk(weatherByEvent.get(event));});
+  const {candidates}=await evaluateProps({provider:{events},nflData,playerData,season,weatherByEvent});
+  return candidates.filter(c=>c.productionEligible===false&&Number.isFinite(c.rawIndependentProbability))
+    .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability})=>({
+       eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability,
+       reason:'NFL player research using the displayed prices. No game spread or total adjustment. Availability unverified.',
+       productionEligible:false,productionWeight:0
+    }));
 }

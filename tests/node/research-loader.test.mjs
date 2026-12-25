@@ -19,7 +19,7 @@ test('NBA research explicitly uses the multi-book view and retains missing platf
 });
 test('late sport response cannot replace the selected sport',async()=>{
  const pending=[];const loader=createResearchLoader({now:()=>now,fetchImpl:url=>new Promise(resolve=>pending.push({url,resolve}))});
- const a=loader.load('NBA');const b=loader.load('NFL');pending[1].resolve({ok:true,json:async()=>({generatedAt:'2026-10-25T18:00:00Z',events:[],candidates:[]})});pending[2].resolve({ok:true,json:async()=>({candidates:[]})});await b;pending[0].resolve({ok:true,json:async()=>({events:[]})});await a;
+ const a=loader.load('NBA');const b=loader.load('NFL');pending[1].resolve({ok:true,json:async()=>({generatedAt:'2026-10-25T18:00:00Z',events:[],candidates:[]})});await new Promise(resolve=>setImmediate(resolve));pending[2].resolve({ok:true,json:async()=>({candidates:[]})});await b;pending[0].resolve({ok:true,json:async()=>({events:[]})});await a;
  assert.equal(loader.state.sport,'NFL');assert.equal(loader.state.status,'ready');
 });
 test('NFL all-book quotes survive an unavailable frozen estimate endpoint',async()=>{
