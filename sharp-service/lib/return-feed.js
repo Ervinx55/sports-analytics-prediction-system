@@ -25,7 +25,7 @@ export async function returnFeed(sport,{now=Date.now(),read=fetch}={}){
  try{
   const res=await read(source,{signal:AbortSignal.timeout(5500),redirect:'error'});
   if(!res.ok)throw Error();
-  const rows=injuryRows(await res.json(),now);
+  const raw=await res.json();const rows=injuryRows(raw,now);const group=raw.injuries.find(g=>g.injuries?.length);const item=group?.injuries?.[0];data.diagnostics={count:raw.injuries.length,team:group?.displayName,teamFields:Object.keys(group??{}),recordFields:Object.keys(item??{}),playerFields:Object.keys(item?.athlete??{}),date:item?.date,id:item?.athlete?.id};
   data={...data,status:rows.length?'REPORTED':'NO_RECENT_REPORTS',rows};
  }catch{}
  if(read===fetch)cache.set(sport,{until:now+20000,data});
