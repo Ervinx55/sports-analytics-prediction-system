@@ -8,7 +8,7 @@ import {withNbaPropReadiness} from './nba-prop-readiness.js';
 
 const stats={
  NBA:{player_points:'points',player_rebounds:'rebounds',player_assists:'assists',
-  player_threes:'threePointersMade',player_three_pointers_made:'threePointersMade',
+  player_made_threes:'threePointersMade',
   player_points_rebounds:'points+rebounds',player_points_assists:'points+assists',
   player_rebounds_assists:'rebounds+assists',player_points_rebounds_assists:'points+rebounds+assists'},
  NFL:{player_passing_yards:'passing_yards',player_passing_touchdowns:'passing_touchdowns',
@@ -24,7 +24,7 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  if(!apiKey||!Object.hasOwn(stats,league)||period!=='game'||includeAltLines||
     requestedBooks.length&&!requestedBooks.some(b=>platformType(b)==='sportsbook'))return null;
  health.stage="UPSTREAM";
- const batch=await read({league,apiKey,market:'props',live:'false',maxPages:4,
+ const batch=await read({league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:4,
   freshMs:120000,staleMs:300000,timeoutMs:3500});
  const clock=now??Date.now();
  if(!Number.isFinite(batch?.fetchedAt)||!Array.isArray(batch.payload?.data))return null;
@@ -32,7 +32,7 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  health.stage='FILTERED';
  health.received=batch.payload.data.length;
  health.types=[...new Set(batch.payload.data.map(r=>r?.market_type).filter(t=>/^player_[a-z_]{2,42}$/.test(t)))].slice(0,15);
- health.supported=0;health.scoped=0;health.fresh=0;health.main=0;
+ health.supported=0;health.scoped=0;health.fresh=0;health.main=0;health.names=0;health.sides=0;health.books=0;health.lines=0;health.upcoming=0;
  const events=new Map(),conflicts=new Set();
  for(const r of batch.payload.data){
   const type=clean(r?.market_type).toLowerCase();
@@ -51,6 +51,11 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
   const line=numeric(r.line),odds=numeric(r.odds_american),updatedAt=r.timestamp;
   const home=clean(r.home_team),away=clean(r.away_team),playerName=clean(r.player_name);
   const id=clean(String(r.event_id??'')),start=Date.parse(r.event_start_time);
+  if(playerName)health.names++;
+  if(['over','under'].includes(side))health.sides++;
+  if(platformType(book)==='sportsbook')health.books++;
+  if(Number.isFinite(line)&&Number.isSafeInteger(odds))health.lines++;
+  if(start>clock&&start<clock+48*3600000)health.upcoming++;
   if(platformType(book)!=='sportsbook'||requestedBooks.length&&!requestedBooks.includes(book)||
      !['over','under'].includes(side)||!Number.isFinite(line)||line<0||!Number.isSafeInteger(odds)||Math.abs(odds)<100||
      !id||!playerName||!home||!away||home===away||!(start>clock&&start<clock+48*3600000)||
