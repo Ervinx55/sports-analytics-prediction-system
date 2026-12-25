@@ -68,3 +68,22 @@ test('retry a transient gateway failure once on backup NFL estimates and require
  await loader.load('NFL','props');
  assert.ok(loader.state.rows.every(r=>r.model===null));
 });
+test('same-batch estimates need no separate odds read and never attach at another price',async()=>{
+ const data=['over','under'].map(selection_type=>({event_id:'test',league:'NFL',sport:'football',
+  market_type:'player_passing_yards',selection_type,line:220.5,odds_american:-110,
+  player_name:'Test Player',event_start_time:iso(60000),timestamp:iso(-1000),home_team:'Home',away_team:'Away',
+  is_live:false,is_main_line:true,sportsbook:'draftkings'}));
+ const {body}=await sharpPropBackup({league:'NFL',now,apiKey:'test',read:async()=>({payload:{data},fetchedAt:now})});
+ body.sameBatchEstimates=true;
+ const candidate={eventID:'sharpapi:test',playerName:'Test Player',startsAt:iso(60000),statID:'passing_yards',
+  side:'over',book:'draftkings',line:220.5,odds:-110,rawIndependentProbability:.56,home:'Home',away:'Away',
+  productionEligible:false,productionWeight:0};
+ let calls=0;
+ const loader=createResearchLoader({now:()=>now,fetchImpl:async()=>{calls++;return Response.json(body);}});
+ for(const patch of [{},{odds:-112},{productionEligible:true},{productionWeight:.5},{startsAt:iso(70000)}]){
+  body.candidates=[{...candidate,...patch}];
+  await loader.load('NFL','props');
+  assert.equal(loader.state.rows.find(r=>r.side==='OVER').model,Object.keys(patch).length?null:.56);
+ }
+ assert.equal(calls,5);
+});

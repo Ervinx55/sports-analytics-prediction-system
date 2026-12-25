@@ -12,7 +12,7 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
   const scope=researchScopeQuery(options,sport,kind);
   const current=++sequence;controller?.abort();const request=new AbortController();controller=request;
   state={sport,kind,scope,status:'loading',rows:[],message:'Loading current research…'};onChange(state);
-  const timer=setTimeout(()=>request.abort(),45000);
+  const timer=setTimeout(()=>request.abort(),sport==='NFL'?65000:45000);
   const get=async(url,signal=request.signal)=>{const response=await fetchImpl(url,{signal,cache:'no-store'});return {response,data:await response.json()};};
   let estimateController,estimateTimer,abortEstimate;
   try{
@@ -32,8 +32,8 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    let nflSnapshot=nflGames?{loading:true}:null;
    if(nflEstimates||cfb||nflGames){
     estimateController=new AbortController();abortEstimate=()=>estimateController.abort();request.signal.addEventListener('abort',abortEstimate,{once:true});
-    estimateTimer=setTimeout(abortEstimate,cfb?8000:40000);
-    modelRequest=get(nflGames?'/api/nflmodel':cfb?'/api/dashboard?cfb=1':'/api/nflprops?view=estimates',estimateController.signal).catch(()=>null);
+    estimateTimer=setTimeout(abortEstimate,cfb?8000:61000);
+    if(!nflEstimates)modelRequest=get(nflGames?'/api/nflmodel':'/api/dashboard?cfb=1',estimateController.signal).catch(()=>null);
    }
    const quoteResult=await quoteRequest;
    if(current!==sequence)return;
@@ -72,7 +72,12 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
     if(current!==sequence)return;
     nflSnapshot=result?.response.ok?result.data:null;
    }
-   if(nflEstimates){
+   if(nflEstimates&&data.source==='SharpAPI'&&data.partialCoverage&&data.sameBatchEstimates===true){
+    const usable=Array.isArray(data.candidates)&&researchFreshness(data.generatedAt,data.generatedAt,now())==='CURRENT';
+    data.candidates=usable?data.candidates.filter(c=>c?.productionEligible===false&&c.productionWeight===0):[];
+    message+=data.candidates.length?'NFL research estimates use the displayed quote batch without spread or total adjustments. ':'Estimates unavailable for this batch. ';
+   }else if(nflEstimates){
+    modelRequest=get('/api/nflprops?view=estimates',estimateController.signal).catch(()=>null);
     data.candidates=[];
     ready(message+'Quotes loaded. Frozen NFL estimates are loading… ');onChange(state);
     let modelResult=await modelRequest;
