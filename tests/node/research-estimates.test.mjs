@@ -129,3 +129,15 @@ test('daily scoreboards accept missing future dates but reject historical gaps',
  fail=true;
  assert.equal(await recentScores(run('NBA'),res),503);
 });
+test('NHL abbreviated names require the exact scheduled ESPN team, opponent and time',()=>{
+ const data=scores();
+ Object.assign(data.games[0],{homeName:'Washington Capitals',awayName:'Columbus Blue Jackets'});
+ for(const g of data.games){
+  if(g.home==='H')g.home='23';
+  if(g.away==='A')g.away='29';
+ }
+ const row={...base,home:'WAS Capitals',away:'CBJ Blue Jackets'};
+ assert.equal(supplementalEstimate(row,data,now).model,11/12);
+ assert.equal(supplementalEstimate({...row,home:'LA Kings'},data,now).model,null);
+ assert.equal(supplementalEstimate(row,{...data,games:data.games.map(g=>({...g,home:'8'}))},now).model,null);
+});

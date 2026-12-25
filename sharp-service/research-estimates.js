@@ -1,5 +1,18 @@
 // Supplemental research only. These distributions never grant clearance.
 const name=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
+// Match a provider abbreviation only when the scoreboard confirms both
+// the expected ESPN ID and full name. The logo registry is display-only.
+const nhlNames=new Map([
+ ['cbj blue jackets',['29','columbus blue jackets']],
+ ['was capitals',['23','washington capitals']],
+ ['la kings',['8','los angeles kings']]
+]);
+function sameTeam(sport,quote,display,id){
+ if(!name(quote)||!name(display))return false;
+ if(name(quote)===name(display))return true;
+ const alias=sport==='NHL'&&nhlNames.get(name(quote));
+ return alias&&alias[0]===id&&alias[1]===name(display);
+}
 const samples=new WeakMap();
 function history(row,data,now){
  if(data?.league!==row.sport||data.productionEligible!==false||!Array.isArray(data.games))return null;
@@ -8,7 +21,7 @@ function history(row,data,now){
  let cache=samples.get(data);if(!cache){cache=new Map();samples.set(data,cache);}
  const key=JSON.stringify([start,row.home,row.away,row.period]);
  if(cache.has(key))return cache.get(key);
- const matches=data.games.filter(g=>g.time===start&&name(g.homeName)===name(row.home)&&name(g.awayName)===name(row.away));
+ const matches=data.games.filter(g=>g.time===start&&sameTeam(row.sport,row.home,g.homeName,g.home)&&sameTeam(row.sport,row.away,g.awayName,g.away));
  if(matches.length!==1){cache.set(key,null);return null;}
  const target=matches[0],seen=new Set(),home=[],away=[];
  for(const g of data.games.filter(g=>g.time<Date.parse(data.generatedAt)&&g.id!==target.id).sort((a,b)=>b.time-a.time)){
