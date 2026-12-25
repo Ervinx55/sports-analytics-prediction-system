@@ -7,10 +7,12 @@ export function injuryRows(payload,now){
  for(const group of payload.injuries){
   for(const item of group.injuries??[]){
    const athlete=item.athlete,stamp=Date.parse(item.date);
-   if(!athlete?.displayName||!group.displayName||!/^\d+$/.test(athlete.id)||
+   const ids=new Set((athlete?.links??[]).map(l=>/^https?:\/\/(?:www\.)?espn\.com\/[^?#]+?\/_\/id\/(\d+)(?:\/|$)/.exec(l.href)?.[1]).filter(Boolean));
+   if(athlete?.id)ids.add(String(athlete.id));
+   if(!athlete?.displayName||!group.displayName||ids.size>1||
       !(stamp<=now&&now-stamp<48*3600000)||typeof item.status!=='string')continue;
    const note=String(item.shortComment||'').slice(0,500);
-   rows.push({team:group.displayName,athlete:String(athlete.id),player:athlete.displayName,
+   rows.push({team:group.displayName,athlete:[...ids][0]??null,player:athlete.displayName,
     status:item.status,reportedAt:stamp,note});
   }
  }
@@ -25,7 +27,7 @@ export async function returnFeed(sport,{now=Date.now(),read=fetch}={}){
  try{
   const res=await read(source,{signal:AbortSignal.timeout(5500),redirect:'error'});
   if(!res.ok)throw Error();
-  const raw=await res.json();const rows=injuryRows(raw,now);const group=raw.injuries.find(g=>g.injuries?.length);const item=group?.injuries?.[0];data.diagnostics={count:raw.injuries.length,team:group?.displayName,teamFields:Object.keys(group??{}),recordFields:Object.keys(item??{}),playerFields:Object.keys(item?.athlete??{}),date:item?.date,id:item?.athlete?.id};
+  const rows=injuryRows(await res.json(),now);
   data={...data,status:rows.length?'REPORTED':'NO_RECENT_REPORTS',rows};
  }catch{}
  if(read===fetch)cache.set(sport,{until:now+20000,data});
