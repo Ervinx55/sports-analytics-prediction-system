@@ -1,4 +1,4 @@
-import {manualHistory} from './nba-manual-history.js';
+import {manualHistory,previousNbaGames} from './nba-manual-history.js';
 import {publicRosterService} from './public-rosters.js';
 import {boundResearchResponse} from './research-response-budget.js';
 
@@ -7,7 +7,7 @@ const name=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim
 
 // A unique full name on the two rosters locates a game log for comparison.
 // Never turn that name match into a provider ID or a participation clearance.
-export async function addBackupHistory(result,{rosters=publicRosterService,history=manualHistory,clock=Date.now}={}){
+export async function addBackupHistory(result,{rosters=publicRosterService,history=manualHistory,previous=previousNbaGames,clock=Date.now}={}){
  const body=result?.body;
  if(result?.status!==200||!body?.partialCoverage||body.productionEligible!==false)return result;
  const deadline=clock()+12000,work=[];
@@ -28,7 +28,7 @@ export async function addBackupHistory(result,{rosters=publicRosterService,histo
   }
   work.push(...grouped.values());
  }
- let cursor=0;
+ let cursor=0,priorReads=0;
  async function worker(){
   while(cursor<Math.min(work.length,64)&&clock()<deadline){
    const {club,athlete,players}=work[cursor++];
@@ -36,12 +36,14 @@ export async function addBackupHistory(result,{rosters=publicRosterService,histo
    for(const player of players)player.historyCount=log?.games?.length??0;
    if(log?.productionEligible!==false||log.teamId!==club.espnTeamId||log.athlete!==athlete||
       !(log.asOf<=clock()&&clock()-log.asOf<=300000)||!Array.isArray(log.games))continue;
+   const prior=!log.games.length&&priorReads++<4&&clock()<deadline?
+    await previous(athlete,club,clock()).catch(()=>null):null;
    for(const player of players){
     const keys=player.prop.statID.split('+').map(k=>fields[k]);
-    const games=log.games.slice(0,12);
+    const games=(prior?.games??log.games).slice(0,12);
     if(games.length<6||games.some(g=>!(g.time<log.asOf&&g.minutes>0)||keys.some(k=>!Number.isSafeInteger(g[k])||g[k]<0)))continue;
     player.playerSample=games.map(g=>keys.reduce((sum,k)=>sum+g[k],0));
-    player.historyMatch={source:'ESPN_GAME_LOG',athlete,team:club.teamName,asOf:log.asOf};
+    player.historyMatch={source:'ESPN_GAME_LOG',athlete,season:prior?.season,team:club.teamName,asOf:log.asOf};
    }
   }
  }

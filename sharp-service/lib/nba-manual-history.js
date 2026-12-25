@@ -31,8 +31,8 @@ export function parseGameLog(data,team,now){
     .sort((a,b)=>b.time-a.time).slice(0,20);
 }
 
-async function readLog(id,fetcher){
-  const url='https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/'+id+'/gamelog';
+async function readLog(id,fetcher,season){
+  const url='https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/'+id+'/gamelog'+(season?'?season='+season:'');
   const res=await fetcher(url,{signal:AbortSignal.timeout(7000),redirect:'error',headers:{Accept:'application/json'}});
   if(!res.ok)throw Error('Log unavailable');
   const decoder=new TextDecoder();
@@ -67,3 +67,13 @@ export function historyService({fetcher=(...args)=>fetch(...args),rosters=public
   };
 }
 export const manualHistory=historyService();
+
+// A separate historical benchmark for rostered players without current games.
+// Restrict it to the previous regular season and the same team.
+export async function previousNbaGames(athlete,club,now,fetcher=fetch){
+  if(!/^\d{1,12}$/.test(athlete))return null;
+  const date=new Date(now),season=date.getUTCFullYear()-Number(date.getUTCMonth()<6);
+  const data=await readLog(athlete,fetcher,season);
+  const games=parseGameLog(data,club,Date.UTC(season,5,1));
+  return {games,season:(season-1)+'-'+String(season).slice(-2)};
+}

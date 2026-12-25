@@ -56,16 +56,24 @@ export async function recoverNflHistory(events,candidates,season,{rosters=public
    const [{p,t}]=matches;
    if(!/^\d+$/.test(p.espnPlayerID))continue;
    jobs.push(async()=>{
-    const response=await read('https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/'+p.espnPlayerID+'/gamelog',
+    for(const year of [season,season-1,season-2]){
+    const response=await read('https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/'+p.espnPlayerID+'/gamelog'+(year===season?'':'?season='+year),
      {redirect:'error',signal:AbortSignal.timeout(4500)});
-    if(!response.ok)return;
+    if(!response.ok)continue;
     const log=await response.json();
-    for(const player of missing.filter(item=>item.prop.playerName===name)){
-     const sample=nflSample(log,t.espnTeamId,player.prop.statID,season,now);
+    const archive=year!==season;
+    const clubs=new Set(Object.values(log.events??{}).map(e=>e.team?.id).filter(Boolean));
+    if(archive&&clubs.size!==1)continue;
+    const club=archive?[...clubs][0]:t.espnTeamId;
+    const players=missing.filter(item=>item.prop.playerName===name);
+    for(const player of players){
+     const sample=nflSample(log,club,player.prop.statID,year,now);
      player.historyCount=sample.length;
      if(sample.length<6)continue;
      player.playerSample=sample;
-     player.historyMatch={source:'ESPN_GAME_LOG',team:t.teamName,athlete:p.espnPlayerID,asOf:now};
+     player.historyMatch={source:'ESPN_GAME_LOG',team:club===t.espnTeamId?t.teamName:"Previous team",season:archive?year:undefined,athlete:p.espnPlayerID,asOf:now};
+    }
+    if(players.some(p=>p.historyCount>0))break;
     }
    });
   }

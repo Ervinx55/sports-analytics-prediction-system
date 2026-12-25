@@ -62,17 +62,18 @@ function quoteMetrics(row,comparison){
   const model=row.nflForecast.conditional,market=row.priceCheck.conditionalMarketProbability;
   return [['Model',pct(model)],['No-vig market',pct(market)],['Edge',((model-market)*100).toFixed(1)+' pp']];
  }
- if(valid(row.model))metrics.push(['Model',pct(row.model)]);
+ const archive=row.supplemental&&row.historyMatch?.season;
+ if(valid(row.model))metrics.push([archive?archive+' model':'Model',pct(row.model)]);
  if(valid(row.market)&&row.freshness==='CURRENT'){
   metrics.push(['No-vig market',pct(row.market)]);
-  if(valid(row.model))metrics.push(['Edge',((row.model-row.market)*100).toFixed(1)+' pp']);
+  if(valid(row.model))metrics.push([archive?'Historical gap':'Edge',((row.model-row.market)*100).toFixed(1)+' pp']);
   else if(valid(comparison?.referenceProbability)&&row.matchupIdentityStatus!=='CONFLICT'&&(row.kind==='games'||row.playerID)){
    metrics.unshift(['Other books',pct(comparison.referenceProbability)]);
    metrics.push(['Price gap',((comparison.referenceProbability-row.market)*100).toFixed(1)+' pp']);
   }
  }else if(valid(row.model)&&offeredPrice(row)!==null){
   const implied=offeredPrice(row);
-  metrics.push(['Market (break-even)',pct(implied)],['Edge vs price',((row.model-implied)*100).toFixed(1)+' pp']);
+  metrics.push(['Market (break-even)',pct(implied)],[archive?'Historical gap':'Edge vs price',((row.model-implied)*100).toFixed(1)+' pp']);
  }else if(row.freshness==='CURRENT'&&row.platformType==='sportsbook'&&Number.isFinite(row.odds)&&Math.abs(row.odds)>=100){
   const price=row.odds;
   metrics.push(['Break-even',pct(price>0?100/(100+price):-price/(100-price))]);
@@ -295,6 +296,8 @@ function render(){
   coverage.textContent=complete+' of '+groups.length+' markets with model and edge · '+priced+' with no-vig prices · Research only';
   const single=groups.filter(g=>g.rows.some(r=>hasComparison(r)&&offeredPrice(r)!==null)&&!g.rows.some(r=>hasComparison(r)&&Number.isFinite(r.market))).length;
   if(single)coverage.textContent+=' · '+single+' use break-even odds including the book margin';
+  const archived=groups.filter(g=>g.rows.some(hasComparison)&&g.rows.every(r=>!hasComparison(r)||r.supplemental&&r.historyMatch?.season)).length;
+  if(archived)coverage.textContent=coverage.textContent.replace('markets with model and edge','markets with comparisons')+' · '+(complete-archived)+' with model and edge · '+archived+' historical only';
   if(state.kind==='props')coverage.textContent+=' · Auto-refresh on';
   if(complete<groups.length&&scoreFailure)coverage.textContent+=' · Recent score history unavailable';
  }
@@ -382,7 +385,7 @@ function render(){
   if(metrics.length===1&&metrics[0].startsWith('No-vig market'))metrics.push('No matched model');
   if(offeredPrice(row)!==null&&Number.isFinite(row.model))metrics.push('One side only · Includes book margin');
   if(row.nflForecast?.historyOnly)metrics.push('Team history only · QB conflict');
-  if(row.supplemental)metrics.push(row.kind==='games'?'Recent results':'Player history');
+  if(row.supplemental)metrics.push(row.kind==='games'?'Recent results':row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
   if(metrics.length)add(heading,'span',metrics.join(' · '),'market-meta');
   if(!game){
    if(row.weatherRisk?.label)add(heading,'span',row.weatherRisk.label,row.weatherRisk.hold?'market-risk':'market-meta');

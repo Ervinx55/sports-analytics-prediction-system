@@ -66,7 +66,9 @@ export function supplementalEstimate(row,data,now=Date.now()){
      (row.matchupIdentityStatus!=='VERIFIED'&&!historical)||!Array.isArray(a)||a.length<6||a.length>12||
      !a.every(n=>Number.isSafeInteger(n)&&(n>=0||row.sport==='NFL'&&row.marketType.endsWith('_yards')))||['OUT','DOUBTFUL','QUESTIONABLE','SOURCE_CONFLICT'].includes(row.propReadiness?.availability?.status)||row.propReadiness?.lineup?.status==='SOURCE_CONFLICT')return row;
   const wins=a.filter(n=>row.side==='OVER'?n>row.line:n<row.line).length;
-  return apply((wins+1)/(a.length+2),(historical?'Experimental ESPN game log · '+log.team+' · Exact roster name match only. Participation unverified. ':'Experimental player model · ')+wins+' of '+a.length+' verified same-team appearances at this line, smoothed with one win and one loss. Assumes participation. No minutes or injury adjustment.');
+  const prior=historical&&log.season;
+  if(prior)return apply((wins+1)/(a.length+2),prior+' historical comparison only · '+log.team+' · '+wins+' of '+a.length+' appearances, smoothed with one win and one loss. No current role or availability adjustment. Do not use as a current forecast.');
+  return apply((wins+1)/(a.length+2),(historical?'Experimental ESPN game log · '+log.team+' · Roster match only. Participation unverified. ':'Experimental player model · ')+wins+' of '+a.length+' verified same-team appearances at this line, smoothed with one win and one loss. Assumes participation. No minutes or injury adjustment.');
  }
  if(row.sport==='NFL'&&row.period==='game'||row.sport==='NBA'&&row.period==='game'&&row.nbaLineEstimate)return row;
  const pairs=history(row,data,now);
