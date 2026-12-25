@@ -324,7 +324,8 @@ async function resolveNflPropProvider({
 
   if (sharpApiKey) {
     try {
-      const backup=researchOnly?await sharpPropBackup({league:'NFL',apiKey:sharpApiKey}).catch(()=>null):null;
+      const backup=researchOnly?await sharpPropBackup({league:'NFL',apiKey:sharpApiKey}):null;
+      if(researchOnly&&!backup)throw Object.assign(new Error('No current backup prices'),{status:204});
       const [props, board] = await Promise.all([
         backup?{events:backup.body.events.map(({players,...event})=>({...event,
           providerEventID:event.eventID.slice('sharpapi:'.length),props:players.map(p=>p.prop)}))}:fetchSharpApiNflProps({
@@ -343,6 +344,12 @@ async function resolveNflPropProvider({
           startsBefore,
           freshMs: Math.max(60_000, refreshPolicy.freshMs),
           staleMs: Math.max(STALE_TTL_MS, refreshPolicy.staleMs)
+        }).catch(error=>{
+          // The model already supports unavailable spread/total context.
+          // Never discard a valid pair because game odds were rate limited.
+          if(!backup)throw error;
+          failures.push({provider:'SharpAPI',scope:'game_context',status:error?.status||502});
+          return {events:[]};
         })
       ]);
       const events = mergePropAndBoardEvents(
@@ -479,6 +486,8 @@ export default async function handler(req, res) {
         for(const event of events)event.weatherRisk=weatherRisk(null);
       }
     }
+    if(result.status===200&&result.body.source==='SharpAPI'&&result.body.events.length)
+      res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=45, must-revalidate');
     return res.status(result.status).json(result.body);
   }
   const apiKey = process.env.SPORTS_ODDS_API_KEY;
@@ -823,6 +832,8 @@ export default async function handler(req, res) {
       // Same frozen calculations and exact quote candidates; omit the repeated
       // per-event/player analysis that the comparison workspace does not use.
       const {events, shadowPlays, methodology, leagueBaseline, ...estimates} = body;
+      if(provider.source==='SharpAPI'&&estimates.candidates.length)
+        res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=45, must-revalidate');
       return res.status(200).json(estimates);
     }
     return res.status(200).json(body);

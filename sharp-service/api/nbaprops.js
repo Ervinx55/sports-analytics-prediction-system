@@ -63,6 +63,7 @@ export default async function handler(req,res){
  if(req.query?.view==='research'){
   let scope;try{scope=researchScopeQuery(req.query,'NBA');}catch(error){res.setHeader('Cache-Control','no-store');return res.status(400).json({error:'INVALID_RESEARCH_SCOPE',reason:error.message});}
   const {status,body}=await nbaResearchResponse({requestedBooks:bookmakerQuery(req.query?.books),...scope});
+  if(status===200&&body.source==='SharpAPI'&&body.events.length)res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=45, must-revalidate');
   res.setHeader('Cache-Control','no-store');
   return res.status(status).json(body);
  }

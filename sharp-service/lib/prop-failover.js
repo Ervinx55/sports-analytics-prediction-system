@@ -24,8 +24,8 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  if(!apiKey||!Object.hasOwn(stats,league)||period!=='game'||includeAltLines||
     requestedBooks.length&&!requestedBooks.some(b=>platformType(b)==='sportsbook'))return null;
  health.stage="UPSTREAM";
- const batch=await read({league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:8,
-  freshMs:120000,staleMs:300000,timeoutMs:3500});
+ const batch=await read({league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:league==='NBA'?3:5,
+  freshMs:180000,staleMs:300000,timeoutMs:3500});
  const clock=now??Date.now();
  if(!Number.isFinite(batch?.fetchedAt)||!Array.isArray(batch.payload?.data))return null;
  const generatedAt=new Date(batch.fetchedAt).toISOString();
