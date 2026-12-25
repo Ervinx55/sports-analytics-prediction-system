@@ -216,3 +216,7 @@ verify_jwt = true
 [functions.nba-spread-shadow]
 # Single-use dispatch ticket validated inside the worker.
 verify_jwt = false
+
+[functions.nba-sharp-collect]
+# Short-lived, single-use ticket consumed before any upstream request.
+verify_jwt = false

@@ -1402,6 +1402,16 @@
       "productionVersion": "20261219233440"
     },
     {
+      "version": "20261220051002",
+      "name": "nba_sharp_collect",
+      "path": "supabase/migrations/20261220051002_nba_sharp_collect.sql",
+      "sha256": "3c1dc6699a8bd6fab5d985dc9bbcd90b2205253e973ff9378a789de7e8be8e1a",
+      "recoveredFromProduction": false,
+      "appliedToProduction": true,
+      "statementCount": null,
+      "productionVersion": "20261220051002"
+    },
+    {
       "version": "20261220051122",
       "name": "nba_shadow_markets",
       "path": "supabase/migrations/20261220051122_nba_shadow_markets.sql",

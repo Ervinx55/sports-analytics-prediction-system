@@ -3611,6 +3611,29 @@
       "sourceRecovery": {
         "localSourceParityVerified": false
       }
+    },
+    {
+      "slug": "nba-sharp-collect",
+      "status": "ACTIVE",
+      "version": 2,
+      "verify_jwt": false,
+      "bundle_sha256": "1ac90794ef436368762e0d661c7a258df639c8aeafbc27657be67ab359727353",
+      "entrypoint": "index.ts",
+      "sourceRoot": "supabase/deployed-snapshots/nba-sharp-collect/v2",
+      "files": [
+        {
+          "path": "supabase/deployed-snapshots/nba-sharp-collect/v2/index.ts",
+          "sha256": "100561c0cf6bae343ad26c3f452ed19e2a42173f0520961c9e5478ad0cb64520",
+          "bytes": 1634,
+          "name": "index.ts"
+        },
+        {
+          "path": "supabase/deployed-snapshots/nba-sharp-collect/v2/pairs.mjs",
+          "sha256": "c05ce101971ae55607fe99588910663143f346887d8fca329f0e8c29a832e905",
+          "bytes": 3220,
+          "name": "pairs.mjs"
+        }
+      ]
     }
   ],
   "final_verified_at": "2026-11-23T19:18:14.572245+00:00",
