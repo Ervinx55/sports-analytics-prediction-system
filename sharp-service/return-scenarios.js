@@ -52,11 +52,12 @@ export function returnScenario(row,now){
   const samples=[roles.lead,roles.secondary];
   if(!samples.every(a=>Array.isArray(a)&&a.length>=6&&a.every(Number.isSafeInteger)))return;
   estimates=samples.map(a=>(1+a.filter(n=>n>row.line).length)/(2+a.length));
-  label='Return scenario · Lead or secondary RB if active';
+  label='Return scenario · 50/50 lead or secondary RB if active';
   reason='Equal weight for both roles given conflicting workload reports. Uses 2026 nflverse Seattle RB results and RB results against the Rams, ranked by carries plus targets. One win and one loss added per role. No Mixon-specific efficiency or injury adjustment.';
  }
  if(!estimates.every(Number.isFinite))return;
  const values=estimates.map(p=>row.side==='OVER'?p:1-p);
- return {label,probability:values.reduce((x,y)=>x+y,0)/values.length,
-  reason:label+'. '+reason+' Scenario range '+(100*Math.min(...values)).toFixed(1)+'–'+(100*Math.max(...values)).toFixed(1)+'%. Research only. Availability unverified.'};
+ const range=(100*Math.min(...values)).toFixed(1)+'–'+(100*Math.max(...values)).toFixed(1)+'%';
+ return {label:label+' · Range '+range,probability:values.reduce((x,y)=>x+y,0)/values.length,
+  reason:label+'. '+reason+' Scenario range '+range+'. Research only. Availability unverified.'};
 }
