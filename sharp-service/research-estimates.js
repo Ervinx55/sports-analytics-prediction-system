@@ -8,6 +8,14 @@ const nhlNames=new Map([
  ['la kings',['8','los angeles kings']]
 ]);
 const cfbNames=new Map([
+ ['northwestern',['77','northwestern wildcats']],
+ ['virginia',['258','virginia cavaliers']],
+ ['pittsburgh',['221','pittsburgh panthers']],
+ ['pitt',['221','pittsburgh panthers']],
+ ['illinois',['356','illinois fighting illini']],
+ ['marshall',['276','marshall thundering herd']],
+ ['ucf',['2116','ucf knights']],
+ ['minnesota',['135','minnesota golden gophers']],
  ['james madison',['256','james madison dukes']],
  ['north carolina',['153','north carolina tar heels']],
  ['central michigan',['2117','central michigan chippewas']]
