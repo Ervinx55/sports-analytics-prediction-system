@@ -36,7 +36,9 @@ export async function loadBoxes(games,rows,request=fetch){
  const selected=new Set(),byTeam=new Set(rows.filter(r=>Number.isFinite(r.projectedTotal)).flatMap(r=>[r.home,r.away]));
  const finals=games.filter(g=>g.completed&&/^\d+$/.test(g.eventId)&&Date.parse(g.startsAt)<Date.now())
   .sort((a,b)=>Date.parse(b.startsAt)-Date.parse(a.startsAt));
- for(const team of byTeam)for(const g of finals.filter(g=>g.home===team||g.away===team).slice(0,5))selected.add(g);
+ // Give every team a chance at four usable games before fetching fifth games.
+ const samples=[...byTeam].map(team=>finals.filter(g=>g.home===team||g.away===team).slice(0,5));
+ for(let i=0;i<5;i++)for(const sample of samples)if(sample[i])selected.add(sample[i]);
  const queue=[...selected].slice(0,72),boxes=[],deadline=Date.now()+10500;
  async function worker(){
   while(queue.length&&Date.now()<deadline){
