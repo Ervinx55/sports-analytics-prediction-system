@@ -74,4 +74,9 @@ test('public NBA forecast serves only current scoreboard projections and shares 
  assert.equal(a.data.automaticBuyEnabled,false);
  assert.equal(a.data.scoreboardCoverage.daysAvailable,21);
  assert.equal(a.data.backtest,undefined);
+ const extended=await call({...query,tempo:'1'});
+ assert.equal(extended.code,200);
+ assert.equal(calls,22+24);
+ assert.equal(extended.data.scoreboardCoverage.daysRequested,21);
+ assert.equal(extended.data.historyComplete,true);
 });
