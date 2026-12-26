@@ -321,6 +321,34 @@ function quoteOption(parent,row,comparisons){
  if(builder.disabled)builder.title='Requires a current quote with a verified period';
  const save=button(actions,saved.has(row.id)?'Remove saved':'Shortlist +',()=>{if(saved.has(row.id))saved.delete(row.id);else if(row.available!==false&&!row.quoteConflict)saved.set(row.id,structuredClone(row));render();});save.dataset.focusKey='save:'+row.id;save.disabled=row.available===false&&!saved.has(row.id);save.setAttribute('title',`${saved.has(row.id)?'Remove saved':'Shortlist'} ${row.player} ${row.side} ${row.line??''} ${label(row.marketType)} at ${bookLabel(row.book)}`);
 }
+// Use only quotes surviving the active filters. Never synthesize a missing price.
+function nbaOpposite(row,sorted){
+ if(row.kind!=='games'||row.sport!=='NBA'||row.period!=='game'||!row.eventID)return;
+ const opposite={HOME:'AWAY',AWAY:'HOME',OVER:'UNDER',UNDER:'OVER'}[row.side];
+ if(!opposite||!['moneyline','spread','total'].includes(row.marketType))return;
+ if(row.marketType!=='moneyline'&&!Number.isFinite(row.line))return;
+ const line=row.marketType==='spread'?-row.line:row.line;
+ return sorted.find(q=>q.side===opposite&&q.line===line&&q.lineType===row.lineType&&
+  q.away===row.away&&q.home===row.home&&q.eventID===row.eventID&&q.period===row.period&&
+  q.marketType===row.marketType&&q.available===true&&!q.quoteConflict&&q.freshness==='CURRENT');
+}
+
+function nbaGameNotes(parent,first,markets,index){
+ if(markets.some(g=>g.rows.some(r=>r.nbaLineEstimate)))
+  add(parent,'p','Research only · Baseline projections exclude injury and rotation adjustments.','market-meta');
+ if(index?.sport!=='NBA')return;
+ const normalize=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
+ const teams=new Set([first.home,first.away].filter(Boolean).map(normalize));
+ const seen=new Set();
+ for(const r of [...index.official,...index.recent]){
+  const key=normalize(r.team)+'/'+normalize(r.player);
+  if(!teams.has(normalize(r.team))||seen.has(key)||!r.player)continue;
+  seen.add(key);
+  if(!/questionable|doubtful|game.time decision|^gtd$/i.test(r.status))continue;
+  add(parent,'p',[r.player,r.status,r.team,r.official?'NBA official':'ESPN',date(new Date(r.reportedAt).toISOString())].join(' · '),'market-risk');
+ }
+}
+
 function render(){
  const state=loader.state;reviewedGames.update(state);
  $('apply-scope').disabled=state.status==='loading';
@@ -401,6 +429,7 @@ function render(){
    else if(first.nflForecast)add(parent,'p',first.nflForecast.reason,'market-meta');
    const projection=markets.flatMap(g=>g.rows).find(r=>r.projectedScore&&r.period==='game');
    if(projection)add(parent,'p','Projected score · '+projection.projectedScore);
+   if(first.sport==='NBA')nbaGameNotes(parent,first,markets,monitor.index);
   }
   for(const group of markets){
   const priority=r=>r.available===false||r.quoteConflict?20:r.freshness!=='CURRENT'?19:
@@ -419,19 +448,27 @@ function render(){
    const club=team?getTeamIdentity(row.sport,{id:team}).canonicalName:null;
    add(heading,'span',[row.matchupIdentityStatus==='CONFLICT'?'Team unverified':club||row.verifiedTeam,row.matchupIdentity?.position||'Position unverified',tipoff(row.startsAt)].filter(Boolean).join(' · '),'market-meta');
   }
-  const side=game&&['HOME','AWAY'].includes(row.side)?row.player:label(row.side);
-  const available=row.available!==false&&!row.quoteConflict&&row.freshness==='CURRENT';
-  const best=comparisons.get(row.id)?.best&&available;
-  add(heading,'span',[game?null:researchMarketLabel(row.marketType),researchPeriodLabel(group.period),side,row.line].filter(x=>x!=null).join(' · '),'player-row-market');
-  add(heading,'span',(best?'Best same-line price · ':'')+bookLabel(row.book)+' · '+(available?priceLabel(row):'Recheck quote'),'market-price');
-  const metrics=quoteMetrics(row,comparisons.get(row.id)).map(([name,value])=>name+' '+value);
-  if(conditionalPrice(row))metrics.push(conditionalPrice(row));
-  if(!metrics.length)metrics.push(row.freshness!=='CURRENT'?'Refresh quote':row.priceCheck?.summary||row.reason||'No verified price pair');
-  if(metrics.length===1&&metrics[0].startsWith('No-vig market'))metrics.push('No matched model');
-  if(offeredPrice(row)!==null&&Number.isFinite(row.model))metrics.push('One side only · Includes book margin');
-  if(row.nflForecast?.historyOnly)metrics.push('Team history only · QB conflict');
-  if(row.model!=null&&(row.supplemental||row.returnLabel))metrics.push(row.kind==='games'?'Recent results':row.returnLabel?row.returnLabel:row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
-  if(metrics.length)add(heading,'span',metrics.join(' · '),'market-meta');
+  const opposite=nbaOpposite(row,sorted);
+  for(const selection of opposite?[row,opposite]:[row]){
+   const row=selection;
+   if(selection===opposite){
+    const rule=add(heading,'span',undefined,'market-divider');
+    rule.style.cssText='display:block;border-top:1px solid currentColor;opacity:.2;margin:8px 0';
+   }
+   const side=game&&['HOME','AWAY'].includes(row.side)?row.player:label(row.side);
+   const available=row.available!==false&&!row.quoteConflict&&row.freshness==='CURRENT';
+   const best=comparisons.get(row.id)?.best&&available;
+   add(heading,'span',[game?null:researchMarketLabel(row.marketType),researchPeriodLabel(group.period),side,game&&row.marketType==='spread'&&row.line>0?'+'+row.line:row.line].filter(x=>x!=null).join(' · '),'player-row-market');
+   add(heading,'span',(best?'Best same-line price · ':'')+bookLabel(row.book)+' · '+(available?priceLabel(row):'Recheck quote'),'market-price');
+   const metrics=quoteMetrics(row,comparisons.get(row.id)).map(([name,value])=>name+' '+(name==='Edge'&&parseFloat(value)>0?'+':'')+value);
+   if(conditionalPrice(row))metrics.push(conditionalPrice(row));
+   if(!metrics.length)metrics.push(row.freshness!=='CURRENT'?'Refresh quote':row.priceCheck?.summary||row.reason||'No verified price pair');
+   if(metrics.length===1&&metrics[0].startsWith('No-vig market'))metrics.push('No matched model');
+   if(offeredPrice(row)!==null&&Number.isFinite(row.model))metrics.push('One side only · Includes book margin');
+   if(row.nflForecast?.historyOnly)metrics.push('Team history only · QB conflict');
+   if(row.model!=null&&(row.supplemental||row.returnLabel))metrics.push(row.kind==='games'?'Recent results':row.returnLabel?row.returnLabel:row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
+   if(metrics.length)add(heading,'span',metrics.join(' · '),'market-meta');
+  }
   if(!game){
    if(row.weatherRisk?.label)add(heading,'span',row.weatherRisk.label,row.weatherRisk.hold?'market-risk':'market-meta');
    const f=row.context?.features;
