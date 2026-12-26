@@ -17,13 +17,29 @@ const props = [
  ['NBA','Josh Giddey','CHI · Under 11.5 assists',r=>r.actual<12]
 ].map(([sport,key,description,hit])=>({sport,key,label:key+' · '+description,hit,kind:'props'}));
 const all=[...props,...games];
+// The five-leg quote shares the Brooklyn ML with both longer tickets.
+const singles=[
+ ...[
+  ['NFL','Jonathan Taylor','IND · 40+ rushing yards',40],
+  ['NFL','Justin Jefferson','MIN · 5+ receptions',5],
+  ['NBA','Julius Randle','BKN · 15+ points',15]
+ ].map(([sport,key,description,line])=>({key,sport,kind:'props',label:key+' · '+description,hit:r=>r.actual>=line})),
+ {sport:'NBA',kind:'games',key:'CHI',label:'Detroit at Chicago · Bulls +7.5',hit:r=>r.home+7.5>r.away},
+ ...all
+];
+const matchups={
+ 'Jonathan Taylor':'CIN at IND','Justin Jefferson':'WAS at MIN','Julius Randle':'NOP at BKN',
+ 'Jayden Daniels':'WAS at MIN','Kirk Cousins':'WAS at MIN','T.J. Hockenson':'WAS at MIN',
+ 'Daniss Jenkins':'DET at CHI','Josh Giddey':'DET at CHI',
+ CHI:'DET at CHI',BKN:'NOP at BKN',DAL:'PHX at DAL',LAC:'MEM at LAC'
+};
 const shell=document.querySelector('[data-edge-shell]');
 const active=document.getElementById('active');
 const archive=document.getElementById('paper-archive');
 const hub=!!(active&&archive);
 const cutoff=Date.parse('2026-12-27T00:00:00-06:00');
 const box=document.createElement('section');
-box.setAttribute('aria-label','December 26 Kalshi combinations');
+box.setAttribute('aria-label','December 26 Kalshi singles');
 box.style.cssText='margin:12px 0;line-height:1.55;overflow-wrap:anywhere';
 const results={};
 function add(parent,tag,text){
@@ -62,7 +78,44 @@ function card(title,legs,note,expanded){
    source.href=r.source;
   }
  }
- if(!hub) add(detail,'a','View full slips →').href='/slips.html?sport='+shell.dataset.edgeSport+'#active';
+ 
+}
+function showSingles(sport,kind,archived){
+ const visible=singles.filter(l=>l.sport===sport&&(kind==='board'||l.kind===kind));
+ if(!visible.length)return;
+ const heading=add(box,'h2','Dec 26 · '+sport+' singles');
+ heading.style.cssText='font-size:1.1rem;margin:0';
+ add(box,'small','Kalshi · Paper grades only · Excluded from model performance');
+ for(const category of ['props','games']){
+  const picks=visible.filter(l=>l.kind===category);
+  if(!picks.length)continue;
+  if(kind==='board'){
+   const group=add(box,'h3',category==='props'?'Player props':'Games');
+   group.style.cssText='font-size:1rem;margin:12px 0 4px';
+  }
+  const grid=add(box,'div','');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:10px;margin-top:8px';
+  for(const leg of picks){
+   const item=add(grid,'article','');
+   item.dataset.single=leg.label;
+   item.style.cssText='display:flex;flex-direction:column;gap:6px;background:var(--panel,#191f26);border:1px solid var(--line,#394149);border-radius:12px;padding:12px;min-width:0';
+   const top=add(item,'div','');
+   top.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap';
+   add(top,'small',matchups[leg.key]).style.color='var(--muted)';
+   const status=grade(leg);
+   const badge=add(top,'strong',status.toUpperCase());
+   badge.style.cssText='font-size:.78rem;color:'+({Win:'var(--mint)',Loss:'var(--red)',DNP:'var(--amber)',Pending:'var(--muted)'})[status];
+   add(item,'strong',leg.label);
+   if(status!=='Pending'){
+    const r=results[leg.key];
+    const final=r.didNotPlay?'Did not play':category==='games'?r.away+'–'+r.home:String(r.actual);
+    const link=add(item,'a','Final · '+final);
+    link.href=r.source;
+   }
+  }
+ }
+ if(archived)archive.prepend(box);
+ else shell.after(box);
 }
 let previous='';
 function render(){
@@ -72,7 +125,7 @@ function render(){
  const state=JSON.stringify([sport,kind,late,results]);
  if(previous===state)return;
  previous=state;
- const open=box.firstElementChild?.open;
+
  const toggles=new Map();
  for(const el of document.querySelectorAll('details[data-dec26]')){
   toggles.set(el.dataset.dec26,el.open);
@@ -94,12 +147,8 @@ function render(){
    detail.dataset.dec26=String(legs.length);
    panel.prepend(detail);
   }
- }else if(!late){
-  const legs=all.filter(l=>l.sport===sport&&(kind==='board'||kind===l.kind));
-  if(!legs.length)return;
-  card('Dec 26 · Kalshi · '+sport+' · '+legs.length+' selections',legs,'13-leg draft · Research only'+(legs.some(l=>l.kind==='games')?' · Games also on the NBA eight-leg slip':''),open??(kind!=='board'));
-  shell.after(box);
- }
+  if(late)showSingles(sport,'board',true);
+ }else if(!late)showSingles(sport,kind,false);
 }
 async function refresh(){
  if(!hub&&Date.now()>=cutoff){render();return;}
@@ -107,13 +156,13 @@ async function refresh(){
   const response=await fetch('/api/slipfinals',{cache:'no-store',signal:AbortSignal.timeout(25000)});
   if(!response.ok)throw Error('No finals');
   const data=await response.json();
-  if(data.slip==='kalshi-20261226')for(const leg of all){
+  if(data.slip==='kalshi-20261226')for(const leg of singles){
    const r=data.results?.[leg.key];
    if(/^https:\/\/www\.espn\.com\/(nba|nfl)\/boxscore\/_\/gameId\/\d+$/.test(r?.source))results[leg.key]=r;
   }
  }catch{/* Retain the last verified box scores while offline. */}
  render();
- if(all.some(l=>grade(l)==='Pending'))setTimeout(refresh,180000);
+ if(singles.some(l=>grade(l)==='Pending'))setTimeout(refresh,180000);
 }
 if(shell){
  const observer=new MutationObserver(render);
