@@ -148,7 +148,7 @@ const loader=createResearchLoader({onChange:state=>{
   monitor.check(state.sport);
  }
  if(monitor.index)showReports(monitor.index);
- if(state.status==='loading'&&$('nba-lines')&&!$('nba-lines').hidden)refreshNba(false);
+ if(state.status==='loading'&&$('nba-lines')&&!$('nba-lines').hidden)refreshNba(true);
  if(state.status==='loading'){$('detail').close();selected=null;}else populate();
 
  render();
@@ -334,8 +334,8 @@ function nbaOpposite(row,sorted){
 }
 
 function nbaGameNotes(parent,first,markets,index){
- if(markets.some(g=>g.rows.some(r=>r.nbaLineEstimate)))
-  add(parent,'p','Research only · Baseline projections exclude injury and rotation adjustments.','market-meta');
+ const estimate=markets.flatMap(g=>g.rows).find(r=>r.nbaLineEstimate&&r.rotationNote);
+ if(estimate)add(parent,'p','Research only · '+estimate.rotationNote,'market-meta');
  if(index?.sport!=='NBA')return;
  const normalize=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
  const teams=new Set([first.home,first.away].filter(Boolean).map(normalize));
