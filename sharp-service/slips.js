@@ -76,3 +76,14 @@ window.addEventListener('hashchange',render);
 window.addEventListener('pageshow',render);
 window.addEventListener('storage',render);
 render();
+// Retire the dated Kalshi note at midnight in Chicago, including on open tabs.
+const quoteNote = $('kalshi-20261226');
+if (quoteNote) {
+ const expires = Date.parse('2026-12-27T00:00:00-06:00');
+ const retireNote = () => {
+  const remaining = expires - Date.now();
+  if (remaining <= 0) quoteNote.remove();
+  else setTimeout(retireNote, Math.min(remaining, 86400000));
+ };
+ retireNote();
+}
