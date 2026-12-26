@@ -1,5 +1,5 @@
 import {reportCache} from './nba-manual.js';
-import {appendTempo} from './nba-tempo-view.js';
+import {appendTempo,projectGame} from './nba-tempo-view.js';
 import {appendLineInputs} from './nba-game-lines.js';
 import {getTeamIdentity} from './team-identity.js';
 import {formatCentralTime} from './ui-format.js';
@@ -27,18 +27,20 @@ export function nbaForecastSnapshot(data,now=Date.now()){
 }
 
 export function mountNbaForecast({list,status,button,document,request=fetch,clock=Date.now,interval=setInterval,onChange=()=>{},tempo=false}){
- let snapshot=null,lastKey=null,report=null;
+ let snapshot=null,lastKey=null,report=null,auto=false,nextFetch=0,checking=false;
  const readReport=reportCache(request,clock);
  const add=(parent,tag,text,className='')=>{
   const node=document.createElement(tag);node.textContent=text;node.className=className;parent.append(node);return node;
  };
  function render(){
   if(!snapshot)return;
-  const {state,rows}=nbaForecastSnapshot(snapshot,clock());
-  const key=JSON.stringify([state,rows.map(r=>r.eventId),report&&clock()-Date.parse(report.publishedAt)>5400000]);
+  const now=clock();
+  const {state,rows:base}=nbaForecastSnapshot(snapshot,now);
+  const key=JSON.stringify([state,base.map(r=>r.eventId),report?.sha256,report?.publishedAt,report?.retrievedAt,now-Date.parse(report?.publishedAt)>5400000,now-Date.parse(report?.retrievedAt)>600000]);
   if(lastKey===key)return;
   lastKey=key;
-  onChange(snapshot);
+  const rows=auto?base.map(row=>projectGame(row,snapshot.boxes,report,now)):base;
+  onChange(state==='fresh'?{...snapshot,rows}:snapshot);
   list.replaceChildren();
   if(state==='expired'){status.textContent='Forecast expired. Snapshot: '+formatCentralTime(snapshot.generatedAt)+'. Select Refresh forecasts for a new estimate.';return;}
   if(state!=='fresh'){status.textContent=state==='no-games'?'No eligible upcoming games remain in this snapshot.':'Forecast unavailable: the required scoreboard coverage or research checks did not pass.';return;}
@@ -55,24 +57,42 @@ export function mountNbaForecast({list,status,button,document,request=fetch,cloc
     add(article,'strong','Model total · '+row.projectedTotal.toFixed(1));
     add(article,'p',row.away+' '+row.projectedAwayPoints.toFixed(1)+' · '+row.home+' '+row.projectedHomePoints.toFixed(1));
    }else add(article,'p','Total unavailable · insufficient scoring history');
-   if(tempo&&snapshot.boxes)appendTempo(article,row,add,snapshot.boxes||[],report,clock());
+   if(auto)add(article,'p',row.rotationNote,'muted');
+   if(row.rotationModel)appendTempo(article,row,add,snapshot.boxes||[],report,clock());
    if(row.totalModelVersion)appendLineInputs(article,row,add,clock);
    add(article,'p','Tipoff: '+formatCentralTime(row.startsAt),'muted');
   }
  }
- async function refresh(includeTempo=tempo){
+ async function refresh(includeTempo=tempo,background=false){
   if(button.disabled)return;
-  snapshot=null;lastKey=null;onChange(null);list.replaceChildren();button.disabled=true;status.textContent='Loading independent forecasts…';
+  auto=includeTempo;
+  button.disabled=true;
+  if(!background){
+   snapshot=null;lastKey=null;onChange(null);list.replaceChildren();status.textContent='Loading independent forecasts…';
+  }
   try{
    const pending=includeTempo?readReport():null;
    const response=await request('/api/dashboard?nbaForecast=1'+(includeTempo?'&tempo=1':''),{cache:'no-store',signal:AbortSignal.timeout(25000)});
    if(!response.ok)throw new Error('Forecast request failed');
-   const data=await response.json();report=await pending;snapshot=data??{};render();
-  }catch{status.textContent='Could not load NBA forecasts. Select Refresh forecasts to retry.';onChange(null);}
-  finally{button.disabled=false;}
+   const data=await response.json();report=await pending;snapshot=data??{};lastKey=null;render();
+  }catch{
+   if(background&&nbaForecastSnapshot(snapshot,clock()).state==='fresh'){render();return;}
+   snapshot=null;list.replaceChildren();status.textContent='Could not load NBA forecasts. Select Refresh forecasts to retry.';onChange(null);}
+  finally{button.disabled=false;nextFetch=clock()+180000;}
  }
  button.addEventListener('click',()=>refresh());
- interval(render,30_000);
+ interval(async()=>{
+  render();
+  if(!auto||button.disabled||checking||document.hidden||list.closest?.('[hidden]'))return;
+  if(clock()>=nextFetch)return refresh(true,true);
+  if(!snapshot)return;
+  checking=true;
+  const prior=snapshot;
+  try{
+   const latest=await readReport();
+   if(snapshot===prior&&!button.disabled){report=latest;render();}
+  }finally{checking=false;}
+ },30_000);
  return refresh;
 }
 

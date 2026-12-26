@@ -49,3 +49,39 @@ test('parse only reconciled ESPN final box scores with both teams',()=>{
  assert.equal(parseBox(raw,{...game,homeScore:130},now),null);
  assert.equal(parseBox(raw,{...game,eventId:'124'},now),null);
 });
+
+import {mountNbaForecast} from '../../sharp-service/nba-forecast-view.js';
+import {withGameEstimate} from '../../sharp-service/nba-game-lines.js';
+
+test('automatic report changes reprice all markets from the original score snapshot',async()=>{
+ let clock=now,tick,game,state='Questionable';
+ const original={...row,homeWinProbability:.66,awayWinProbability:.34,
+  modelOrigin:'INDEPENDENT_UNCALIBRATED_NBA_MARGIN_BASELINE',calibrationState:'NOT_VALIDATED'};
+ const snapshot={status:'RESEARCH_SHADOW',historyComplete:true,productionEligible:false,automaticBuyEnabled:false,
+  scoreboardCoverage:{daysRequested:21,daysAvailable:21,upcomingAvailable:true},
+  generatedAt:new Date(now).toISOString(),rows:[original],boxes};
+ const report=()=>({sha256:'a'.repeat(64),url:'https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_05_45PM.pdf',
+  publishedAt:new Date(now-900000).toISOString(),retrievedAt:new Date(clock).toISOString(),
+  rows:[{team:'Denver Nuggets',player:'Player, Test',submission:'SUBMITTED',gameDate:'12/19/2026',gameTime:'09:00 (ET)',matchup:'LAL@DEN',status:state}]});
+ const node=()=>({append(){},replaceChildren(){},addEventListener(){}});
+ const refresh=mountNbaForecast({tempo:true,list:node(),status:node(),button:node(),document:{createElement:node},
+  clock:()=>clock,interval:f=>{tick=f;},onChange:s=>{game=s?.rows[0];},
+  request:async url=>({ok:true,json:async()=>url==='/api/nbaavailability'?report():url.endsWith('&tempo=1')?snapshot:null})});
+ const markets=()=>['moneyline','spread','total'].map(marketType=>withGameEstimate({
+  kind:'games',sport:'NBA',period:'game',home:'DEN',away:'LAL',startsAt:row.startsAt,marketType,
+  side:marketType==='total'?'OVER':'HOME',line:marketType==='total'?225.5:-3.5,
+  available:true,market:.5,priceCheck:{status:'COMPARABLE'}},[game]).model);
+ await refresh();
+ assert.match(game.rotationNote,/Assumes playing/);
+ const before=markets();
+ assert.ok(before.every(Number.isFinite));
+ state='Out';clock+=60000;await tick();
+ assert.match(game.rotationNote,/Out · Test Player/);
+ assert.ok(markets().every((x,i)=>Number.isFinite(x)&&x<before[i]));
+ assert.equal(game.projectedHomeSpread,-game.projectedHomeMargin);
+ assert.equal(game.homeWinProbability+game.awayWinProbability,1);
+ assert.equal(game.productionEligible,false);
+ state='Available';clock+=60000;await tick();
+ assert.deepEqual(markets(),before);
+ assert.equal(original.projectedHomePoints,115);
+});

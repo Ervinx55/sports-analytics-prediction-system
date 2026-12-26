@@ -3,7 +3,7 @@ import {formatCentralTime} from './ui-format.js';
 
 const signed=n=>(n>0?'+':'')+n.toFixed(1);
 export function appendTempo(article,row,add,boxes,report,now){
- const model=candidate(row,boxes,now,(team,name)=>statusFor(row,team,name,report,now));
+ const model=row.rotationModel;
  if(!model){
   add(article,'p','Adjusted projection unavailable · Need four complete recent box scores and a usable rotation for each team.','muted');
   return;
@@ -26,5 +26,29 @@ export function appendTempo(article,row,add,boxes,report,now){
   add(panel,'p','Rotation change '+signed(p.adjustment)+' pts');
   for(const x of p.rotation)add(panel,'p',x.name+' · '+x.minutes.toFixed(1)+' min · '+x.status);
  }
- add(article,'p','Line comparisons below use the original model.','muted');
+ add(article,'p','Line comparisons use these projected rotations.','muted');
+}
+
+// Always reprice from the untouched score history, never a previous adjustment.
+export function projectGame(row,boxes,report,now){
+ const fallback={...row,rotationNote:'Baseline only · Insufficient rotation data. No injury adjustment.'};
+ if(!Array.isArray(boxes)||!Number.isFinite(row.homeWinProbability)||!Number.isFinite(row.awayWinProbability))return fallback;
+ let model;
+ try{
+  model=candidate(row,boxes,now,(team,name)=>statusFor(row,team,name,report,now));
+ }catch{return fallback;}
+ if(!model)return fallback;
+ const {projectedHomePoints,projectedAwayPoints,projectedHomeMargin,projectedHomeSpread,projectedTotal}=model;
+ if(![projectedHomePoints,projectedAwayPoints,projectedHomeMargin,projectedHomeSpread,projectedTotal].every(Number.isFinite))return fallback;
+ const homeWinProbability=Math.max(.02,Math.min(.98,1/(1+Math.exp(-projectedHomeMargin/7.45))));
+ const players=[...model.home.rotation,...model.away.rotation];
+ const outs=players.filter(p=>p.status==='Out').map(p=>p.name);
+ const pending=players.filter(p=>['Questionable','Doubtful'].includes(p.status)).map(p=>p.name);
+ const rotationNote=['Pace & projected minutes',
+  outs.length?'Out · '+outs.join(', '):'',
+  pending.length?'Assumes playing · '+pending.join(', '):'',
+  players.some(p=>p.status==='Unknown')?'Incomplete injury coverage · unknown statuses unchanged':'NBA report checked'
+ ].filter(Boolean).join(' · ');
+ return {...row,rotationModel:model,rotationNote,projectedHomePoints,projectedAwayPoints,projectedHomeMargin,
+  projectedHomeSpread,projectedTotal,homeWinProbability,awayWinProbability:1-homeWinProbability,productionEligible:false};
 }

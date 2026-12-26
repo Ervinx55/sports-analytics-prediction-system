@@ -43,26 +43,27 @@ export function withGameEstimate(row,games){
  const matches=games.filter(g=>club(g.home)===home&&club(g.away)===away&&Date.parse(g.startsAt)===Date.parse(row.startsAt));
  if(matches.length!==1)return row;
  const game=matches[0];
+ const rotationNote=game.rotationNote||'No injury or rotation adjustment.';
  if(row.marketType==='moneyline'){
   const {homeWinProbability:h,awayWinProbability:a}=game;
   if(!['HOME','AWAY'].includes(row.side)||![h,a].every(p=>Number.isFinite(p)&&p>=0&&p<=1)||Math.abs(h+a-1)>1e-8)return row;
   const probability=row.side==='HOME'?h:a;
   const comparable=row.period==='game'&&row.priceCheck?.status==='COMPARABLE'&&Number.isFinite(row.market);
-  return {...row,nbaLineEstimate:true,productionEligible:false,
+  return {...row,rotationNote,nbaLineEstimate:true,productionEligible:false,
    fullGameLine:row.player+' win '+(probability*100).toFixed(1)+'%',
    model:comparable?probability:null,status:comparable?'SHADOW':'QUOTE ONLY',
-   reason:'Experimental full-game win estimate. No injury or rotation adjustment. Research only.'};
+   reason:'Experimental full-game win estimate. '+rotationNote+' · Research only.'};
  }
  const projected=row.marketType==='total'?game.projectedTotal:game.projectedHomeSpread;
  if(!Number.isFinite(projected))return row;
  const fullGameLine=row.marketType==='total'?projected.toFixed(1):game.home+' '+(projected>0?'+':'')+projected.toFixed(1);
- const reference={...row,projectedScore:[game.projectedAwayPoints,game.projectedHomePoints].every(Number.isFinite)?game.away+" "+game.projectedAwayPoints.toFixed(1)+" · "+game.home+" "+game.projectedHomePoints.toFixed(1):null,fullGameLine,nbaLineEstimate:true,productionEligible:false};
+ const reference={...row,projectedScore:[game.projectedAwayPoints,game.projectedHomePoints].every(Number.isFinite)?game.away+" "+game.projectedAwayPoints.toFixed(1)+" · "+game.home+" "+game.projectedHomePoints.toFixed(1):null,fullGameLine,rotationNote,nbaLineEstimate:true,productionEligible:false};
  if(row.period!=='game'||row.priceCheck?.status!=='COMPARABLE')return {...reference,
   reason:row.period!=='game'?'Full-game projection only. The provider did not verify the quote period.':'Full-game projection only. '+(row.priceCheck?.summary||'No verified price pair.')};
  const estimate=lineEstimate(matches[0],row.marketType,row.side,row.line);
  if(!estimate)return reference;
  return {...reference,model:estimate.probability,status:'SHADOW',productionEligible:false,
-  reason:'Experimental full game · '+(estimate.points>0?'+':'')+estimate.points.toFixed(1)+' pts vs line · No injury or rotation adjustment. Research only.'};
+  reason:'Experimental full game · '+(estimate.points>0?'+':'')+estimate.points.toFixed(1)+' pts vs line · '+rotationNote+' · Research only.'};
 }
 
 export function appendLineInputs(article,game,add,clock){
@@ -89,5 +90,5 @@ export function appendLineInputs(article,game,add,clock){
      (Math.abs(points)<0.05?'Even':Math.abs(points).toFixed(1)+' pts toward '+(points>0?a:b));
   });
  }
- add(panel,'p','Full game including overtime. Experimental probabilities use assumed scoring variability. No price or injury checks.','muted');
+ add(panel,'p','Full game including overtime. Experimental probabilities use assumed scoring variability. Check current prices and availability.','muted');
 }
