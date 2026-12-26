@@ -4,14 +4,20 @@ const games = [
  ['football/nfl','CIN','IND','Jonathan Taylor','rushing','YDS'],
  ['football/nfl','WSH','MIN','Justin Jefferson','receiving','REC'],
  ['basketball/nba','NO','BKN','Julius Randle','statistics','PTS'],
- ['basketball/nba','DET','CHI']
+ ['basketball/nba','DET','CHI','Daniss Jenkins','statistics','AST','DET'],
+ ['basketball/nba','DET','CHI','Josh Giddey','statistics','AST'],
+ ['basketball/nba','PHX','DAL'],
+ ['basketball/nba','MEM','LAC'],
+ ['football/nfl','WSH','MIN','Jayden Daniels','passing','YDS','WSH'],
+ ['football/nfl','WSH','MIN','Kirk Cousins','passing','YDS'],
+ ['football/nfl','WSH','MIN','T.J. Hockenson','receiving','YDS']
 ];
 const root = 'https://site.api.espn.com/apis/site/v2/sports/';
 const abbr = team => team?.abbreviation === 'WAS' ? 'WSH' : team?.abbreviation;
 const number = x => /^-?\d+$/.test(String(x)) && Number.isSafeInteger(Number(x)) ? Number(x) : null;
 
 export function extract(game, data) {
- const [league,away,home,name,category,label] = game;
+ const [league,away,home,name,category,label,playerTeam=home] = game;
  const event = data.header;
  const c = event?.competitions?.[0];
  if (!/^\d+$/.test(event?.id) || !c?.status?.type?.completed ||
@@ -26,7 +32,7 @@ export function extract(game, data) {
   if (a>0 && h>0 && a!==h) rows[home]={away:a,home:h,source};
  }
  if (!name) return rows;
- const team=data.boxscore?.players?.find(x=>abbr(x.team)===home);
+ const team=data.boxscore?.players?.find(x=>abbr(x.team)===playerTeam);
  const group=team?.statistics?.find(g=>(category==='statistics'||g.name===category)&&g.labels?.includes(label));
  const matches=group?.athletes?.filter(a=>a.athlete?.displayName===name);
  if (matches?.length!==1) return rows;
@@ -45,7 +51,7 @@ async function request(url,options={}) {
  return r.status===204?null:r.json();
 }
 export async function collect(existing, get=request) {
- const boards=new Map();
+ const boards=new Map(), summaries=new Map();
  const tasks=games.map(async game=>{
   const [league,away,home,name]=game;
   if ((!name||existing[name]) && (league==='football/nfl'||existing[home])) return {};
@@ -57,7 +63,8 @@ export async function collect(existing, get=request) {
     && c.competitors.some(x=>x.homeAway==='away'&&abbr(x.team)===away);
   });
   if (!event || !/^\d+$/.test(event.id)) return {};
-  const data=await get(root+league+'/summary?event='+event.id);
+  if(!summaries.has(event.id)) summaries.set(event.id,get(root+league+'/summary?event='+event.id));
+  const data=await summaries.get(event.id);
   return data.header?.id===event.id ? extract(game,data) : {};
  });
  const settled=await Promise.allSettled(tasks);
@@ -77,7 +84,7 @@ export default async function handler(req,res) {
  try {
   if (!key) throw Error('Storage unavailable');
   let results=await read(), partial=false;
-  if (Object.keys(results).length<5) {
+  if (games.some(([league,,home,name])=>(name&&!results[name])||(league==='basketball/nba'&&!results[home]))) {
    const update=await collect(results);
    partial=update.partial;
    const rows=Object.entries(update.finals).filter(([k])=>!results[k]).map(([leg_id,result])=>({slip_id:slip,leg_id,result}));

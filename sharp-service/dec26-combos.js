@@ -1,0 +1,124 @@
+// One shared set of game legs. Keep published tickets out of model performance.
+const games = [
+ ['CHI','Detroit at Chicago · Bulls +8.5',r=>r.home+8.5>r.away],
+ ['CHI','Chicago team total · Over 101.5',r=>r.home>101.5],
+ ['BKN','New Orleans at Brooklyn · Under 237.5',r=>r.home+r.away<237.5],
+ ['BKN','Brooklyn Nets to win',r=>r.home>r.away],
+ ['DAL','Phoenix at Dallas · Over 204.5',r=>r.home+r.away>204.5],
+ ['DAL','Dallas Mavericks to win',r=>r.home>r.away],
+ ['LAC','Memphis team total · Over 100.5',r=>r.away>100.5],
+ ['LAC','Memphis Grizzlies to win',r=>r.away>r.home]
+].map(([key,label,hit])=>({key,label,hit,sport:'NBA',kind:'games'}));
+const props = [
+ ['NFL','Jayden Daniels','WAS · Under 224.5 passing yards',r=>r.actual<225],
+ ['NFL','Kirk Cousins','MIN · 175+ passing yards',r=>r.actual>=175],
+ ['NFL','T.J. Hockenson','MIN · 25+ receiving yards',r=>r.actual>=25],
+ ['NBA','Daniss Jenkins','DET · 2+ assists',r=>r.actual>=2],
+ ['NBA','Josh Giddey','CHI · Under 11.5 assists',r=>r.actual<12]
+].map(([sport,key,description,hit])=>({sport,key,label:key+' · '+description,hit,kind:'props'}));
+const all=[...props,...games];
+const shell=document.querySelector('[data-edge-shell]');
+const active=document.getElementById('active');
+const archive=document.getElementById('paper-archive');
+const hub=!!(active&&archive);
+const cutoff=Date.parse('2026-12-27T00:00:00-06:00');
+const box=document.createElement('section');
+box.setAttribute('aria-label','December 26 Kalshi combinations');
+box.style.cssText='margin:12px 0;line-height:1.55;overflow-wrap:anywhere';
+const results={};
+function add(parent,tag,text){
+ const el=document.createElement(tag);
+ el.textContent=text;
+ parent.append(el);
+ return el;
+}
+function grade(leg){
+ const r=results[leg.key];
+ if(!r)return 'Pending';
+ if(r.didNotPlay)return 'DNP';
+ if(leg.kind==='games' ? ![r.away,r.home].every(Number.isInteger) : !Number.isInteger(r.actual))return 'Pending';
+ return leg.hit(r)?'Win':'Loss';
+}
+function card(title,legs,note,expanded){
+ const detail=add(box,'details','');
+ detail.style.cssText='border:1px solid #8899aa66;border-radius:14px;padding:12px 16px;margin:8px 0';
+ detail.open=expanded;
+ const heading=add(detail,'summary',title);
+ heading.style.cssText='cursor:pointer;font-weight:700';
+ add(detail,'small',note);
+ for(const [sport,kind,title] of [['NFL','props','NFL player props'],['NBA','props','NBA player props'],['NBA','games','NBA games']]){
+  const group=legs.filter(l=>l.sport===sport&&l.kind===kind);
+  if(!group.length)continue;
+  add(detail,'h3',title).style.cssText='font-size:1em;margin:10px 0 4px';
+  const list=add(detail,'ul','');
+  list.style.cssText='padding-left:20px;margin:0';
+  for(const leg of group){
+   const item=add(list,'li',leg.label);
+   const status=grade(leg);
+   if(status==='Pending')continue;
+   const r=results[leg.key];
+   const value=r.didNotPlay?'':leg.kind==='games'?r.away+'–'+r.home:r.actual;
+   const source=add(item,'a',' · '+status+' '+value);
+   source.href=r.source;
+  }
+ }
+ if(!hub) add(detail,'a','View full slips →').href='/slips.html?sport='+shell.dataset.edgeSport+'#active';
+}
+let previous='';
+function render(){
+ const sport=shell.dataset.edgeSport;
+ const kind=shell.dataset.edgeView==='research'?document.querySelector('[data-kind][aria-pressed="true"]')?.dataset.kind:'board';
+ const late=Date.now()>=cutoff;
+ const state=JSON.stringify([sport,kind,late,results]);
+ if(previous===state)return;
+ previous=state;
+ const open=box.firstElementChild?.open;
+ const toggles=new Map();
+ for(const el of document.querySelectorAll('details[data-dec26]')){
+  toggles.set(el.dataset.dec26,el.open);
+  el.remove();
+ }
+ box.replaceChildren();
+ box.remove();
+ if(!['NBA','NFL'].includes(sport))return;
+ if(hub){
+  for(const legs of [games,all]){
+   if(legs===games&&sport!=='NBA')continue;
+   const grades=legs.map(grade);
+   const pending=grades.filter(g=>g==='Pending').length;
+   const settled=grades.includes('Loss')?'Loss':pending?'Pending':grades.includes('DNP')?'Review DNP':'Win';
+   const title=legs===all?'NBA + NFL · 13 legs · Draft':'NBA · 8 legs · Game slip';
+   card('Dec 26 · Kalshi · '+title,legs,'Box-score grade · '+settled+' · '+(legs.length-pending)+'/'+legs.length+' resolved · Excluded from model results',toggles.get(String(legs.length))??(legs===all));
+   const panel=late||!pending?archive:active;
+   const detail=box.lastElementChild;
+   detail.dataset.dec26=String(legs.length);
+   panel.prepend(detail);
+  }
+ }else if(!late){
+  const legs=all.filter(l=>l.sport===sport&&(kind==='board'||kind===l.kind));
+  if(!legs.length)return;
+  card('Dec 26 · Kalshi · '+sport+' · '+legs.length+' selections',legs,'13-leg draft · Research only'+(legs.some(l=>l.kind==='games')?' · Games also on the NBA eight-leg slip':''),open??(kind!=='board'));
+  shell.after(box);
+ }
+}
+async function refresh(){
+ if(!hub&&Date.now()>=cutoff){render();return;}
+ try{
+  const response=await fetch('/api/slipfinals',{cache:'no-store',signal:AbortSignal.timeout(25000)});
+  if(!response.ok)throw Error('No finals');
+  const data=await response.json();
+  if(data.slip==='kalshi-20261226')for(const leg of all){
+   const r=data.results?.[leg.key];
+   if(/^https:\/\/www\.espn\.com\/(nba|nfl)\/boxscore\/_\/gameId\/\d+$/.test(r?.source))results[leg.key]=r;
+  }
+ }catch{/* Retain the last verified box scores while offline. */}
+ render();
+ if(all.some(l=>grade(l)==='Pending'))setTimeout(refresh,180000);
+}
+if(shell){
+ const observer=new MutationObserver(render);
+ observer.observe(shell,{subtree:true,attributes:true,attributeFilter:['data-edge-sport','aria-pressed']});
+ render();
+ if(Date.now()<cutoff)setTimeout(render,Math.min(2147483647,cutoff-Date.now()+100));
+ if(hub||Date.now()<cutoff)refresh();
+}

@@ -193,4 +193,4 @@ let controller;
 async function refresh(){controller?.abort();controller=new AbortController();const current=controller;const button=$('refresh');button.disabled=true;const timer=setTimeout(()=>current.abort(),45000);try{await Promise.all([Promise.resolve().then(()=>{$('team-title').closest('section').hidden=true;$('team-status').textContent='Legacy team estimates are not published by this production API. Reviewed player decisions and current quotes are shown on this page.';}),request('/api/nbaprops','props',current.signal)]);}finally{clearTimeout(timer);if(controller===current)button.disabled=false;}}
 $('props-query').addEventListener('input',()=>{if(lastProps)renderProps(lastProps);});
 $('refresh').addEventListener('click',refresh);refresh();
-</script><script type="module" src="/nba-live.js"></script><script type="module" src="/nba-forecast-view.js"></script></body></html>
+</script><script type="module" src="/nba-live.js"></script><script type="module" src="/nba-forecast-view.js"></script><script type="module" src="/dec26-combos.js"></script></body></html>
