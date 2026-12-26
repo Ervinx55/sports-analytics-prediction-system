@@ -81,7 +81,10 @@ export async function fetchNbaBaseline(target, audit=false, quotes=false, tempo=
   }).formatToParts(new Date()).reduce((acc,p)=>{if(p.type==="year"||p.type==="month"||p.type==="day")acc[p.type]=p.value;return acc;},{});
   const daysDiff=(Date.parse(target+"T00:00:00Z")-Date.parse(today.year+"-"+today.month+"-"+today.day+"T00:00:00Z"))/86400000;
   if(daysDiff < -1 || daysDiff > 2)throw Error("NBA research limited to current and next two dates");
-  const dates=Array.from({length:22},(_,i)=>dateForOffset(target,i-21));
+  // Keep the same 21 completed dates for every visible pregame quote.
+  // Later schedules are optional and never become historical inputs.
+  const lookahead=tempo&&daysDiff===0&&!audit&&!quotes?2:0;
+  const dates=Array.from({length:22+lookahead},(_,i)=>dateForOffset(target,i-21));
   const results=new Array(dates.length);let cursor=0;
   async function worker() {
     while(cursor<dates.length){
@@ -91,12 +94,12 @@ export async function fetchNbaBaseline(target, audit=false, quotes=false, tempo=
   }
   const [marketBoard]=await Promise.all([quotes?fetchNbaMarketBoard(target):Promise.resolve(null),
     Promise.all(Array.from({length:6},worker))]);
-  if(!results.at(-1)?.ok)throw Error("Upcoming NBA scoreboard unavailable");
-  const history=results.slice(0,-1),successful=history.filter(x=>x.ok).length;
+  if(!results[21]?.ok)throw Error("Upcoming NBA scoreboard unavailable");
+  const history=results.slice(0,21),successful=history.filter(x=>x.ok).length;
   const asOf=new Date().toISOString();
   const report=projectGameLines({
     historicalGames:history.flatMap(x=>x.games||[]),
-    upcomingGames:results.at(-1).games,asOf,
+    upcomingGames:results.slice(21).flatMap(day=>day.ok?day.games||[]:[]),asOf,
     historyComplete:successful===history.length,marketBoard
   });
   const validation = audit ? backtestNbaBaseline({games:history.flatMap(x=>x.games||[])}) : null;
