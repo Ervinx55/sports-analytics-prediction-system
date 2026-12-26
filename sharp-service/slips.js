@@ -1,5 +1,5 @@
 import {readDrafts,writeDrafts} from './slip-store.js';
-import {mountSlipPostgame} from './slip-postgame.js';
+import {mountSlipPostgame,gradeLeg,gradeDraft} from './slip-postgame.js';
 import {formatCentralTime} from './ui-format.js';
 
 const $=id=>document.getElementById(id);
@@ -76,14 +76,58 @@ window.addEventListener('hashchange',render);
 window.addEventListener('pageshow',render);
 window.addEventListener('storage',render);
 render();
-// Retire the dated Kalshi note at midnight in Chicago, including on open tabs.
-const quoteNote = $('kalshi-20261226');
+
+const quoteNote=$('kalshi-20261226');
 if (quoteNote) {
- const expires = Date.parse('2026-12-27T00:00:00-06:00');
- const retireNote = () => {
-  const remaining = expires - Date.now();
-  if (remaining <= 0) quoteNote.remove();
-  else setTimeout(retireNote, Math.min(remaining, 86400000));
- };
- retireNote();
+ const legs=[
+  ['Jonathan Taylor','rushing_yards','OVER',39.5],
+  ['Justin Jefferson','receptions','OVER',4.5],
+  ['Julius Randle','points','OVER',14.5],
+  ['BKN','moneyline','HOME',null],
+  ['CHI','spread','HOME',7.5]
+ ].map(([key,market,side,line])=>({key,market,side,line,result:null}));
+ const status=quoteNote.querySelector('[data-grade]');
+ const items=[...quoteNote.querySelectorAll('li')];
+ const names=items.map(item=>item.textContent);
+ const cutoff=Date.parse('2026-12-27T00:00:00-06:00');
+ function paint(warning=''){
+  const grade=gradeDraft({legs});
+  const count=legs.filter(l=>l.result).length;
+  const archived=grade!=='PENDING'||Date.now()>=cutoff;
+  if(archived && quoteNote.parentNode!==$('paper-archive')){
+   $('paper-archive').append(quoteNote);
+   const link=add($('active'),'a','Dec 26 · View Kalshi paper slip in Graded');
+   link.href='#graded';
+  }
+  status.textContent='Paper grade · '+grade+' · '+count+'/5 settled'+warning;
+  legs.forEach(({key,result},i)=>{
+   const item=items[i];
+   item.textContent=gradeLeg(legs[i])+' · '+names[i];
+   if(!result)return;
+   const value=result.didNotPlay?'Did not play':result.actual??((key==='BKN'?'NO ':'DET ')+result.away+' – '+key+' '+result.home);
+   const link=add(item,'a',' · Final '+value);
+   link.href=result.source;
+  });
+ }
+ async function sync(){
+  let warning='';
+  try{
+   const response=await fetch('/api/slipfinals',{cache:'no-store',signal:AbortSignal.timeout(25000)});
+   if(!response.ok)throw Error('Unavailable');
+   const data=await response.json();
+   if(data.slip!==quoteNote.id||!data.results)throw Error('Missing results');
+   for(const leg of legs){
+    const r=data.results[leg.key];
+    if(!r||!/^https:\/\/www\.espn\.com\/(nba|nfl)\/boxscore\/_\/gameId\/\d+$/.test(r.source))continue;
+    const team=leg.side==='HOME';
+    if(team?(Number.isInteger(r.home)&&Number.isInteger(r.away)):(Number.isInteger(r.actual)||r.didNotPlay===true))leg.result=r;
+   }
+   if(data.partial)warning=' · Some box scores unavailable. Retrying.';
+  }catch{warning=' · Results temporarily unavailable. Retrying.';}
+  paint(warning);
+  if(legs.some(l=>!l.result))setTimeout(sync,180000);
+ }
+ paint();
+ if(Date.now()<cutoff)setTimeout(()=>paint(),cutoff-Date.now()+100);
+ sync();
 }
