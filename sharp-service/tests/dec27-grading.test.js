@@ -1,5 +1,5 @@
 import {picks,mixed51,singles27} from '../dec27.js';
-import {collect,extract,sunday} from '../handlers/slipfinals.js';
+import {collect,extract,sunday,liveScores} from '../handlers/slipfinals.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 test('December 27 single thresholds and team sides',()=>{
@@ -63,4 +63,28 @@ test('51-leg draft shares seven singles and grades every line independently',()=
    assert.equal(p.hit(score),p.side==='over'?above:!above,p.label);
   }
  }
+});
+
+test('live observations keep scores and player stats independent of final grades',async()=>{
+ const teams=(a,h)=>[a,h].map((abbreviation,i)=>({team:{abbreviation},homeAway:i?'home':'away',score:i?'0':'7'}));
+ const event=(id,a,h,state='in')=>({id,date:'2026-12-27T18:00:00Z',competitions:[{competitors:teams(a,h),status:{type:{state,shortDetail:'Half'}}}]});
+ const car=event('1','CAR','PIT'),mia=event('2','LAC','MIA'),heat=event('3','CHA','MIA','pre');
+ const athlete=(name,stat,actual)=>({team:{abbreviation:name==='Bryce Young'?'CAR':'PIT'},statistics:[{name:stat==='REC'?'receiving':'passing',labels:[stat],athletes:[{athlete:{displayName:name},stats:[actual]}]}]});
+ let calls=0;
+ const summary={header:car,boxscore:{players:[athlete('Bryce Young','YDS','55'),athlete('D.K. Metcalf','REC','2')]}};
+ const get=async url=>{
+  if(url.includes('scoreboard'))return {events:url.includes('nba')?[heat]:[car,mia]};
+  calls++;return summary;
+ };
+ const {events}=await liveScores(get);
+ assert.equal(calls,1);
+ assert.equal(events['LAC at MIA'].home,0);
+ assert.equal(events['CHA at MIA'].state,'pre');
+ assert.equal(events['CAR at PIT'].players['DK Metcalf'],2);
+ assert.equal(events['CAR at PIT'].players['Bryce Young'],55);
+ assert.deepEqual((await collect({},get,27)).finals,{});
+ summary.boxscore.players[0].team.abbreviation='PIT';
+ assert.equal((await liveScores(get)).events['CAR at PIT'].players['Bryce Young'],undefined);
+ car.date='2026-12-26T18:00:00Z';
+ assert.equal((await liveScores(get)).events['CAR at PIT'],undefined);
 });

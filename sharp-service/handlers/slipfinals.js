@@ -37,6 +37,10 @@ export function extract(game, data, day=26) {
   if (league==='football/nfl' ? a!==null&&h!==null&&a>=0&&h>=0 : a>0&&h>0&&a!==h) rows[scoreKey(league,home,day)]={away:a,home:h,source};
  }
  if (!name) return rows;
+ return playerResult(game,data,source,rows);
+}
+function playerResult(game,data,source,rows={}) {
+ const [,,home,name,category,label,playerTeam=home]=game;
  const team=data.boxscore?.players?.find(x=>abbr(x.team)===playerTeam);
  const group=team?.statistics?.find(g=>(category==='statistics'||g.name===category)&&g.labels?.includes(label));
  const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -77,8 +81,46 @@ export async function collect(existing, get=request, day=26) {
  return {finals:Object.assign({},...settled.map(r=>r.value)),partial:settled.some(r=>r.status==='rejected')};
 }
 
+
+// Live samples are read-only. Only collect() may supply final grades.
+export async function liveScores(get=request){
+ const boards=new Map(), summaries=new Map(), events={};
+ let partial=false;
+ await Promise.all(sunday.map(async game=>{
+  const [league,away,home,name]=game;
+  try{
+   if(!boards.has(league))boards.set(league,get(root+league+'/scoreboard?dates=20261227&limit=100'));
+   const board=await boards.get(league);
+   const side=(c,key)=>c.competitors?.find(x=>x.homeAway===key);
+   const matches=c=>c&&abbr(side(c,'away')?.team)===away&&abbr(side(c,'home')?.team)===home;
+   const today=date=>new Date(date).toLocaleDateString('en-US',{timeZone:'America/Chicago'})==='12/27/2026';
+   const e=board.events.find(x=>matches(x.competitions?.[0])&&today(x.date||x.competitions[0].date));
+   if(!e||!/^\d+$/.test(e.id)){partial=true;return;}
+   const c=e.competitions[0],status=c.status||e.status;
+   const state=status.type.state;
+   const key=away+' at '+home;
+   const row=events[key]??={state,clock:status.type.shortDetail||status.type.detail||status.type.description,
+    start:e.date||c.date,players:{}};
+   if(state!=='in'&&state!=='post')return;
+   const score=k=>number(side(c,k).score);
+   row.away=score('away');row.home=score('home');
+   if(!name)return;
+   if(!summaries.has(e.id))summaries.set(e.id,get(root+league+'/summary?event='+e.id));
+   const data=await summaries.get(e.id),h=data.header,contest=h?.competitions?.[0];
+   if(h?.id!==e.id||!matches(contest)||!today(contest.date||e.date)){partial=true;return;}
+   const stat=playerResult(game,data,null)[name];
+   if(Number.isInteger(stat?.actual))row.players[name]=stat.actual;
+  }catch{partial=true;}
+ }));
+ return {slip:'kalshi-20261227',checked:Date.now(),partial,events};
+}
+
 export default async function handler(req,res) {
  if (req.method!=='GET') return res.status(405).end();
+ if(req.query?.live==='1'){
+  res.setHeader('Cache-Control','public, max-age=0, s-maxage=15, stale-while-revalidate=5');
+  return res.status(200).json(await liveScores());
+ }
  const cron=req.headers['user-agent']==='vercel-cron/1.0';
  if(cron && process.env.CRON_SECRET && req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)
   return res.status(401).end();

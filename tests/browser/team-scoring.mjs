@@ -132,7 +132,7 @@ try{
   if(url.href===failedTeamLogo)return route.fulfill({status:404,body:''});
   if(url.pathname.startsWith('/api/')){
    let data;
-   if(url.pathname==='/api/slipfinals'&&!url.search)data={slip:'kalshi-20261226',results:{}};
+   if(url.pathname==='/api/slipfinals'&&['','?live=1'].includes(url.search))data={slip:'kalshi-20261226',results:{}};
    else if(url.pathname==='/api/matchups')data=matchupFixture(url,testingReviewedGames?gameNow:now);
    else if(url.pathname==='/api/dashboard'&&url.searchParams.has('recentScores'))data={league:url.searchParams.get('recentScores'),generatedAt:gameStamp,games:[],productionEligible:false};
    else if(url.pathname==='/api/nbaavailability')data={};
