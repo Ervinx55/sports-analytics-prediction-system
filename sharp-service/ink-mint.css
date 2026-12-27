@@ -193,3 +193,14 @@ body.el-theme,body.el-theme.edge-shell-page,body.ink-lab-page {background:var(--
 .el-theme :is(#return-watch,#nba-lines,details[aria-label$="Kalshi singles"])>summary::-webkit-details-marker {display:none}
 .el-theme :is(#return-watch,#nba-lines,details[aria-label$="Kalshi singles"])>summary::before {content:'›';font-size:1.35rem;color:var(--mint,#91e6ce)}
 .el-theme :is(#return-watch,#nba-lines,details[aria-label$="Kalshi singles"])[open]>summary::before {transform:rotate(90deg)}
+/* WebKit uses the longest option as an implicit grid track's minimum. */
+.el-research #research-filters .filters label {
+ display:grid;grid-template-columns:minmax(0,1fr);min-width:0;
+}
+@media (max-width:600px) {
+ .el-research #research-filters .filters label:has(#game),
+ .el-research #research-filters .filters label:has(#sort) {
+  flex:1 0 100%;width:100%;grid-column:1/-1
+ }
+ .el-research #research-filters select {width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+}

@@ -81,6 +81,15 @@ try{
  assert.equal(await page.locator('#scope-period').inputValue(),'game');
  await page.locator('#cards > .fixture-card > .research-market').first().waitFor();
  for(const width of [390,320]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Scope controls fit ${width}px`);}
+ // A long game name must not force WebKit's select track beyond the viewport.
+ await page.locator('#research-filter-toggle').click();
+ await page.locator('#game option').last().evaluate(o=>{o.textContent='Oklahoma City Thunder at Minnesota Timberwolves';o.selected=true;});
+ for(const width of [320,375,390,430]){
+  await page.setViewportSize({width,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Game filter fits '+width+'px');
+ }
+ await page.locator('#game').selectOption('');
+ await page.locator('#research-filter-toggle').click();
  for(const league of ['MLB','NHL']){
   await page.locator('[data-sport="'+league+'"]').click();
   await page.locator('#cards .market-meta').filter({hasText:/Model .*No-vig market .*Edge .*Recent results/}).first().waitFor();
