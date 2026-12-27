@@ -1,3 +1,4 @@
+import {attachRosterLabels} from '../lib/public-rosters.js';
 import {singlePriceEstimates,recoverNflHistory,snapProfiles} from '../lib/prop-recovery.js';
 import {recoverPropQuotes,sharpPropBackup} from '../lib/prop-failover.js';
 import {weatherRisk} from '../lib/nfl-weather.js';
@@ -476,6 +477,7 @@ export default async function handler(req, res) {
     if(result.status===503&&result.body?.reason==='NFL_RESEARCH_QUOTES_UNAVAILABLE'){
       result=await recoverPropQuotes(result,options);
     }
+    if(result.status===200&&result.body.events?.length)await attachRosterLabels(result.body.events,'NFL');
     if(result.status===200&&result.body.source==='SharpAPI'&&result.body.events.length){
       const body=result.body;
       let timer;
@@ -845,7 +847,8 @@ async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}
             startsAt: event.startsAt,
             away: event.matchup.away.name,
             home: event.matchup.home.name,
-            ...candidate
+            ...candidate,
+            ...(provider.backupResearch?{lineType:prop.lineType}:{})
           }))
         );
 
@@ -882,10 +885,21 @@ async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}
 }
 
 // Price and grade the same pregame batch. A failed model cannot erase prices.
+// A main and an alternate view may open simultaneously. Share only the
+// in-flight CSV reads. Quotes, probabilities and game contexts stay separate.
+const pendingInputs=new Map();
+function researchInputs(season){
+ if(!pendingInputs.has(season)){
+  const pending=Promise.all([loadNflData(season),loadNflPlayerData(season)])
+   .finally(()=>pendingInputs.delete(season));
+  pendingInputs.set(season,pending);
+ }
+ return pendingInputs.get(season);
+}
 async function evaluateBackup(body){
   const season=seasonForDate(new Date());
   const events=body.events.map(({players,...event})=>({...event,props:players.map(p=>p.prop)}));
-  const [nflData,playerData]=await Promise.all([loadNflData(season),loadNflPlayerData(season)]);
+  const [nflData,playerData]=await researchInputs(season);
   const weatherByEvent=await loadEventWeatherContexts(events,{schedule:nflData.schedule,season});
   events.forEach((event,i)=>{body.events[i].weatherRisk=weatherRisk(weatherByEvent.get(event));});
   const {candidates}=await evaluateProps({provider:{events,backupResearch:true},nflData,playerData,season,weatherByEvent});
@@ -893,8 +907,8 @@ async function evaluateBackup(body){
   for(const event of body.events)for(const player of event.players)player.workloadSample=profile(event,player.prop);
   await recoverNflHistory(body.events,candidates,season,{stats:playerData.playerStats,schedule:nflData.schedule}).catch(()=>{});
   return candidates.filter(c=>c.productionEligible===false&&Number.isFinite(c.rawIndependentProbability))
-    .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability})=>({
-       eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability,
+    .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,lineType,side,odds,updatedAt,rawIndependentProbability})=>({
+       eventID,startsAt,away,home,playerName,playerID,statID,book,line,lineType,side,odds,updatedAt,rawIndependentProbability,
        reason:'NFL player research using the displayed prices. No game spread or total adjustment. Availability unverified.',
        productionEligible:false,productionWeight:0
     }));

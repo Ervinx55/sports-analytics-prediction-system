@@ -21,26 +21,32 @@ const numeric=v=>typeof v==='number'||typeof v==='string'&&/^[+-]?\d+(?:\.\d+)?$
 // Keep backup quotes separate from the SGO roster and frozen validation feeds.
 export async function sharpPropBackup({league,requestedBooks=[],period='game',includeAltLines=false,
  markets=RESEARCH_PROP_MARKETS[league],apiKey=process.env.SHARPAPI_KEY,read=fetchSharpApiOdds,now=null,health={}}){
- if(!apiKey||!Object.hasOwn(stats,league)||period!=='game'||includeAltLines||
+ if(!apiKey||!Object.hasOwn(stats,league)||period!=='game'||
     requestedBooks.length&&!requestedBooks.some(b=>platformType(b)==='sportsbook'))return null;
  health.stage="UPSTREAM";
- const batch=await read({league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:league==='NBA'?3:5,
-  freshMs:180000,staleMs:300000,timeoutMs:3500});
+ const options={league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:league==='NBA'?3:5,
+  freshMs:180000,staleMs:300000,timeoutMs:3500};
+ const [main,extra]=await Promise.allSettled([read(options),includeAltLines?read({...options,alternates:true,maxPages:3}):null]);
+ const secondary=extra.value;
+ if(main.status==='rejected'&&!secondary?.payload?.data?.length)throw main.reason;
+ const batch=main.value??{fetchedAt:secondary.fetchedAt,payload:{data:[]}};
  const clock=now??Date.now();
  if(!Number.isFinite(batch?.fetchedAt)||!Array.isArray(batch.payload?.data))return null;
  const generatedAt=new Date(batch.fetchedAt).toISOString();
  health.stage='FILTERED';
  health.received=batch.payload.data.length;
  const events=new Map(),conflicts=new Set();
- for(const r of batch.payload.data){
+ const alternate=includeAltLines&&!secondary?.servedStale&&Number.isFinite(secondary?.fetchedAt)&&Array.isArray(secondary?.payload?.data)&&researchFreshness(new Date(secondary.fetchedAt).toISOString(),generatedAt,clock)==='CURRENT'?secondary.payload.data.filter(r=>r?.is_main_line===false&&r.is_alternate_line!==false):[];
+ for(const r of [...batch.payload.data.filter(q=>q?.is_main_line===true),...alternate]){
+  const lineType=r.is_main_line?'MAIN':'ALTERNATE';
   const type=clean(r?.market_type).toLowerCase();
   const statID=stats[league][type];
   if(!r||!markets.includes(statID)||clean(r.league).toUpperCase()!==league||
      clean(r.sport).toLowerCase()!==(league==='NBA'?'basketball':'football')||
-     r.is_live!==false||r.is_main_line!==true||r.is_alternate_line===true||r.is_suspended||r.available===false)continue;
+     r.is_live!==false||r.is_main_line&&r.is_alternate_line===true||r.is_suspended||r.available===false)continue;
   const ref=r.market_ref;
   if(providerPeriod(r.period,r.periodID,r.period_id,r.market_scope,ref?.period,ref?.period_id,ref?.periodID,ref?.market_scope,'game')!=='game'||
-    /half|quarter|period|regulation|alternate|\b(?:[1-4]q|q[1-4]|[12]h|h[12])\b/i.test(ref?.label||''))continue;
+    (lineType==='MAIN'&&/alternate/i.test(ref?.label||''))||/half|quarter|period|regulation|\b(?:[1-4]q|q[1-4]|[12]h|h[12])\b/i.test(ref?.label||''))continue;
   const book=canonicalBookmaker(r.sportsbook),side=clean(r.selection_type).toLowerCase();
   const line=numeric(r.line),odds=numeric(r.odds_american),updatedAt=r.timestamp;
   const home=clean(r.home_team),away=clean(r.away_team),playerName=clean(r.player_name);
@@ -53,11 +59,11 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
   if(!events.has(id))events.set(id,{eventID,startsAt,provider:'SharpAPI',matchup:{home:{name:home},away:{name:away}},props:new Map()});
   const e=events.get(id);
   if(e.startsAt!==startsAt||home!==e.matchup.home.name||away!==e.matchup.away.name){conflicts.add(id);continue;}
-  const key=JSON.stringify([playerName,statID,line]);
+  const key=JSON.stringify([playerName,statID,line,lineType]);
   if(!e.props.has(key))e.props.set(key,{playerName,playerID:null,statID,identityStatus:'UNVERIFIED',
-   period,lineType:'MAIN',over:{books:{}},under:{books:{}}});
+   period,lineType,over:{books:{}},under:{books:{}}});
   const quotes=e.props.get(key)[side].books;
-  const quote={line,odds,updatedAt,available:true,period,lineType:'MAIN'};
+  const quote={line,odds,updatedAt,available:true,period,lineType};
   if(quotes[book])Object.assign(quote,{available:false,odds:null,quoteConflict:true});
   quotes[book]=quote;
  }
@@ -72,7 +78,7 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  health.stage='NORMALIZATION';
  const body={contract:league.toLowerCase()+'-multibook-research-v1',events:rows,source:'SharpAPI',generatedAt,
   ...(league==='NFL'?{candidates:[]}:{}),productionEligible:false,productionWeight:0,partialCoverage:true,
-  coverage:{period,markets,includeAltLines:false,eventsComplete:false,reasons:['PRIMARY_UNAVAILABLE','LIMITED_BACKUP_COVERAGE']},
+  coverage:{period,markets,includeAltLines,eventsComplete:false,reasons:['PRIMARY_UNAVAILABLE','LIMITED_BACKUP_COVERAGE']},
   bookCoverage:{requested:requestedBooks}};
  return {status:200,body:boundResearchResponse(league==='NBA'?withNbaPropReadiness(body,clock):body,{now:clock})};
 }

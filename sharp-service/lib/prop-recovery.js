@@ -1,6 +1,6 @@
 import {normalizeTeam} from './nfl-model.js';
 import {independentProbability,pointInTimeRows} from './nfl-player-props.js';
-import {publicRosterService} from './public-rosters.js';
+import {publicRosterService,nflRosterAlias} from './public-rosters.js';
 
 // Unpaired prices never enter gradePropMarket. Collect the independent
 // forecast separately for comparison to the quoted break-even price.
@@ -9,7 +9,7 @@ export function singlePriceEstimates(prop,opportunity){
  for(const side of ['over','under']){
   const opposite=prop[side==='over'?'under':'over']?.books;
   for(const [book,q] of Object.entries(prop[side]?.books??{})){
-   if(opposite?.[book]||q.available!==true||q.quoteConflict||q.period!=='game'||q.lineType!=='MAIN'||
+   if(opposite?.[book]||q.available!==true||q.quoteConflict||q.period!=='game'||!['MAIN','ALTERNATE'].includes(q.lineType)||q.lineType!==(prop.lineType||'MAIN')||
       !Number.isFinite(q.line)||q.line%1!==.5||!Number.isSafeInteger(q.odds)||Math.abs(q.odds)<100)continue;
    const rawIndependentProbability=independentProbability(opportunity.projections?.[prop.statID],q.line,side,prop.statID);
    if(Number.isFinite(rawIndependentProbability))rows.push({playerName:prop.playerName,playerID:prop.playerID,
@@ -53,9 +53,7 @@ export async function recoverNflHistory(events,candidates,season,{stats=[],sched
   if(teams.some(t=>t.status!=='AVAILABLE'||!(Date.parse(t.expiresAt)>now))||teams[0].espnTeamId===teams[1].espnTeamId)continue;
   for(const name of new Set(missing.map(p=>p.prop.playerName))){
    const matches=teams.flatMap(t=>t.players.filter(p=>[p.name,p.displayName].some(n=>clean(n)===clean(name))||
-    (clean(name)==='cameron skattebo'&&p.espnPlayerID==='4696981'&&clean(p.displayName)==='cam skattebo')||
-    (clean(name)==='cameron ward'&&p.espnPlayerID==='4688380'&&clean(p.displayName)==='cam ward')||
-    (clean(name)==='chigoziem okonkwo'&&p.espnPlayerID==='4360635'&&p.displayName==='Chig Okonkwo')).map(p=>({p,t})));
+    nflRosterAlias(clean(name),p)).map(p=>({p,t})));
    if(matches.length!==1||jobs.length>=8)continue;
    const [{p,t}]=matches;
    if(!/^\d+$/.test(p.espnPlayerID))continue;

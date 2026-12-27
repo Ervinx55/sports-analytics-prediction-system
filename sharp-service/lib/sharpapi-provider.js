@@ -19,6 +19,7 @@ const LEAGUE_SLUGS = Object.freeze({
   NHL: "nhl",
   NCAAF: "ncaaf",
   NCAAB: "ncaab",
+  WNBA: "wnba",
   MLS: "mls"
 });
 
@@ -528,6 +529,7 @@ export async function fetchSharpApiOdds({
   league,
   market = "main",
   researchProps = false,
+  alternates = false,
   live = null,
   startsAfter = null,
   startsBefore = null,
@@ -547,7 +549,7 @@ export async function fetchSharpApiOdds({
     String(league || "").toLowerCase();
   const paramsBase = {
     league: leagueSlug,
-    researchProps,
+    researchProps, alternates,
     market,
     startsAfter,
     startsBefore,
@@ -591,7 +593,11 @@ export async function fetchSharpApiOdds({
           url.searchParams.set("period", "full_game");
           url.searchParams.set("sportsbook", "draftkings,fanduel,betmgm,caesars");
         }
-        if (market === "main" || researchProps) {
+        if (alternates) {
+          url.searchParams.set("is_main_line","false");
+          url.searchParams.set("period","full_game");
+          if(!researchProps)url.searchParams.set("is_player_prop","false");
+        } else if (market === "main" || researchProps) {
           url.searchParams.set("is_main_line", "true");
         }
         if (cursor) url.searchParams.set("cursor", cursor);
@@ -677,14 +683,15 @@ export async function fetchSharpApiOdds({
 }
 
 export async function fetchSharpApiBoardLeague(options) {
-  const result = await fetchSharpApiOdds({
-    ...options,
-    market: "main"
-  });
+  const alt=options.includeAltLines?fetchSharpApiOdds({...options,market:options.league==='NHL'?'puck_line,total_goals':options.league==='MLB'?'run_line,total_runs':'point_spread,total_points',
+    live:'false',alternates:true,maxPages:4,timeoutMs:3500}).catch(()=>null):null;
+  const result = await fetchSharpApiOdds({...options,market:'main'});
   const events = normalizeSharpApiBoardRows(
     result.payload?.data || [],
     {...options, mainRequest:true}
   );
+  const extra=await alt;
+  if(extra&&!extra.servedStale)attachAlternates(events,extra.payload?.data,options.league);
   return {
     league: String(options.league || "").toUpperCase(),
     ok: true,
@@ -746,4 +753,27 @@ export async function fetchSharpApiMlbProps(options) {
 
 export async function fetchSharpApiNflProps(options) {
   return fetchSharpApiProps(options, "NFL");
+}
+
+// Only attach full-game alternates to the same provider event and book.
+export function attachAlternates(events,rows,league){
+ const byId=new Map(events.map(e=>[e.providerEventID,e]));
+ for(const r of Array.isArray(rows)?rows:[]){
+  const e=byId.get(String(r?.event_id)),ref=r?.market_ref;
+  if(!e||e.league!==league||r.is_main_line!==false||r.is_alternate_line===false||
+    r.is_live!==false||r.is_player_prop||r.player_name||r.is_suspended||r.available===false||
+    normalizedSport(r)!==e.sport||String(r.league).toUpperCase()!==league||
+    r.home_team!==e.matchup.home.name||r.away_team!==e.matchup.away.name||
+    Date.parse(r.event_start_time)!==Date.parse(e.startsAt)||
+    providerPeriod(r.period,r.periodID,r.period_id,r.market_scope,ref?.period,ref?.period_id,ref?.market_scope,'game')!=='game'||
+    /half|quarter|period|inning|regulation|team total|\b(?:[1-4]q|q[1-4]|[12]h|h[12])\b/i.test(ref?.label||''))continue;
+  const [market,side]=boardMarketTarget(r)||[];
+  if(!['spread','total'].includes(market))continue;
+  const main=e.markets[market]?.[side]?.books?.[canonicalBookmaker(r.sportsbook)];
+  const q=normalizeBookRow(r);
+  if(main?.period!=='game'||main.line===q.line||!Number.isFinite(q.line)||!Number.isSafeInteger(q.odds)||
+     Math.abs(q.odds)<100||!Number.isFinite(Date.parse(q.updatedAt)))continue;
+  const lines=main.altLines??=[];
+  if(lines.length<40)lines.push({...q,period:'game',lineType:'ALTERNATE'});
+ }
 }

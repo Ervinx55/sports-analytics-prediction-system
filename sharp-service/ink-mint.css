@@ -207,3 +207,22 @@ body.el-theme,body.el-theme.edge-shell-page,body.ink-lab-page {background:var(--
 /* Keep native option text inside its label while the picker shows full names. */
 .el-research #research-filters .filters label:has(select) {overflow:clip}
 .el-research #research-filters select:focus-visible {outline-offset:-3px}
+
+@media(max-width:600px){
+ .el-theme :is(input,select,textarea){font-size:16px}
+ .el-theme :is(a.reviewed-slip-link,a.reviewed-slips-archive-link,.reviewed-slips-board a,.flow-links a,.slip-tabs a){display:inline-flex;align-items:center;min-height:44px}
+ .el-theme .flow-links a{justify-content:center}
+ .el-research .flow-links:has(#builder-link){gap:5px}
+ .el-research .flow-links:has(#builder-link) a{padding:6px 4px;font-size:13px;flex:auto}
+ .el-research .research-scope-controls .scope-market-label{grid-column:1;grid-row:2}
+ .el-research .research-scope-controls button{grid-column:2;grid-row:2;align-self:end}
+ .el-research .research-scope-controls select{padding-inline:8px 24px}
+ .el-research .research-scope-controls{margin:6px 0}
+ .el-research .scope-note{margin:6px 0}
+ .el-research #other-league summary,.el-research #return-summary{min-height:44px;line-height:1.5;padding-block:10px}
+ .el-theme [hidden]{display:none!important}
+}
+@media(max-width:600px){
+ .el-research .research-scope-controls button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .el-research #other-league input{max-width:100%;min-width:0}
+}

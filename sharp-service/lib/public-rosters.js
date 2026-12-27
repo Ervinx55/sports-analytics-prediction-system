@@ -9,7 +9,7 @@ const MAX_BYTES = 1024 * 1024;
 const MAX_ATHLETES = 250;
 const SOURCE_NAME = 'ESPN current team roster';
 const PATHS = Object.freeze({ NBA: 'basketball/nba', NFL: 'football/nfl' });
-const POSITIONS = Object.freeze({ NBA: ['G', 'F', 'C', 'PG', 'SG', 'SF', 'PF'], NFL: ['QB', 'RB', 'WR', 'TE'] });
+const POSITIONS = Object.freeze({ NBA: ['G', 'F', 'C', 'PG', 'SG', 'SF', 'PF'], NFL: ['QB', 'RB', 'WR', 'TE', 'FB'] });
 const normalize = value => String(value).toLowerCase().replace(/[^a-z0-9]/g, '');
 const cleanText = value => typeof value === 'string' && value.trim() && value.length <= 120 && !/[\u0000-\u001f\u007f]/.test(value) ? value.trim() : null;
 const fail = reason => { throw new Error(reason); };
@@ -135,3 +135,32 @@ export function createPublicRosterService({ fetchImpl = (...args) => fetch(...ar
 }
 
 export const publicRosterService = createPublicRosterService();
+
+export function nflRosterAlias(name,p){
+ const alias={
+  'cameron skattebo':['4696981','cam skattebo'],
+  'cameron ward':['4688380','cam ward'],
+  'chigoziem okonkwo':['4360635','chig okonkwo']
+ }[name];
+ return !!alias&&p.espnPlayerID===alias[0]&&String(p.displayName).toLowerCase()===alias[1];
+}
+
+// Display evidence only. Never assign a provider ID or clear a player by name.
+export async function attachRosterLabels(events,sport,service=publicRosterService,now=Date.now()){
+ const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’]/g,'').replace(/\s+/g,' ').trim();
+ await Promise.allSettled(events.slice(0,16).map(async event=>{
+  const teams=await Promise.all(['home','away'].map(side=>service.get(sport,event.matchup[side].name)));
+  if(teams.some(t=>t.status!=='AVAILABLE'||!(Date.parse(t.expiresAt)>now))||teams[0].espnTeamId===teams[1].espnTeamId)return;
+  const all=teams.flatMap(t=>t.players.map(p=>({p,t})));
+  for(const player of event.players){
+   const prop=player.prop,n=key(prop?.playerName);
+   if(!n.includes(' '))continue;
+   const matches=all.filter(({p})=>sport==='NFL'&&nflRosterAlias(n,p)||[p.name,p.displayName].some(s=>key(s)===n||key(s).replace(/ (jr|sr|ii|iii|iv)$/,'')===n));
+   if(matches.length!==1)continue;
+   const {p,t}=matches[0];
+   if([prop.espnPlayerID,player.historyMatch?.athlete].some(id=>id&&String(id)!==p.espnPlayerID)||
+      prop.verifiedTeam&&key(prop.verifiedTeam)!==key(t.teamName))continue;
+   player.rosterLabel={team:t.teamName,position:p.position,expiresAt:t.expiresAt};
+  }
+ }));
+}

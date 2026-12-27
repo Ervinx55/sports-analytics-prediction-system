@@ -33,16 +33,18 @@ const dayKey = () => {
   const parts = Object.fromEntries(chicagoDate.formatToParts(new Date()).map(({type, value}) => [type, value]));
   return parts.year + '-' + parts.month + '-' + parts.day;
 };
+let retrySlateAt = 0;
 let verifiedDay = '', pendingDay = '';
 async function refreshSlateShortcut() {
   const day = dayKey();
-  if (verifiedDay === day || pendingDay === day) return;
+  if (Date.now()<retrySlateAt || verifiedDay === day || pendingDay === day) return;
   shortcut.hidden = true;
   shortcut.firstElementChild.removeAttribute('href');
   pendingDay = day;
   const path = '/chat-slate-' + day + '.html';
   try {
     const response = await fetch(path, { method: 'HEAD', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(6000) });
+    if (response.status===404)retrySlateAt=Date.now()+300000;
     if (dayKey() !== day || !response.ok || !response.headers.get('content-type')?.toLowerCase().includes('text/html')) return;
     shortcut.firstElementChild.href = path;
     shortcut.hidden = false;
@@ -56,17 +58,16 @@ window.addEventListener('pageshow', refreshSlateShortcut);
 </script>
 </div>
 <section id="reviewed-games" aria-label="Reviewed game picks" hidden></section>
-<div id="other-league" hidden><details><summary>Other game leagues · soccer and tennis</summary><form id="league-form"><label for="league-code">Provider league code (one league)</label><input id="league-code" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}" placeholder="e.g. EPL, ATP, WTA" required><button type="submit">Load league</button></form><p class="muted">Coverage depends on your API account and the provider’s current leagues. Empty results do not confirm full league coverage.</p></details></div>
-<details id="nfl-study" class="nfl-study" hidden></details>
-<section id="cfb-summary" class="platform-coverage" aria-label="CFB winner forecasts" hidden></section>
 <nav class="flow-links" aria-label="Research shortcuts">
+<a id="review-link" href="#reviewed-games" hidden>Reviews ↓</a>
+<a id="leagues-link" href="#other-league" hidden>Leagues ↓</a>
 <a id="builder-link" href="/slips.html#builder">Builder</a>
 <a id="forecast-link" href="#nba-lines" hidden>Forecasts ↓</a>
 </nav>
 <div class="target-board-head"><h2 id="research-board">NBA Player Props</h2><button id="research-filter-toggle" class="edge-icon-button" type="button" aria-label="Filter research markets" aria-controls="research-filters" aria-expanded="false" title="Filters &amp; sort"><img src="/assets/icons/filter.svg" alt="" width="20" height="20"></button></div>
 <form id="scope-form" class="research-scope-controls" aria-label="Load market scope">
 <label>Period<select id="scope-period"><option value="game">Full game</option><option value="1h">First half</option></select></label>
-<label>Lines<select id="scope-lines"><option value="main">Main lines</option><option value="all">Main + alternate</option></select></label>
+<label>Lines<select id="scope-lines"><option value="main">Main lines</option><option value="all">All lines</option></select></label>
 <label class="scope-market-label">Load market<select id="scope-market"><option value="">All supported markets</option></select></label>
 <button id="apply-scope" type="submit">Load markets</button>
 </form>
@@ -83,6 +84,9 @@ window.addEventListener('pageshow', refreshSlateShortcut);
 <label class="best-filter"><input type="checkbox" id="best-prices"> Best observed prices only · at least two comparable books</label></div>
 <section id="shortlist-review" class="context-fact" aria-label="Current shortlist overlap" aria-live="polite" hidden></section>
 <div id="cards" class="cards"></div><button id="more" hidden>Show more</button>
+<div id="other-league" hidden><details><summary>More leagues · basketball, soccer and tennis</summary><nav class="flow-links" aria-label="More game leagues"><a href="/research.html?kind=games&amp;sport=NCAAB">CBB</a><a href="/research.html?kind=games&amp;sport=WNBA">WNBA</a><a href="/research.html?kind=games&amp;sport=MLS">MLS</a><a href="/research.html?kind=games&amp;sport=EPL">EPL</a></nav><form id="league-form"><label for="league-code">Provider league code (one league)</label><input id="league-code" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}" placeholder="e.g. EPL, ATP, WTA" required><button type="submit">Load league</button></form><p class="muted">Coverage depends on your API account and the provider’s current leagues. Empty results do not confirm full league coverage.</p></details></div>
+<details id="nfl-study" class="nfl-study" hidden></details>
+<section id="cfb-summary" class="platform-coverage" aria-label="CFB winner forecasts" hidden></section>
 <details id="nba-lines" class="platform-coverage" hidden>
 <summary>NBA forecasts &amp; projected scores</summary>
 <p>Full game including overtime · 21 days of scores · Compare the original model with pace, efficiency and injury-adjusted rotations. Research only.</p>

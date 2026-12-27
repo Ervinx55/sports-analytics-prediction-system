@@ -56,8 +56,8 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
     state={sport,kind,scope,status:'error',rows:[],limited:data?.backupCoverage?.status===429,message:sport+(kind==='props'?' player prop':' game')+' quotes are temporarily unavailable. Model comparisons require current prices. Please retry later.'};return;
    }
    if(!response.ok||request.signal.aborted)throw Error('Unavailable');
-   if(kind==='games'&&sport==='MLB'&&data.emptySchedule===true&&data.source==='MLB schedule'&&data.events?.length===0){
-    state={sport,kind,scope,status:'ready',rows:[],emptySchedule:true,generatedAt:data.fetchedAt,message:'MLB schedule checked. '};
+   if(kind==='games'&&data.emptySchedule===true&&(sport==='MLB'&&data.source==='MLB schedule'||['MLS','WNBA'].includes(sport)&&data.source==='ESPN schedule'&&data.league===sport)&&data.events?.length===0){
+    state={sport,kind,scope,status:'ready',rows:[],emptySchedule:true,generatedAt:data.fetchedAt,message:sport+' schedule checked. '};
     return;
    }
    const identity=data.sourceHealth?.playerIdentity,count=v=>Number.isSafeInteger(v)&&v>=0?v:0;

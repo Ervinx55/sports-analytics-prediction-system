@@ -86,6 +86,12 @@ function withinOpenDisclosures(node,root){for(let parent=node.parentElement;pare
 
 const collapsed=new Set(),saved=new Map(),expandedGroups=new Set(),viewedQuotes=new Set();let shortlist=false,shown=24,selected=null;
 const reviewedGames=mountReviewedGames();
+// Keep published picks first. Empty reviews remain available below the markets.
+const reviewPanel=$('reviewed-games'),shortcuts=$('builder-link').parentElement;
+new MutationObserver(()=>{
+ const anchor=reviewPanel.querySelector('[data-reviewed-pick]')?shortcuts:$('other-league');
+ if(reviewPanel.nextElementSibling!==anchor)anchor.before(reviewPanel);
+}).observe(reviewPanel,{childList:true,subtree:true});
 
 let nbaSnapshot=null;
 const refreshNba=$('nba-lines')&&mountNbaForecast({tempo:true,
@@ -407,6 +413,10 @@ function render(){
  updateBuilder();
  $('forecast-link').hidden=$('nba-lines').hidden;
  const state=loader.state;reviewedGames.update(state);
+ $('leagues-link').hidden=state.kind!=='games';
+ $('leagues-link').onclick=()=>{$('other-league').querySelector('details').open=true;};
+ $('review-link').hidden=state.kind!=='games'||!['NBA','NFL','NHL','NCAAF','MLB'].includes(state.sport);
+ $('review-link').textContent=state.sport==='NCAAF'?'Reviews + CFB ↓':'Reviews ↓';
  $('apply-scope').disabled=state.status==='loading';
  $('scope-note').hidden=state.scope?.period==='game'&&!state.scope.includeAltLines;
  $('scope-note').textContent=`${researchPeriodLabel(state.scope?.period||'game')} · ${state.scope?.includeAltLines?'main and alternate quotes':'main quotes'} loaded separately. ${state.scope?.period==='1h'?'First-half estimates are not validated. ':state.kind==='games'?'Full-game and regulation quotes retain their exact period on each selection. ':''}Available markets depend on the quotes returned by each platform.`;
@@ -419,7 +429,7 @@ function render(){
  if(groups.length){
   const complete=groups.filter(g=>g.rows.some(hasComparison)).length;
   const priced=groups.filter(g=>g.rows.some(r=>r.available!==false&&r.freshness==='CURRENT'&&(Number.isFinite(r.market)||Number.isFinite(r.priceCheck?.conditionalMarketProbability)))).length;
-  coverage.textContent=complete+' of '+groups.length+' markets with model and edge · '+priced+' with no-vig prices · Research only';
+  coverage.textContent=state.nflSnapshot?.loading?'Loading NFL forecasts · '+groups.length+' markets · Prices available':complete+' of '+groups.length+' markets with model and edge · '+priced+' with no-vig prices · Research only';
   const single=groups.filter(g=>g.rows.some(r=>hasComparison(r)&&offeredPrice(r)!==null)&&!g.rows.some(r=>hasComparison(r)&&Number.isFinite(r.market))).length;
   if(single)coverage.textContent+=' · '+single+' use break-even odds including the book margin';
   const archived=groups.filter(g=>g.rows.some(hasComparison)&&g.rows.every(r=>!hasComparison(r)||r.supplemental&&!r.returnLabel&&r.historyMatch?.season)).length;
@@ -428,6 +438,10 @@ function render(){
   if(held)coverage.textContent+=' · '+held+' awaiting player evidence';
   if(scenarios)coverage.textContent+=' · '+scenarios+' return scenarios';
   if(archived)coverage.textContent=coverage.textContent.replace('markets with model and edge','markets with comparisons')+' · '+(complete-archived)+' with model and edge · '+archived+' historical only';
+  if(state.scope.includeAltLines){
+   const alts=rows.filter(r=>r.lineType==='ALTERNATE'&&r.available&&r.freshness==='CURRENT');
+   coverage.textContent+=alts.length?' · '+alts.length+' alternate prices':' · No current alternates returned. Main lines only.';
+  }
   coverage.textContent+=' · Auto-refresh on';
   if(complete<groups.length&&scoreFailure)coverage.textContent+=state.kind==='props'?' · Schedule unavailable':' · Recent score history unavailable';
  }
@@ -468,7 +482,7 @@ function render(){
  for(const detail of target.querySelectorAll('[data-research-group]')){if(detail.open)expandedGroups.add(detail.dataset.researchGroup);else expandedGroups.delete(detail.dataset.researchGroup);}
  preserveDeepDives(target);target.replaceChildren();$('more').hidden=groups.length<=shown;
  if(state.emptySchedule&&!shortlist){
-  add(target,'div','No MLB games scheduled in the next 48 hours.','empty');
+  add(target,'div','No '+state.sport+' games scheduled in the next 48 hours.','empty');
   return;
  }
  if(!groups.length){add(target,'div',state.status==='loading'&&!shortlist?'Fetching quotes and research estimates…':state.status==='error'&&!shortlist?'Quotes could not be loaded. This does not mean every market is AVOID.':shortlist?'No upcoming shortlisted markets match these filters. Shortlists are kept only for this page session.':all.length?'No markets match these filters.':'No upcoming quotes were returned. Coverage may be unavailable or outside the provider window.','empty');return;}
@@ -538,7 +552,9 @@ function render(){
   if(!game){
    const team=row.matchupIdentity?.teamId;
    const club=team?getTeamIdentity(row.sport,{id:team}).canonicalName:null;
-   add(heading,'span',[row.matchupIdentityStatus==='CONFLICT'?'Team unverified':club||row.verifiedTeam,row.matchupIdentity?.position||'Position unverified',tipoff(row.startsAt)].filter(Boolean).join(' · '),'market-meta');
+   const label=row.matchupIdentityStatus!=='CONFLICT'&&Date.parse(row.rosterLabel?.expiresAt)>Date.now()&&(!club||club===row.rosterLabel.team)?row.rosterLabel:null;
+   const position=row.matchupIdentity?.position||label?.position;
+   add(heading,'span',[row.matchupIdentityStatus==='CONFLICT'?'Team unverified':club||row.verifiedTeam||label?.team,position||'Position unverified',tipoff(row.startsAt)].filter(Boolean).join(' · '),'market-meta');
   }
   const opposite=nbaOpposite(row,sorted);
   for(const selection of opposite?[row,opposite]:[row]){
@@ -555,7 +571,7 @@ function render(){
    const metrics=quoteMetrics(row,comparisons.get(row.id)).map(([name,value])=>name+' '+(name==='Edge'&&parseFloat(value)>0?'+':'')+value);
    if(conditionalPrice(row))metrics.push(conditionalPrice(row));
    if(!metrics.length)metrics.push(row.freshness!=='CURRENT'?'Refresh quote':row.priceCheck?.summary||row.reason||'No verified price pair');
-   if(metrics.length===1&&metrics[0].startsWith('No-vig market'))metrics.push('No matched model');
+   if(metrics.length===1&&metrics[0].startsWith('No-vig market'))metrics.push(state.nflSnapshot?.loading?'Forecast loading…':'No matched model');
    if(offeredPrice(row)!==null&&Number.isFinite(row.model))metrics.push('One side only · Includes book margin');
    if(row.nflForecast?.historyOnly)metrics.push('Team history only · QB conflict');
    if(row.model!=null&&(row.supplemental||row.returnLabel))metrics.push(row.kind==='games'?'Recent results':row.returnLabel?row.returnLabel:row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
@@ -769,10 +785,10 @@ function drawDetail(){
 
 function configureScopeControls(sport,kind){
  const select=$('scope-market'),previous=select.value,markets=kind==='games'?RESEARCH_GAME_MARKETS:RESEARCH_PROP_MARKETS[sport]||[];
- select.replaceChildren();add(select,'option','All supported markets').value='';for(const market of markets)add(select,'option',researchMarketLabel(market)).value=market;
+ select.replaceChildren();add(select,'option','All markets').value='';for(const market of markets)add(select,'option',researchMarketLabel(market)).value=market;
  if(markets.includes(previous))select.value=previous;
  const firstHalf=$('scope-period').querySelector('option[value="1h"]');firstHalf.disabled=!FIRST_HALF_LEAGUES.includes(sport);if(firstHalf.disabled)$('scope-period').value='game';
- $('scope-period').querySelector('option[value="game"]').textContent=kind==='games'?'Full game / regulation':'Full game';
+ $('scope-period').querySelector('option[value="game"]').textContent=kind==='games'?'Game / reg':'Full game';
 }
 function scopeOptions(){const options={period:$('scope-period').value,includeAltLines:$('scope-lines').value==='all'};if($('scope-market').value)options.markets=[$('scope-market').value];return options;}
 function changeView(sport,kind,record=true){
