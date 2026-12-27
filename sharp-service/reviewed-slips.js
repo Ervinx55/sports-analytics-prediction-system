@@ -93,7 +93,7 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
   if(mixed){
    if(!failed&&!partial)title.textContent='Active slips · '+mixed;
    for(const length of lengths){
-   const id=length==='51'?'dec27-51':'dec27-mixed';
+   const id=length==='6'?'dec27-6':length==='51'?'dec27-51':'dec27-mixed';
    const inline=doc.getElementById(id);
    const link=add(list,'a','Dec 27 · Kalshi · NBA + NFL · '+length+' legs →','reviewed-slip-link');
    const league=doc.querySelector('[data-edge-shell]')?.dataset.edgeSport==='NFL'?'NFL':'NBA';

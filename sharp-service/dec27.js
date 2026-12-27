@@ -68,4 +68,12 @@ export const mixed51=[
   ['TEN','LV','LV','Fernando Mendoza','over',124.5]
  ].map(([away,home,team,name,side,line])=>selection(['NFL',away,home,team,name,'passing yards',side,line]))
 ];
-export const singles27=[...new Map([...picks,...mixed51].map(p=>[p.label,p])).values()];
+export const defense6=[
+ ['NBA','UTAH','SAC','SAC','Darius Acuff Jr.','points','over',14.5],
+ ['NBA','WSH','CLE','CLE','Jarrett Allen','rebounds','over',5.5],
+ ['NBA','WSH','CLE','CLE','Donovan Mitchell','points','under',34.5],
+ ['NBA','BKN','NY','NY','Karl-Anthony Towns','rebounds','under',15.5],
+ ['NFL','TEN','LV','LV','Fernando Mendoza','passing yards','over',149.5],
+ ['NFL','SF','KC','SF','Brock Purdy','passing yards','under',324.5]
+].map(selection);
+export const singles27=[...new Map([...picks,...mixed51,...defense6].map(p=>[p.label,p])).values()];

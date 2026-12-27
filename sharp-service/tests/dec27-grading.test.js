@@ -1,4 +1,4 @@
-import {picks,mixed51,singles27} from '../dec27.js';
+import {picks,mixed51,defense6,singles27} from '../dec27.js';
 import {collect,extract,sunday,liveScores} from '../handlers/slipfinals.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -24,7 +24,12 @@ test('box scores are date, game, team and stat specific',async()=>{
    const header={id:String(events.size+1),competitions:[{date:'2026-12-28T02:00:00Z',competitors,status:{type:{name:'STATUS_FINAL',completed:true}}}]};
    events.set(key,{league,header,boxscore:{players:[]}});
   }
-  if(name)events.get(key).boxscore.players.push({team:{abbreviation:team},statistics:[{name:group,labels:[stat],athletes:[{athlete:{displayName:name.replace('DK ','D.K. ')},stats:['12']}]}]});
+  if(name){
+   const players=events.get(key).boxscore.players;
+   let entry=players.find(p=>p.team.abbreviation===team);
+   if(!entry){entry={team:{abbreviation:team},statistics:[]};players.push(entry);}
+   entry.statistics.push({name:group,labels:[stat],athletes:[{athlete:{displayName:name.replace('DK ','D.K. ').replace(' Jr.','')},stats:['12']}]});
+  }
  }
  let calls=0;
  const get=async url=>{
@@ -36,7 +41,7 @@ test('box scores are date, game, team and stat specific',async()=>{
  const {finals,partial}=await collect({},get,27);
  assert.equal(partial,false);
  assert.equal(calls,21);
- assert.equal(Object.keys(finals).length,33);
+ assert.equal(Object.keys(finals).length,36);
  assert.ok(finals.MIA.source.includes('/nba/')&&finals['NFL:MIA'].source.includes('/nfl/'));
  for(const p of singles27)assert.equal(p.player?finals[p.key].actual:finals[p.key].home,p.player?12:101);
  const data=events.get('basketball/nbaHOU');
@@ -51,7 +56,7 @@ test('box scores are date, game, team and stat specific',async()=>{
 test('51-leg draft shares seven singles and grades every line independently',()=>{
  assert.equal(mixed51.length,51);
  assert.equal(new Set(mixed51.map(p=>p.label)).size,51);
- assert.equal(singles27.length,57);
+ assert.equal(singles27.length,61);
  assert.equal(mixed51.filter(p=>p.live).length,12);
  for(const [sport,kind,count] of [['NBA','props',3],['NBA','games',24],['NFL','props',6],['NFL','games',18]])
   assert.equal(mixed51.filter(p=>p.sport===sport&&p.kind===kind).length,count);
@@ -87,4 +92,16 @@ test('live observations keep scores and player stats independent of final grades
  assert.equal((await liveScores(get)).events['CAR at PIT'].players['Bryce Young'],undefined);
  car.date='2026-12-26T18:00:00Z';
  assert.equal((await liveScores(get)).events['CAR at PIT'],undefined);
+});
+
+test('six defensive props use exact lines and one single per selection',()=>{
+ assert.equal(defense6.length,6);
+ const winning=[15,6,34,15,150,324],losing=[14,5,35,16,149,325];
+ defense6.forEach((p,i)=>{
+  assert.equal(p.hit({actual:winning[i]}),true,p.label);
+  assert.equal(p.hit({actual:losing[i]}),false,p.label);
+  assert.equal(singles27.filter(q=>q.label===p.label).length,1);
+ });
+ assert.equal(singles27.filter(p=>p.player==='Fernando Mendoza').length,2);
+ assert.equal(singles27.filter(p=>p.player==='Brock Purdy').length,2);
 });

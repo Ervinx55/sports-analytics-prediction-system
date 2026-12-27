@@ -44,7 +44,10 @@ function playerResult(game,data,source,rows={}) {
  const team=data.boxscore?.players?.find(x=>abbr(x.team)===playerTeam);
  const group=team?.statistics?.find(g=>(category==='statistics'||g.name===category)&&g.labels?.includes(label));
  const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
- const matches=group?.athletes?.filter(a=>normalize(a.athlete?.displayName)===normalize(name));
+ const matches=group?.athletes?.filter(a=>{
+  const display=normalize(a.athlete?.displayName);
+  return display===normalize(name)||(name==='Darius Acuff Jr.'&&display==='dariusacuff');
+ });
  if (matches?.length!==1) return rows;
  const player=matches[0];
  if (player.didNotPlay===true) rows[name]={didNotPlay:true,source};
