@@ -106,11 +106,21 @@ function loadScores(state,background=false){
  nextSchedule=Date.now()+240000;
  const only=state.kind==='props'||league==='NFL'&&state.scope.period==='game';
  const controller=scoreRequest=new AbortController();
- fetch('/api/dashboard?recentScores='+league+(only?'&scheduleOnly=1':''),{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])})
-  .then(r=>r.ok?r.json():null).then(data=>{
+ const read=async scheduleOnly=>{
+  const r=await fetch('/api/dashboard?recentScores='+league+(scheduleOnly?'&scheduleOnly=1':''),
+   {signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])});
+  if(!r.ok)throw Error('No scores');
+  return r.json();
+ };
+ read(only).catch(async error=>{
+  if(only||controller.signal.aborted)throw error;
+  // A history outage must not prevent verification of upcoming fixtures.
+  return {...await read(true),historyUnavailable:true};
+ }).then(data=>{
    if(controller!==scoreRequest||controller.signal.aborted)return;
    if(data?.league!==league||!Array.isArray(data.games))throw Error('No scores');
    scores=data;
+   if(data.historyUnavailable||data.missingUpcomingDates){scoreFailure=!!data.historyUnavailable;nextSchedule=Date.now()+60000;}
    if(loader.state.status==='ready'){render();if($('detail').open)drawDetail();}
   }).catch(()=>{ if(controller===scoreRequest&&!controller.signal.aborted){
    scoreFailure=true;nextSchedule=Date.now()+60000;
@@ -419,7 +429,7 @@ function render(){
   if(scenarios)coverage.textContent+=' · '+scenarios+' return scenarios';
   if(archived)coverage.textContent=coverage.textContent.replace('markets with model and edge','markets with comparisons')+' · '+(complete-archived)+' with model and edge · '+archived+' historical only';
   coverage.textContent+=' · Auto-refresh on';
-  if(complete<groups.length&&scoreFailure)coverage.textContent+=' · Recent score history unavailable';
+  if(complete<groups.length&&scoreFailure)coverage.textContent+=state.kind==='props'?' · Schedule unavailable':' · Recent score history unavailable';
  }
  const study=$('nfl-study');
  if(study){

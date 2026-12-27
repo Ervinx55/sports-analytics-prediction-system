@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {extractGame} from '../../sharp-service/lib/recent-scores.js';
+import {recentScores,extractGame} from '../../sharp-service/lib/recent-scores.js';
 import {confirmNhlStarts} from '../../sharp-service/lib/nhl-schedule.js';
 import {supplementalEstimate,reconcileStart} from '../../sharp-service/research-estimates.js';
 import {researchQuoteKey} from '../../sharp-service/research-observations.js';
@@ -66,4 +66,20 @@ test('upcoming games automatically reload without losing the active scope',async
  clock+=209999;await loader.refreshDue();assert.equal(urls.length,1);
  clock++;await loader.refreshDue();assert.equal(urls.length,2);
  assert.ok(urls.every(url=>url.includes('markets=spread')));
+});
+test('schedule-only checks work when the provider rejects date ranges',async t=>{
+ const days=[];
+ t.mock.method(globalThis,'fetch',async url=>{
+  if(url.hostname==='api-web.nhle.com')return {ok:false};
+  const date=url.searchParams.get('dates');
+  days.push(date);
+  return {ok:/^\d{8}$/.test(date),json:async()=>({events:[]})};
+ });
+ for(const league of ['NFL','NBA','NHL','MLB','WNBA','NCAAF','NCAAB','EPL','MLS']){
+  const result=await recentScores({method:'GET',query:{recentScores:league,scheduleOnly:'1'}},
+   {setHeader(){},status(code){return {json:data=>({code,data})}}});
+  assert.equal(result.code,200);
+  assert.equal(result.data.missingUpcomingDates,0);
+  assert.equal(new Set(days.splice(0)).size,4);
+ }
 });

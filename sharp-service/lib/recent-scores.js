@@ -81,9 +81,9 @@ async function collect(league,now,scheduleOnly){
   league==='NCAAF'?[[0,0],[1,1],[2,2],[3,3]]:[[0,3]];
  const deadline=AbortSignal.timeout(17000);
  const schedule=league==='NHL'?nhlSchedule(now,deadline):null;
- if(scheduleOnly)ranges.splice(0,ranges.length,[0,3]);
+ if(scheduleOnly)ranges.splice(0,ranges.length,[0,0],[1,1],[2,2],[3,3]);
  let missing=0;
- const bowls=league==='NCAAF'&&[0,11].includes(new Date(now).getUTCMonth());
+ const bowls=!scheduleOnly&&league==='NCAAF'&&[0,11].includes(new Date(now).getUTCMonth());
  if(!daily&&!bowls&&!scheduleOnly)
  for(let i=1;i<=days;i+=width)ranges.push([-Math.min(days,i+width-1),-i]);
  let cursor=0;
@@ -122,12 +122,13 @@ async function collect(league,now,scheduleOnly){
   await bowlHistory(games,bad,now,deadline);
  }
  const valid=[...games.values()].filter(g=>!bad.has(g.id));
+ const result=schedule?confirmNhlStarts(valid,await schedule,now):valid;
  return {league,generatedAt:new Date(now).toISOString(),missingUpcomingDates:missing,
-  games:schedule?confirmNhlStarts(valid,await schedule,now):valid,productionEligible:false};
+  games:scheduleOnly?result.filter(g=>g.time>now):result,productionEligible:false};
 }
 export async function recentScores(req,res){
  const league=req.query.recentScores;
- const scheduleOnly=req.query.scheduleOnly==='1'&&['NBA','NFL'].includes(league);
+ const scheduleOnly=req.query.scheduleOnly==='1';
  const key=scheduleOnly?league+'-schedule':league;
  if(req.method!=='GET'||typeof league!=='string'||!Object.hasOwn(leagues,league)||Object.keys(req.query).length!==(scheduleOnly?2:1))
   return res.status(400).json({error:'Expected a supported league only'});
