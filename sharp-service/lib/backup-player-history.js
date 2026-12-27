@@ -20,7 +20,11 @@ export async function addBackupHistory(result,{rosters=publicRosterService,histo
   for(const player of event.players){
    const target=name(player.prop.playerName);
    if(!target.includes(' ')||player.prop.period!=='game')continue;
-   const matched=entries.filter(({p})=>[name(p.name),name(p.displayName)].includes(target));
+   const matched=entries.filter(({p})=>[p.name,p.displayName].some(value=>{
+    const full=name(value);
+    // A feed may omit a suffix. Require a single candidate across both rosters.
+    return full===target||full.replace(/ (?:jr|sr|ii|iii|iv)\.?$/,'')===target;
+   }));
    if(matched.length!==1)continue;
    const {club,p}=matched[0];
    if(!grouped.has(p.espnPlayerID))grouped.set(p.espnPlayerID,{club,athlete:p.espnPlayerID,players:[]});

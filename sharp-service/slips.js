@@ -8,8 +8,9 @@ const league=/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(sport)?sport:'NBA';
 const home={NBA:'/nba.html',NFL:'/nfl.html',MLB:'/dashboard'}[league];
 const [board,games,props,slips]=document.querySelectorAll('.edge-view-nav a');
 document.querySelector('[data-edge-shell]').dataset.edgeSport=league;
-board.hidden=props.hidden=!home;
-if(home)board.href=home;
+props.hidden=!home;
+ board.href=home||'/nba.html';
+ if(!home)board.textContent='NBA Board';
 games.href='/research.html?kind=games&sport='+league;
 props.href=league==='MLB'?'/dashboard#props':'/research.html?kind=props&sport='+league;
 slips.href='/slips.html?sport='+league;
@@ -31,9 +32,26 @@ function showLeg(parent,leg){
 }
 let gradesLoaded=false;
 function render(){
- const panel=['saved','builder','graded'].includes(location.hash.slice(1))?location.hash.slice(1):'active';
+ const hash=location.hash.slice(1);
+ const direct=document.getElementById(hash);
+ const ticket=direct?.closest('#paper-archive, #active')&&/^(kalshi-20261226|dec27-mixed|dec27-51|dec26-8|dec26-13)$/.test(hash);
+ const panel=ticket?(direct.closest('#active')?'active':'graded'):
+  ['singles','results'].includes(hash)?'graded':['saved','builder','graded'].includes(hash)?hash:'active';
+ $('single-archive').hidden=hash!=='singles';
+ $('combo-archive').hidden=hash==='singles'||hash==='results';
+ $('result-summary').hidden=hash==='singles';
+ $('grade-history').hidden=hash==='singles'||hash==='results';
+ for(const link of $('graded').querySelectorAll('.flow-links a')){
+  if(link.hash===(ticket?'#graded':location.hash))link.setAttribute('aria-current','page');
+  else link.removeAttribute('aria-current');
+ }
+ if(hash==='results')requestAnimationFrame(()=>$('result-summary').scrollIntoView());
+ if(ticket){
+  if(direct.tagName==='DETAILS')direct.open=true;
+  requestAnimationFrame(()=>direct.scrollIntoView({block:'start'}));
+ }
  for(const el of document.querySelectorAll('[data-panel]'))el.hidden=el.id!==panel;
- for(const link of document.querySelectorAll('[data-edge-sport-link]'))link.hash=panel;
+ for(const link of document.querySelectorAll('[data-edge-sport-link]'))link.hash=['singles','results'].includes(hash)?hash:panel;
  for(const link of document.querySelectorAll('.slip-tabs a')){
   if(link.hash==='#'+panel)link.setAttribute('aria-current','page');
   else link.removeAttribute('aria-current');
@@ -44,6 +62,7 @@ function render(){
   mountSlipPostgame({mount:$('grade-history'),performance:$('performance')});
  }
  const data=readDrafts();
+ document.querySelector('.slip-tabs a[href="#builder"]').textContent='Builder ('+data.legs.length+')';
  const target=$('legs');target.replaceChildren();
  for(const [i,leg] of data.legs.entries()){
   add(showLeg(target,leg),'button','Remove').onclick=()=>{
@@ -72,6 +91,11 @@ function render(){
   };
  }
 }
+// Tickets can move between Active and Graded after results arrive.
+const ticketObserver=new MutationObserver(()=>{
+ if(/^#(kalshi-20261226|dec27-mixed|dec27-51|dec26-8|dec26-13)$/.test(location.hash))render();
+});
+for(const root of [$('active'),$('paper-archive')])ticketObserver.observe(root,{childList:true});
 window.addEventListener('hashchange',render);
 window.addEventListener('pageshow',render);
 window.addEventListener('storage',render);
@@ -97,7 +121,7 @@ if (quoteNote) {
   if(archived && quoteNote.parentNode!==$('paper-archive')){
    $('paper-archive').append(quoteNote);
    const link=add($('active'),'a','Dec 26 · View Kalshi paper slip in Graded');
-   link.href='#graded';
+   link.href='#'+quoteNote.id;
   }
   status.textContent='Paper grade · '+grade+' · '+count+'/5 settled'+warning;
   legs.forEach(({key,result},i)=>{

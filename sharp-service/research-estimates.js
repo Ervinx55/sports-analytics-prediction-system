@@ -4,12 +4,29 @@ import {offeredPrice} from './prop-comparisons.js';
 const name=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
 // Match a provider abbreviation only when the scoreboard confirms both
 // the expected ESPN ID and full name. The logo registry is display-only.
+const nbaNames=new Map([['los angeles clippers',['12','la clippers']]]);
 const nhlNames=new Map([
+ ['mtl canadiens',['10','montreal canadiens']],
  ['cbj blue jackets',['29','columbus blue jackets']],
  ['was capitals',['23','washington capitals']],
  ['la kings',['8','los angeles kings']]
 ]);
 const cfbNames=new Map([
+ ['army',['349','army black knights']],
+ ['duke',['150','duke blue devils']],
+ ['arizona',['12','arizona wildcats']],
+ ['east carolina',['151','east carolina pirates']],
+ ['south carolina',['2579','south carolina gamecocks']],
+ ['oklahoma state',['197','oklahoma state cowboys']],
+ ['clemson',['228','clemson tigers']],
+ ['oregon',['2483','oregon ducks']],
+ ['houston',['248','houston cougars']],
+ ['louisville',['97','louisville cardinals']],
+ ['auburn',['2','auburn tigers']],
+ ['penn state',['213','penn state nittany lions']],
+ ['kentucky',['96','kentucky wildcats']],
+ ['utah',['254','utah utes']],
+ ['virginia tech',['259','virginia tech hokies']],
  ['northwestern',['77','northwestern wildcats']],
  ['virginia',['258','virginia cavaliers']],
  ['pittsburgh',['221','pittsburgh panthers']],
@@ -25,8 +42,16 @@ const cfbNames=new Map([
 function sameTeam(sport,quote,display,id){
  if(!name(quote)||!name(display))return false;
  if(name(quote)===name(display))return true;
- const alias=(sport==='NHL'?nhlNames:sport==='NCAAF'?cfbNames:null)?.get(name(quote));
+ const alias=(sport==='NBA'?nbaNames:sport==='NHL'?nhlNames:sport==='NCAAF'?cfbNames:null)?.get(name(quote));
  return alias&&alias[0]===id&&alias[1]===name(display);
+}
+export function conflictingStart(row,data,now=Date.now()){
+ if(!row||row.kind!=='games'||data?.league!==row.sport||data.productionEligible!==false||
+    !Array.isArray(data.games)||!(Date.parse(data.generatedAt)<=now&&now-Date.parse(data.generatedAt)<600000))return false;
+ const start=Date.parse(row.startsAt);
+ const games=data.games.filter(g=>g.time>now&&Math.abs(g.time-start)<=6*3600000&&
+  sameTeam(row.sport,row.home,g.homeName,g.home)&&sameTeam(row.sport,row.away,g.awayName,g.away));
+ return games.length===1&&games[0].time!==start;
 }
 const samples=new WeakMap();
 function history(row,data,now){

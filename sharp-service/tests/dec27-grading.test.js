@@ -1,5 +1,5 @@
 import {picks,mixed51,singles27} from '../dec27.js';
-import {collect,extract,sunday,liveScores} from '../api/slipfinals.js';
+import {collect,extract,sunday,liveScores} from '../handlers/slipfinals.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 test('December 27 single thresholds and team sides',()=>{

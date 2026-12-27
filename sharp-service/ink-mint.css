@@ -160,3 +160,50 @@ body.el-theme,body.el-theme.edge-shell-page,body.ink-lab-page {background:var(--
 .el-theme .nfl-forecast strong {color:var(--accent)}
 .el-theme .nfl-study p,.el-theme .nfl-forecast p {margin:5px 0;font-size:14px}
 .el-theme .nfl-forecast small {color:#c1cbd1;font-size:13px}
+
+/* Shared research shortcuts and grade categories */
+.el-theme .flow-links {display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.el-theme .flow-links a,.el-theme a.open-builder {
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+ padding:6px 12px;border:1px solid var(--line,#394149);border-radius:12px;
+ font-size:.92rem;color:var(--mint,#91e6ce);text-decoration:none;box-sizing:border-box
+}
+.el-theme .flow-links a[aria-current=page] {background:#21433f;color:#ebfff9}
+.el-theme .prop-section {margin:18px 0 0;font-size:1rem;color:var(--mint,#91e6ce);overflow-wrap:anywhere}
+.el-theme #nba-lines>summary {padding:14px 0;cursor:pointer;font-weight:650}
+#single-archive:has(section) .single-empty {display:none}
+.el-theme [hidden] {display:none!important}
+@media(max-width:600px){
+ .el-theme.edge-shell-page {padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+ .el-theme.edge-shell-page :is(select,input,textarea) {font-size:16px!important}
+ .el-theme.edge-shell-page :is(.edge-sport-nav,.edge-view-nav,.slip-tabs)>:is(button,a),
+ .el-theme.edge-shell-page :is(.research-scope-controls,.actions,.slip-hub) button {min-height:44px}
+ .el-theme .slip-tabs a {padding-inline:3px;font-size:clamp(12px,3.45vw,15px);white-space:nowrap}
+ .el-theme :is(.slip-hub article,.slip-hub details,.prop-section,.quote-option,.player-row-copy,.market-risk) {min-width:0;overflow-wrap:anywhere}
+ .el-theme .flow-links a {flex:1 1 auto}
+}
+.el-theme .edge-preview {font-size:.94rem;line-height:1.5;min-width:0}
+.el-theme .board-edge {display:grid;gap:4px;padding:12px;margin:8px 0;background:#192426;border-radius:12px;text-decoration:none;color:inherit;overflow-wrap:anywhere}
+.el-theme .board-edge span {color:var(--mint,#91e6ce)}
+.el-theme details[aria-label$="Kalshi singles"]>summary {cursor:pointer;padding:12px 6px}
+.el-theme .prop-section {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.el-theme .prop-section button {min-height:44px;background:transparent;border:0;font-size:.9rem;color:inherit}
+.el-theme .grouped-market .ink-summary-identity .player-row-heading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.el-theme :is(#return-watch,#nba-lines,details[aria-label$="Kalshi singles"])>summary {list-style:none;min-height:44px;display:flex;align-items:center;gap:10px}
+.el-theme :is(#return-watch,#nba-lines,details[aria-label$="Kalshi singles"])>summary::-webkit-details-marker {display:none}
+.el-theme :is(#return-watch,#nba-lines,details[aria-label$="Kalshi singles"])>summary::before {content:'›';font-size:1.35rem;color:var(--mint,#91e6ce)}
+.el-theme :is(#return-watch,#nba-lines,details[aria-label$="Kalshi singles"])[open]>summary::before {transform:rotate(90deg)}
+/* WebKit uses the longest option as an implicit grid track's minimum. */
+.el-research #research-filters .filters label {
+ display:grid;grid-template-columns:minmax(0,1fr);min-width:0;
+}
+@media (max-width:600px) {
+ .el-research #research-filters .filters label:has(#game),
+ .el-research #research-filters .filters label:has(#sort) {
+  flex:1 0 100%;width:100%;grid-column:1/-1
+ }
+ .el-research #research-filters select {width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+}
+/* Keep native option text inside its label while the picker shows full names. */
+.el-research #research-filters .filters label:has(select) {overflow:clip}
+.el-research #research-filters select:focus-visible {outline-offset:-3px}

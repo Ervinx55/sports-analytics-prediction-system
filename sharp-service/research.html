@@ -55,17 +55,14 @@ setInterval(refreshSlateShortcut, 30000);
 window.addEventListener('pageshow', refreshSlateShortcut);
 </script>
 </div>
-<section id="nba-lines" class="platform-coverage" hidden>
-<h2>NBA moneylines, spreads &amp; totals</h2>
-<p>Full game including overtime · 21 days of scores · Compare the original model with pace, efficiency and injury-adjusted rotations. Research only.</p>
-<button type="button" id="load-nba-lines">Refresh forecasts</button>
-<p id="nba-lines-status" role="status">Load projections without sportsbook access, then enter a line or compare fresh quotes below.</p>
-<div id="nba-lines-list" class="cards"></div>
-</section>
 <section id="reviewed-games" aria-label="Reviewed game picks" hidden></section>
 <div id="other-league" hidden><details><summary>Other game leagues · soccer and tennis</summary><form id="league-form"><label for="league-code">Provider league code (one league)</label><input id="league-code" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_-]{0,39}" placeholder="e.g. EPL, ATP, WTA" required><button type="submit">Load league</button></form><p class="muted">Coverage depends on your API account and the provider’s current leagues. Empty results do not confirm full league coverage.</p></details></div>
 <details id="nfl-study" class="nfl-study" hidden></details>
 <section id="cfb-summary" class="platform-coverage" aria-label="CFB winner forecasts" hidden></section>
+<nav class="flow-links" aria-label="Research shortcuts">
+<a id="builder-link" href="/slips.html#builder">Builder</a>
+<a id="forecast-link" href="#nba-lines" hidden>Forecasts ↓</a>
+</nav>
 <div class="target-board-head"><h2 id="research-board">NBA Player Props</h2><button id="research-filter-toggle" class="edge-icon-button" type="button" aria-label="Filter research markets" aria-controls="research-filters" aria-expanded="false" title="Filters &amp; sort"><img src="/assets/icons/filter.svg" alt="" width="20" height="20"></button></div>
 <form id="scope-form" class="research-scope-controls" aria-label="Load market scope">
 <label>Period<select id="scope-period"><option value="game">Full game</option><option value="1h">First half</option></select></label>
@@ -86,6 +83,13 @@ window.addEventListener('pageshow', refreshSlateShortcut);
 <label class="best-filter"><input type="checkbox" id="best-prices"> Best observed prices only · at least two comparable books</label></div>
 <section id="shortlist-review" class="context-fact" aria-label="Current shortlist overlap" aria-live="polite" hidden></section>
 <div id="cards" class="cards"></div><button id="more" hidden>Show more</button>
+<details id="nba-lines" class="platform-coverage" hidden>
+<summary>NBA forecasts &amp; projected scores</summary>
+<p>Full game including overtime · 21 days of scores · Compare the original model with pace, efficiency and injury-adjusted rotations. Research only.</p>
+<button type="button" id="load-nba-lines">Refresh forecasts</button>
+<p id="nba-lines-status" role="status">Load projections without sportsbook access, then enter a line or compare fresh quotes above.</p>
+<div id="nba-lines-list" class="cards"></div>
+</details>
 <p id="status" role="status" aria-live="polite">Loading research…</p>
 <details class="research-coverage"><summary>Coverage &amp; source details</summary>
 <section class="notice research-notice" aria-labelledby="play-readiness"><div><h2 id="play-readiness">Player props · research only</h2><p>Quotes and estimates are not cleared plays. <a href="/nba.html">View reviewed NBA decisions</a></p></div></section>
