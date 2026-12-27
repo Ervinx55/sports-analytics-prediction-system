@@ -46,7 +46,7 @@ function subject(row){return text(row.playerID)||text(row.participant)||(!['Play
 export function groupResearchRows(rows) {
  const groups=new Map();
  for(const [index,row] of rows.entries()){
-  const who=row.kind==='games'?'game':subject(row),start=Date.parse(row.startsAt);
+  const who=row.kind==='games'?'game':subject(row),start=Date.parse(row.quotedStartsAt??row.startsAt);
   const key=who&&row.eventID&&Number.isFinite(start)?JSON.stringify([row.sport,row.kind||'props',row.provider||'',row.eventID,start,who,row.marketType,row.period||'game',row.outcomeStructure||'ou']):'unidentified:'+index;
   if(!groups.has(key))groups.set(key,{key,rows:[],player:row.player,eventID:row.eventID,startsAt:row.startsAt,marketType:row.marketType,period:row.period||'game',kind:row.kind||'props'});
   groups.get(key).rows.push(row);

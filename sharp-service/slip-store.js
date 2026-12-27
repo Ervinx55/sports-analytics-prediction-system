@@ -12,7 +12,7 @@ export function writeDrafts(data){
 }
 export function addLeg(row,description,now=Date.now()){
  const data=readDrafts();
- if(!row.eventID||!(Date.parse(row.startsAt)>now)||row.available===false||row.quoteConflict||
+ if(row.scheduleConflict||!row.eventID||!(Date.parse(row.startsAt)>now)||row.available===false||row.quoteConflict||
     !['game','reg','1h'].includes(row.period)||row.freshness!=='CURRENT')return 'Needs a current quote with a verified period';
  if(data.legs.some(l=>l.id===row.id))return 'Already in builder';
  if(data.legs.length>=8)return 'Builder full';

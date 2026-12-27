@@ -122,7 +122,7 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
   }catch{if(current!==sequence)return;state={sport,kind,scope,status:'error',rows:[],message:'Research unavailable. The provider request failed or timed out. Refresh to retry.'};}
   finally{clearTimeout(timer);clearTimeout(estimateTimer);if(abortEstimate)request.signal.removeEventListener('abort',abortEstimate);estimateController?.abort();if(current===sequence){
     busy=false;
-    if(kind==='props'||state.status==='error'){
+    if(!state.emptySchedule){
      const failed=state.status==='error'||state.missingBatch;
      failures=failed?failures+1:0;
      const backoff=2**(failures-1);

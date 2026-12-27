@@ -45,6 +45,39 @@ function sameTeam(sport,quote,display,id){
  const alias=(sport==='NBA'?nbaNames:sport==='NHL'?nhlNames:sport==='NCAAF'?cfbNames:null)?.get(name(quote));
  return alias&&alias[0]===id&&alias[1]===name(display);
 }
+// Schedule matching never changes a price, event ID, period or provider key.
+// Repeated fixtures need an exact time. Never choose the nearest doubleheader.
+const day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',dateStyle:'short'});
+const windowMs=12*3600000;
+const indexes=new WeakMap();
+function scheduled(row,data,start){
+ let index=indexes.get(data);
+ if(!index){index=new Map();indexes.set(data,index);}
+ const key=JSON.stringify([row.home,row.away,start]);
+ if(!index.has(key))index.set(key,data.games.filter(g=>Math.abs(g.time-start)<=windowMs&&
+   sameTeam(row.sport,row.home,g.homeName,g.home)&&sameTeam(row.sport,row.away,g.awayName,g.away)));
+ return index.get(key);
+}
+export function reconcileStart(row,data,now=Date.now()){
+ const start=Date.parse(row.startsAt),age=now-Date.parse(data?.generatedAt);
+ if(!(start>now)||!row.eventID||data?.league!==row.sport||data.productionEligible!==false||
+    !Array.isArray(data.games)||!(age>=0&&age<600000))return row;
+ const games=scheduled(row,data,start);
+ const exact=games.filter(g=>g.time===start);
+ if(!games.length)return row;
+ const blocked={...row,scheduleConflict:true,productionEligible:false};
+ if(exact.length>1||!exact.length&&games.length!==1)return blocked;
+ const game=exact[0]||games[0];
+ if(game.scheduleBlocked||game.time<=now)return blocked;
+ const official=row.sport==='NHL'&&game.nhlGameId;
+ if(game.time===start&&(!official||game.scoreboardTime===start))return row;
+ if(!game.scheduleVerified||!game.id||!game.home||!game.away||game.home===game.away||
+    row.sport==='NHL'&&!official||data.missingUpcomingDates>0&&game.time!==start||
+    Math.abs(game.time-start)>7200000||day.format(start)!==day.format(game.time))return blocked;
+ return {...row,startsAt:new Date(game.time).toISOString(),quotedStartsAt:row.startsAt,
+  scheduleSource:official?'NHL':'ESPN',scoreboardTime:game.scoreboardTime??game.time,
+  scheduleId:official||game.id,productionEligible:false};
+}
 export function conflictingStart(row,data,now=Date.now()){
  if(!row||row.kind!=='games'||data?.league!==row.sport||data.productionEligible!==false||
     !Array.isArray(data.games)||!(Date.parse(data.generatedAt)<=now&&now-Date.parse(data.generatedAt)<600000))return false;
@@ -62,7 +95,7 @@ function history(row,data,now){
  const key=JSON.stringify([start,row.home,row.away,row.period]);
  if(cache.has(key))return cache.get(key);
  const matches=data.games.filter(g=>g.time===start&&sameTeam(row.sport,row.home,g.homeName,g.home)&&sameTeam(row.sport,row.away,g.awayName,g.away));
- if(matches.length!==1){cache.set(key,null);return null;}
+ if(matches.length!==1||matches[0].scheduleBlocked){cache.set(key,null);return null;}
  const target=matches[0],seen=new Set(),home=[],away=[];
  for(const g of data.games.filter(g=>g.time<Date.parse(data.generatedAt)&&g.id!==target.id).sort((a,b)=>b.time-a.time)){
   const score=g[row.period];
@@ -77,7 +110,7 @@ function history(row,data,now){
  cache.set(key,pairs);return pairs;
 }
 export function supplementalEstimate(row,data,now=Date.now()){
- if(row.model!=null||row.available!==true||row.quoteConflict||row.freshness!=='CURRENT'||
+ if(row.scheduleConflict||row.model!=null||row.available!==true||row.quoteConflict||row.freshness!=='CURRENT'||
     ((row.priceCheck?.status!=='COMPARABLE'||!Number.isFinite(row.market))&&offeredPrice(row)===null)||!(Date.parse(row.startsAt)>now)||
     !['1h','game','reg'].includes(row.period))return row;
  const apply=(probability,reason)=>({...row,model:probability,reason,status:'SHADOW',supplemental:true,

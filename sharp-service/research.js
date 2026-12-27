@@ -1,6 +1,6 @@
 import {createReturnMonitor,statusFor,adjustedReturn} from './return-monitor.js';
 import {offeredPrice,hasComparison} from './prop-comparisons.js';
-import {supplementalEstimate,conflictingStart} from './research-estimates.js';
+import {supplementalEstimate,reconcileStart} from './research-estimates.js';
 import {dueCheckpoint} from './lib/nfl-kickoff.js';
 import {nflGameResearch,appendNflForecast} from './nfl-game-research.js';
 import {houPhi,renderStudy} from './nfl-scenarios.js';
@@ -96,21 +96,24 @@ const refreshNba=$('nba-lines')&&mountNbaForecast({tempo:true,
  }
 });
 
-let scores=null,scoreRequest,scoreFailure=false;
-function loadScores(state){
- scoreRequest?.abort();scores=null;scoreFailure=false;
+let scores=null,scoreRequest,scoreFailure=false,nextSchedule=Infinity;
+function loadScores(state,background=false){
+ scoreRequest?.abort();
+ if(!background)scores=null;
+ nextSchedule=Infinity;scoreFailure=false;
  const league=state.sport;
- if(state.kind!=='games'||!['NHL','MLB','NCAAB','NCAAF','NBA','NFL','WNBA','MLS','EPL'].includes(league)||
-    league==='NFL'&&state.scope.period==='game')return;
+ if(!['NHL','MLB','NCAAB','NCAAF','NBA','NFL','WNBA','MLS','EPL'].includes(league))return;
+ nextSchedule=Date.now()+240000;
+ const only=state.kind==='props'||league==='NFL'&&state.scope.period==='game';
  const controller=scoreRequest=new AbortController();
- fetch('/api/dashboard?recentScores='+league,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])})
+ fetch('/api/dashboard?recentScores='+league+(only?'&scheduleOnly=1':''),{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(20000)])})
   .then(r=>r.ok?r.json():null).then(data=>{
    if(controller!==scoreRequest||controller.signal.aborted)return;
    if(data?.league!==league||!Array.isArray(data.games))throw Error('No scores');
    scores=data;
    if(loader.state.status==='ready'){render();if($('detail').open)drawDetail();}
   }).catch(()=>{ if(controller===scoreRequest&&!controller.signal.aborted){
-   scoreFailure=true;
+   scoreFailure=true;nextSchedule=Date.now()+60000;
    if(loader.state.status==='ready')render();
   } });
 }
@@ -174,9 +177,16 @@ const loader=createResearchLoader({onChange:state=>{
 function button(parent,text,handler){const node=add(parent,'button',text);node.type='button';node.onclick=handler;return node;}
 
 function current(row){
- if(row.liveStatus)row=loader.state.rows.find(r=>r.id===row.id)??row;
+ if(row.liveStatus||row.scheduleSource||row.scheduleConflict){
+  const original=loader.state.rows.find(r=>r.id===row.id);
+  if(!original)return {...row,available:false,model:null,market:null,nflForecast:null,status:'UNAVAILABLE'};
+  row=original;
+ }
  const base=row.supplemental?{...row,model:null,status:'QUOTE ONLY',reason:row.originalReason,supplemental:false,returnLabel:null}:row;
- const now=Date.now(),fresh=primaryEstimate(base);
+ const now=Date.now(),resolved=reconcileStart(base,scores,now);
+ if(resolved.scheduleConflict)return {...refreshResearchRow(resolved),model:null,nflForecast:null,
+  status:'QUOTE ONLY',reason:'Schedule conflict. Awaiting a unique upcoming game.'};
+ const fresh=primaryEstimate(resolved);
  const status=statusFor(fresh,monitor.index,now);
  const ready=fresh.propReadiness;
  // Only a newer official report for this game can supersede a cached NBA designation.
@@ -271,6 +281,10 @@ function conditionalPrice(row){
  if(Number.isFinite(row.nflForecast?.conditional))return row.marketType==='moneyline'?'All percentages exclude ties':'All percentages exclude pushes';
  return 'No-vig market '+pct(value)+(row.marketType==='moneyline'?' excluding ties':' excluding pushes');
 }
+function scheduleNote(row){
+ const other=row.scoreboardTime===Date.parse(row.startsAt)?row.quotedStartsAt:new Date(row.scoreboardTime).toISOString();
+ return row.scheduleSource+' schedule confirmed · '+tipoff(row.startsAt)+' · '+(row.scheduleSource==='NHL'&&row.scoreboardTime!==Date.parse(row.startsAt)?'Scoreboard':'Quote')+' listed '+tipoff(other);
+}
 function gameLabel(row,side){
  return row.kind==='games'?side:[row.player,side].join(' · ');
 }
@@ -329,13 +343,13 @@ function quoteOption(parent,row,comparisons){
   const figures=quoteMetrics(latest,comparisonIndex().get(row.id)).map(([name,value])=>name+' '+value);
   if(conditionalPrice(latest))figures.push(conditionalPrice(latest));
   const snapshot=figures.length?' · Research snapshot '+date(new Date().toISOString())+' · '+figures.join(' · '):'';
-  builder.textContent=addLeg(latest,caption+snapshot);
+  builder.textContent=addLeg(latest,caption+snapshot+(latest.scheduleSource?' · '+scheduleNote(latest):''));
   updateBuilder();
   if(!option.querySelector('.open-builder')&&readDrafts().legs.length){
    add(option,'a','Open '+$('builder-link').textContent,'open-builder').href=$('builder-link').href;
   }
  });
- builder.disabled=unavailable||row.freshness!=='CURRENT'||!['game','reg','1h'].includes(row.period);
+ builder.disabled=row.scheduleConflict||unavailable||row.freshness!=='CURRENT'||!['game','reg','1h'].includes(row.period);
  if(builder.disabled)builder.title='Requires a current quote with a verified period';
  const save=button(actions,saved.has(row.id)?'Remove saved':'Shortlist +',()=>{if(saved.has(row.id))saved.delete(row.id);else if(row.available!==false&&!row.quoteConflict)saved.set(row.id,structuredClone(row));render();});save.dataset.focusKey='save:'+row.id;save.disabled=row.available===false&&!saved.has(row.id);save.setAttribute('title',`${saved.has(row.id)?'Remove saved':'Shortlist'} ${row.player} ${row.side} ${row.line??''} ${label(row.marketType)} at ${bookLabel(row.book)}`);
 }
@@ -404,7 +418,7 @@ function render(){
   if(held)coverage.textContent+=' · '+held+' awaiting player evidence';
   if(scenarios)coverage.textContent+=' · '+scenarios+' return scenarios';
   if(archived)coverage.textContent=coverage.textContent.replace('markets with model and edge','markets with comparisons')+' · '+(complete-archived)+' with model and edge · '+archived+' historical only';
-  if(state.kind==='props')coverage.textContent+=' · Auto-refresh on';
+  coverage.textContent+=' · Auto-refresh on';
   if(complete<groups.length&&scoreFailure)coverage.textContent+=' · Recent score history unavailable';
  }
  const study=$('nfl-study');
@@ -453,7 +467,7 @@ function render(){
   const r=group.rows[0];
   const player=r.playerID||r.participant||r.player;
   const key=r.eventID&&(r.kind==='games'||player&&r.player!=='Player unavailable')?
-   JSON.stringify([r.provider,r.sport,r.eventID,r.startsAt,r.away,r.home,r.kind==='games'?null:player]):group.key;
+   JSON.stringify([r.provider,r.sport,r.eventID,r.quotedStartsAt??r.startsAt,r.away,r.home,r.kind==='games'?null:player]):group.key;
   if(!fixtures.has(key))fixtures.set(key,[]);
   fixtures.get(key).push(group);
  }
@@ -484,7 +498,8 @@ function render(){
    const title=add(parent,'div',undefined,'fixture-title');
    appendGameMatchup(title,{sport:first.sport,away:{name:first.away,id:first.awayID},home:{name:first.home,id:first.homeID},separator:'at',compact:true});
    add(title,'span',tipoff(first.startsAt)+' · Research only','fixture-time');
-   if(conflictingStart(first,scores)&&!markets.some(g=>g.rows.some(hasComparison)))
+   if(first.scheduleSource)add(parent,'p',scheduleNote(first),'market-meta');
+   if(first.scheduleConflict)
     add(parent,'p','Start times differ between the scoreboard and the quote. Model and edge withheld.','market-risk');
    if(first.nflForecast?.game)appendNflForecast(parent,first,first.nflForecast.game,add);
    else if(first.nflForecast)add(parent,'p',first.nflForecast.reason,'market-meta');
@@ -537,6 +552,8 @@ function render(){
    if(metrics.length)add(heading,'span',metrics.join(' · '),'market-meta');
   }
   if(!game){
+   if(row.scheduleSource)add(heading,'span',scheduleNote(row),'market-meta');
+   if(row.scheduleConflict)add(heading,'span','Schedule conflict · Model and edge withheld','market-risk');
    if(row.weatherRisk?.label)add(heading,'span',row.weatherRisk.label,row.weatherRisk.hold?'market-risk':'market-meta');
    const f=row.context?.features;
    const dvp=f?.defenseVsPosition?.value??row.context?.opponentAllowanceByPosition?.[row.position]?.[row.marketType]?.value;
@@ -786,10 +803,12 @@ function refreshPregame(){
  if(state.sport!=='NFL'||state.status!=='ready'||document.hidden)return;
  const keys=new Set();
  for(const row of state.rows){
-  const minute=dueCheckpoint(row.startsAt,Date.now());
+  const resolved=reconcileStart(row,scores);
+  if(resolved.scheduleConflict)continue;
+  const minute=dueCheckpoint(resolved.startsAt,Date.now());
   if(!minute)continue;
-  const key=JSON.stringify([state.kind,row.eventID,row.startsAt,minute]);
-  if(!weatherRefreshes.has(key)&&!(Date.parse(state.generatedAt)>=Date.parse(row.startsAt)-minute*60000))keys.add(key);
+  const key=JSON.stringify([state.kind,row.eventID,resolved.startsAt,minute]);
+  if(!weatherRefreshes.has(key)&&!(Date.parse(state.generatedAt)>=Date.parse(resolved.startsAt)-minute*60000))keys.add(key);
  }
  if(keys.size){
   for(const key of keys)weatherRefreshes.add(key);
@@ -799,6 +818,7 @@ function refreshPregame(){
 function checkUpdates(){
  if(document.hidden)return;
  monitor.check(loader.state.sport);
+ if(Date.now()>=nextSchedule)loadScores(loader.state,true);
  if(loader.busy)return;
  refreshPregame();
  loader.refreshDue();
