@@ -204,3 +204,6 @@ body.el-theme,body.el-theme.edge-shell-page,body.ink-lab-page {background:var(--
  }
  .el-research #research-filters select {width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
 }
+/* Keep native option text inside its label while the picker shows full names. */
+.el-research #research-filters .filters label:has(select) {overflow:clip}
+.el-research #research-filters select:focus-visible {outline-offset:-3px}
