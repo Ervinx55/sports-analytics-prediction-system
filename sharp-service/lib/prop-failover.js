@@ -26,14 +26,17 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  health.stage="UPSTREAM";
  const options={league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:league==='NBA'?3:5,
   freshMs:180000,staleMs:300000,timeoutMs:3500};
- const [batch,extra]=await Promise.all([read(options),includeAltLines?read({...options,alternates:true,maxPages:3}).catch(()=>null):null]);
+ const [main,extra]=await Promise.allSettled([read(options),includeAltLines?read({...options,alternates:true,maxPages:3}):null]);
+ const secondary=extra.value;
+ if(main.status==='rejected'&&!secondary?.payload?.data?.length)throw main.reason;
+ const batch=main.value??{fetchedAt:secondary.fetchedAt,payload:{data:[]}};
  const clock=now??Date.now();
  if(!Number.isFinite(batch?.fetchedAt)||!Array.isArray(batch.payload?.data))return null;
  const generatedAt=new Date(batch.fetchedAt).toISOString();
  health.stage='FILTERED';
  health.received=batch.payload.data.length;
  const events=new Map(),conflicts=new Set();
- const alternate=includeAltLines&&!extra?.servedStale&&Array.isArray(extra?.payload?.data)?extra.payload.data.filter(r=>r?.is_main_line===false&&r.is_alternate_line!==false):[];
+ const alternate=includeAltLines&&!secondary?.servedStale&&Number.isFinite(secondary?.fetchedAt)&&Array.isArray(secondary?.payload?.data)&&researchFreshness(new Date(secondary.fetchedAt).toISOString(),generatedAt,clock)==='CURRENT'?secondary.payload.data.filter(r=>r?.is_main_line===false&&r.is_alternate_line!==false):[];
  for(const r of [...batch.payload.data.filter(q=>q?.is_main_line===true),...alternate]){
   const lineType=r.is_main_line?'MAIN':'ALTERNATE';
   const type=clean(r?.market_type).toLowerCase();

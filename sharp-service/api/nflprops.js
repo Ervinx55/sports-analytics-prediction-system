@@ -847,7 +847,8 @@ async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}
             startsAt: event.startsAt,
             away: event.matchup.away.name,
             home: event.matchup.home.name,
-            ...candidate
+            ...candidate,
+            ...(provider.backupResearch?{lineType:prop.lineType}:{} )
           }))
         );
 
@@ -895,8 +896,8 @@ async function evaluateBackup(body){
   for(const event of body.events)for(const player of event.players)player.workloadSample=profile(event,player.prop);
   await recoverNflHistory(body.events,candidates,season,{stats:playerData.playerStats,schedule:nflData.schedule}).catch(()=>{});
   return candidates.filter(c=>c.productionEligible===false&&Number.isFinite(c.rawIndependentProbability))
-    .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability})=>({
-       eventID,startsAt,away,home,playerName,playerID,statID,book,line,side,odds,updatedAt,rawIndependentProbability,
+    .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,lineType,side,odds,updatedAt,rawIndependentProbability})=>({
+       eventID,startsAt,away,home,playerName,playerID,statID,book,line,lineType,side,odds,updatedAt,rawIndependentProbability,
        reason:'NFL player research using the displayed prices. No game spread or total adjustment. Availability unverified.',
        productionEligible:false,productionWeight:0
     }));

@@ -136,6 +136,15 @@ export function createPublicRosterService({ fetchImpl = (...args) => fetch(...ar
 
 export const publicRosterService = createPublicRosterService();
 
+export function nflRosterAlias(name,p){
+ const alias={
+  'cameron skattebo':['4696981','cam skattebo'],
+  'cameron ward':['4688380','cam ward'],
+  'chigoziem okonkwo':['4360635','chig okonkwo']
+ }[name];
+ return !!alias&&p.espnPlayerID===alias[0]&&String(p.displayName).toLowerCase()===alias[1];
+}
+
 // Display evidence only. Never assign a provider ID or clear a player by name.
 export async function attachRosterLabels(events,sport,service=publicRosterService,now=Date.now()){
  const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'’]/g,'').replace(/\s+/g,' ').trim();
@@ -146,7 +155,7 @@ export async function attachRosterLabels(events,sport,service=publicRosterServic
   for(const player of event.players){
    const prop=player.prop,n=key(prop?.playerName);
    if(!n.includes(' '))continue;
-   const matches=all.filter(({p})=>[p.name,p.displayName].some(s=>key(s)===n||key(s).replace(/ (jr|sr|ii|iii|iv)$/,'')===n));
+   const matches=all.filter(({p})=>sport==='NFL'&&nflRosterAlias(n,p)||[p.name,p.displayName].some(s=>key(s)===n||key(s).replace(/ (jr|sr|ii|iii|iv)$/,'')===n));
    if(matches.length!==1)continue;
    const {p,t}=matches[0];
    if([prop.espnPlayerID,player.historyMatch?.athlete].some(id=>id&&String(id)!==p.espnPlayerID)||

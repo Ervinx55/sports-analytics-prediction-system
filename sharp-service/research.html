@@ -33,16 +33,18 @@ const dayKey = () => {
   const parts = Object.fromEntries(chicagoDate.formatToParts(new Date()).map(({type, value}) => [type, value]));
   return parts.year + '-' + parts.month + '-' + parts.day;
 };
+let retrySlateAt = 0;
 let verifiedDay = '', pendingDay = '';
 async function refreshSlateShortcut() {
   const day = dayKey();
-  if (verifiedDay === day || pendingDay === day) return;
+  if (Date.now()<retrySlateAt || verifiedDay === day || pendingDay === day) return;
   shortcut.hidden = true;
   shortcut.firstElementChild.removeAttribute('href');
   pendingDay = day;
   const path = '/chat-slate-' + day + '.html';
   try {
     const response = await fetch(path, { method: 'HEAD', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(6000) });
+    if (response.status===404)retrySlateAt=Date.now()+300000;
     if (dayKey() !== day || !response.ok || !response.headers.get('content-type')?.toLowerCase().includes('text/html')) return;
     shortcut.firstElementChild.href = path;
     shortcut.hidden = false;
