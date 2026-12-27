@@ -1,3 +1,4 @@
+import {attachRosterLabels} from '../lib/public-rosters.js';
 import {addBackupHistory} from '../lib/backup-player-history.js';
 import {recoverPropQuotes} from '../lib/prop-failover.js';
 import {propSamples} from '../lib/nba-prop-samples.js';
@@ -63,6 +64,7 @@ export default async function handler(req,res){
  if(req.query?.view==='research'){
   let scope;try{scope=researchScopeQuery(req.query,'NBA');}catch(error){res.setHeader('Cache-Control','no-store');return res.status(400).json({error:'INVALID_RESEARCH_SCOPE',reason:error.message});}
   const {status,body}=await nbaResearchResponse({requestedBooks:bookmakerQuery(req.query?.books),...scope});
+  if(status===200&&body.events?.length)await attachRosterLabels(body.events,'NBA');
   if(status===200&&body.source==='SharpAPI'&&body.events.length)res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=45, must-revalidate');
   res.setHeader('Cache-Control','no-store');
   return res.status(status).json(body);

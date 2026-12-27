@@ -1,3 +1,4 @@
+import {attachRosterLabels} from '../lib/public-rosters.js';
 import {singlePriceEstimates,recoverNflHistory,snapProfiles} from '../lib/prop-recovery.js';
 import {recoverPropQuotes,sharpPropBackup} from '../lib/prop-failover.js';
 import {weatherRisk} from '../lib/nfl-weather.js';
@@ -476,6 +477,7 @@ export default async function handler(req, res) {
     if(result.status===503&&result.body?.reason==='NFL_RESEARCH_QUOTES_UNAVAILABLE'){
       result=await recoverPropQuotes(result,options);
     }
+    if(result.status===200&&result.body.events?.length)await attachRosterLabels(result.body.events,'NFL');
     if(result.status===200&&result.body.source==='SharpAPI'&&result.body.events.length){
       const body=result.body;
       let timer;

@@ -17,7 +17,10 @@ for(const league of ['NBA','NFL'])test(league+' backup pairs only exact current 
  for(const patch of [{is_live:true},{period:'1h'},{is_main_line:false},{timestamp:iso(-300001)},{market_ref:{label:'1st half'}},{market_type:'other'}])
   assert.equal(await run(data.map(q=>({...q,...patch}))),null);
  assert.equal(await run(data,{period:'1h'}),null);
- assert.equal(await run(data,{includeAltLines:true}),null);
+ const both=await run(data,{includeAltLines:true,read:async o=>({fetchedAt:now,payload:{data:o.alternates?data.map(q=>({...q,is_main_line:false,line:24.5})):data}})});
+ const scoped=normalizeResearch(both.body,league,now);
+ assert.equal(scoped.filter(r=>r.lineType==='ALTERNATE'&&r.line===24.5&&r.market===.5).length,2);
+ assert.equal(scoped.filter(r=>r.lineType==='MAIN'&&r.line===22.5).length,2);
  assert.equal(await run([data[0],{...data[1],home_team:'Other'}]),null);
  const mismatch=await run([data[0],{...data[1],line:21.5}]);
  assert.ok(normalizeResearch(mismatch.body,league,now).every(r=>r.market===null));

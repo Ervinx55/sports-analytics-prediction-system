@@ -218,12 +218,12 @@ function render(){
  }
  box.replaceChildren();
  box.remove();
- if(!['NBA','NFL'].includes(sport))return;
  if(day===27){
   const mount=document.querySelector('[data-reviewed-slips-mount]');
   const published=late?'':tickets.filter(t=>t.some(l=>grade(l)==='Pending')).map(t=>t.length).join(',');
   if(mount)mount.setAttribute('data-dec27-active',published);
  }
+ if(!hub&&!['NBA','NFL'].includes(sport))return;
  if(hub){
   for(const legs of tickets){
    if(legs===games&&sport!=='NBA')continue;

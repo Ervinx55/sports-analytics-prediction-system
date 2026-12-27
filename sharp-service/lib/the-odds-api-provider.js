@@ -24,6 +24,7 @@ const SPORT_KEYS = Object.freeze({
   NBA: "basketball_nba",
   NCAAB: "basketball_ncaab",
   NHL: "icehockey_nhl",
+  WNBA: "basketball_wnba",
   MLS: "soccer_usa_mls"
 });
 
@@ -461,10 +462,10 @@ export function normalizeTheOddsApiBoard(
 
           const explicit=providerPeriod(market.period,market.periodID,market.period_id,outcome.period,outcome.periodID,outcome.period_id,outcome.market_scope,market.market_scope);
           // Featured spreads/totals use separate native keys from half/quarter markets.
-          const featured=['NBA','NFL','NCAAF','NCAAB','MLB','NHL'].includes(league)&&rawEvent.sport_key===SPORT_KEYS[league]&&['spreads','totals'].includes(marketKey);
+          const featured=['NBA','NFL','NCAAF','NCAAB','MLB','NHL','WNBA'].includes(league)&&rawEvent.sport_key===SPORT_KEYS[league]&&['spreads','totals'].includes(marketKey);
           const nflMain=league==='NFL' && rawEvent.sport_key===SPORT_KEYS.NFL &&
             (featured || marketKey==='h2h');
-          const mainWinner=['NBA','NCAAF','NCAAB','MLB','NHL'].includes(league) && rawEvent.sport_key===SPORT_KEYS[league] &&
+          const mainWinner=['NBA','NCAAF','NCAAB','MLB','NHL','WNBA'].includes(league) && rawEvent.sport_key===SPORT_KEYS[league] &&
             marketKey==='h2h' && market.outcomes.length===2 &&
             [rawEvent.home_team,rawEvent.away_team].every(team=>market.outcomes.some(o=>o?.name===team));
           const leagueDraw=league==='MLS'&&rawEvent.sport_key===SPORT_KEYS.MLS&&marketKey==='h2h'&&

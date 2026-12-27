@@ -39,10 +39,15 @@ const cfbNames=new Map([
  ['north carolina',['153','north carolina tar heels']],
  ['central michigan',['2117','central michigan chippewas']]
 ]);
-function sameTeam(sport,quote,display,id){
+const schools=new Map([
+ ['ulm',['2433','ul monroe warhawks']],
+ ['mississippi valley',['2400','mississippi valley state delta devils']]
+]);
+function sameTeam(sport,quote,display,id,school){
  if(!name(quote)||!name(display))return false;
  if(name(quote)===name(display))return true;
- const alias=(sport==='NBA'?nbaNames:sport==='NHL'?nhlNames:sport==='NCAAF'?cfbNames:null)?.get(name(quote));
+ if(sport==='NCAAB'&&name(school)===name(quote)&&name(display).startsWith(name(school)+' '))return true;
+ const alias=(sport==='NBA'?nbaNames:sport==='NHL'?nhlNames:sport==='NCAAF'?cfbNames:sport==='NCAAB'?schools:null)?.get(name(quote));
  return alias&&alias[0]===id&&alias[1]===name(display);
 }
 // Schedule matching never changes a price, event ID, period or provider key.
@@ -55,7 +60,7 @@ function scheduled(row,data,start){
  if(!index){index=new Map();indexes.set(data,index);}
  const key=JSON.stringify([row.home,row.away,start]);
  if(!index.has(key))index.set(key,data.games.filter(g=>Math.abs(g.time-start)<=windowMs&&
-   sameTeam(row.sport,row.home,g.homeName,g.home)&&sameTeam(row.sport,row.away,g.awayName,g.away)));
+   sameTeam(row.sport,row.home,g.homeName,g.home,g.homeSchool)&&sameTeam(row.sport,row.away,g.awayName,g.away,g.awaySchool)));
  return index.get(key);
 }
 export function reconcileStart(row,data,now=Date.now()){
@@ -83,7 +88,7 @@ export function conflictingStart(row,data,now=Date.now()){
     !Array.isArray(data.games)||!(Date.parse(data.generatedAt)<=now&&now-Date.parse(data.generatedAt)<600000))return false;
  const start=Date.parse(row.startsAt);
  const games=data.games.filter(g=>g.time>now&&Math.abs(g.time-start)<=6*3600000&&
-  sameTeam(row.sport,row.home,g.homeName,g.home)&&sameTeam(row.sport,row.away,g.awayName,g.away));
+  sameTeam(row.sport,row.home,g.homeName,g.home,g.homeSchool)&&sameTeam(row.sport,row.away,g.awayName,g.away,g.awaySchool));
  return games.length===1&&games[0].time!==start;
 }
 const samples=new WeakMap();
@@ -94,7 +99,7 @@ function history(row,data,now){
  let cache=samples.get(data);if(!cache){cache=new Map();samples.set(data,cache);}
  const key=JSON.stringify([start,row.home,row.away,row.period]);
  if(cache.has(key))return cache.get(key);
- const matches=data.games.filter(g=>g.time===start&&sameTeam(row.sport,row.home,g.homeName,g.home)&&sameTeam(row.sport,row.away,g.awayName,g.away));
+ const matches=data.games.filter(g=>g.time===start&&sameTeam(row.sport,row.home,g.homeName,g.home,g.homeSchool)&&sameTeam(row.sport,row.away,g.awayName,g.away,g.awaySchool));
  if(matches.length!==1||matches[0].scheduleBlocked){cache.set(key,null);return null;}
  const target=matches[0],seen=new Set(),home=[],away=[];
  for(const g of data.games.filter(g=>g.time<Date.parse(data.generatedAt)&&g.id!==target.id).sort((a,b)=>b.time-a.time)){

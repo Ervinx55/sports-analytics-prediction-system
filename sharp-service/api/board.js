@@ -1,3 +1,4 @@
+import {emptyLeagueWindow} from '../lib/empty-league.js';
 import {emptyMlbWindow} from '../lib/mlb-window.js';
 import { bookmakerQuery, boardBookCoverage } from '../lib/bookmakers.js';
 import { providerLeague } from '../league-codes.js';
@@ -489,6 +490,10 @@ export default async function handler(req, res) {
     return res.status(200).json({events:[],source:'MLB schedule',emptySchedule:true,
       productionEligible:false,fetchedAt:new Date(now).toISOString()});
   }
+  if(researchScope&&leagues.length===1&&!live&&await emptyLeagueWindow(leagues[0],startsAfter,startsBefore,now)){
+    return res.status(200).json({events:[],source:'ESPN schedule',league:leagues[0],emptySchedule:true,
+      productionEligible:false,fetchedAt:new Date(now).toISOString()});
+  }
   const priority = boardPriority(
     live,
     req.query.startsBefore ? startsBefore : "",
@@ -553,7 +558,7 @@ export default async function handler(req, res) {
   );
   const fallbackTargets = primaryResults
     .filter((row) =>
-      fullGameFallbackAllowed && shouldFallbackFromPrimary(row, Boolean(sharpApiKey))
+      (fullGameFallbackAllowed || researchScope?.period==='game'&&researchScope.includeAltLines) && shouldFallbackFromPrimary(row, Boolean(sharpApiKey))
     )
     .map((row) => row.league);
 
@@ -564,6 +569,7 @@ export default async function handler(req, res) {
         async (league) => {
           try {
             return await fetchSharpApiBoardLeague({
+              includeAltLines:researchScope?.includeAltLines===true,
               apiKey: sharpApiKey,
               league,
               books,
@@ -595,6 +601,7 @@ export default async function handler(req, res) {
   );
 
   const theOddsTargets = fallbackTargets.filter((league) => {
+    if(!fullGameFallbackAllowed)return false;
     const primary = primaryByLeague.get(league);
     const sharp = sharpByLeague.get(league);
 
@@ -824,7 +831,7 @@ export default async function handler(req, res) {
       alternateQuoteSides:events.reduce((sum,event) => sum + Object.values(event.markets || {}).reduce((n,market) => n + Object.values(market || {}).reduce((m,side) => m + Object.values(side?.books || {}).reduce((total,quote) => total + (quote.altLines?.filter(alt => alt.available === true).length || 0),0),0),0),0),
       alternateRowsTruncated:events.reduce((sum,event) => sum + (event.researchDiagnostics?.alternateRowsTruncated || 0),0),
       fallbackScopeSupported:fullGameFallbackAllowed,
-      note:fullGameFallbackAllowed ? 'Returned quote coverage only; missing markets do not establish missing entitlement.' : 'This period/alternate scope uses SportsGameOdds only. Full-game fallback quotes are not substituted.',
+      note:researchScope.includeAltLines&&researchScope.period==='game'?'Alternate prices require explicit line evidence. Main prices stay separate.':fullGameFallbackAllowed ? 'Returned quote coverage only; missing markets do not establish missing entitlement.' : 'This period/alternate scope uses SportsGameOdds only. Full-game fallback quotes are not substituted.',
       productionEligible:false}} : {}),
     providerPriority: priority,
     refreshPolicy,

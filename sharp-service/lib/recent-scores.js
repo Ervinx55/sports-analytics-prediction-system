@@ -22,6 +22,7 @@ export function extractGame(event,league,now){
   scheduleVerified:status.name==='STATUS_SCHEDULED'&&!status.completed&&c.timeValid!==false&&
    /^\d+$/.test(game.id)&&String(c.id)===game.id&&Date.parse(c.date)===time&&
    /^\d+$/.test(game.home)&&/^\d+$/.test(game.away),
+  ...(league==='NCAAB'?{homeSchool:home.team.location,awaySchool:away.team.location}:{}),
   homeName:home.team.displayName,awayName:away.team.displayName};
  if(!status.completed||status.state!=='post'||time>=now)return null;
  const points=[home,away].map(t=>value(t.score?.value??t.score));
@@ -76,7 +77,8 @@ async function collect(league,now,scheduleOnly){
  const games=new Map(),bad=new Set();
  // Small windows keep college slates below the provider's event limit.
  const width=league==='NCAAB'?4:league==='NCAAF'?7:21;
- const daily=league==='NHL'||league==='NBA';
+ const daily=['NHL','NBA','NCAAB','MLS','WNBA','EPL'].includes(league);
+ const checkFirst=!scheduleOnly&&['MLS','WNBA','EPL'].includes(league);
  const ranges=daily?Array.from({length:days+4},(_,i)=>[3-i,3-i]):
   league==='NCAAF'?[[0,0],[1,1],[2,2],[3,3]]:[[0,3]];
  const deadline=AbortSignal.timeout(17000);
@@ -86,12 +88,13 @@ async function collect(league,now,scheduleOnly){
  const bowls=!scheduleOnly&&league==='NCAAF'&&[0,11].includes(new Date(now).getUTCMonth());
  if(!daily&&!bowls&&!scheduleOnly)
  for(let i=1;i<=days;i+=width)ranges.push([-Math.min(days,i+width-1),-i]);
+ const past=checkFirst?ranges.splice(4):[];
  let cursor=0;
  async function worker(){
   while(cursor<ranges.length){
    const [a,b]=ranges[cursor++];
    const url=new URL('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard');
-   const limit=daily||league==='NCAAF'?200:1000;
+   const limit=league==='NCAAB'?1000:daily||league==='NCAAF'?200:1000;
    url.searchParams.set('dates',a===b?day(a):day(a)+'-'+day(b));
    url.searchParams.set('limit',String(limit));
    if(league==='NCAAB')url.searchParams.set('groups','50');
@@ -116,7 +119,10 @@ async function collect(league,now,scheduleOnly){
    }
   }
  }
- await Promise.all(Array.from({length:4},worker));
+ await Promise.all(Array.from({length:daily?6:4},worker));
+ if(past.length&&[...games.values()].some(g=>g.time>now)){
+  ranges.push(...past);await Promise.all(Array.from({length:6},worker));
+ }
  if(bowls){
   if(missing===ranges.length)throw Error('College slate unavailable');
   await bowlHistory(games,bad,now,deadline);

@@ -76,7 +76,7 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
  const paper=add(head,'a','Core + Add-on paper lab','reviewed-slips-archive-link');paper.href='/paper-compare.html';
  const watch=add(head,'a','Nov 30 Research Watchlist','reviewed-slips-archive-link');watch.href='/alt-watchlist-2026-11-30.html';
  }
- add(mount,'p',board?'All sports · Drafts only · No entry placed':'Manual review · Drafts, no entry placed · Recorded prices','reviewed-slips-caption');
+ const caption=add(mount,'p',board?'All sports · Drafts only · No entry placed':'Manual review · Drafts, no entry placed · Recorded prices','reviewed-slips-caption');
  const status=add(mount,'p','Loading published drafts…','reviewed-slips-status');status.setAttribute('role','status');
  const list=add(mount,'div',undefined,'reviewed-slips-list');
  let data=null,partial=false,failed=false,disposed=false,pending=null,lastFingerprint='';
@@ -90,13 +90,14 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
   list.replaceChildren();
   const lengths=hasMixed().split(',').filter(Boolean).reverse();
   const mixed=lengths.length;
+  if(board)caption.textContent=lengths.includes('13')?'All sports · 1 filled order · Other slips are drafts':'All sports · Drafts only · No entry placed';
   if(mixed){
    if(!failed&&!partial)title.textContent='Active slips · '+mixed;
    for(const length of lengths){
    const id=length==='6'?'dec27-6':length==='51'?'dec27-51':'dec27-mixed';
    const inline=doc.getElementById(id);
-   const link=add(list,'a','Dec 27 · Kalshi · NBA + NFL · '+length+' legs'+(length==='13'?' · Order filled':'')+' →','reviewed-slip-link');
-   const league=doc.querySelector('[data-edge-shell]')?.dataset.edgeSport==='NFL'?'NFL':'NBA';
+   const link=add(list,'a','Dec 27 · Kalshi · NBA + NFL · '+length+' legs'+(length==='13'?' · Order filled':' · Draft')+' →','reviewed-slip-link');
+   const league=doc.querySelector('[data-edge-shell]')?.dataset.edgeSport||'NBA';
    link.href='/slips.html?sport='+league+'#'+id;
    if(inline)link.addEventListener('click',event=>{
     event.preventDefault();
