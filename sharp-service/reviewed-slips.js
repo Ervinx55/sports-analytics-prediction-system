@@ -81,22 +81,38 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
  const list=add(mount,'div',undefined,'reviewed-slips-list');
  let data=null,partial=false,failed=false,disposed=false,pending=null,lastFingerprint='';
  const expanded=new Set();
- const fingerprint=()=>JSON.stringify([reviewedDay(now()),failed,data?.publishedAt,data?.slips.map(slip=>[slip.id,reviewedSlipState(slip,{date:data.date,now:now()})])]);
+ const hasMixed=()=>board&&mount.getAttribute('data-dec27-active')==='1';
+ const fingerprint=()=>JSON.stringify([hasMixed(),reviewedDay(now()),failed,data?.publishedAt,data?.slips.map(slip=>[slip.id,reviewedSlipState(slip,{date:data.date,now:now()})])]);
  function render(){
   const time=now();
   if(board)title.textContent=failed?'Slips · refresh needed':'Active slips';
   for(const details of list.querySelectorAll('[data-slip-details]')){const key=details.getAttribute('data-slip-details');if(details.open)expanded.add(key);else expanded.delete(key);}
   list.replaceChildren();
+  const mixed=hasMixed();
+  if(mixed){
+   if(!failed&&!partial)title.textContent='Active slips · 1';
+   const inline=doc.getElementById('dec27-mixed');
+   const link=add(list,'a','Dec 27 · Kalshi · NBA + NFL · 13 legs →','reviewed-slip-link');
+   const league=doc.querySelector('[data-edge-shell]')?.dataset.edgeSport==='NFL'?'NFL':'NBA';
+   link.href='/slips.html?sport='+league+'#active';
+   if(inline)link.addEventListener('click',event=>{
+    event.preventDefault();
+    const card=doc.getElementById('dec27-mixed');
+    if(!card)return;
+    card.open=true;
+    card.scrollIntoView({block:'start'});
+   });
+  }
   if(failed)status.textContent='Draft refresh failed. Saved details may be out of date; recheck lines and availability.';
   else if(partial)status.textContent='Some draft sources are unavailable. Coverage is incomplete.';
   else if(data&&data.date!==reviewedDay(time))status.textContent='';
   else if(data)status.textContent=`Draft snapshot ${formatCentralTime(data.publishedAt)} · Times in CT.`;
   else status.textContent='Loading published drafts…';
   if(!data){if(failed)add(list,'p','Published draft slips are unavailable. Try Refresh drafts.','reviewed-slips-empty');lastFingerprint=fingerprint();return;}
-  if(data.date!==reviewedDay(time)){add(list,'p',partial?'Current draft coverage is unavailable.':'No published draft slips for today. Earlier snapshots are no longer current.','reviewed-slips-empty');lastFingerprint=fingerprint();return;}
+  if(data.date!==reviewedDay(time)){if(!mixed)add(list,'p',partial?'Current draft coverage is unavailable.':'No published draft slips for today. Earlier snapshots are no longer current.','reviewed-slips-empty');lastFingerprint=fingerprint();return;}
   const upcoming=data.slips.filter(slip=>(!slip.id.startsWith('auto-')||!failed&&!reviewedSlipState(slip,{date:data.date,now:time}).quotesNeedRecheck)&&reviewedSlipState(slip,{date:data.date,now:time}).status==='DRAFT');
-  if(board&&!failed&&!partial)title.textContent='Active slips · '+upcoming.length;
-  if(!upcoming.length)add(list,'p',partial||failed?'No upcoming draft could be verified from the available sources.':data.slips.some(s=>s.id.startsWith('auto-'))?'No current automatic drafts.':data.slips.length?'No upcoming draft slips. Started slips move to the graded archive.':'No published draft slips for today.','reviewed-slips-empty');
+  if(board&&!failed&&!partial)title.textContent='Active slips · '+(upcoming.length+Number(mixed));
+  if(!upcoming.length&&!mixed)add(list,'p',partial||failed?'No upcoming draft could be verified from the available sources.':data.slips.some(s=>s.id.startsWith('auto-'))?'No current automatic drafts.':data.slips.length?'No upcoming draft slips. Started slips move to the graded archive.':'No published draft slips for today.','reviewed-slips-empty');
   for(const slip of upcoming){
    const state=reviewedSlipState(slip,{date:data.date,now:time}),card=add(list,'article',undefined,'reviewed-slip-card');card.setAttribute('data-reviewed-slip',slip.id);
    const top=add(card,'div',undefined,'reviewed-slip-heading');add(top,'h3',slip.title);add(top,'span',failed?'Saved draft':'Draft','reviewed-slip-badge');

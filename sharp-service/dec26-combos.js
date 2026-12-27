@@ -140,6 +140,11 @@ function render(){
  box.replaceChildren();
  box.remove();
  if(!['NBA','NFL'].includes(sport))return;
+ if(day===27){
+  const mount=document.querySelector('[data-reviewed-slips-mount]');
+  const published=!late&&singles.some(l=>grade(l)==='Pending');
+  if(mount)mount.setAttribute('data-dec27-active',published?'1':'0');
+ }
  if(hub){
   for(const legs of tickets){
    if(legs===games&&sport!=='NBA')continue;
@@ -152,6 +157,7 @@ function render(){
    const panel=late||!pending?archive:active;
    const detail=box.lastElementChild;
    detail.dataset['dec'+day]=String(legs.length);
+   if(day===27)detail.id='dec27-mixed';
    panel.prepend(detail);
   }
   if(late||singles.every(l=>grade(l)!=="Pending"))showSingles(sport,'board',true);
