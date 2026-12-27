@@ -140,8 +140,9 @@ function render(){
    const grades=legs.map(grade);
    const pending=grades.filter(g=>g==='Pending').length;
    const settled=grades.includes('Loss')?'Loss':pending?'Pending':grades.includes('DNP')?'Review DNP':'Win';
-   const title=legs===all?'NBA + NFL · 13 legs · Draft':'NBA · 8 legs · Game slip';
-   card('Dec 26 · Kalshi · '+title,legs,'Box-score grade · '+settled+' · '+(legs.length-pending)+'/'+legs.length+' resolved · Excluded from model results',toggles.get(String(legs.length))??(legs===all));
+   const title=legs===all?'NBA + NFL · 13 legs · Order filled · Settled loss':'NBA · 8 legs · Game slip';
+   const record=legs===all?' · '+grades.filter(g=>g==='Win').length+' won · '+grades.filter(g=>g==='Loss').length+' lost':'';
+   card('Dec 26 · Kalshi · '+title,legs,'Box-score grade · '+settled+record+' · '+(legs.length-pending)+'/'+legs.length+' resolved · Excluded from model results',toggles.get(String(legs.length))??(legs===all));
    const panel=late||!pending?archive:active;
    const detail=box.lastElementChild;
    detail.dataset.dec26=String(legs.length);
