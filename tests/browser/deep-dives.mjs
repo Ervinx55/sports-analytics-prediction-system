@@ -36,7 +36,7 @@ await page.route('**/api/**',async route=>{
   // module navigations and must not pollute the later request-order regression.
   const sport=url.searchParams.get('sport');
   data={contract:'edge-reviewed-picks-v1',sport,generatedAt:now,date:reviewedDay(now),dateWindow:reviewedDateWindow(sport,now),timezone:'America/Chicago',picks:[]};
- }else if(url.pathname==='/api/dashboard'&&url.searchParams.get('nbaForecast')==='1'){data={status:'UNAVAILABLE'};}else if(url.pathname==='/api/dashboard'){
+ }else if(url.pathname==='/api/dashboard'&&(url.searchParams.get('nbaForecast')==='1'||url.searchParams.has('recentScores'))){data={status:'UNAVAILABLE'};}else if(url.pathname==='/api/dashboard'){
   const view=url.searchParams.get('view');dashboardViews.push(view);
   if(view==='calibration')await new Promise(r=>setTimeout(r,300));
   data={fetchedAt:now,summary:{grades:view==='results'?300:view==='calibration'?200:100},marketCard:{markets:[],summary:{}},games:[],system:{sourceHealth:{}},calibration:{}};

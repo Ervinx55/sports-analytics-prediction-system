@@ -1,3 +1,4 @@
+import {nhlSchedule,confirmNhlStarts} from './nhl-schedule.js';
 import {validateSchedule} from './cfb-sources.js';
 // Fixed, public scoreboards only. No client-supplied upstream URLs or dates.
 const leagues={
@@ -17,7 +18,11 @@ export function extractGame(event,league,now){
  const home=teams.find(t=>t.homeAway==='home'),away=teams.find(t=>t.homeAway==='away');
  if(!home?.team?.id||!away?.team?.id||home.team.id===away.team.id||!home.team.displayName||!away.team.displayName)return null;
  const game={id:String(event.id),time,home:String(home.team.id),away:String(away.team.id)};
- if(status.state==='pre'&&time>now)return {...game,homeName:home.team.displayName,awayName:away.team.displayName};
+ if(status.state==='pre'&&time>now)return {...game,
+  scheduleVerified:status.name==='STATUS_SCHEDULED'&&!status.completed&&c.timeValid!==false&&
+   /^\d+$/.test(game.id)&&String(c.id)===game.id&&Date.parse(c.date)===time&&
+   /^\d+$/.test(game.home)&&/^\d+$/.test(game.away),
+  homeName:home.team.displayName,awayName:away.team.displayName};
  if(!status.completed||status.state!=='post'||time>=now)return null;
  const points=[home,away].map(t=>value(t.score?.value??t.score));
  if(!points.every(score))return null;
@@ -66,7 +71,7 @@ async function bowlHistory(games,bad,now,deadline){
  for(const g of targets)if(!verified.has(g.home)||!verified.has(g.away))bad.add(g.id);
  if(targets.length&&!targets.some(g=>!bad.has(g.id)))throw Error('College schedules unavailable');
 }
-async function collect(league,now){
+async function collect(league,now,scheduleOnly){
  const [path,days]=leagues[league],day=n=>new Date(now+n*86400000).toISOString().slice(0,10).replaceAll('-','');
  const games=new Map(),bad=new Set();
  // Small windows keep college slates below the provider's event limit.
@@ -75,9 +80,11 @@ async function collect(league,now){
  const ranges=daily?Array.from({length:days+4},(_,i)=>[3-i,3-i]):
   league==='NCAAF'?[[0,0],[1,1],[2,2],[3,3]]:[[0,3]];
  const deadline=AbortSignal.timeout(17000);
+ const schedule=league==='NHL'?nhlSchedule(now,deadline):null;
+ if(scheduleOnly)ranges.splice(0,ranges.length,[0,0],[1,1],[2,2],[3,3]);
  let missing=0;
- const bowls=league==='NCAAF'&&[0,11].includes(new Date(now).getUTCMonth());
- if(!daily&&!bowls)
+ const bowls=!scheduleOnly&&league==='NCAAF'&&[0,11].includes(new Date(now).getUTCMonth());
+ if(!daily&&!bowls&&!scheduleOnly)
  for(let i=1;i<=days;i+=width)ranges.push([-Math.min(days,i+width-1),-i]);
  let cursor=0;
  async function worker(){
@@ -114,16 +121,21 @@ async function collect(league,now){
   if(missing===ranges.length)throw Error('College slate unavailable');
   await bowlHistory(games,bad,now,deadline);
  }
- return {league,generatedAt:new Date(now).toISOString(),missingUpcomingDates:missing,games:[...games.values()].filter(g=>!bad.has(g.id)),productionEligible:false};
+ const valid=[...games.values()].filter(g=>!bad.has(g.id));
+ const result=schedule?confirmNhlStarts(valid,await schedule,now):valid;
+ return {league,generatedAt:new Date(now).toISOString(),missingUpcomingDates:missing,
+  games:scheduleOnly?result.filter(g=>g.time>now):result,productionEligible:false};
 }
 export async function recentScores(req,res){
  const league=req.query.recentScores;
- if(req.method!=='GET'||typeof league!=='string'||!Object.hasOwn(leagues,league)||Object.keys(req.query).length!==1)
+ const scheduleOnly=req.query.scheduleOnly==='1';
+ const key=scheduleOnly?league+'-schedule':league;
+ if(req.method!=='GET'||typeof league!=='string'||!Object.hasOwn(leagues,league)||Object.keys(req.query).length!==(scheduleOnly?2:1))
   return res.status(400).json({error:'Expected a supported league only'});
- let entry=cache.get(league);
+ let entry=cache.get(key);
  const now=Date.now();
  if(!entry||entry.until<=now){
-  entry={until:now+240000,promise:collect(league,now)};cache.set(league,entry);
+  entry={until:now+240000,promise:collect(league,now,scheduleOnly)};cache.set(key,entry);
  }
  try{
   const data=await entry.promise;
