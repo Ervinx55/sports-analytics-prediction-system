@@ -1,4 +1,4 @@
-import {picks} from '../dec27.js';
+import {picks,mixed51,singles27} from '../dec27.js';
 import {collect,extract,sunday} from '../api/slipfinals.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -18,12 +18,13 @@ test('December 27 single thresholds and team sides',()=>{
 test('box scores are date, game, team and stat specific',async()=>{
  const events=new Map();
  for(const [league,away,home,name,group,stat,team] of sunday){
-  if(!events.has(home)){
+  const key=league+home;
+  if(!events.has(key)){
    const competitors=[away,home].map((abbreviation,i)=>({homeAway:i?'home':'away',team:{abbreviation},score:String(100+i)}));
    const header={id:String(events.size+1),competitions:[{date:'2026-12-28T02:00:00Z',competitors,status:{type:{name:'STATUS_FINAL',completed:true}}}]};
-   events.set(home,{league,header,boxscore:{players:[]}});
+   events.set(key,{league,header,boxscore:{players:[]}});
   }
-  if(name)events.get(home).boxscore.players.push({team:{abbreviation:team},statistics:[{name:group,labels:[stat],athletes:[{athlete:{displayName:name.replace('DK ','D.K. ')},stats:['12']}]}]});
+  if(name)events.get(key).boxscore.players.push({team:{abbreviation:team},statistics:[{name:group,labels:[stat],athletes:[{athlete:{displayName:name.replace('DK ','D.K. ')},stats:['12']}]}]});
  }
  let calls=0;
  const get=async url=>{
@@ -34,9 +35,11 @@ test('box scores are date, game, team and stat specific',async()=>{
  };
  const {finals,partial}=await collect({},get,27);
  assert.equal(partial,false);
- assert.equal(calls,10);
- for(const p of picks)assert.equal(p.player?finals[p.key].actual:finals[p.key].home,p.player?12:101);
- const data=events.get('HOU');
+ assert.equal(calls,21);
+ assert.equal(Object.keys(finals).length,33);
+ assert.ok(finals.MIA.source.includes('/nba/')&&finals['NFL:MIA'].source.includes('/nfl/'));
+ for(const p of singles27)assert.equal(p.player?finals[p.key].actual:finals[p.key].home,p.player?12:101);
+ const data=events.get('basketball/nbaHOU');
  assert.deepEqual(extract(sunday[0],data,26),{});
  assert.deepEqual(extract(sunday[1],data,27),{});
  data.boxscore.players[0].statistics[0].athletes[0].didNotPlay=true;
@@ -44,4 +47,20 @@ test('box scores are date, game, team and stat specific',async()=>{
  data.header.competitions[0].status.type.completed=false;
  assert.deepEqual(extract(sunday[0],data,27),{});
  assert.deepEqual((await collect(finals,get,27)).finals,{});
+});
+test('51-leg draft shares seven singles and grades every line independently',()=>{
+ assert.equal(mixed51.length,51);
+ assert.equal(new Set(mixed51.map(p=>p.label)).size,51);
+ assert.equal(singles27.length,57);
+ assert.equal(mixed51.filter(p=>p.live).length,12);
+ for(const [sport,kind,count] of [['NBA','props',3],['NBA','games',24],['NFL','props',6],['NFL','games',18]])
+  assert.equal(mixed51.filter(p=>p.sport===sport&&p.kind===kind).length,count);
+ for(const p of mixed51){
+  for(const above of [false,true]){
+   const n=Math.floor(p.line)+Number(above);
+   const score=p.player?{actual:n}:p.market==='total'?{home:n,away:0}:p.team===p.home?{home:100,away:100+n}:{home:100+n,away:100};
+   if(p.market==='moneyline')score.home=above?99:101;
+   assert.equal(p.hit(score),p.side==='over'?above:!above,p.label);
+  }
+ }
 });

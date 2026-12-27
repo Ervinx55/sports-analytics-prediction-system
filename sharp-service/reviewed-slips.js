@@ -81,27 +81,31 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
  const list=add(mount,'div',undefined,'reviewed-slips-list');
  let data=null,partial=false,failed=false,disposed=false,pending=null,lastFingerprint='';
  const expanded=new Set();
- const hasMixed=()=>board&&mount.getAttribute('data-dec27-active')==='1';
+ const hasMixed=()=>board&&mount.getAttribute('data-dec27-active')||'';
  const fingerprint=()=>JSON.stringify([hasMixed(),reviewedDay(now()),failed,data?.publishedAt,data?.slips.map(slip=>[slip.id,reviewedSlipState(slip,{date:data.date,now:now()})])]);
  function render(){
   const time=now();
   if(board)title.textContent=failed?'Slips · refresh needed':'Active slips';
   for(const details of list.querySelectorAll('[data-slip-details]')){const key=details.getAttribute('data-slip-details');if(details.open)expanded.add(key);else expanded.delete(key);}
   list.replaceChildren();
-  const mixed=hasMixed();
+  const lengths=hasMixed().split(',').filter(Boolean).reverse();
+  const mixed=lengths.length;
   if(mixed){
-   if(!failed&&!partial)title.textContent='Active slips · 1';
-   const inline=doc.getElementById('dec27-mixed');
-   const link=add(list,'a','Dec 27 · Kalshi · NBA + NFL · 13 legs →','reviewed-slip-link');
+   if(!failed&&!partial)title.textContent='Active slips · '+mixed;
+   for(const length of lengths){
+   const id=length==='51'?'dec27-51':'dec27-mixed';
+   const inline=doc.getElementById(id);
+   const link=add(list,'a','Dec 27 · Kalshi · NBA + NFL · '+length+' legs →','reviewed-slip-link');
    const league=doc.querySelector('[data-edge-shell]')?.dataset.edgeSport==='NFL'?'NFL':'NBA';
-   link.href='/slips.html?sport='+league+'#active';
+   link.href='/slips.html?sport='+league+'#'+id;
    if(inline)link.addEventListener('click',event=>{
     event.preventDefault();
-    const card=doc.getElementById('dec27-mixed');
+    const card=doc.getElementById(id);
     if(!card)return;
     card.open=true;
     card.scrollIntoView({block:'start'});
    });
+  }
   }
   if(failed)status.textContent='Draft refresh failed. Saved details may be out of date; recheck lines and availability.';
   else if(partial)status.textContent='Some draft sources are unavailable. Coverage is incomplete.';

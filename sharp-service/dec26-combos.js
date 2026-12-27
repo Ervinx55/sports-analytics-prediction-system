@@ -1,4 +1,4 @@
-import {picks} from './dec27.js';
+import {picks,mixed51,singles27} from './dec27.js';
 // One shared set of game legs. Keep published tickets out of model performance.
 const games = [
  ['CHI','Detroit at Chicago · Bulls +8.5',r=>r.home+8.5>r.away],
@@ -35,7 +35,7 @@ const matchups={
  CHI:'DET at CHI',BKN:'NOP at BKN',DAL:'PHX at DAL',LAC:'MEM at LAC'
 };
 mount(26,singles,matchups,[games,all]);
-mount(27,picks,Object.fromEntries(picks.map(l=>[l.key,l.matchup])),[picks]);
+mount(27,singles27,Object.fromEntries(singles27.map(l=>[l.key,l.matchup])),[picks,mixed51]);
 
 function mount(day,singles,matchups,tickets){
 const id='kalshi-202612'+day;
@@ -75,7 +75,7 @@ function card(title,legs,note,expanded){
   const list=add(detail,'ul','');
   list.style.cssText='padding-left:20px;margin:0';
   for(const leg of group){
-   const item=add(list,'li',leg.label);
+   const item=add(list,'li',(leg.live?'Live pick · ':'')+leg.label);
    const status=grade(leg);
    if(status==='Pending')continue;
    const r=results[leg.key];
@@ -107,7 +107,7 @@ function showSingles(sport,kind,archived){
    item.style.cssText='display:flex;flex-direction:column;gap:6px;background:var(--panel,#191f26);border:1px solid var(--line,#394149);border-radius:12px;padding:12px;min-width:0';
    const top=add(item,'div','');
    top.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap';
-   add(top,'small',matchups[leg.key]).style.color='var(--muted)';
+   add(top,'small',(leg.live?'Live pick · ':'')+matchups[leg.key]).style.color='var(--muted)';
    const status=grade(leg);
    const badge=add(top,'strong',status.toUpperCase());
    badge.style.cssText='font-size:.78rem;color:'+({Win:'var(--mint)',Loss:'var(--red)',DNP:'var(--amber)',Pending:'var(--muted)'})[status];
@@ -142,8 +142,8 @@ function render(){
  if(!['NBA','NFL'].includes(sport))return;
  if(day===27){
   const mount=document.querySelector('[data-reviewed-slips-mount]');
-  const published=!late&&singles.some(l=>grade(l)==='Pending');
-  if(mount)mount.setAttribute('data-dec27-active',published?'1':'0');
+  const published=late?'':tickets.filter(t=>t.some(l=>grade(l)==='Pending')).map(t=>t.length).join(',');
+  if(mount)mount.setAttribute('data-dec27-active',published);
  }
  if(hub){
   for(const legs of tickets){
@@ -151,13 +151,13 @@ function render(){
    const grades=legs.map(grade);
    const pending=grades.filter(g=>g==='Pending').length;
    const settled=grades.includes('Loss')?'Loss':pending?'Pending':grades.includes('DNP')?'Review DNP':'Win';
-   const title=day===27?'NBA + NFL · 13 legs · Draft':legs===all?'NBA + NFL · 13 legs · Order filled · Settled loss':'NBA · 8 legs · Game slip';
-   const record=legs.length===13?' · '+grades.filter(g=>g==='Win').length+' won · '+grades.filter(g=>g==='Loss').length+' lost':'';
-   card('Dec '+day+' · Kalshi · '+title,legs,'Box-score grade · '+settled+record+' · '+(legs.length-pending)+'/'+legs.length+' resolved · Excluded from model results',toggles.get(String(legs.length))??(legs.length===13));
+   const title=day===27?'NBA + NFL · '+legs.length+' legs · Draft'+(legs===mixed51?' · 12 live picks':''):legs===all?'NBA + NFL · 13 legs · Order filled · Settled loss':'NBA · 8 legs · Game slip';
+   const record=legs.length>=13?' · '+grades.filter(g=>g==='Win').length+' won · '+grades.filter(g=>g==='Loss').length+' lost':'';
+   card('Dec '+day+' · Kalshi · '+title,legs,'Box-score grade · '+settled+record+' · '+(legs.length-pending)+'/'+legs.length+' resolved · Excluded from model results',toggles.get(String(legs.length))??(day===27?legs===mixed51:legs.length===13));
    const panel=late||!pending?archive:active;
    const detail=box.lastElementChild;
    detail.dataset['dec'+day]=String(legs.length);
-   if(day===27)detail.id='dec27-mixed';
+   if(day===27)detail.id=legs===mixed51?'dec27-51':'dec27-mixed';
    panel.prepend(detail);
   }
   if(late||singles.every(l=>grade(l)!=="Pending"))showSingles(sport,'board',true);

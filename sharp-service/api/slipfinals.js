@@ -1,4 +1,4 @@
-import {picks} from '../dec27.js';
+import {singles27 as picks} from '../dec27.js';
 // Published after kickoff. Store only verified final box scores, never wager results.
 const slip = 'kalshi-20261226';
 const games = [
@@ -14,9 +14,11 @@ const games = [
  ['football/nfl','WSH','MIN','T.J. Hockenson','receiving','YDS']
 ];
 const stats={'passing yards':['passing','YDS'],receptions:['receiving','REC'],rebounds:['statistics','REB'],points:['statistics','PTS']};
-export const sunday=picks.map(p=>[p.sport==='NBA'?'basketball/nba':'football/nfl',p.away,p.home,p.player,...(stats[p.market]||[null,null]),p.team]);
+export const sunday=[...new Map(picks.map(p=>[p.key,p])).values()].map(p=>[p.sport==='NBA'?'basketball/nba':'football/nfl',p.away,p.home,p.player,...(stats[p.market]||[null,null]),p.team]);
+// Miami hosts both the Dolphins and Heat today. Preserve existing archive keys.
+const scoreKey=(league,home,day)=>day===27&&league==='football/nfl'&&home==='MIA'?'NFL:MIA':home;
 const root = 'https://site.api.espn.com/apis/site/v2/sports/';
-const abbr = team => ({WAS:'WSH',UTA:'UTAH',NYK:'NY',GSW:'GS',JAC:'JAX',LVR:'LV',KCC:'KC',SAC:'SAC'})[team?.abbreviation]||team?.abbreviation;
+const abbr = team => ({LACH:'LAC',NOLA:'NO',NOR:'NO',WAS:'WSH',UTA:'UTAH',NYK:'NY',GSW:'GS',JAC:'JAX',LVR:'LV',KCC:'KC',SAC:'SAC'})[team?.abbreviation]||team?.abbreviation;
 const number = x => /^-?\d+$/.test(String(x)) && Number.isSafeInteger(Number(x)) ? Number(x) : null;
 
 export function extract(game, data, day=26) {
@@ -32,7 +34,7 @@ export function extract(game, data, day=26) {
  const rows = {};
  if (league==='basketball/nba'||!name) {
   const a=number(side('away').score), h=number(side('home').score);
-  if (league==='football/nfl' ? a!==null&&h!==null&&a>=0&&h>=0 : a>0&&h>0&&a!==h) rows[home]={away:a,home:h,source};
+  if (league==='football/nfl' ? a!==null&&h!==null&&a>=0&&h>=0 : a>0&&h>0&&a!==h) rows[scoreKey(league,home,day)]={away:a,home:h,source};
  }
  if (!name) return rows;
  const team=data.boxscore?.players?.find(x=>abbr(x.team)===playerTeam);
@@ -58,7 +60,7 @@ export async function collect(existing, get=request, day=26) {
  const boards=new Map(), summaries=new Map();
  const tasks=(day===27?sunday:games).map(async game=>{
   const [league,away,home,name]=game;
-  if(day===27 ? existing[name||home] : (!name||existing[name]) && (league==='football/nfl'||existing[home])) return {};
+  if(day===27 ? existing[name||scoreKey(league,home,day)] : (!name||existing[name]) && (league==='football/nfl'||existing[home])) return {};
   if (!boards.has(league)) boards.set(league,get(root+league+'/scoreboard?dates=202612'+day+'&limit=100'));
   const board=await boards.get(league);
   const event=board.events.find(e=>{
