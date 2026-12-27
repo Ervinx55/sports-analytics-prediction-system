@@ -4,7 +4,7 @@ import {supplementalEstimate} from './research-estimates.js';
 import {dueCheckpoint} from './lib/nfl-kickoff.js';
 import {nflGameResearch,appendNflForecast} from './nfl-game-research.js';
 import {houPhi,renderStudy} from './nfl-scenarios.js';
-import {addLeg} from './slip-store.js';
+import {addLeg,readDrafts} from './slip-store.js';
 import {getTeamIdentity} from './team-identity.js';
 import {mountNbaForecast,nbaForecastSnapshot} from './nba-forecast-view.js';
 import {withGameEstimate} from './nba-game-lines.js';
@@ -84,7 +84,7 @@ function quoteMetrics(row,comparison){
 
 function withinOpenDisclosures(node,root){for(let parent=node.parentElement;parent&&parent!==root;parent=parent.parentElement)if(parent.hidden||(parent.tagName==='DETAILS'&&!parent.open))return false;return true;}
 
-const saved=new Map(),expandedGroups=new Set(),viewedQuotes=new Set();let shortlist=false,shown=24,selected=null;
+const collapsed=new Set(),saved=new Map(),expandedGroups=new Set(),viewedQuotes=new Set();let shortlist=false,shown=24,selected=null;
 const reviewedGames=mountReviewedGames();
 
 let nbaSnapshot=null;
@@ -139,6 +139,7 @@ const monitor=createReturnMonitor({onChange:index=>{
  showReports(index);
  if(loader.state.status==='ready'){render();if($('detail').open)drawDetail();}
 }});
+let requestedEvent=null;
 const loader=createResearchLoader({onChange:state=>{
 
  if($('nba-lines'))$('nba-lines').hidden=state.sport!=='NBA'||state.kind!=='games'||state.scope?.period!=='game';
@@ -149,7 +150,17 @@ const loader=createResearchLoader({onChange:state=>{
  }
  if(monitor.index)showReports(monitor.index);
  if(state.status==='loading'&&$('nba-lines')&&!$('nba-lines').hidden)refreshNba(true);
- if(state.status==='loading'){$('detail').close();selected=null;}else populate();
+ if(state.status==='loading'){$('detail').close();selected=null;}else {
+  populate();
+  if(requestedEvent&&state.status==='ready'){
+   if([...$('game').options].some(o=>o.value===requestedEvent)){
+    $('game').value=requestedEvent;
+    $('research-filters').hidden=false;
+    $('research-filter-toggle').setAttribute('aria-expanded','true');
+   }
+   requestedEvent=null;
+  }
+ }
 
  render();
 
@@ -260,6 +271,9 @@ function conditionalPrice(row){
  if(Number.isFinite(row.nflForecast?.conditional))return row.marketType==='moneyline'?'All percentages exclude ties':'All percentages exclude pushes';
  return 'No-vig market '+pct(value)+(row.marketType==='moneyline'?' excluding ties':' excluding pushes');
 }
+function gameLabel(row,side){
+ return row.kind==='games'?side:[row.player,side].join(' · ');
+}
 function quoteOption(parent,row,comparisons){
  const isGame=row.kind==='games';
  const option=add(parent,'article',undefined,'target-player-card quote-option'+(isGame?' game-quote-card':''));option.dataset.quoteId=row.id;
@@ -310,12 +324,16 @@ function quoteOption(parent,row,comparisons){
  const actions=add(content,'div',undefined,'actions');
  const detail=button(actions,'Why isn’t this cleared?',()=>openDetail(row));detail.dataset.focusKey='detail:'+row.id;
  const builder=button(option,'Add to builder',()=>{
-  const caption=[row.sport,row.away+' @ '+row.home,row.player,side,row.line,researchMarketLabel(row.marketType),quoteScope(row),bookLabel(row.book),priceLabel(row)].filter(x=>x!=null).join(' · ');
+  const caption=[row.sport,row.away+' @ '+row.home,gameLabel(row,side),row.line,researchMarketLabel(row.marketType),quoteScope(row),bookLabel(row.book),priceLabel(row)].filter(x=>x!=null).join(' · ');
   const latest=current(row);
   const figures=quoteMetrics(latest,comparisonIndex().get(row.id)).map(([name,value])=>name+' '+value);
   if(conditionalPrice(latest))figures.push(conditionalPrice(latest));
   const snapshot=figures.length?' · Research snapshot '+date(new Date().toISOString())+' · '+figures.join(' · '):'';
   builder.textContent=addLeg(latest,caption+snapshot);
+  updateBuilder();
+  if(!option.querySelector('.open-builder')&&readDrafts().legs.length){
+   add(option,'a','Open '+$('builder-link').textContent,'open-builder').href=$('builder-link').href;
+  }
  });
  builder.disabled=unavailable||row.freshness!=='CURRENT'||!['game','reg','1h'].includes(row.period);
  if(builder.disabled)builder.title='Requires a current quote with a verified period';
@@ -349,9 +367,24 @@ function nbaGameNotes(parent,first,markets,index){
  }
 }
 
+function updateBuilder(){
+ const link=$('builder-link');
+ link.href='/slips.html?sport='+encodeURIComponent(loader.state.sport)+'#builder';
+ link.textContent='Builder · '+readDrafts().legs.length+'/8';
+}
+window.addEventListener('storage',updateBuilder);
+window.addEventListener('pageshow',updateBuilder);
+$('forecast-link').onclick=event=>{
+ event.preventDefault();
+ $('nba-lines').open=true;
+ $('nba-lines').scrollIntoView();
+};
 function render(){
+ updateBuilder();
+ $('forecast-link').hidden=$('nba-lines').hidden;
  const state=loader.state;reviewedGames.update(state);
  $('apply-scope').disabled=state.status==='loading';
+ $('scope-note').hidden=state.scope?.period==='game'&&!state.scope.includeAltLines;
  $('scope-note').textContent=`${researchPeriodLabel(state.scope?.period||'game')} · ${state.scope?.includeAltLines?'main and alternate quotes':'main quotes'} loaded separately. ${state.scope?.period==='1h'?'First-half estimates are not validated. ':state.kind==='games'?'Full-game and regulation quotes retain their exact period on each selection. ':''}Available markets depend on the quotes returned by each platform.`;
  const all=sourceRows(),comparisons=comparisonIndex();
  const rows=filterResearch(all,{query:$('query').value,book:$('book').value,market:$('market').value,freshness:$('freshness').value,side:$('side').value,game:$('game').value,status:$('research-status').value}).filter(row=>!$('best-prices').checked||comparisons.get(row.id)?.best);
@@ -389,8 +422,9 @@ function render(){
  const isCfb=state.sport==='NCAAF'&&state.kind==='games';$('play-readiness').textContent=isCfb?'CFB predictions · research only':state.kind==='games'?'Game quotes · research only':'Player props · research only';for(const p of $('play-readiness').parentElement.querySelectorAll('p'))p.hidden=state.kind==='games';
  $('research-board').textContent=`${state.sport==='NCAAF'?'CFB':state.sport} ${state.kind==='games'?'Game Markets':'Player Props'}`;
  const home={NBA:'/nba.html',NFL:'/nfl.html',MLB:'/dashboard'}[state.sport];
- $('research-home').hidden=!home;
- if(home)$('research-home').href=home;
+ $('research-home').hidden=false;
+ $('research-home').href=home||'/nba.html';
+ $('research-home').textContent=home?'Board':'NBA Board';
  $('mlb-props').hidden=state.sport!=='MLB';
  document.querySelector('[data-kind="props"]').hidden=!RESEARCH_PROP_MARKETS[state.sport];
  const shell=document.querySelector('[data-edge-shell]');if(shell){
@@ -409,18 +443,43 @@ function render(){
  if(priorQuotes.length){viewedQuotes.clear();for(const option of priorQuotes){const research=option.querySelector('.target-research-details');if(withinOpenDisclosures(option,target)&&(research?.open||option.contains(active)))viewedQuotes.add(option.dataset.quoteId);}}
  for(const detail of target.querySelectorAll('[data-research-group]')){if(detail.open)expandedGroups.add(detail.dataset.researchGroup);else expandedGroups.delete(detail.dataset.researchGroup);}
  preserveDeepDives(target);target.replaceChildren();$('more').hidden=groups.length<=shown;
+ if(state.emptySchedule&&!shortlist){
+  add(target,'div','No MLB games scheduled in the next 48 hours.','empty');
+  return;
+ }
  if(!groups.length){add(target,'div',state.status==='loading'&&!shortlist?'Fetching quotes and research estimates…':state.status==='error'&&!shortlist?'Quotes could not be loaded. This does not mean every market is AVOID.':shortlist?'No upcoming shortlisted markets match these filters. Shortlists are kept only for this page session.':all.length?'No markets match these filters.':'No upcoming quotes were returned. Coverage may be unavailable or outside the provider window.','empty');return;}
  const fixtures=new Map();
  for(const group of groups){
   const r=group.rows[0];
-  const key=r.kind==='games'&&r.eventID?JSON.stringify([r.provider,r.sport,r.eventID,r.startsAt,r.away,r.home]):group.key;
+  const player=r.playerID||r.participant||r.player;
+  const key=r.eventID&&(r.kind==='games'||player&&r.player!=='Player unavailable')?
+   JSON.stringify([r.provider,r.sport,r.eventID,r.startsAt,r.away,r.home,r.kind==='games'?null:player]):group.key;
   if(!fixtures.has(key))fixtures.set(key,[]);
   fixtures.get(key).push(group);
  }
  $('more').hidden=fixtures.size<=shown;
- for(const markets of [...fixtures.values()].slice(0,shown)){
+ const sections=[...fixtures.values()];
+ if(state.kind==='props'&&$('sort').value==='time'){
+  const rank=markets=>markets.some(g=>g.rows.some(r=>hasComparison(r)&&r.matchupIdentityStatus==='VERIFIED'))?0:
+   markets.some(g=>g.rows.some(hasComparison))?1:2;
+  sections.sort((a,b)=>Date.parse(a[0].startsAt)-Date.parse(b[0].startsAt)||rank(a)-rank(b));
+ }
+ for(const markets of sections.slice(0,shown)){
   const first=markets[0].rows[0],game=first.kind==='games';
+  const items=[];
   const parent=game?add(target,'article',undefined,'fixture-card'):target;
+  if(!game&&markets.length>1){
+   const head=add(target,'h3',displayPlayerName(first.player,first.playerID).name+' · '+markets.length+' markets','prop-section');
+   const toggle=button(head,'Hide',()=>{
+    const hide=toggle.getAttribute('aria-expanded')==='true';
+    for(const item of items)item.hidden=hide;
+    toggle.textContent=hide?'Show':'Hide';
+    toggle.setAttribute('aria-expanded',String(!hide));
+    if(hide)collapsed.add(markets[0].key);else collapsed.delete(markets[0].key);
+   });
+   toggle.setAttribute('aria-expanded',String(!collapsed.has(markets[0].key)));
+   if(collapsed.has(markets[0].key))toggle.textContent='Show';
+  }
   if(game){
    const title=add(parent,'div',undefined,'fixture-title');
    appendGameMatchup(title,{sport:first.sport,away:{name:first.away,id:first.awayID},home:{name:first.home,id:first.homeID},separator:'at',compact:true});
@@ -435,8 +494,14 @@ function render(){
   const priority=r=>r.available===false||r.quoteConflict?20:r.freshness!=='CURRENT'?19:
    ((Number.isFinite(r.model)&&Number.isFinite(r.market)||Number.isFinite(r.nflForecast?.conditional))?0:hasComparison(r)?2:Number.isFinite(comparisons.get(r.id)?.referenceProbability)?4:Number.isFinite(r.market)?8:12)+
    (r.lineType==='ALTERNATE'?2:0)+(comparisons.get(r.id)?.best?0:1);
-  const sorted=[...group.rows].sort((a,b)=>priority(a)-priority(b)||(a.line??0)-(b.line??0)||bookLabel(a.book).localeCompare(bookLabel(b.book))||(['OVER','HOME'].includes(a.side)?0:1)-(['OVER','HOME'].includes(b.side)?0:1));
+  const gap=r=>hasComparison(r)&&Number.isFinite(r.model)&&Number.isFinite(r.market)?r.model-r.market:-Infinity;
+  const sorted=[...group.rows].sort((a,b)=>($('sort').value==='gap'?gap(b)-gap(a):0)||priority(a)-priority(b)||(a.line??0)-(b.line??0)||bookLabel(a.book).localeCompare(bookLabel(b.book))||(['OVER','HOME'].includes(a.side)?0:1)-(['OVER','HOME'].includes(b.side)?0:1));
   const row=sorted[0],card=add(parent,'details',undefined,'player-market-row research-market');card.dataset.marketKey=group.key;card.dataset.researchGroup='market:'+group.key;card.open=expandedGroups.has(card.dataset.researchGroup);
+  if(!game&&markets.length>1){
+   items.push(card);
+   card.hidden=collapsed.has(markets[0].key);
+   card.classList.add('grouped-market');
+  }
   const head=add(card,'summary',undefined,'player-row-summary');head.dataset.focusKey='market:'+group.key;
   const heading=add(head,'span',undefined,'player-row-copy');
   const identity=game?heading:add(heading,'span',undefined,'ink-summary-identity');
@@ -480,15 +545,23 @@ function render(){
    if(row.period==='game'&&Number.isFinite(row.propReadiness?.projectedMinutes)&&row.propReadiness.projectedMinutes>=0)evidence.push(row.propReadiness.projectedMinutes+' projected min');
    if(evidence.length)add(heading,'span',evidence.join(' · '),'market-meta');
    const risk=row.liveStatus|| (row.returnLabel?'Workload uncertain · Participation unverified':row.historyMatch&&row.supplemental?'ESPN game log · '+row.historyMatch.team+' · Roster name match only. Availability unverified.':row.propReadiness?.summary||(!row.matchupIdentity?'Matchup unverified':'Research only · Check availability'));
-   add(heading,'span',risk,'market-risk');
+   const shortRisk=!row.matchupIdentity&&risk.length>180&&!row.liveStatus?'Identity or role unverified · Open for details':risk;
+   add(heading,'span',shortRisk,'market-risk');
   }
   add(head,'span',row.kind==='games'?'Back to markets':'Back to players','player-row-back');icon(head,'chevron-right','player-row-chevron');
-  const content=add(card,'div',undefined,'player-market-content');quoteOption(content,row,comparisons);
+  const content=add(card,'div',undefined,'player-market-content');
+  const fill=()=>{
+   if(content.childElementCount)return;
+   quoteOption(content,row,comparisons);
   if(sorted.length>1){const more=add(content,'details',undefined,'more-quotes');more.dataset.researchGroup='quotes:'+group.key;more.open=expandedGroups.has(more.dataset.researchGroup)||sorted.slice(1).some(quote=>viewedQuotes.has(quote.id));const summary=add(more,'summary',`${sorted.length-1} more quote${sorted.length===2?'':'s'} · books & alternate lines`);summary.dataset.focusKey='quotes:'+group.key;const lines=new Set(sorted.map(r=>r.line)),books=new Set(sorted.map(r=>r.book));add(more,'p',`${books.size} platform${books.size===1?'':'s'} · ${lines.size} line${lines.size===1?'':'s'} · ${row.kind==='games'?'All outcomes and alternate lines':'Over/Under and alternate lines'} grouped together`,'group-summary');const rest=add(more,'div',undefined,'group-quotes');for(const quote of sorted.slice(1))quoteOption(rest,quote,comparisons);}
+  };
+  if(card.open)fill();
+  head.addEventListener('click',fill,{once:true});
+  card.addEventListener('toggle',()=>{if(card.open)fill();});
  }
  }
  if(focused)for(const action of target.querySelectorAll('[data-focus-key]'))if(action.dataset.focusKey===focused){action.focus({preventScroll:true});break;}
- $('more').textContent=`Show more · ${Math.min(shown,fixtures.size)} of ${fixtures.size} ${state.kind==='games'?'games':'markets'}`;
+ $('more').textContent=`Show more · ${Math.min(shown,fixtures.size)} of ${fixtures.size} ${state.kind==='games'?'games':'players'}`;
 }
 function openDetail(row){selected=row;drawDetail();$('detail').showModal();}
 
@@ -678,7 +751,9 @@ function changeView(sport,kind,record=true){
  shown=24;shortlist=false;for(const id of ['query','book','market','game','side','research-status','freshness'])$(id).value='';$('best-prices').checked=false;configureScopeControls(sport,kind);
  const options=scopeOptions();
  if(record){
+  requestedEvent=null;
   const url=new URL(location.href);
+  url.searchParams.delete('event');
   url.searchParams.set('sport',sport);
   url.searchParams.set('kind',kind);
   for(const key of ['period','includeAltLines','markets'])url.searchParams.delete(key);
@@ -724,7 +799,7 @@ function checkUpdates(){
  monitor.check(loader.state.sport);
  if(loader.busy)return;
  refreshPregame();
- if(loader.state.kind==='props')loader.refreshDue();
+ loader.refreshDue();
 }
 document.addEventListener('visibilitychange',checkUpdates);
 window.addEventListener('pageshow',checkUpdates);
@@ -733,10 +808,12 @@ setInterval(checkUpdates,15000);
 setInterval(()=>{render();if($('detail').open)drawDetail();},60000);
 function restoreBoard(){
  const params=new URLSearchParams(location.search);
+ requestedEvent=params.get('event');
  const requestedSport=(params.get('sport')||'NBA').toUpperCase();
  const sport=/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(requestedSport)?requestedSport:'NBA';
  const kind=params.get('kind')==='games'||!RESEARCH_PROP_MARKETS[sport]?'games':'props';
  configureScopeControls(sport,kind);
+ $('sort').value=params.get('sort')==='gap'?'gap':'time';
  const requested={};
  for(const key of ['period','includeAltLines','markets'])if(params.has(key))requested[key]=params.get(key);
  let scope;

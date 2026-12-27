@@ -1,3 +1,4 @@
+import {emptyMlbWindow} from '../lib/mlb-window.js';
 import { bookmakerQuery, boardBookCoverage } from '../lib/bookmakers.js';
 import { providerLeague } from '../league-codes.js';
 import {researchScopeQuery} from '../research-scope.js';
@@ -483,6 +484,11 @@ export default async function handler(req, res) {
   const startsBefore = req.query.startsBefore
     ? String(req.query.startsBefore)
     : new Date(windowAnchor + 48 * 60 * 60 * 1000).toISOString();
+  if(researchScope&&leagues.length===1&&leagues[0]==='MLB'&&!live&&
+    await emptyMlbWindow(startsAfter,startsBefore,now)){
+    return res.status(200).json({events:[],source:'MLB schedule',emptySchedule:true,
+      productionEligible:false,fetchedAt:new Date(now).toISOString()});
+  }
   const priority = boardPriority(
     live,
     req.query.startsBefore ? startsBefore : "",

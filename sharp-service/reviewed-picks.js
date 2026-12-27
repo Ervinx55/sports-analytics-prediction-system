@@ -133,6 +133,18 @@ export function mountReviewedPicks({
   const noPriority=board&&current&&!picks.some(p=>!p.historyOnly&&!p.reviewUpdate&&timestamp(p.startsAt)>time&&['BUY','WATCH'].includes(p.decision));
   if(board){
    if(noPriority)add(list,'p',sport==='NFL'&&!picks.length?'No upcoming NFL reviews.':'No upcoming BUY or WATCH picks.','priority-empty');
+   if(noPriority){
+    if(['NBA','NFL'].includes(sport)&&doc.defaultView){
+     const preview=add(list,'div','Checking current game edges…','edge-preview');
+     import('./board-edges.js').then(m=>m.showEdges(preview,sport)).catch(()=>preview.remove());
+    }
+    const links=add(list,'nav',undefined,'flow-links');
+    links.setAttribute('aria-label','Research by largest probability gap');
+    for(const kind of sport==='MLB'?['games']:['games','props']){
+     const link=add(links,'a',kind==='games'?'Compare game edges':'Compare prop edges');
+     link.href='/research.html?kind='+kind+'&sport='+sport+'&sort=gap';
+    }
+   }
    if(current&&!noPriority)for(const decision of ['BUY','WATCH']){
     const picksForGroup=picks.filter(pick=>!pick.historyOnly&&!pick.reviewUpdate&&timestamp(pick.startsAt)>time&&pick.decision===decision);
     const group=add(list,'section',undefined,'priority-group');

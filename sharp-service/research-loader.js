@@ -9,7 +9,7 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
  let state={sport:'NBA',kind:'props',status:'idle',rows:[],message:''},sequence=0,controller;
  return {get busy(){return busy;},get state(){return state;},
  async refreshDue(){
-  if(busy||state.kind!=='props'||now()<nextRead)return;
+  if(busy||now()<nextRead)return;
   return this.load(state.sport,state.kind,loadedOptions,true);
  },
  async load(sport,kind='props',options={},background=false){
@@ -56,6 +56,10 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
     state={sport,kind,scope,status:'error',rows:[],limited:data?.backupCoverage?.status===429,message:sport+(kind==='props'?' player prop':' game')+' quotes are temporarily unavailable. Model comparisons require current prices. Please retry later.'};return;
    }
    if(!response.ok||request.signal.aborted)throw Error('Unavailable');
+   if(kind==='games'&&sport==='MLB'&&data.emptySchedule===true&&data.source==='MLB schedule'&&data.events?.length===0){
+    state={sport,kind,scope,status:'ready',rows:[],emptySchedule:true,generatedAt:data.fetchedAt,message:'MLB schedule checked. '};
+    return;
+   }
    const identity=data.sourceHealth?.playerIdentity,count=v=>Number.isSafeInteger(v)&&v>=0?v:0;
    let message=identity?count(identity.matched)+' roster-matched market records; '+count(identity.excluded)+' withheld for roster mismatch or ambiguity; '+count(identity.unverified)+' unverified. ':'';
    if(data.partialCoverage)message+=data.source+' backup · Limited full-game prices. Player identity and availability unverified. ';
@@ -67,7 +71,7 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    if(coverage?.eventsComplete===false||data.providerObservations?.some(p=>p.eventsComplete===false))message+='Partial provider coverage: some games could not be collected in this bounded refresh. ';
    if(kind==='games'&&data.unavailableLeagues?.some(p=>p.league===sport)){
     const limited=data.providerFailures?.some(p=>p.league===sport&&p.status===429);
-    state={sport,kind,scope,status:'error',rows:[],message:limited?
+    state={sport,kind,scope,status:'error',rows:[],limited,message:limited?
      sport+' game prices are temporarily rate limited. Wait for provider capacity before refreshing.':
      sport+' game prices are unavailable from the configured feeds. Please retry later.'};return;
    }
@@ -118,10 +122,12 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
   }catch{if(current!==sequence)return;state={sport,kind,scope,status:'error',rows:[],message:'Research unavailable. The provider request failed or timed out. Refresh to retry.'};}
   finally{clearTimeout(timer);clearTimeout(estimateTimer);if(abortEstimate)request.signal.removeEventListener('abort',abortEstimate);estimateController?.abort();if(current===sequence){
     busy=false;
-    if(kind==='props'){
+    if(kind==='props'||state.status==='error'){
      const failed=state.status==='error'||state.missingBatch;
      failures=failed?failures+1:0;
-     const retry=state.quota?1800000:state.limited?300000:Math.min(240000,60000*2**(failures-1));
+     const backoff=2**(failures-1);
+     const retry=state.quota?1800000:kind==='games'?Math.min(1800000,300000*backoff):
+      state.limited?300000:Math.min(240000,60000*backoff);
      const age=now()-Date.parse(state.generatedAt);
      const delay=failed?retry:Math.max(60000,210000-(Number.isFinite(age)?Math.max(0,age):0));
      nextRead=now()+delay;

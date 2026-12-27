@@ -43,10 +43,16 @@
 </section>
 <section id="saved" data-panel hidden><h2>Saved slips</h2><p>Snapshots on this device only. Recheck prices before use.</p><div id="saved-list"></div></section>
 <section id="graded" data-panel hidden>
- <div id="paper-archive"></div>
+ <nav class="flow-links" aria-label="Grade categories">
+  <a href="#graded">Parlays</a><a href="#singles">Singles</a><a href="#results">Performance</a>
+ </nav>
+ <section id="single-archive" hidden><p class="single-empty">No graded singles for this sport yet.</p></section>
+ <section id="combo-archive"><h2>Graded parlays</h2><div id="paper-archive"></div></section>
+ <section id="result-summary">
  <h2>Performance</h2><p>Graded paper legs by sport. Repeated selections count once per slip. Earlier versions and conditional comparisons are excluded.</p>
  <div id="performance" role="status">Loading grades…</div>
  <nav class="hub-links"><a href="/nba-performance.html">Private NBA results</a><a href="/dashboard#results">MLB results</a><a href="/nfl-review-history.html">NFL reviews</a></nav>
+ </section>
  <section id="grade-history"></section>
 </section>
 <p id="workspace-status" role="status"></p>

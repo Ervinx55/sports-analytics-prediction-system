@@ -10,6 +10,21 @@ const nhlNames=new Map([
  ['la kings',['8','los angeles kings']]
 ]);
 const cfbNames=new Map([
+ ['army',['349','army black knights']],
+ ['duke',['150','duke blue devils']],
+ ['arizona',['12','arizona wildcats']],
+ ['east carolina',['151','east carolina pirates']],
+ ['south carolina',['2579','south carolina gamecocks']],
+ ['oklahoma state',['197','oklahoma state cowboys']],
+ ['clemson',['228','clemson tigers']],
+ ['oregon',['2483','oregon ducks']],
+ ['houston',['248','houston cougars']],
+ ['louisville',['97','louisville cardinals']],
+ ['auburn',['2','auburn tigers']],
+ ['penn state',['213','penn state nittany lions']],
+ ['kentucky',['96','kentucky wildcats']],
+ ['utah',['254','utah utes']],
+ ['virginia tech',['259','virginia tech hokies']],
  ['northwestern',['77','northwestern wildcats']],
  ['virginia',['258','virginia cavaliers']],
  ['pittsburgh',['221','pittsburgh panthers']],

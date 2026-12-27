@@ -44,7 +44,7 @@ const active=document.getElementById('active');
 const archive=document.getElementById('paper-archive');
 const hub=!!(active&&archive);
 const cutoff=Date.parse('2026-12-'+(day+1)+'T00:00:00-06:00');
-const box=document.createElement('section');
+const box=document.createElement(hub?'section':'details');
 box.setAttribute('aria-label','December '+day+' Kalshi singles');
 box.style.cssText='margin:12px 0;line-height:1.55;overflow-wrap:anywhere';
 const results={};
@@ -89,7 +89,7 @@ function card(title,legs,note,expanded){
 function showSingles(sport,kind,archived){
  const visible=singles.filter(l=>l.sport===sport&&(kind==='board'||l.kind===kind));
  if(!visible.length)return;
- const heading=add(box,'h2','Dec '+day+' · '+sport+' singles');
+ const heading=add(box,archived?'h2':'summary','Dec '+day+' · '+sport+' singles · '+visible.length);
  heading.style.cssText='font-size:1.1rem;margin:0';
  add(box,'small','Kalshi · Paper grades only · Excluded from model performance');
  for(const category of ['props','games']){
@@ -120,8 +120,11 @@ function showSingles(sport,kind,archived){
    }
   }
  }
- if(archived)archive.prepend(box);
- else shell.after(box);
+ if(archived)(document.getElementById('single-archive')||archive).prepend(box);
+ else {
+  const anchor=kind==='board'?document.getElementById('reviewed-slips'):document.getElementById('scope-form');
+  (anchor||shell).after(box);
+ }
 }
 let previous='';
 function render(){
@@ -157,7 +160,9 @@ function render(){
    const panel=late||!pending?archive:active;
    const detail=box.lastElementChild;
    detail.dataset['dec'+day]=String(legs.length);
-   if(day===27)detail.id=legs===mixed51?'dec27-51':'dec27-mixed';
+   detail.id=day===27?(legs===mixed51?'dec27-51':'dec27-mixed'):'dec26-'+legs.length;
+   const jump=add(detail,'a','Direct link');
+   jump.href='#'+detail.id;
    panel.prepend(detail);
   }
   if(late||singles.every(l=>grade(l)!=="Pending"))showSingles(sport,'board',true);

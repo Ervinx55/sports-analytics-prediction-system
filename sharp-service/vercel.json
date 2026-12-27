@@ -23,6 +23,7 @@
     }
   },
   "rewrites": [
+    {"source": "/api/slipfinals", "destination": "/api/dashboard?slipfinals=1"},
     {
       "source": "/api/matchups",
       "destination": "/api/dashboard?matchups=1"

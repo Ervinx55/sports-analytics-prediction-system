@@ -132,7 +132,8 @@ try{
   if(url.href===failedTeamLogo)return route.fulfill({status:404,body:''});
   if(url.pathname.startsWith('/api/')){
    let data;
-   if(url.pathname==='/api/matchups')data=matchupFixture(url,testingReviewedGames?gameNow:now);
+   if(url.pathname==='/api/slipfinals'&&!url.search)data={slip:'kalshi-20261226',results:{}};
+   else if(url.pathname==='/api/matchups')data=matchupFixture(url,testingReviewedGames?gameNow:now);
    else if(url.pathname==='/api/dashboard'&&url.searchParams.has('recentScores'))data={league:url.searchParams.get('recentScores'),generatedAt:gameStamp,games:[],productionEligible:false};
    else if(url.pathname==='/api/nbaavailability')data={};
    else if(url.pathname==='/api/providerstatus'&&/^\?returns=(NBA|NFL|NCAAF|MLB|NHL)$/.test(url.search))data={sport:url.searchParams.get('returns'),asOf:Date.now(),rows:[]};
@@ -162,7 +163,7 @@ try{
     if(testingReviewedGames&&['NBA','NFL','EPL'].includes(sport)){
      if(sport==='NBA'&&holdGameQuotes)await new Promise(resolve=>{releaseGameQuotes=resolve;});
      data=gameQuotes(sport);
-    }else{assert.equal(sport,'NCAAF');data=games;}
+    }else if(sport==='NFL'&&url.searchParams.get('view')==='research')data=gameQuotes(sport);else{assert.equal(sport,'NCAAF');data=games;}
    }
    if(!data){unexpectedRequests.push(url.href);return route.fulfill({status:500,json:{error:'Unexpected fixture endpoint'}});}
    return route.fulfill({json:data});
