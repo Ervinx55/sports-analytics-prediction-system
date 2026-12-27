@@ -1,3 +1,4 @@
+import {picks} from './dec27.js';
 // One shared set of game legs. Keep published tickets out of model performance.
 const games = [
  ['CHI','Detroit at Chicago · Bulls +8.5',r=>r.home+8.5>r.away],
@@ -33,13 +34,18 @@ const matchups={
  'Daniss Jenkins':'DET at CHI','Josh Giddey':'DET at CHI',
  CHI:'DET at CHI',BKN:'NOP at BKN',DAL:'PHX at DAL',LAC:'MEM at LAC'
 };
+mount(26,singles,matchups,[games,all]);
+mount(27,picks,Object.fromEntries(picks.map(l=>[l.key,l.matchup])),[picks]);
+
+function mount(day,singles,matchups,tickets){
+const id='kalshi-202612'+day;
 const shell=document.querySelector('[data-edge-shell]');
 const active=document.getElementById('active');
 const archive=document.getElementById('paper-archive');
 const hub=!!(active&&archive);
-const cutoff=Date.parse('2026-12-27T00:00:00-06:00');
+const cutoff=Date.parse('2026-12-'+(day+1)+'T00:00:00-06:00');
 const box=document.createElement('section');
-box.setAttribute('aria-label','December 26 Kalshi singles');
+box.setAttribute('aria-label','December '+day+' Kalshi singles');
 box.style.cssText='margin:12px 0;line-height:1.55;overflow-wrap:anywhere';
 const results={};
 function add(parent,tag,text){
@@ -62,7 +68,7 @@ function card(title,legs,note,expanded){
  const heading=add(detail,'summary',title);
  heading.style.cssText='cursor:pointer;font-weight:700';
  add(detail,'small',note);
- for(const [sport,kind,title] of [['NFL','props','NFL player props'],['NBA','props','NBA player props'],['NBA','games','NBA games']]){
+ for(const [sport,kind,title] of [['NFL','props','NFL player props'],['NBA','props','NBA player props'],['NBA','games','NBA games'],['NFL','games','NFL games']]){
   const group=legs.filter(l=>l.sport===sport&&l.kind===kind);
   if(!group.length)continue;
   add(detail,'h3',title).style.cssText='font-size:1em;margin:10px 0 4px';
@@ -83,7 +89,7 @@ function card(title,legs,note,expanded){
 function showSingles(sport,kind,archived){
  const visible=singles.filter(l=>l.sport===sport&&(kind==='board'||l.kind===kind));
  if(!visible.length)return;
- const heading=add(box,'h2','Dec 26 · '+sport+' singles');
+ const heading=add(box,'h2','Dec '+day+' · '+sport+' singles');
  heading.style.cssText='font-size:1.1rem;margin:0';
  add(box,'small','Kalshi · Paper grades only · Excluded from model performance');
  for(const category of ['props','games']){
@@ -127,28 +133,28 @@ function render(){
  previous=state;
 
  const toggles=new Map();
- for(const el of document.querySelectorAll('details[data-dec26]')){
-  toggles.set(el.dataset.dec26,el.open);
+ for(const el of document.querySelectorAll('details[data-dec'+day+']')){
+  toggles.set(el.dataset['dec'+day],el.open);
   el.remove();
  }
  box.replaceChildren();
  box.remove();
  if(!['NBA','NFL'].includes(sport))return;
  if(hub){
-  for(const legs of [games,all]){
+  for(const legs of tickets){
    if(legs===games&&sport!=='NBA')continue;
    const grades=legs.map(grade);
    const pending=grades.filter(g=>g==='Pending').length;
    const settled=grades.includes('Loss')?'Loss':pending?'Pending':grades.includes('DNP')?'Review DNP':'Win';
-   const title=legs===all?'NBA + NFL · 13 legs · Order filled · Settled loss':'NBA · 8 legs · Game slip';
-   const record=legs===all?' · '+grades.filter(g=>g==='Win').length+' won · '+grades.filter(g=>g==='Loss').length+' lost':'';
-   card('Dec 26 · Kalshi · '+title,legs,'Box-score grade · '+settled+record+' · '+(legs.length-pending)+'/'+legs.length+' resolved · Excluded from model results',toggles.get(String(legs.length))??(legs===all));
+   const title=day===27?'NBA + NFL · 13 legs · Draft':legs===all?'NBA + NFL · 13 legs · Order filled · Settled loss':'NBA · 8 legs · Game slip';
+   const record=legs.length===13?' · '+grades.filter(g=>g==='Win').length+' won · '+grades.filter(g=>g==='Loss').length+' lost':'';
+   card('Dec '+day+' · Kalshi · '+title,legs,'Box-score grade · '+settled+record+' · '+(legs.length-pending)+'/'+legs.length+' resolved · Excluded from model results',toggles.get(String(legs.length))??(legs.length===13));
    const panel=late||!pending?archive:active;
    const detail=box.lastElementChild;
-   detail.dataset.dec26=String(legs.length);
+   detail.dataset['dec'+day]=String(legs.length);
    panel.prepend(detail);
   }
-  if(late)showSingles(sport,'board',true);
+  if(late||singles.every(l=>grade(l)!=="Pending"))showSingles(sport,'board',true);
  }else if(!late)showSingles(sport,kind,false);
 }
 async function refresh(){
@@ -156,8 +162,9 @@ async function refresh(){
  try{
   const response=await fetch('/api/slipfinals',{cache:'no-store',signal:AbortSignal.timeout(25000)});
   if(!response.ok)throw Error('No finals');
-  const data=await response.json();
-  if(data.slip==='kalshi-20261226')for(const leg of singles){
+  const payload=await response.json();
+  const data=day===26?payload:payload.dec27;
+  if(data?.slip===id)for(const leg of singles){
    const r=data.results?.[leg.key];
    if(/^https:\/\/www\.espn\.com\/(nba|nfl)\/boxscore\/_\/gameId\/\d+$/.test(r?.source))results[leg.key]=r;
   }
@@ -171,4 +178,6 @@ if(shell){
  render();
  if(Date.now()<cutoff)setTimeout(render,Math.min(2147483647,cutoff-Date.now()+100));
  if(hub||Date.now()<cutoff)refresh();
+}
+
 }

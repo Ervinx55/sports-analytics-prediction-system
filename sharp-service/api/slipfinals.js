@@ -1,3 +1,4 @@
+import {picks} from '../dec27.js';
 // Published after kickoff. Store only verified final box scores, never wager results.
 const slip = 'kalshi-20261226';
 const games = [
@@ -12,29 +13,32 @@ const games = [
  ['football/nfl','WSH','MIN','Kirk Cousins','passing','YDS'],
  ['football/nfl','WSH','MIN','T.J. Hockenson','receiving','YDS']
 ];
+const stats={'passing yards':['passing','YDS'],receptions:['receiving','REC'],rebounds:['statistics','REB'],points:['statistics','PTS']};
+export const sunday=picks.map(p=>[p.sport==='NBA'?'basketball/nba':'football/nfl',p.away,p.home,p.player,...(stats[p.market]||[null,null]),p.team]);
 const root = 'https://site.api.espn.com/apis/site/v2/sports/';
-const abbr = team => team?.abbreviation === 'WAS' ? 'WSH' : team?.abbreviation;
+const abbr = team => ({WAS:'WSH',UTA:'UTAH',NYK:'NY',GSW:'GS',JAC:'JAX',LVR:'LV',KCC:'KC',SAC:'SAC'})[team?.abbreviation]||team?.abbreviation;
 const number = x => /^-?\d+$/.test(String(x)) && Number.isSafeInteger(Number(x)) ? Number(x) : null;
 
-export function extract(game, data) {
+export function extract(game, data, day=26) {
  const [league,away,home,name,category,label,playerTeam=home] = game;
  const event = data.header;
  const c = event?.competitions?.[0];
  if (!/^\d+$/.test(event?.id) || !c?.status?.type?.completed ||
      c.status.type.name !== 'STATUS_FINAL' ||
-     new Date(c.date).toLocaleDateString('en-US',{timeZone:'America/Chicago'}) !== '12/26/2026') return {};
+     new Date(c.date).toLocaleDateString('en-US',{timeZone:'America/Chicago'}) !== '12/'+day+'/2026') return {};
  const side = key => c.competitors.find(x=>x.homeAway===key);
  if (abbr(side('away')?.team)!==away || abbr(side('home')?.team)!==home) return {};
  const source = 'https://www.espn.com/'+league.split('/')[1]+'/boxscore/_/gameId/'+event.id;
  const rows = {};
- if (league==='basketball/nba') {
+ if (league==='basketball/nba'||!name) {
   const a=number(side('away').score), h=number(side('home').score);
-  if (a>0 && h>0 && a!==h) rows[home]={away:a,home:h,source};
+  if (league==='football/nfl' ? a!==null&&h!==null&&a>=0&&h>=0 : a>0&&h>0&&a!==h) rows[home]={away:a,home:h,source};
  }
  if (!name) return rows;
  const team=data.boxscore?.players?.find(x=>abbr(x.team)===playerTeam);
  const group=team?.statistics?.find(g=>(category==='statistics'||g.name===category)&&g.labels?.includes(label));
- const matches=group?.athletes?.filter(a=>a.athlete?.displayName===name);
+ const normalize=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const matches=group?.athletes?.filter(a=>normalize(a.athlete?.displayName)===normalize(name));
  if (matches?.length!==1) return rows;
  const player=matches[0];
  if (player.didNotPlay===true) rows[name]={didNotPlay:true,source};
@@ -50,12 +54,12 @@ async function request(url,options={}) {
  if(!r.ok) throw Error('Data request failed: '+r.status);
  return r.status===204?null:r.json();
 }
-export async function collect(existing, get=request) {
+export async function collect(existing, get=request, day=26) {
  const boards=new Map(), summaries=new Map();
- const tasks=games.map(async game=>{
+ const tasks=(day===27?sunday:games).map(async game=>{
   const [league,away,home,name]=game;
-  if ((!name||existing[name]) && (league==='football/nfl'||existing[home])) return {};
-  if (!boards.has(league)) boards.set(league,get(root+league+'/scoreboard?dates=20261226&limit=100'));
+  if(day===27 ? existing[name||home] : (!name||existing[name]) && (league==='football/nfl'||existing[home])) return {};
+  if (!boards.has(league)) boards.set(league,get(root+league+'/scoreboard?dates=202612'+day+'&limit=100'));
   const board=await boards.get(league);
   const event=board.events.find(e=>{
    const c=e.competitions[0];
@@ -65,7 +69,7 @@ export async function collect(existing, get=request) {
   if (!event || !/^\d+$/.test(event.id)) return {};
   if(!summaries.has(event.id)) summaries.set(event.id,get(root+league+'/summary?event='+event.id));
   const data=await summaries.get(event.id);
-  return data.header?.id===event.id ? extract(game,data) : {};
+  return data.header?.id===event.id ? extract(game,data,day) : {};
  });
  const settled=await Promise.allSettled(tasks);
  return {finals:Object.assign({},...settled.map(r=>r.value)),partial:settled.some(r=>r.status==='rejected')};
@@ -80,12 +84,12 @@ export default async function handler(req,res) {
  const key=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
  const url=(process.env.SUPABASE_URL||'https://yeoxroijaptomomshdii.supabase.co').replace(/\/$/,'')+'/rest/v1/edge_slip_finals_v1';
  const headers={apikey:key,...(key?.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})};
+ async function sync(day,slip){
  const read=async()=>Object.fromEntries((await request(url+'?select=leg_id,result&slip_id=eq.'+slip,{headers})).map(x=>[x.leg_id,x.result]));
- try {
-  if (!key) throw Error('Storage unavailable');
+
   let results=await read(), partial=false;
-  if (games.some(([league,,home,name])=>(name&&!results[name])||(league==='basketball/nba'&&!results[home]))) {
-   const update=await collect(results);
+  if (day===27 ? picks.some(p=>!results[p.key]) : games.some(([league,,home,name])=>(name&&!results[name])||(league==='basketball/nba'&&!results[home]))) {
+   const update=await collect(results,request,day);
    partial=update.partial;
    const rows=Object.entries(update.finals).filter(([k])=>!results[k]).map(([leg_id,result])=>({slip_id:slip,leg_id,result}));
    if(rows.length){
@@ -93,7 +97,14 @@ export default async function handler(req,res) {
     results=await read();
    }
   }
-  return res.status(200).json({slip,results,partial});
+  return {slip,results,partial};
+ }
+ try {
+  if(!key)throw Error('Storage unavailable');
+  const [previous,dec27]=await Promise.allSettled([sync(26,slip),sync(27,'kalshi-20261227')]);
+  if(previous.status==='rejected'&&dec27.status==='rejected')throw Error('Both archives unavailable');
+  if(previous.status==='rejected'||dec27.status==='rejected')console.error('Partial slip archive response');
+  return res.status(200).json({...previous.value,dec27:dec27.value,partial:previous.value?.partial??true});
  } catch(error) {
   console.error('Slip archive unavailable',error.message);
   return res.status(503).json({error:'Final results unavailable'});
