@@ -2,7 +2,8 @@
 // into marketProbability, rankings, or a no-vig comparison.
 export function offeredPrice(row){
  if(row.kind==='games'||row.provider!=='SharpAPI'||row.platformType!=='sportsbook'||
-    row.period!=='game'||row.lineType!=='MAIN'||row.available!==true||row.quoteConflict||
+    row.period!=='game'||!['MAIN','ALTERNATE'].includes(row.lineType)||
+    row.lineType==='ALTERNATE'&&(row.priceQuote?.lineType!=='ALTERNATE'||row.priceQuote?.line!==row.line||row.priceQuote?.odds!==row.odds)||row.available!==true||row.quoteConflict||
     row.freshness!=='CURRENT'||row.market!=null||row.oppositeQuote!=null||
     row.priceCheck?.status!=='NOT_COMPARABLE'||!Number.isFinite(row.line)||row.line<0||
     row.line%1!==.5||!Number.isSafeInteger(row.odds)||Math.abs(row.odds)<100)return null;

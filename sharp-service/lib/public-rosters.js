@@ -9,7 +9,7 @@ const MAX_BYTES = 1024 * 1024;
 const MAX_ATHLETES = 250;
 const SOURCE_NAME = 'ESPN current team roster';
 const PATHS = Object.freeze({ NBA: 'basketball/nba', NFL: 'football/nfl' });
-const POSITIONS = Object.freeze({ NBA: ['G', 'F', 'C', 'PG', 'SG', 'SF', 'PF'], NFL: ['QB', 'RB', 'WR', 'TE'] });
+const POSITIONS = Object.freeze({ NBA: ['G', 'F', 'C', 'PG', 'SG', 'SF', 'PF'], NFL: ['QB', 'RB', 'WR', 'TE', 'FB'] });
 const normalize = value => String(value).toLowerCase().replace(/[^a-z0-9]/g, '');
 const cleanText = value => typeof value === 'string' && value.trim() && value.length <= 120 && !/[\u0000-\u001f\u007f]/.test(value) ? value.trim() : null;
 const fail = reason => { throw new Error(reason); };

@@ -33,7 +33,7 @@ test('roster parser exposes literal supported positions and bounded public field
   assert.ok(result.players.every(row => Object.keys(row).join(',') === 'espnPlayerID,name,displayName,position'));
   assert.ok(!JSON.stringify(result).includes('not-for-display'));
   const nfl = fixture(nflTeam);nfl.athletes = [{ items: ['QB', 'RB', 'WR', 'TE', 'FB', 'CB'].map((position, i) => athlete(String(i + 1), position)) }];
-  assert.deepEqual(parse(nfl, nflTeam).players.map(row => row.position), ['QB', 'RB', 'WR', 'TE']);
+  assert.deepEqual(parse(nfl, nflTeam).players.map(row => row.position), ['QB', 'RB', 'WR', 'TE', 'FB']);
 });
 
 test('wrong team, ambiguous team metadata, season or source time is rejected', () => {

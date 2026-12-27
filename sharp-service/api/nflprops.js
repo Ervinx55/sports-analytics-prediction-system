@@ -848,7 +848,7 @@ async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}
             away: event.matchup.away.name,
             home: event.matchup.home.name,
             ...candidate,
-            ...(provider.backupResearch?{lineType:prop.lineType}:{} )
+            ...(provider.backupResearch?{lineType:prop.lineType}:{})
           }))
         );
 
@@ -885,10 +885,21 @@ async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}
 }
 
 // Price and grade the same pregame batch. A failed model cannot erase prices.
+// A main and an alternate view may open simultaneously. Share only the
+// in-flight CSV reads. Quotes, probabilities and game contexts stay separate.
+const pendingInputs=new Map();
+function researchInputs(season){
+ if(!pendingInputs.has(season)){
+  const pending=Promise.all([loadNflData(season),loadNflPlayerData(season)])
+   .finally(()=>pendingInputs.delete(season));
+  pendingInputs.set(season,pending);
+ }
+ return pendingInputs.get(season);
+}
 async function evaluateBackup(body){
   const season=seasonForDate(new Date());
   const events=body.events.map(({players,...event})=>({...event,props:players.map(p=>p.prop)}));
-  const [nflData,playerData]=await Promise.all([loadNflData(season),loadNflPlayerData(season)]);
+  const [nflData,playerData]=await researchInputs(season);
   const weatherByEvent=await loadEventWeatherContexts(events,{schedule:nflData.schedule,season});
   events.forEach((event,i)=>{body.events[i].weatherRisk=weatherRisk(weatherByEvent.get(event));});
   const {candidates}=await evaluateProps({provider:{events,backupResearch:true},nflData,playerData,season,weatherByEvent});

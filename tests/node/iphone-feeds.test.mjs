@@ -44,3 +44,15 @@ test('college history matches the school field and excludes similar names',()=>{
  assert.ok(supplementalEstimate(row,data,now).model>0);
  assert.equal(supplementalEstimate({...row,home:'Kentucky State'},data,now).model,undefined);
 });
+
+import {offeredPrice} from '../../sharp-service/prop-comparisons.js';
+test('one-sided alternate props only show the exact current break-even price',()=>{
+ const row={lineType:'ALTERNATE',market:null,provider:'SharpAPI',platformType:'sportsbook',period:'game',
+  freshness:'CURRENT',available:true,line:2.5,odds:150,priceCheck:{status:'NOT_COMPARABLE'},
+  priceQuote:{lineType:'ALTERNATE',line:2.5,odds:150}};
+ assert.equal(offeredPrice(row),.4);
+ for(const patch of [{lineType:'MAIN'},{line:3.5},{odds:180}]){
+  assert.equal(offeredPrice({...row,priceQuote:{...row.priceQuote,...patch}}),null);
+ }
+ assert.equal(offeredPrice({...row,oppositeQuote:{}}),null);
+});
