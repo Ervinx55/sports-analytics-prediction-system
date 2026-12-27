@@ -48,6 +48,78 @@ const box=document.createElement('section');
 box.setAttribute('aria-label','December '+day+' Kalshi singles');
 box.style.cssText='margin:12px 0;line-height:1.55;overflow-wrap:anywhere';
 const results={};
+
+// Refresh only the progress text so expanded tickets and scroll position survive.
+const fields=[],headers=[];
+let snapshot,offline=false,loading=false,timer;
+function track(parent,leg,badge){
+ if(day!==27||grade(leg)!=='Pending')return;
+ const el=add(parent,'small','Checking scoreboard…');
+ el.style.cssText='display:block;font-size:.85rem;line-height:1.45;overflow-wrap:anywhere;margin-bottom:5px';
+ fields.push({el,leg,badge});
+}
+function checked(parent){
+ if(day!==27)return;
+ const el=add(parent,'small','');
+ el.style.cssText='display:block;font-size:.8rem;color:var(--muted);margin:6px 0';
+ headers.push(el);
+}
+function paint(){
+ const stale=offline||!snapshot||Date.now()-snapshot.checked>90000;
+ const time=(date,seconds=false)=>new Date(date).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit',...(seconds?{second:'2-digit'}:{})})+' CT';
+ for(const el of headers)el.textContent=!fields.length?'':(snapshot?'ESPN · Checked '+time(snapshot.checked,true):'ESPN')+
+  (offline||snapshot&&stale?' · Delayed, retrying…':(snapshot?.partial?' · Partial feed':'')+' · Auto-updates every 30s');
+ for(const {el,leg:p,badge} of fields){
+  const e=snapshot?.events?.[p.matchup];
+  const live=e?.state==='in',final=e?.state==='post';
+  el.style.color='var(--muted)';
+  if(badge)badge.textContent=live&&!stale?'LIVE':'PENDING';
+  if(!e){el.textContent=snapshot||offline?'Score unavailable · Retrying':'Checking scoreboard…';continue;}
+  if(!live&&!final){
+   el.textContent=e.state==='pre'&&!/delay|postpon|cancel/i.test(e.clock)?'Starts '+time(e.start):e.clock||'Awaiting start';
+   continue;
+  }
+  const scored=Number.isInteger(e.away)&&Number.isInteger(e.home);
+  const score=scored?p.away+' '+e.away+' – '+p.home+' '+e.home:'Score pending';
+  const parts=[stale?'Last known':final?'Final · Verifying':'Live',e.clock,score];
+  if(p.player){
+   const v=e.players[p.player];
+   if(Number.isInteger(v)){
+    const need=Math.ceil(p.line)-v;
+    parts.push(v+' '+p.market);
+    parts.push(p.side==='over'?(need<=0?'Target reached':need+' short'):(need<=0?'Over limit':(need-1)+' to spare'));
+   }else parts.push('Stat pending');
+  }else if(scored){
+   if(p.market==='total'){
+    const n=e.away+e.home,need=Math.ceil(p.line)-n;
+    parts.push(n+' total',p.side==='over'?(need<=0?'Target reached':need+' short'):(need<=0?'Over limit':(need-1)+' to spare'));
+   }else if(p.market==='moneyline')parts.push(e.home===e.away?'Tied':p.hit(e)?'Leading':'Trailing');
+   else parts.push(p.hit(e)?'Covering':'Outside spread');
+  }
+  el.textContent=parts.filter(Boolean).join(' · ');
+  if(stale||final)continue;
+  const value=e.players[p.player];
+  if(p.player?Number.isInteger(value):scored){
+   el.style.color=p.hit(p.player?{actual:value}:e)?'var(--mint)':'var(--amber)';
+  }
+ }
+}
+async function poll(){
+ if(loading)return;
+ clearTimeout(timer);
+ if((document.hidden&&snapshot)||Date.now()>cutoff+6*3600000||singles.every(l=>grade(l)!=='Pending'))return;
+ loading=true;
+ try{
+  const res=await fetch('/api/slipfinals?live=1',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if(!res.ok)throw Error();
+  const data=await res.json();
+  if(data.slip!==id||!data.events||!Number.isFinite(data.checked)||!Object.keys(data.events).length)throw Error();
+  snapshot=data;
+  offline=false;
+ }catch{offline=true;}
+ finally{loading=false;timer=setTimeout(poll,30000);paint();}
+}
+
 function add(parent,tag,text){
  const el=document.createElement(tag);
  el.textContent=text;
@@ -68,6 +140,7 @@ function card(title,legs,note,expanded){
  const heading=add(detail,'summary',title);
  heading.style.cssText='cursor:pointer;font-weight:700';
  add(detail,'small',note);
+ if(legs.some(l=>grade(l)==='Pending'))checked(detail);
  for(const [sport,kind,title] of [['NFL','props','NFL player props'],['NBA','props','NBA player props'],['NBA','games','NBA games'],['NFL','games','NFL games']]){
   const group=legs.filter(l=>l.sport===sport&&l.kind===kind);
   if(!group.length)continue;
@@ -77,7 +150,7 @@ function card(title,legs,note,expanded){
   for(const leg of group){
    const item=add(list,'li',(leg.live?'Live pick · ':'')+leg.label);
    const status=grade(leg);
-   if(status==='Pending')continue;
+   if(status==='Pending'){track(item,leg);continue;}
    const r=results[leg.key];
    const value=r.didNotPlay?'':leg.kind==='games'?r.away+'–'+r.home:r.actual;
    const source=add(item,'a',' · '+status+' '+value);
@@ -92,6 +165,7 @@ function showSingles(sport,kind,archived){
  const heading=add(box,'h2','Dec '+day+' · '+sport+' singles');
  heading.style.cssText='font-size:1.1rem;margin:0';
  add(box,'small','Kalshi · Paper grades only · Excluded from model performance');
+ checked(box);
  for(const category of ['props','games']){
   const picks=visible.filter(l=>l.kind===category);
   if(!picks.length)continue;
@@ -112,6 +186,7 @@ function showSingles(sport,kind,archived){
    const badge=add(top,'strong',status.toUpperCase());
    badge.style.cssText='font-size:.78rem;color:'+({Win:'var(--mint)',Loss:'var(--red)',DNP:'var(--amber)',Pending:'var(--muted)'})[status];
    add(item,'strong',leg.label);
+   track(item,leg,badge);
    if(status!=='Pending'){
     const r=results[leg.key];
     const final=r.didNotPlay?'Did not play':category==='games'?r.away+'–'+r.home:String(r.actual);
@@ -131,6 +206,7 @@ function render(){
  const state=JSON.stringify([sport,kind,late,results]);
  if(previous===state)return;
  previous=state;
+ fields.length=headers.length=0;
 
  const toggles=new Map();
  for(const el of document.querySelectorAll('details[data-dec'+day+']')){
@@ -162,6 +238,7 @@ function render(){
   }
   if(late||singles.every(l=>grade(l)!=="Pending"))showSingles(sport,'board',true);
  }else if(!late)showSingles(sport,kind,false);
+ paint();
 }
 async function refresh(){
  if(!hub&&Date.now()>=cutoff){render();return;}
@@ -179,6 +256,11 @@ async function refresh(){
  if(singles.some(l=>grade(l)==='Pending'))setTimeout(refresh,180000);
 }
 if(shell){
+ if(day===27&&(hub||Date.now()<cutoff)){
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();poll();}});
+  window.addEventListener('online',poll);
+  poll();
+ }
  const observer=new MutationObserver(render);
  observer.observe(shell,{subtree:true,attributes:true,attributeFilter:['data-edge-sport','aria-pressed']});
  render();
