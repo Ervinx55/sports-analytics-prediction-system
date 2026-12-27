@@ -4,7 +4,7 @@ import {emptyMlbWindow} from '../../sharp-service/lib/mlb-window.js';
 import {addBackupHistory} from '../../sharp-service/lib/backup-player-history.js';
 import {recoverNflHistory} from '../../sharp-service/lib/prop-recovery.js';
 import {createResearchLoader} from '../../sharp-service/research-loader.js';
-import {supplementalEstimate} from '../../sharp-service/research-estimates.js';
+import {supplementalEstimate,conflictingStart} from '../../sharp-service/research-estimates.js';
 
 const now=Date.parse('2026-12-27T19:00Z'),iso=n=>new Date(now+n).toISOString();
 test('empty MLB window requires explicit schedule evidence',async()=>{
@@ -51,4 +51,13 @@ test('CFB abbreviations require matching IDs, teams and time',()=>{
   const result=supplementalEstimate(row,{league:'NCAAF',productionEligible:false,generatedAt:iso(0),games:[target,...games]},now);
   assert.equal(result.model,home==='259'?13/14:null);
  }
+});
+test('a scoreboard time conflict cannot attach estimates and clears on correction',()=>{
+ const row={kind:'games',sport:'NHL',period:'game',available:true,freshness:'CURRENT',market:.5,model:null,priceCheck:{status:'COMPARABLE'},startsAt:iso(60000),home:'MTL Canadiens',away:'Dallas Stars',side:'OVER',marketType:'total',line:5.5};
+ const game={time:now+3660000,home:'10',homeName:'Montreal Canadiens',away:'9',awayName:'Dallas Stars'};
+ const scores={league:'NHL',generatedAt:iso(0),productionEligible:false,games:[game]};
+ assert.equal(conflictingStart(row,scores,now),true);
+ assert.equal(supplementalEstimate(row,scores,now).model,null);
+ assert.equal(conflictingStart({...row,startsAt:iso(3660000)},scores,now),false);
+ assert.equal(conflictingStart(row,{...scores,games:[{...game,home:'99'}]},now),false);
 });

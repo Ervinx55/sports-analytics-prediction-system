@@ -1,6 +1,6 @@
 import {createReturnMonitor,statusFor,adjustedReturn} from './return-monitor.js';
 import {offeredPrice,hasComparison} from './prop-comparisons.js';
-import {supplementalEstimate} from './research-estimates.js';
+import {supplementalEstimate,conflictingStart} from './research-estimates.js';
 import {dueCheckpoint} from './lib/nfl-kickoff.js';
 import {nflGameResearch,appendNflForecast} from './nfl-game-research.js';
 import {houPhi,renderStudy} from './nfl-scenarios.js';
@@ -484,6 +484,8 @@ function render(){
    const title=add(parent,'div',undefined,'fixture-title');
    appendGameMatchup(title,{sport:first.sport,away:{name:first.away,id:first.awayID},home:{name:first.home,id:first.homeID},separator:'at',compact:true});
    add(title,'span',tipoff(first.startsAt)+' · Research only','fixture-time');
+   if(conflictingStart(first,scores)&&!markets.some(g=>g.rows.some(hasComparison)))
+    add(parent,'p','Start times differ between the scoreboard and the quote. Model and edge withheld.','market-risk');
    if(first.nflForecast?.game)appendNflForecast(parent,first,first.nflForecast.game,add);
    else if(first.nflForecast)add(parent,'p',first.nflForecast.reason,'market-meta');
    const projection=markets.flatMap(g=>g.rows).find(r=>r.projectedScore&&r.period==='game');

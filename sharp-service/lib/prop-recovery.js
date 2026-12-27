@@ -53,6 +53,7 @@ export async function recoverNflHistory(events,candidates,season,{stats=[],sched
   if(teams.some(t=>t.status!=='AVAILABLE'||!(Date.parse(t.expiresAt)>now))||teams[0].espnTeamId===teams[1].espnTeamId)continue;
   for(const name of new Set(missing.map(p=>p.prop.playerName))){
    const matches=teams.flatMap(t=>t.players.filter(p=>[p.name,p.displayName].some(n=>clean(n)===clean(name))||
+    (clean(name)==='cameron skattebo'&&p.espnPlayerID==='4696981'&&clean(p.displayName)==='cam skattebo')||
     (clean(name)==='cameron ward'&&p.espnPlayerID==='4688380'&&clean(p.displayName)==='cam ward')||
     (clean(name)==='chigoziem okonkwo'&&p.espnPlayerID==='4360635'&&p.displayName==='Chig Okonkwo')).map(p=>({p,t})));
    if(matches.length!==1||jobs.length>=8)continue;

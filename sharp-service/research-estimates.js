@@ -4,7 +4,9 @@ import {offeredPrice} from './prop-comparisons.js';
 const name=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
 // Match a provider abbreviation only when the scoreboard confirms both
 // the expected ESPN ID and full name. The logo registry is display-only.
+const nbaNames=new Map([['los angeles clippers',['12','la clippers']]]);
 const nhlNames=new Map([
+ ['mtl canadiens',['10','montreal canadiens']],
  ['cbj blue jackets',['29','columbus blue jackets']],
  ['was capitals',['23','washington capitals']],
  ['la kings',['8','los angeles kings']]
@@ -40,8 +42,16 @@ const cfbNames=new Map([
 function sameTeam(sport,quote,display,id){
  if(!name(quote)||!name(display))return false;
  if(name(quote)===name(display))return true;
- const alias=(sport==='NHL'?nhlNames:sport==='NCAAF'?cfbNames:null)?.get(name(quote));
+ const alias=(sport==='NBA'?nbaNames:sport==='NHL'?nhlNames:sport==='NCAAF'?cfbNames:null)?.get(name(quote));
  return alias&&alias[0]===id&&alias[1]===name(display);
+}
+export function conflictingStart(row,data,now=Date.now()){
+ if(!row||row.kind!=='games'||data?.league!==row.sport||data.productionEligible!==false||
+    !Array.isArray(data.games)||!(Date.parse(data.generatedAt)<=now&&now-Date.parse(data.generatedAt)<600000))return false;
+ const start=Date.parse(row.startsAt);
+ const games=data.games.filter(g=>g.time>now&&Math.abs(g.time-start)<=6*3600000&&
+  sameTeam(row.sport,row.home,g.homeName,g.home)&&sameTeam(row.sport,row.away,g.awayName,g.away));
+ return games.length===1&&games[0].time!==start;
 }
 const samples=new WeakMap();
 function history(row,data,now){
