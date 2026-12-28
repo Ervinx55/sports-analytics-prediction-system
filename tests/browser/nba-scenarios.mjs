@@ -80,6 +80,15 @@ try{
   await page.route(origin+'/manual-test',route=>route.fulfill({contentType:'text/html',
     body:nba.replace(/<script[^>]*>[\s\S]*?<\/script>/g,'').replace('</body>','<script type="module" src="/nba-manual-view.js"></script></body>')}));
   await page.route(origin+'/api/**',route=>route.fulfill({status:503,body:'{}'}));
+  let shared={revision:0,records:[]};
+  await page.route(origin+'/api/dashboard?workspace=manual',route=>{
+    if(route.request().method()==='POST'){
+      const {revision,records}=route.request().postDataJSON();
+      assert.equal(revision,shared.revision);
+      shared={revision:revision+1,records};
+    }
+    return route.fulfill({json:shared});
+  });
   await page.setViewportSize({width:375,height:810});
   await page.route(origin+'/api/matchups?**',route=>route.fulfill({json:{
     sport:'NBA',contract:'edge-public-roster-v1',teamName:'Houston Rockets',espnTeamId:'10',
@@ -110,7 +119,11 @@ try{
   assert.match(await results.innerText(),/Break-even · Over 52.4%/);
   assert.match(await results.innerText(),/50[.]0%/);
   assert.ok(await page.locator('#manual-nba').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  assert.equal(shared.records.length,1);
+  page.once('dialog',dialog=>dialog.accept());
   await page.locator('#manual-clear').click();
+  await results.locator('article').waitFor({state:'detached'});
+  assert.deepEqual(shared.records,[]);
   assert.equal(await results.innerText(),'');
   assert.deepEqual(errors,[]);
   console.log('NBA scenario browser checks passed: exact requests, paired outputs, load/input races, mobile/desktop layout, no automatic data refresh.');
