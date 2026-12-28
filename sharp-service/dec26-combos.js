@@ -1,4 +1,4 @@
-import {filled4,draft8,singles28} from './dec28.js';
+import {filled4,filled8,singles28} from './dec28.js';
 import {picks,mixed51,defense6,nba12,nba11,singles27} from './dec27.js';
 // One shared set of game legs. Keep published tickets out of model performance.
 const games = [
@@ -38,7 +38,7 @@ const matchups={
 mount(26,singles,matchups,[games,all]);
 mount(27,singles27,Object.fromEntries(singles27.map(l=>[l.key,l.matchup])),[picks,mixed51,defense6,nba12,nba11]);
 
-mount(28,singles28,Object.fromEntries(singles28.map(l=>[l.key,l.matchup])),[filled4,draft8]);
+mount(28,singles28,Object.fromEntries(singles28.map(l=>[l.key,l.matchup])),[filled4,filled8]);
 
 function mount(day,singles,matchups,tickets){
 const id='kalshi-202612'+day;
@@ -191,7 +191,7 @@ function showSingles(sport,kind,archived){
    const badge=add(top,'strong',status.toUpperCase());
    badge.style.cssText='font-size:.78rem;color:'+({Win:'var(--mint)',Loss:'var(--red)',DNP:'var(--amber)',Pending:'var(--muted)'})[status];
    add(item,'strong',leg.label);
-   if(day===28)add(item,'small',filled4.includes(leg)?'4-leg filled · 8-leg draft':'8-leg draft only');
+   if(day===28)add(item,'small',filled4.includes(leg)?'4-leg filled · 8-leg filled':'8-leg filled');
    track(item,leg,badge);
    if(status!=='Pending'){
     const r=results[leg.key];
@@ -236,7 +236,7 @@ function render(){
    const grades=legs.map(grade);
    const pending=grades.filter(g=>g==='Pending').length;
    const settled=grades.includes('Loss')?'Loss':pending?'Pending':grades.includes('DNP')?'Review DNP':'Win';
-   const title=day===28?'NBA + NFL · '+legs.length+' legs · '+(legs===filled4?'Order filled':'Tracked draft · No fill verified'):day===27?((legs===nba12||legs===nba11)?'NBA · ':'NBA + NFL · ')+legs.length+' legs · '+(legs===picks?'Order filled · 13/13 selections verified':'Order filled')+(legs===defense6?' · Defensive matchups':legs===mixed51?' · 12 live picks':''):legs===all?'NBA + NFL · 13 legs · Order filled · Settled loss':'NBA · 8 legs · Game slip';
+   const title=day===28?'NBA + NFL · '+legs.length+' legs · Order filled':day===27?((legs===nba12||legs===nba11)?'NBA · ':'NBA + NFL · ')+legs.length+' legs · '+(legs===picks?'Order filled · 13/13 selections verified':'Order filled')+(legs===defense6?' · Defensive matchups':legs===mixed51?' · 12 live picks':''):legs===all?'NBA + NFL · 13 legs · Order filled · Settled loss':'NBA · 8 legs · Game slip';
    const record=day>=27||legs.length>=13?' · '+grades.filter(g=>g==='Win').length+' won · '+grades.filter(g=>g==='Loss').length+' lost':'';
    card('Dec '+day+' · Kalshi · '+title,legs,'Box-score grade · '+settled+record+' · '+(legs.length-pending)+'/'+legs.length+' resolved · Excluded from model results',toggles.get(String(legs.length))??(day===28?true:day===27?legs===defense6:legs.length===13));
    const panel=late||!pending?archive:active;

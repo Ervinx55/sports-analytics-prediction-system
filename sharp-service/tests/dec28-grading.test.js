@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {filled4,draft8,singles28} from '../dec28.js';
+import {filled4,filled8,singles28} from '../dec28.js';
 import {liveScores,collect} from '../handlers/slipfinals.js';
 
 test('two Dec 28 tickets and eight distinct singles with precise boundaries',()=>{
  assert.equal(filled4.length,4);
- assert.deepEqual(draft8.slice(0,4),filled4);
+ assert.deepEqual(filled8.slice(0,4),filled4);
  assert.equal(singles28.length,8);
  assert.equal(new Set(singles28.map(l=>l.key)).size,8);
  for(const sport of ['NFL','NBA'])assert.equal(singles28.filter(l=>l.sport===sport).length,4);
