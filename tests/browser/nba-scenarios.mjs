@@ -13,7 +13,7 @@ const target={eventID:'sgo:fixture',playerID:'JADEN_MCDANIELS_1_NBA',playerName:
 const rows=[10,20,30,40].map((points,i)=>({gameId:'game'+i,playerId:target.playerID,teamId:target.teamId,
   startsAt:`2026-11-${20+i}T00:00:00Z`,observedAt:'2026-11-27T00:00:00Z',minutes:30,points,rebounds:5,assists:4}));
 let browser,releaseCatalog,releaseAnalysis,holdCatalog=true,holdAnalysis=false;
-const errors=[],requests=[];
+const errors=[],requests=[],models=[];
 try{
   browser=await chromium.launch({headless:true,...(process.env.EDGE_LAB_CHROMIUM?{executablePath:process.env.EDGE_LAB_CHROMIUM}:{})});
   const page=await browser.newPage({viewport:{width:390,height:844}});page.setDefaultTimeout(10000);
@@ -22,6 +22,12 @@ try{
     const url=new URL(route.request().url());
     assert.equal(url.origin,origin,'Unexpected external request');
     if(url.pathname==='/api/edge-vnext'){
+      if(url.searchParams.get('sync')==='1'){
+        const mode=url.searchParams.get('mode');
+        assert.ok(['nba','board'].includes(mode));
+        models.push(mode);
+        return route.fulfill({json:{rows:[],syncedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+300000).toISOString()}});
+      }
       requests.push(Object.fromEntries(url.searchParams));
       assert.equal(url.searchParams.get('mode'),'nba-prop-scenarios');
       if(!url.searchParams.has('eventId')){
@@ -40,7 +46,9 @@ try{
     catch{return route.fulfill({status:404,body:''});}
   });
   await page.goto(origin+'/edge-vnext#nba-prop-scenarios');
-  assert.equal(requests.length,0,'Page must not automatically fetch model or provider data');
+  await page.waitForFunction(()=>['status','nbaStatus'].every(id=>document.getElementById(id).textContent.startsWith('Synced')));
+  assert.deepEqual(models.sort(),['board','nba']);
+  assert.equal(requests.length,0,'Player history and scenarios still require operator input');
   await page.getByRole('button',{name:'Load upcoming NBA players'}).click();
   await page.waitForFunction(()=>document.querySelector('#scenarioStatus').textContent.startsWith('Loading'));
   await page.locator('#scenarioThresholds').fill('15,20,25');
