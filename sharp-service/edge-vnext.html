@@ -6,11 +6,11 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#152f49,var(--bg) 65%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:1160px;margin:0 auto;padding:28px 16px 72px}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.04em;margin:0}h2{font-size:19px;margin:0 0 8px}
 p{color:var(--muted);margin:8px 0 18px}.tag{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:18px 0}.card{min-width:0;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}
 .wide{grid-column:1/-1}.small{font-size:12px;color:var(--muted)}.message{padding:11px 14px;border-left:3px solid var(--amber);background:#322a20;border-radius:4px;color:#ffe4ae}
 button{background:#277da7;color:white;border:0;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer}button:disabled{opacity:.5}
 label{display:block;color:var(--muted);font-size:13px;margin-top:12px}input,select,textarea{background:#0a1728;border:1px solid #395170;border-radius:7px;color:white;padding:10px 11px;width:100%;font:inherit}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.row>*{min-width:0}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;border-bottom:1px solid #263c54;padding:10px 7px;font-size:13px}th{color:var(--muted);font-weight:600}strong{color:#fff}
 .metric{font-size:27px;font-weight:800} .good{color:var(--green)}.warn{color:var(--amber)}.scroll{overflow-x:auto;container-type:inline-size}
 .team-scoring-row .team-scoring{max-width:calc(100cqw - 16px);position:sticky;left:0}

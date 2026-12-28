@@ -51,7 +51,7 @@ const nflReviews={contract:'edge-reviewed-picks-v1',sport:'NFL',generatedAt:stam
   historyOnly:true,reportedDecision:'BUY',sourceLabel:'Reported selection',matchup:'Historical away at Historical home',
   reviewUpdate:{decision:'AVOID',issuedAt:new Date(now-26*3600000).toISOString(),note:'Later review avoided changed terms; original book and price were not recovered.'}
  }))};
-const board={generatedAt:stamp,sports:{NFL:{state:'SHADOW'}},rows:[{...nflMarket,eventId:nflMarket.eventID,modelProbability:null,edgePercentagePoints:null,decision:'AVOID'}]};
+const board={generatedAt:stamp,sports:{NFL:{state:'MARKET_ANCHORED_SHADOW'},NBA:{state:'NO_VERIFIED_INDEPENDENT_MODEL'}},rows:[{...nflMarket,eventId:nflMarket.eventID,modelProbability:null,edgePercentagePoints:null,decision:'AVOID'}]};
 const cfbForecast={eventID:'college-game',homeID:'HOME',awayID:'AWAY',homeName,awayName,startsAt,homeProbability:.625,awayProbability:.375,
  period:'game',marketType:'moneyline',modelVersion:'cfb-fixture',inputCutoff:stamp,generatedAt:stamp,homeRating:1550,awayRating:1500,homeAdvantage:35,
  neutralSite:false,homeCount:12,awayCount:8,latestResultAt:priorAt,productionEligible:false,teamScoringContext:scoring('NCAAF')};
