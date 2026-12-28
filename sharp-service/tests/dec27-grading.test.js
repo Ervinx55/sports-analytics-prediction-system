@@ -1,4 +1,4 @@
-import {picks,mixed51,defense6,singles27} from '../dec27.js';
+import {picks,mixed51,defense6,nba11,nba12,singles27} from '../dec27.js';
 import {collect,extract,sunday,liveScores} from '../handlers/slipfinals.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -41,7 +41,7 @@ test('box scores are date, game, team and stat specific',async()=>{
  const {finals,partial}=await collect({},get,27);
  assert.equal(partial,false);
  assert.equal(calls,21);
- assert.equal(Object.keys(finals).length,36);
+ assert.equal(Object.keys(finals).length,40);
  assert.ok(finals.MIA.source.includes('/nba/')&&finals['NFL:MIA'].source.includes('/nfl/'));
  for(const p of singles27)assert.equal(p.player?finals[p.key].actual:finals[p.key].home,p.player?12:101);
  const data=events.get('basketball/nbaHOU');
@@ -56,7 +56,7 @@ test('box scores are date, game, team and stat specific',async()=>{
 test('51-leg draft shares seven singles and grades every line independently',()=>{
  assert.equal(mixed51.length,51);
  assert.equal(new Set(mixed51.map(p=>p.label)).size,51);
- assert.equal(singles27.length,61);
+ assert.equal(singles27.length,73);
  assert.equal(mixed51.filter(p=>p.live).length,12);
  for(const [sport,kind,count] of [['NBA','props',3],['NBA','games',24],['NFL','props',6],['NFL','games',18]])
   assert.equal(mixed51.filter(p=>p.sport===sport&&p.kind===kind).length,count);
@@ -104,4 +104,17 @@ test('six defensive props use exact lines and one single per selection',()=>{
  });
  assert.equal(singles27.filter(p=>p.player==='Fernando Mendoza').length,2);
  assert.equal(singles27.filter(p=>p.player==='Brock Purdy').length,2);
+});
+
+test('filled NBA orders share 11 legs and grade team totals independently',()=>{
+ assert.equal(nba12.length,12);
+ assert.equal(nba11.length,11);
+ assert.deepEqual(nba12.filter(p=>!nba11.includes(p)).map(p=>p.label),['MIA team total · Over 114.5']);
+ const wins=[101,108,115,119,105,101,123,232,11,6,24,29];
+ for(const [i,p] of nba12.entries()){
+  assert.equal(singles27.filter(q=>q.label===p.label).length,1);
+  const sample=n=>i>=8?{actual:n}:i===7?{away:100,home:n-100}:[2,4].includes(i)?{home:n,away:90}:{away:n,home:90};
+  assert.ok(p.hit(sample(wins[i])),p.label);
+  assert.ok(!p.hit(sample(wins[i]+(p.side==='under'?1:-1))),p.label);
+ }
 });

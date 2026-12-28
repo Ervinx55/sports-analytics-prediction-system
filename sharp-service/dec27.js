@@ -19,12 +19,13 @@ function selection([sport,away,home,team,player,market,side,line,live=false]){
  const key=player||(sport==='NFL'&&home==='MIA'?'NFL:MIA':home);
  const matchup=away+' at '+home;
  const label=player?player+' · '+team+' · '+(side==='under'?'Under '+line:(line+0.5)+'+')+' '+market:
+  market==='team total'?team+' team total · '+(side==='under'?'Under ':'Over ')+line:
   market==='total'?matchup+' · '+(side==='under'?'Under ':'Over ')+line:
   market==='moneyline'?'Houston Rockets to win':({DAL:'Dallas Cowboys',SAC:'Sacramento Kings'}[team]||team)+' +'+line;
  const hit=r=>{
   if(side==='away')return r.away+line>r.home;
   if(side==='home')return r.home+line>r.away;
-  const value=player?r.actual:r.home+r.away;
+  const value=player?r.actual:market==='team total'?r[team===home?'home':'away']:r.home+r.away;
   return side==='under'?value<line:value>line;
  };
  return {key,label,hit,sport,kind:player?'props':'games',matchup,away,home,team,player,market,side,line,live};
@@ -76,4 +77,20 @@ export const defense6=[
  ['NFL','TEN','LV','LV','Fernando Mendoza','passing yards','over',149.5],
  ['NFL','SF','KC','SF','Brock Purdy','passing yards','under',324.5]
 ].map(selection);
-export const singles27=[...new Map([...picks,...mixed51,...defense6].map(p=>[p.label,p])).values()];
+// Both filled NBA orders share every leg except Miami's team total.
+export const nba12=[
+ ['NBA','MIL','ORL','MIL',null,'team total','under',101.5,true],
+ ['NBA','WSH','CLE','WSH',null,'team total','under',108.5,true],
+ ['NBA','CHA','MIA','MIA',null,'team total','over',114.5,true],
+ ['NBA','IND','DEN','IND',null,'team total','under',119.5],
+ ['NBA','MIN','GS','GS',null,'team total','over',104.5],
+ ['NBA','MEM','LAL','MEM',null,'team total','over',100.5],
+ ['NBA','PHI','LAC','PHI',null,'team total','under',123.5],
+ ['NBA','UTAH','SAC',null,null,'total','over',231.5,true],
+ ['NBA','CHA','MIA','MIA','Bam Adebayo','rebounds','under',11.5,true],
+ ['NBA','POR','DET','POR','Donovan Clingan','rebounds','over',5.5,true],
+ ['NBA','POR','DET','POR','Ja Morant','points','under',24.5,true],
+ ['NBA','BKN','NY','NY','Jalen Brunson','points','under',29.5,true]
+].map(selection);
+export const nba11=nba12.filter(p=>!(p.market==='team total'&&p.team==='MIA'));
+export const singles27=[...new Map([...picks,...mixed51,...defense6,...nba12,...nba11].map(p=>[p.label,p])).values()];

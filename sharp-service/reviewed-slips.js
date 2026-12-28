@@ -90,15 +90,15 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
   list.replaceChildren();
   const lengths=hasMixed().split(',').filter(Boolean).reverse();
   const mixed=lengths.length;
-  if(board)caption.textContent=lengths.includes('13')?'All sports · 1 filled order · Other slips are drafts':'All sports · Drafts only · No entry placed';
+  if(board)caption.textContent=mixed?'All sports · '+mixed+' filled Kalshi '+(mixed===1?'order':'orders'):'All sports · Drafts only · No entry placed';
   if(mixed){
    if(!failed&&!partial)title.textContent='Active slips · '+mixed;
    for(const length of lengths){
-   const id=length==='6'?'dec27-6':length==='51'?'dec27-51':'dec27-mixed';
+   const id=length==='13'?'dec27-mixed':'dec27-'+length;
    const inline=doc.getElementById(id);
-   const link=add(list,'a','Dec 27 · Kalshi · NBA + NFL · '+length+' legs · Order filled →','reviewed-slip-link');
+   const link=add(list,'a','Dec 27 · Kalshi · '+(length==='11'||length==='12'?'NBA':'NBA + NFL')+' · '+length+' legs · Order filled →','reviewed-slip-link');
    const league=doc.querySelector('[data-edge-shell]')?.dataset.edgeSport||'NBA';
-   link.href='/slips.html?sport='+league+'#'+id;
+   link.href='/slips.html?sport='+(length==='11'||length==='12'?'NBA':league)+'#'+id;
    if(inline)link.addEventListener('click',event=>{
     event.preventDefault();
     const card=doc.getElementById(id);
