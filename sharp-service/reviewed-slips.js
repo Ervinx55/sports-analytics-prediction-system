@@ -81,7 +81,7 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
  const list=add(mount,'div',undefined,'reviewed-slips-list');
  let data=null,partial=false,failed=false,disposed=false,pending=null,lastFingerprint='';
  const expanded=new Set();
- const hasMixed=()=>board&&mount.getAttribute('data-dec27-active')||'';
+ const hasMixed=()=>board&&(mount.getAttribute('data-dec28-active')||mount.getAttribute('data-dec27-active'))||'';
  const fingerprint=()=>JSON.stringify([hasMixed(),reviewedDay(now()),failed,data?.publishedAt,data?.slips.map(slip=>[slip.id,reviewedSlipState(slip,{date:data.date,now:now()})])]);
  function render(){
   const time=now();
@@ -90,13 +90,14 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
   list.replaceChildren();
   const lengths=hasMixed().split(',').filter(Boolean).reverse();
   const mixed=lengths.length;
-  if(board)caption.textContent=mixed?'All sports · '+mixed+' filled Kalshi '+(mixed===1?'order':'orders'):'All sports · Drafts only · No entry placed';
+  const monday=lengths.includes('4')||lengths.includes('8');
+  if(board)caption.textContent=monday?['All sports',lengths.includes('4')?'4-leg filled':'',lengths.includes('8')?'8-leg draft':''].filter(Boolean).join(' · '):mixed?'All sports · '+mixed+' filled Kalshi '+(mixed===1?'order':'orders'):'All sports · Drafts only · No entry placed';
   if(mixed){
    if(!failed&&!partial)title.textContent='Active slips · '+mixed;
    for(const length of lengths){
-   const id=length==='13'?'dec27-mixed':'dec27-'+length;
+   const id=monday?'dec28-'+length:length==='13'?'dec27-mixed':'dec27-'+length;
    const inline=doc.getElementById(id);
-   const link=add(list,'a','Dec 27 · Kalshi · '+(length==='11'||length==='12'?'NBA':'NBA + NFL')+' · '+length+' legs · Order filled →','reviewed-slip-link');
+   const link=add(list,'a',(monday?'Dec 28':'Dec 27')+' · Kalshi · '+(length==='11'||length==='12'?'NBA':'NBA + NFL')+' · '+length+' legs · '+(length==='8'?'Tracked draft':'Order filled')+' →','reviewed-slip-link');
    const league=doc.querySelector('[data-edge-shell]')?.dataset.edgeSport||'NBA';
    link.href='/slips.html?sport='+(length==='11'||length==='12'?'NBA':league)+'#'+id;
    if(inline)link.addEventListener('click',event=>{

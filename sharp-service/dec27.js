@@ -15,7 +15,7 @@ const original = [
  ['NFL','TEN','LV',null,null,'total','over',33.5],
  ['NFL','JAX','DAL','DAL',null,'spread','home',16.5]
 ];
-function selection([sport,away,home,team,player,market,side,line,live=false]){
+export function selection([sport,away,home,team,player,market,side,line,live=false]){
  const key=player||(sport==='NFL'&&home==='MIA'?'NFL:MIA':home);
  const matchup=away+' at '+home;
  const label=player?player+' · '+team+' · '+(side==='under'?'Under '+line:(line+0.5)+'+')+' '+market:
