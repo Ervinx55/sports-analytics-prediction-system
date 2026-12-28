@@ -24,13 +24,14 @@ a{color:#9bdaff;text-decoration:none}a:hover{text-decoration:underline}
 </style><script type="module" src="/edge-navigation.js"></script><script type="module" src="/nba-scenarios-view.js"></script>
 
 <meta name="theme-color" content="#111419"><link rel="icon" type="image/svg+xml" href="/assets/edge-lab/cut-edge-icon.svg"><link rel="stylesheet" href="/ink-mint.css">
+<link rel="stylesheet" href="/admin-live.css">
 </head><body class="ink-lab-page ink-edge-vnext"><main>
 <a class="ink-lab-brand" href="/nba.html"><img class="ink-wordmark" src="/assets/edge-lab/cut-edge-wordmark.svg" width="388" height="112" alt="Edge Lab"></a>
 <div class="tag">Edge Lab / Research only / No automatic wagers</div>
 <h1>Probability Lab <span style="color:#6cb7da">vNext</span></h1>
 <p>Our model vs. fair market · Alternative thresholds · Kalshi contract math · Combo dependence</p>
 <div class="message" role="status">Every displayed model is shadow-only until independent pregame calibration, sharp quote verification, and human review pass. A successful scenario does not create an official BUY.</div>
-<section class="grid">
+<nav class="admin-links" aria-label="Admin tools"><a href="/admin.html">Admin</a><a href="/paper-compare.html">Paper compare</a><a href="/chat-handoff.html">Chat review</a></nav><section class="grid">
 <article class="card wide"><div class="row" style="align-items:center"><div><h2>Live model status</h2><span class="small">Fetching the NFL model may consume third-party odds-provider quota. Never runs automatically.</span></div><div><button id="refresh">Refresh NFL model (manual)</button></div></div>
 <div id="status" class="small" aria-live="polite">No live request made</div>
 <div style="margin:14px 0;padding:12px;border:1px solid #2a4662;border-radius:9px">
@@ -128,3 +129,4 @@ $("ledger").onclick=async()=>{
  }catch(e){$("ledgerResult").textContent=e.message;}
 };
 </script></body></html>
+

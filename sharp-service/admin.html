@@ -17,14 +17,17 @@
 #manual-results .manual-projection :is(th,td){text-align:right;padding:7px 1px;border-bottom:1px solid #514959;white-space:normal}
 #manual-results .manual-projection th:first-child{text-align:left}
 #manual-results .manual-projection thead th{color:#cebefc}
-</style></head>
+</style><link rel="stylesheet" href="/admin-live.css">
+</head>
 <body class="el-theme"><main class="slip-hub"><a href="/nba.html">← Board</a>
 <h1>Edge Lab admin</h1><nav class="hub-links">
 <a href="/edge-vnext">Probability Lab</a><a href="/chat-handoff.html">Chat review queue</a><a href="/paper-compare.html">Paper comparison</a>
 <a href="/dashboard#sharp">Sharp gate</a><a href="/dashboard#calibration">Calibration</a><a href="/dashboard#system">System health</a>
-</nav><details id="manual-nba" class="card">
+</nav><div id="workspace"></div>
+<section id="live-props" aria-label="Current player props"></section>
+<details id="manual-nba" class="card">
  <summary>Manual NBA props · import &amp; check lines</summary>
- <p>Research only. Enter both prices from one sportsbook for the full game. Lines stay in this tab for five minutes. Game details are user supplied. Model estimates assume the player plays a similar role. Uncalibrated research only. No automatic picks.</p>
+ <p>Research only. Enter both prices from one sportsbook for the full game. Shared lines expire after five minutes. Check game details before saving. Model estimates assume the player plays a similar role. Uncalibrated research only. No automatic picks.</p>
  <form id="manual-form">
   <label>Player<input name="player" required placeholder="Full name" maxlength="80"></label>
   <label>Player team<select name="team" required></select></label>

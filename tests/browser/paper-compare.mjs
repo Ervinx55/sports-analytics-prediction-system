@@ -6,8 +6,19 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 
 const root=resolve(fileURLToPath(new URL('../../sharp-service/',import.meta.url)));
+let journal={revision:0,records:[]};
 const server=createServer(async(req,res)=>{
  try{
+  if(req.url==='/api/dashboard?workspace=paper'){
+   if(req.method==='POST'){
+    let body='';for await(const chunk of req)body+=chunk;
+    const next=JSON.parse(body);
+    if(journal.revision!==next.revision){res.writeHead(409);return res.end();}
+    journal={revision:next.revision+1,records:next.records};
+   }
+   return res.end(JSON.stringify(journal));
+  }
+  if(req.url==='/api/nbaprops?view=research')return res.end('{"events":[]}');
   const path=resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
   if(!path.startsWith(root+sep))throw Error();
   res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'})[extname(path)]||'text/plain');
@@ -34,7 +45,7 @@ try{
  await form.locator('[name=sameGame]').selectOption('yes');
  await form.locator('[name=confirmed]').check();
  await form.getByRole('button',{name:'Save pregame comparison'}).click();
- await page.getByText('Pregame comparison saved on this device.').waitFor();
+ await page.getByText('Pregame comparison saved to the shared journal.').waitFor();
  const card=page.locator('#records article');
  assert.match(await card.innerText(),/25% vs. 16.67%/);
  assert.match(await card.innerText(),/Estimated net per unit.*\+0.2 vs. \+0.08/);
@@ -50,7 +61,9 @@ try{
  await card.locator('[name=variantReturn]').fill('0');
  await card.getByRole('button',{name:'Save grade'}).click();
  await page.getByText('Paper grade saved.').waitFor();
+ assert.equal(journal.revision,2);
  await page.reload();
+ await page.locator('#workspace').getByText(/Synced/).waitFor();
  const summary=await page.locator('#summary').innerText();
  assert.match(summary,/1\/1 regular\/core vs. 0\/1 alternative/);
  assert.match(summary,/\+3 regular\/core vs. −1 alternative/);

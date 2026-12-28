@@ -1,3 +1,4 @@
+import workspace from '../handlers/admin-workspace.js';
 import slipFinals from '../handlers/slipfinals.js';
 import {recentScores} from '../lib/recent-scores.js';
 import {authorized} from '../lib/admin-access.js';
@@ -127,6 +128,7 @@ async function publicNbaForecast(req,res){
 }
 
 export default async function handler(req, res) {
+  if(req.query?.workspace!==undefined)return workspace(req,res);
   if(req.query?.slipfinals==='1')return slipFinals(req,res);
   if(req.query?.recentScores)return recentScores(req,res);
   if(req.query?.nbaForecast==='1')return publicNbaForecast(req,res);

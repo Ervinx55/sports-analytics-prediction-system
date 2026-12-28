@@ -1,3 +1,5 @@
+import {connect} from './admin-sync.js';
+import {feed} from './admin-feed.js';
 import {readHandoff,mergeHandoff,reviewHandoff,restoreHandoff,quoteState,SCHEMA} from './chat-handoff-data.js';
 
 const KEY='edge-lab-chat-handoff-v1';
@@ -8,20 +10,23 @@ const date=value=>fmt.format(new Date(value));
 const status=(msg,warn=false)=>{el('handoff-status').textContent=msg;el('handoff-status').classList.toggle('warn',warn);};
 const prompt=`Prepare an Edge Lab research handoff from only the candidates discussed in this chat. Reply only with valid JSON: {"schema":"${SCHEMA}","candidates":[...]}. Each candidate: sport ("NBA","NFL","NHL","MLB","NCAAF","NCAAB","WNBA","OTHER"), event (short matchup such as DEN @ DET), startsAt (verified ISO timestamp with zone), subject (player, team, or game), market (e.g. rebounds or total), period ("full game","first half","second half","first quarter","regulation","other"), side ("over","under","home","away","yes","no","team"), line (number; null for moneyline), book (sportsbook name, or null), odds (signed American odds as a number, or null), observedAt (verified pregame ISO timestamp with zone, or null), note (one short reason or risk, or null), sourceUrl (direct HTTPS research source, or null). Use over 11.5 for 12+. Include a price only if you know the exact book, line, and observation time. Otherwise set both odds and observedAt to null. Don't guess starts or prices; omit unverifiable candidates. No BUY labels, no account data, no requests to place bets.`;
 el('prompt-text').value=prompt;
-let entries=[],usable=true;
-try{entries=restoreHandoff(localStorage.getItem(KEY));}catch{usable=false;status('Saved queue is unavailable. No existing data has been overwritten.',true);}
-function save(next){
- if(!usable)throw Error('Browser storage is unavailable. No changes were saved.');
- try{localStorage.setItem(KEY,JSON.stringify(next));}catch{throw Error('Browser storage is unavailable. No changes were saved.');}
- entries=next;render();
-}
+let entries=[];
+const save=connect('chat',()=>entries,next=>{
+ entries=restoreHandoff(JSON.stringify(next));render();
+},KEY);
+feed('chat',async(r,side)=>{
+ const candidate={sport:r.sport,event:r.event,startsAt:r.startsAt,subject:r.subject,market:r.market,
+  period:'full game',side,line:r.line,book:r.book,odds:r[side],observedAt:r.observedAt};
+ const incoming=readHandoff(JSON.stringify({schema:SCHEMA,candidates:[candidate]}));
+ await save(mergeHandoff(entries,incoming).entries);
+});
 function button(root,title,action,subdued=false){
  const n=add(root,'button',title,subdued?'subdued':null);n.type='button';n.addEventListener('click',action);return n;
 }
-function change(row,next){try{save(reviewHandoff(entries,row.id,next));status('Saved '+next+' for '+row.subject+'.');}catch(e){status(e.message,true);}}
-function remove(row){
- if(!confirm('Remove this candidate from this browser?'))return;
- try{save(entries.filter(x=>x.id!==row.id));status('Removed '+row.subject+'.');}catch(e){status(e.message,true);}
+async function change(row,next){try{await save(reviewHandoff(entries,row.id,next));status('Saved '+next+' for '+row.subject+'.');}catch(e){status(e.message,true);}}
+async function remove(row){
+ if(!confirm('Remove this candidate from the shared queue?'))return;
+ try{await save(entries.filter(x=>x.id!==row.id));status('Removed '+row.subject+'.');}catch(e){status(e.message,true);}
 }
 function card(parent,row,now,active){
  const c=add(parent,'article',null,'paper-card handoff-card');
@@ -54,12 +59,12 @@ async function copy(value,field,fallback,message){
  catch{fallback.hidden=false;fallback.open=true;field.value=value;field.focus();field.select();status('Clipboard unavailable. The text is selected for manual copy.',true);}
 }
 el('prompt-copy').addEventListener('click',()=>copy(prompt,el('prompt-text'),el('prompt-text').closest('details'),'Prompt copied. Paste it into the research chat.'));
-el('packet-form').addEventListener('submit',event=>{
+el('packet-form').addEventListener('submit',async event=>{
  event.preventDefault();
  try{
   const incoming=readHandoff(el('packet').value);
   if(!incoming.length)throw Error('No candidates in this packet.');
-  const result=mergeHandoff(entries,incoming);save(result.entries);el('packet').value='';
+  const result=mergeHandoff(entries,incoming);await save(result.entries);el('packet').value='';
   status(`${result.added} added · ${result.refreshed} repriced · ${result.conflicts} conflicting · ${result.unchanged} already covered`,result.conflicts>0);
  }catch(e){status(e.message,true);}
 });
@@ -75,3 +80,4 @@ setInterval(()=>{
  const next=entries.map(row=>quoteState(row)).join('|');
  if(next!==lastFreshness){lastFreshness=next;render();}
 },15000);
+
