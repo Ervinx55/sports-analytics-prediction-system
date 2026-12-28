@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {labSnapshot} from '../../sharp-service/lib/provider-protection.js';
-import {sharpPropBackup} from '../../sharp-service/lib/prop-failover.js';
+import {sharpPropBackup,comboKey} from '../../sharp-service/lib/prop-failover.js';
 import {pairs} from '../../sharp-service/admin-feed.js';
 
 test('shared cooldown covers concurrent tabs, expiry and upstream failure',async t=>{
@@ -49,4 +49,11 @@ test('truncated NBA feed can recover targeted combo pairs without duplicating si
  assert.deepEqual(pairs(result.body,'NBA',now).map(r=>r.market).sort(),['PRA','PTS']);
  assert.equal(calls,2);
  assert.equal(result.body.partialCoverage,true);
+});
+
+test('combo IDs accept exact components and reject unrelated markets',()=>{
+ assert.equal(comboKey('player_pts_rebs_asts'),'player_points_rebounds_assists');
+ assert.equal(comboKey('Player Assists + Points'),'player_points_assists');
+ for(const key of ['player_points','team_points_assists','player_points_rebounds_1h','points_points','double_double'])
+  assert.equal(comboKey(key),null);
 });

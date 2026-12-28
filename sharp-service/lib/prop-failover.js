@@ -1,4 +1,4 @@
-import {fetchSharpApiOdds} from './sharpapi-provider.js';
+import {fetchSharpApiOdds,nbaPropCatalog} from './sharpapi-provider.js';
 import {canonicalBookmaker,platformType} from '../book-catalog.js';
 import {providerPeriod} from '../period-evidence.js';
 import {researchFreshness} from '../prop-price-checks.js';
@@ -18,6 +18,16 @@ const stats={
 const clean=v=>typeof v==='string'&&v.trim().length<=120?v.trim():'';
 const numeric=v=>typeof v==='number'||typeof v==='string'&&/^[+-]?\d+(?:\.\d+)?$/.test(v)?Number(v):NaN;
 
+// Accept exact player combinations only. Never construct a price from component bets.
+export function comboKey(value){
+ const tokens=clean(value).toLowerCase().replace(/^player[ _]+/,'').split(/[ +_&-]+/)
+  .filter(word=>word!=='and').map(word=>({pts:'points',reb:'rebounds',rebs:'rebounds',ast:'assists',asts:'assists'})[word]||word);
+ if(tokens.length===1&&tokens[0]==='pra')return 'player_points_rebounds_assists';
+ const order=['points','rebounds','assists'];
+ if(tokens.length<2||tokens.some(t=>!order.includes(t))||new Set(tokens).size!==tokens.length)return null;
+ return 'player_'+order.filter(t=>tokens.includes(t)).join('_');
+}
+
 // Keep backup quotes separate from the SGO roster and frozen validation feeds.
 export async function sharpPropBackup({league,requestedBooks=[],period='game',includeAltLines=false,
  markets=RESEARCH_PROP_MARKETS[league],apiKey=process.env.SHARPAPI_KEY,read=fetchSharpApiOdds,now=null,health={}}){
@@ -33,15 +43,24 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  // Treat a capped cursor as incomplete. Give combo props their own bounded
  // request when the first pages were occupied by single-stat markets.
  const combo=Object.keys(stats.NBA).filter(k=>stats.NBA[k].includes('+')&&markets.includes(stats.NBA[k]));
- const missing=league==='NBA'&&batch.payload?.pagination?.truncated&&!batch.servedStale?
+ const missing=league==='NBA'&&(batch.payload?.pagination?.truncated||read===fetchSharpApiOdds)&&!batch.servedStale?
   combo.filter(k=>!batch.payload.data.some(r=>r?.market_type===k&&r.is_main_line===true)):[];
  let supplement=[];
  if(missing.length){
   try{
-   const extra=await read({...options,market:missing.join(','),maxPages:2,timeoutMs:1800});
+   const catalog=read===fetchSharpApiOdds?await nbaPropCatalog(apiKey):[];
+   const aliases=new Map();
+   for(const {id,name} of catalog){
+    if(!/^[a-z0-9_]{1,90}$/.test(id))continue;
+    const key=comboKey(id)||(/^player[ _]/i.test(name)?comboKey(name):null);
+    if(missing.includes(key))aliases.set(id,key);
+   }
+   for(const key of missing)if(![...aliases.values()].includes(key))aliases.set(key,key);
+   const extra=await read({...options,market:[...aliases.keys()].slice(0,12).join(','),allPropBooks:true,maxPages:2,timeoutMs:1800});
    const at=now??Date.now();
    if(!extra.servedStale&&Number.isFinite(extra.fetchedAt)&&extra.fetchedAt<=at&&at-extra.fetchedAt<300000)
-    supplement=extra.payload.data.filter(r=>r?.is_main_line===true&&missing.includes(r.market_type));
+    supplement=extra.payload.data.filter(r=>r?.is_main_line===true&&aliases.has(r.market_type))
+      .map(r=>({...r,market_type:aliases.get(r.market_type)}));
   }catch{ /* Keep valid prices from the initial batch. */ }
  }
  const clock=now??Date.now();

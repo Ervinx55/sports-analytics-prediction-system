@@ -134,5 +134,5 @@ try{
   assert.deepEqual(shared.records,[]);
   assert.equal(await results.innerText(),'');
   assert.deepEqual(errors,[]);
-  console.log('NBA scenario browser checks passed: exact requests, paired outputs, load/input races, mobile/desktop layout, no automatic data refresh.');
+  console.log('NBA scenario browser checks passed: exact requests, paired outputs, load/input races, mobile/desktop layout, automatic models and on-demand player data.');
 }finally{await browser?.close();}
