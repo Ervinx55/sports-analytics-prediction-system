@@ -529,6 +529,7 @@ export async function fetchSharpApiOdds({
   league,
   market = "main",
   researchProps = false,
+  allPropBooks = false,
   alternates = false,
   live = null,
   startsAfter = null,
@@ -549,7 +550,7 @@ export async function fetchSharpApiOdds({
     String(league || "").toLowerCase();
   const paramsBase = {
     league: leagueSlug,
-    researchProps, alternates,
+    researchProps, alternates, allPropBooks,
     market,
     startsAfter,
     startsBefore,
@@ -591,7 +592,7 @@ export async function fetchSharpApiOdds({
         if (researchProps) {
           url.searchParams.set("is_player_prop", "true");
           url.searchParams.set("period", "full_game");
-          url.searchParams.set("sportsbook", "draftkings,fanduel,betmgm,caesars");
+          if(!allPropBooks)url.searchParams.set("sportsbook", "draftkings,fanduel,betmgm,caesars");
         }
         if (alternates) {
           url.searchParams.set("is_main_line","false");
@@ -776,4 +777,16 @@ export function attachAlternates(events,rows,league){
   const lines=main.altLines??=[];
   if(lines.length<40)lines.push({...q,period:'game',lineType:'ALTERNATE'});
  }
+}
+
+// Reuse a bounded, league-specific list of currently priced market IDs.
+let nbaCatalog;
+export async function nbaPropCatalog(apiKey){
+  if(!nbaCatalog || Date.now()>=nbaCatalog.until){
+    const request=fetchPage(new URL(SHARPAPI_BASE+'/markets?league=nba'),apiKey,1800)
+      .then(body=>Array.isArray(body.data)?body.data.filter(m=>m?.period==='full_game'):[])
+      .catch(()=>[]);
+    nbaCatalog={until:Date.now()+600000,request};
+  }
+  return nbaCatalog.request;
 }

@@ -1,3 +1,4 @@
+import {labSnapshot} from './provider-protection.js';
 import {loadBoxes} from './nba-tempo-boxes.js';
 import {projectGameLines} from "./nba-game-totals.js";
 import {manualHistory} from './nba-manual-history.js';
@@ -21,10 +22,10 @@ function respond(res, code, payload) {
   return res.status(code).json(payload);
 }
 async function getNflModel(req) {
-  // A request is only allowed after the user explicitly asks to refresh.
-  // No scheduled paid provider requests or automatic polling.
+  // The admin lab shares refreshes across devices.
   const origin = process.env.EDGE_LAB_VNEXT_NFL_MODEL_URL ||
-    (process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL + "/api/nflmodel" : "");
+    (process.env.VERCEL_ENV==="production" ? "https://sports-analytics-prediction-system-tau.vercel.app/api/nflmodel" :
+      process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL + "/api/nflmodel" : "");
   const url = cleanUrl(origin);
   if (!url) throw new Error("NFL model source URL is not configured");
   const controller = new AbortController();
@@ -53,7 +54,7 @@ async function fetchNbaScoreboard(date) {
   } finally {clearTimeout(timeout);}
 }
 async function fetchNbaMarketBoard(target) {
-  // Explicit quote refresh only; reuse the existing protected/cached board service.
+  // Reuse the existing protected/cached board service.
   const url=cleanUrl(process.env.EDGE_LAB_VNEXT_BOARD_URL ||
     "https://sports-analytics-prediction-system-tau.vercel.app/api/board");
   if(!url)return {};
@@ -121,6 +122,19 @@ function finiteInput(value, max=1e6) {
 export default async function handler(req,res) {
   if(req.method!=="GET") {res.setHeader("Allow","GET");return respond(res,405,{error:"GET only"});}
   const mode = String(req.query?.mode || "board");
+  if(req.query?.sync==="1"){
+    if(!["nba","board"].includes(mode))return respond(res,400,{error:"Unknown sync mode"});
+    try{
+      const snapshot=await labSnapshot(mode,async()=>{
+        if(mode==="nba"){
+          const today=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/New_York"}).format(new Date());
+          return fetchNbaBaseline(today,true,true);
+        }
+        return nflBoard(req);
+      });
+      return respond(res,200,snapshot);
+    }catch{return respond(res,503,{error:"Model sync unavailable. Retrying automatically."});}
+  }
   if(mode==="nba-manual-history"){
     const data=await manualHistory(req.query).catch(()=>null);
     return respond(res,data?200:503,data??{status:"UNAVAILABLE",productionEligible:false});
@@ -189,12 +203,15 @@ export default async function handler(req,res) {
     return respond(res,200,{...buildEdgeBoard({now}),requestRequired:true,
       message:"Click Refresh NFL to fetch existing model. May consume third-party odds-provider quota."});
   }
+  return respond(res,200,await nflBoard(req));
+}
+async function nflBoard(req){
   try {
     const nfl=await getNflModel(req);
-    return respond(res,200,{...buildEdgeBoard({nflResponse:nfl,now:new Date().toISOString()}),
-      source:"existing /api/nflmodel",requestRequired:false});
+    return {...buildEdgeBoard({nflResponse:nfl,now:new Date().toISOString()}),
+      source:"existing /api/nflmodel",requestRequired:false};
   } catch(error) {
-    return respond(res,200,{...buildEdgeBoard({now:new Date().toISOString()}),
-      requestRequired:false,sourceError:error instanceof Error?error.message:"Model source unavailable"});
+    return {...buildEdgeBoard({now:new Date().toISOString()}),
+      requestRequired:false,sourceError:error instanceof Error?error.message:"Model source unavailable"};
   }
 }

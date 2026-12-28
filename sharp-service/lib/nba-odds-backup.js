@@ -7,6 +7,8 @@ import {boundResearchResponse} from './research-response-budget.js';
 const markets = new Map([
   ['player_points','points'], ['player_rebounds','rebounds'],
   ['player_assists','assists'], ['player_threes','threePointersMade'],
+  ['player_points_rebounds','points+rebounds'], ['player_points_assists','points+assists'],
+  ['player_rebounds_assists','rebounds+assists'],
   ['player_points_rebounds_assists','points+rebounds+assists']
 ]);
 const supported = [...markets.values()];

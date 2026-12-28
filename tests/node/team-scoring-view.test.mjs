@@ -48,10 +48,11 @@ test('NFL joins scoring context by exact event without changing probabilities or
 });
 
 function edgeView(payload){
- const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',innerHTML:'',disabled:false});return nodes.get(id);};
+ const nodes=new Map(),get=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',innerHTML:'',disabled:false,replaceChildren(){this.innerHTML='';}});return nodes.get(id);};
  const script=fs.readFileSync(new URL('../../sharp-service/edge-vnext.html',import.meta.url),'utf8').match(/<script(?: type="module")?>([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
  let failed=false;
- vm.runInNewContext(script,{document:{getElementById:get},URL,location:{origin:'https://example.test'},teamScoringHtml:html,fetch:async()=>{if(failed)throw Error('Refresh failed');return {ok:true,json:async()=>payload};}});
+ vm.runInNewContext(script,{document:{hidden:true,addEventListener(){},getElementById:get},
+  window:{addEventListener(){}},AbortSignal,setInterval(){},setTimeout(){},clearTimeout(){},URL,location:{origin:'https://example.test'},teamScoringHtml:html,fetch:async()=>{if(failed)throw Error('Refresh failed');return {ok:true,json:async()=>({...payload,syncedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+300000).toISOString()})};}});
  return {get,fail:()=>{failed=true;}};
 }
 
@@ -69,7 +70,7 @@ test('NFL experimental adapter and table preserve scoring context without promot
 });
 
 test('failed NFL experimental refresh removes previous scoring history with the old forecast',async()=>{
- const app=edgeView({rows:[{teamScoringContext:context,modelProbability:null,marketFairProbability:.75,probabilitySource:'market_only',decision:'AVOID'}]});
+ const app=edgeView({rows:[{startsAt:new Date(Date.now()+3600000).toISOString(),teamScoringContext:context,modelProbability:null,marketFairProbability:.75,probabilitySource:'market_only',decision:'AVOID'}]});
  await app.get('refresh').onclick();assert.match(app.get('models').innerHTML,/scores 24\.3\/game/);
  app.fail();await app.get('refresh').onclick();assert.equal(app.get('models').innerHTML,'');assert.match(app.get('status').textContent,/Refresh failed/);
 });

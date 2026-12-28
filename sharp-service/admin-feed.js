@@ -1,6 +1,6 @@
 import {assessPropQuote,bookLabel} from './prop-price-checks.js';
 
-const stats={threePointersMade:'3PT',points:'PTS',rebounds:'REB',assists:'AST',pointsReboundsAssists:'PRA'};
+const stats={threePointersMade:'3PT',points:'PTS',rebounds:'REB',assists:'AST',pointsReboundsAssists:'PRA','points+rebounds+assists':'PRA','points+rebounds':'PTS+REB','points+assists':'PTS+AST','rebounds+assists':'REB+AST'};
 export function pairs(data,sport,now=Date.now()){
   const out=[];
   for(const event of data.events||[]){
@@ -20,7 +20,7 @@ export function pairs(data,sport,now=Date.now()){
         const subject=p.playerName;
         const team=Date.parse(rosterLabel?.expiresAt)>now?rosterLabel.team:null;
         const id=JSON.stringify([sport,event.eventID,event.startsAt,subject,p.statID,book,quote.line]);
-        out.push({id,sport,subject,market,away,home,team,event:away+' @ '+home,startsAt:event.startsAt,
+        out.push({id,sport,subject,market,statID:p.statID,away,home,team,event:away+' @ '+home,startsAt:event.startsAt,
           book:bookLabel(book),line:quote.line,over:quote.odds,under:opposite.odds,marketProbability,
           observedAt:new Date(updated).toISOString(),expires});
       }
@@ -40,7 +40,7 @@ export function feed(scope,choose){
   search.setAttribute('aria-label',search.placeholder);
   const info=el('p','');info.role='status';
   const list=el('div','');list.className='live-list';
-  let rows=[],loading=false,coverage='',page=4,controller,expired;
+  let requested=[],rows=[],loading=false,coverage='',page=4,controller,expired;
   const more=el('button','Show more');more.type='button';more.hidden=true;
   const signed=v=>v>0?'+'+v:String(v);
   function show(){
@@ -49,13 +49,21 @@ export function feed(scope,choose){
     const query=search.value.trim().toLowerCase();
     const selected=rows.filter(r=>[r.subject,r.market,r.event,r.book].join(' ').toLowerCase().includes(query));
     list.replaceChildren();more.hidden=selected.length<=page;
-    info.textContent=coverage+(rows.length?' · '+selected.length+' matches':' · No fresh two-sided lines')+' · Full game, main lines only';
+    const available=new Set(rows.map(r=>r.statID));
+    const missing=requested.filter(k=>!available.has(k)).map(k=>stats[k]||k.replaceAll('_',' '));
+    const detail=requested.length?' · '+(requested.length-missing.length)+'/'+requested.length+' market types priced'+
+      (missing.length?' · Missing pairs for '+missing.join(', '):''):'';
+    info.textContent=coverage+detail+(rows.length?' · '+selected.length+' matches':' · No fresh two-sided lines')+' · Full game, main lines only';
     for(const r of selected.slice(0,page)){
       const card=el('article','',list);
       el('strong',r.subject+' · '+r.market+' '+r.line,card);
       el('p',r.event+' · '+new Date(r.startsAt).toLocaleString(),card);
       el('p',r.book+' · Over '+signed(r.over)+' / Under '+signed(r.under),card);
       el('small','Market over '+(r.marketProbability*100).toFixed(1)+'% after vig removal · '+new Date(r.observedAt).toLocaleTimeString(),card);
+      if(scope==='manual'&&r.market.includes('+')){
+        el('small','Comparison only · Use Paper Compare to track this combination.',card);
+        continue;
+      }
       const actions=el('div','',card);
       for(const side of scope==='manual'?['both']:['over','under']){
         const label=scope==='manual'?'Check both sides':(scope==='chat'?'Queue ':'Use ')+side;
@@ -85,16 +93,17 @@ export function feed(scope,choose){
       if(controller!==active)return;
       if(!Array.isArray(data.events))throw Error();
       rows=pairs(data,league);
-      coverage=league+(data.partialCoverage?' · Partial coverage':'')+' · Checked '+new Date().toLocaleTimeString();
+      requested=data.coverage?.markets||[];
+      coverage=league+(data.partialCoverage?' · Partial coverage':'')+(data.source?' · '+data.source:'')+(data.coverage?.providerTruncated?' · More lines upstream':'')+' · Checked '+new Date().toLocaleTimeString();
     }catch{
       if(controller!==active)return;
-      rows=[];coverage='Feed unavailable · Retrying automatically';
+      rows=[];requested=[];coverage='Feed unavailable · Retrying automatically';
     }finally{
       clearTimeout(timeout);
       if(controller===active){loading=false;show();}
     }
   }
-  sport.onchange=()=>{controller?.abort();controller=null;rows=[];page=4;loading=false;show();refresh();};
+  sport.onchange=()=>{controller?.abort();controller=null;rows=[];requested=[];page=4;loading=false;show();refresh();};
   search.oninput=()=>{page=4;show();};more.onclick=()=>{page+=8;show();};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){show();refresh();}});
   window.addEventListener('online',refresh);
