@@ -1795,3 +1795,37 @@ export function nflWeatherStore(){
     }
   };
 }
+
+// The admin dashboard authenticates before reaching this shared, fixed-key cache.
+// Reserve the full cooldown before any model work, even when a worker times out.
+export async function labSnapshot(mode, load) {
+  const config=sharedConfig();
+  if (!config || !['board','nba'].includes(mode)) throw Error('Sync unavailable');
+  const provider='admin-lab';
+  const key=createHash('sha256').update('lab-v1|'+mode).digest('hex');
+  const ttl=300000;
+  async function read(){
+    const row=await readSharedCache(config,key);
+    if (!(Date.parse(row?.expires_at)>Date.now())) return null;
+    if (row.status_code!==200) return {pending:true};
+    return {...row.payload, syncedAt:row.fetched_at, expiresAt:row.expires_at};
+  }
+  const current=await read();
+  if(current)return current;
+  if(!await claimSharedRefresh(config,key,provider))return {pending:true};
+  try{
+    const latest=await read();
+    if(latest)return latest;
+    const fetchedAt=Date.now();
+    const save=(payload,statusCode)=>writeSharedCache(config,{
+      key,provider,payload,statusCode,fetchedAt,freshMs:ttl,staleMs:ttl
+    });
+    await save({pending:true},202);
+    const data=await load();
+    if(Date.now()>=fetchedAt+ttl)throw Error('Expired model');
+    await save(data,200);
+    return {...data,syncedAt:new Date(fetchedAt).toISOString(),expiresAt:new Date(fetchedAt+ttl).toISOString()};
+  }finally{
+    await releaseSharedRefresh(config,key).catch(()=>{});
+  }
+}

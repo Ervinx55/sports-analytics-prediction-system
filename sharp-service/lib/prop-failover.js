@@ -24,12 +24,26 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  if(!apiKey||!Object.hasOwn(stats,league)||period!=='game'||
     requestedBooks.length&&!requestedBooks.some(b=>platformType(b)==='sportsbook'))return null;
  health.stage="UPSTREAM";
- const options={league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:league==='NBA'?3:5,
+ const options={league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:league==='NBA'?6:7,
   freshMs:180000,staleMs:300000,timeoutMs:3500};
  const [main,extra]=await Promise.allSettled([read(options),includeAltLines?read({...options,alternates:true,maxPages:3}):null]);
  const secondary=extra.value;
  if(main.status==='rejected'&&!secondary?.payload?.data?.length)throw main.reason;
  const batch=main.value??{fetchedAt:secondary.fetchedAt,payload:{data:[]}};
+ // Treat a capped cursor as incomplete. Give combo props their own bounded
+ // request when the first pages were occupied by single-stat markets.
+ const combo=Object.keys(stats.NBA).filter(k=>stats.NBA[k].includes('+')&&markets.includes(stats.NBA[k]));
+ const missing=league==='NBA'&&batch.payload?.pagination?.truncated&&!batch.servedStale?
+  combo.filter(k=>!batch.payload.data.some(r=>r?.market_type===k&&r.is_main_line===true)):[];
+ let supplement=[];
+ if(missing.length){
+  try{
+   const extra=await read({...options,market:missing.join(','),maxPages:2,timeoutMs:1800});
+   const at=now??Date.now();
+   if(!extra.servedStale&&Number.isFinite(extra.fetchedAt)&&extra.fetchedAt<=at&&at-extra.fetchedAt<300000)
+    supplement=extra.payload.data.filter(r=>r?.is_main_line===true&&missing.includes(r.market_type));
+  }catch{ /* Keep valid prices from the initial batch. */ }
+ }
  const clock=now??Date.now();
  if(!Number.isFinite(batch?.fetchedAt)||!Array.isArray(batch.payload?.data))return null;
  const generatedAt=new Date(batch.fetchedAt).toISOString();
@@ -37,7 +51,7 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  health.received=batch.payload.data.length;
  const events=new Map(),conflicts=new Set();
  const alternate=includeAltLines&&!secondary?.servedStale&&Number.isFinite(secondary?.fetchedAt)&&Array.isArray(secondary?.payload?.data)&&researchFreshness(new Date(secondary.fetchedAt).toISOString(),generatedAt,clock)==='CURRENT'?secondary.payload.data.filter(r=>r?.is_main_line===false&&r.is_alternate_line!==false):[];
- for(const r of [...batch.payload.data.filter(q=>q?.is_main_line===true),...alternate]){
+ for(const r of [...batch.payload.data.filter(q=>q?.is_main_line===true),...supplement,...alternate]){
   const lineType=r.is_main_line?'MAIN':'ALTERNATE';
   const type=clean(r?.market_type).toLowerCase();
   const statID=stats[league][type];
@@ -78,7 +92,7 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  health.stage='NORMALIZATION';
  const body={contract:league.toLowerCase()+'-multibook-research-v1',events:rows,source:'SharpAPI',generatedAt,
   ...(league==='NFL'?{candidates:[]}:{}),productionEligible:false,productionWeight:0,partialCoverage:true,
-  coverage:{period,markets,includeAltLines,eventsComplete:false,reasons:['PRIMARY_UNAVAILABLE','LIMITED_BACKUP_COVERAGE']},
+  coverage:{period,markets,includeAltLines,eventsComplete:false,providerTruncated:Boolean(batch.payload.pagination?.truncated),reasons:['PRIMARY_UNAVAILABLE','LIMITED_BACKUP_COVERAGE']},
   bookCoverage:{requested:requestedBooks}};
  return {status:200,body:boundResearchResponse(league==='NBA'?withNbaPropReadiness(body,clock):body,{now:clock})};
 }

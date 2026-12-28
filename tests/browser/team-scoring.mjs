@@ -143,7 +143,12 @@ try{
     scoreboardCoverage:{upcomingAvailable:true,daysAvailable:21,daysRequested:21},
     rows:[{...nbaRow,home:'BOS',away:'ATL',startsAt:gameStart,modelOrigin:'INDEPENDENT_UNCALIBRATED_NBA_MARGIN_BASELINE',calibrationState:'NOT_VALIDATED'}]
    };
-   else if(url.pathname==='/api/edge-vnext')data=url.searchParams.get('mode')==='nba'?nba:url.searchParams.get('mode')==='board'?board:null;
+   else if(url.pathname==='/api/edge-vnext'){
+    assert.equal(url.searchParams.get('sync'),'1');
+    const report=url.searchParams.get('mode')==='nba'?nba:url.searchParams.get('mode')==='board'?board:null;
+    assert.ok(report);
+    data={...report,syncedAt:stamp,expiresAt:new Date(Date.now()+300000).toISOString()};
+   }
    else if(url.pathname==='/api/nflmodel')data=testingReviewedGames?{
     league:'NFL',productionEligible:false,generatedAt:gameStamp,events:[{
      ...gameQuotes('NFL').events[0],available:true,forecastReadiness:{available:true,historicalReplay:false},
@@ -236,13 +241,13 @@ try{
  for(const width of [1280,390]){
   await page.setViewportSize({width,height:900});
   await page.goto(origin+'/edge-vnext');
-  await page.getByRole('button',{name:'Refresh NBA model and prices'}).click();
+  await page.locator('#nbaStatus').filter({hasText:'Synced'}).waitFor();
   await checkScoring(page.locator('#nbaRows .team-scoring').nth(0));
   await checkScoring(page.locator('#nbaRows .team-scoring').nth(1),{sparse:true});
   const nbaCells=await page.locator('#nbaRows tr').first().locator('td').allTextContents();
   assert.ok(nbaCells.includes('62.5%'));assert.ok(nbaCells.includes('37.5%'));assert.ok(nbaCells.includes('3.8 points'));
   assert.match(await page.locator('#nbaStatus').innerText(),/No production BUY enabled/);
-  await page.getByRole('button',{name:'Refresh NFL model (manual)'}).click();
+  await page.locator('#status').filter({hasText:'Synced'}).waitFor();
   await checkScoring(page.locator('#models .team-scoring').first());
   assert.match(await page.locator('#models').innerText(),/62\.5%/);
   assert.match(await page.locator('#models').innerText(),/Market reference only/);
@@ -329,7 +334,7 @@ try{
  // Missing context changes the explanation only; market and model values remain fixed.
  delete nba.rows[0].teamScoringContext;
  await page.goto(origin+'/edge-vnext');
- await page.getByRole('button',{name:'Refresh NBA model and prices'}).click();
+ await page.locator('#nbaStatus').filter({hasText:'Synced'}).waitFor();
  const missing=page.locator('#nbaRows tr').first();
  await page.locator('#nbaRows .team-scoring').first().waitFor();
  assert.match(await page.locator('#nbaRows .team-scoring').first().innerText(),/Unavailable/i);

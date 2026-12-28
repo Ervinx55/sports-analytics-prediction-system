@@ -32,13 +32,13 @@ a{color:#9bdaff;text-decoration:none}a:hover{text-decoration:underline}
 <p>Our model vs. fair market · Alternative thresholds · Kalshi contract math · Combo dependence</p>
 <div class="message" role="status">Every displayed model is shadow-only until independent pregame calibration, sharp quote verification, and human review pass. A successful scenario does not create an official BUY.</div>
 <nav class="admin-links" aria-label="Admin tools"><a href="/admin.html">Admin</a><a href="/paper-compare.html">Paper compare</a><a href="/chat-handoff.html">Chat review</a></nav><section class="grid">
-<article class="card wide"><div class="row" style="align-items:center"><div><h2>Live model status</h2><span class="small">Fetching the NFL model may consume third-party odds-provider quota. Never runs automatically.</span></div><div><button id="refresh">Refresh NFL model (manual)</button></div></div>
-<div id="status" class="small" aria-live="polite">No live request made</div>
+<article class="card wide"><div class="row" style="align-items:center"><div><h2>Live model status</h2><span class="small">Checks every minute while open. All devices share one refresh per league every five minutes.</span></div><div><button id="refresh">Check NFL model</button></div></div>
+<div id="status" class="small" aria-live="polite">Waiting for sync</div>
 <div style="margin:14px 0;padding:12px;border:1px solid #2a4662;border-radius:9px">
   <div class="row" style="align-items:end"><div><h2>Independent NBA baseline (experimental)</h2>
   <span class="small">Scores-based margin model, uncalibrated. Refresh compares current sharp prices and available retail quotes. Injury and rotation adjustments remain incomplete.</span></div>
-  <div><button id="refreshNba">Refresh NBA model and prices</button></div></div>
-  <div id="nbaStatus" class="small" aria-live="polite">NBA baseline not requested</div>
+  <div><button id="refreshNba">Check NBA model and prices</button></div></div>
+  <div id="nbaStatus" class="small" aria-live="polite">Waiting for NBA sync</div>
   <p id="nbaCoverage" class="small"></p>
   <h3>Most likely winners · experimental</h3><p id="nbaWinners">No forecasts requested.</p>
   <div class="scroll"><table><thead><tr><th>Matchup</th><th>Home win %</th><th>Away win %</th><th>Projected margin</th><th>Status</th></tr></thead><tbody id="nbaRows"><tr><td colspan="5">Independent model has not been requested.</td></tr></tbody></table></div>
@@ -47,7 +47,7 @@ a{color:#9bdaff;text-decoration:none}a:hover{text-decoration:underline}
   <div class="scroll"><table><thead><tr><th>Selection</th><th>Quote</th><th>Model %</th><th>Sharp fair %</th><th>Model return</th><th>Remaining checks</th></tr></thead><tbody id="nbaValueRows"><tr><td colspan="6">Refresh to compare prices.</td></tr></tbody></table></div>
 </div>
 <div id="modelSummary" class="row"></div>
-<div class="scroll"><table><thead><tr><th>Game / Market</th><th>Forecast / source</th><th>Market-implied % (no vig)</th><th>Gap</th><th>Decision</th></tr></thead><tbody id="models"><tr><td colspan="5">Click refresh to view existing NFL research. NBA independent baseline is available separately, but remains uncalibrated.</td></tr></tbody></table></div></article>
+<div class="scroll"><table><thead><tr><th>Game / Market</th><th>Forecast / source</th><th>Market-implied % (no vig)</th><th>Gap</th><th>Decision</th></tr></thead><tbody id="models"><tr><td colspan="5">Loading NFL research. NBA independent baseline is available separately, but remains uncalibrated.</td></tr></tbody></table></div></article>
 <article class="card wide" id="nba-prop-scenarios"><h2>NBA player statistics and minutes scenarios</h2>
 <p>Compare exact thresholds using matched game history. Combined stats stay paired within each game. Optional minutes assumptions show how the result changes with playing time.</p>
 <button id="loadScenarioPlayers" type="button">Load upcoming NBA players</button>
@@ -81,16 +81,16 @@ import {teamScoringHtml} from './team-scoring-view.js';
 const $=id=>document.getElementById(id);
 $("refreshNba").onclick=async()=>{
  $("refreshNba").disabled=true;$("nbaStatus").textContent="Loading NBA forecasts and current prices…";
- $("nbaWinners").textContent="Refreshing…";$("nbaCoverage").textContent="";$("nbaRows").innerHTML="";$("nbaValueRows").innerHTML="";
+
  try{
-  const d=await request({mode:"nba",live:1,audit:1,quotes:1});
-  $("nbaStatus").textContent=(d.status||"UNAVAILABLE")+" · "+(d.scoreboardCoverage?.daysAvailable??0)+"/"+(d.scoreboardCoverage?.daysRequested??0)+" historical dates loaded · Walk-forward: "+(d.backtest?.status||"not available")+", "+(d.backtest?.evaluatedGames??0)+" games · Brier "+(typeof d.backtest?.brier==="number"?d.backtest.brier.toFixed(3):"unavailable")+" · ECE "+(typeof d.backtest?.ece==="number"?d.backtest.ece.toFixed(3):"unavailable")+" · "+(d.reason||"No production BUY enabled");
+  const d=await snapshot("nba");
+  $("nbaStatus").textContent=stamp(d)+(d.status||"UNAVAILABLE")+" · "+(d.scoreboardCoverage?.daysAvailable??0)+"/"+(d.scoreboardCoverage?.daysRequested??0)+" historical dates loaded · Walk-forward: "+(d.backtest?.status||"not available")+", "+(d.backtest?.evaluatedGames??0)+" games · Brier "+(typeof d.backtest?.brier==="number"?d.backtest.brier.toFixed(3):"unavailable")+" · ECE "+(typeof d.backtest?.ece==="number"?d.backtest.ece.toFixed(3):"unavailable")+" · "+(d.reason||"No production BUY enabled");
   const coverage=d.evaluationSummary;
   $("nbaCoverage").textContent=coverage?`${coverage.matchedGames}/${coverage.games} games matched to odds · ${coverage.gamesWithSharpPairs} with fresh sharp pairs · ${coverage.pricedSides} priced forecast sides. Remaining checks: ${Object.entries(coverage.reasonCounts||{}).map(([reason,count])=>reason+": "+count).join(" · ")}`:"Market comparison unavailable.";
   $("nbaWinners").textContent=(d.rankings?.winners||[]).map((r,i)=>`${i+1}. ${r.team} ${pct(r.probability)}`).join(" · ")||"No usable independent forecasts.";
   $("nbaValueRows").innerHTML=(d.rankings?.value||[]).length?d.rankings.value.map(r=>'<tr><td>'+esc(r.selection)+'</td><td>'+esc(r.book)+' '+esc(r.odds>0?"+"+r.odds:r.odds)+'</td><td>'+pct(r.modelProbability)+'</td><td>'+pct(r.marketFairProbability)+'</td><td>'+pct(r.modelExpectedReturn)+'</td><td class="warn">'+esc((r.reasons||[]).join(", "))+'</td></tr>').join(""):'<tr><td colspan="6">No current priced forecasts. See the missing checks above.</td></tr>';
   $("nbaRows").innerHTML=(d.rows||[]).length?(d.rows||[]).map(r=>'<tr><td>'+esc(r.away)+' @ '+esc(r.home)+'</td><td>'+pct(r.homeWinProbability)+'</td><td>'+pct(r.awayWinProbability)+'</td><td>'+ (typeof r.projectedHomeMargin==="number"?r.projectedHomeMargin.toFixed(1)+" points":"—")+'</td><td class="warn">'+esc((r.reasons||[]).join(", "))+'</td></tr><tr class="team-scoring-row"><td colspan="5">'+teamScoringHtml(r.teamScoringContext)+'</td></tr>').join(""):'<tr><td colspan="5">No valid upcoming NBA predictions. Insufficient source coverage or minimum team games.</td></tr>';
- }catch(e){$("nbaStatus").textContent="NBA baseline unavailable: "+e.message}
+ }catch(e){clearModel("nba");$("nbaStatus").textContent="NBA baseline unavailable: "+e.message}
  finally{$("refreshNba").disabled=false;}
 };
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -98,20 +98,47 @@ const pct=p=>typeof p==="number"?(100*p).toFixed(1)+"%":"—";
 async function request(params){
  const u=new URL("/api/edge-vnext",location.origin);
  for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));
- const res=await fetch(u,{cache:"no-store"}), data=await res.json();
+ const res=await fetch(u,{cache:"no-store",signal:AbortSignal.timeout(32000)}), data=await res.json();
  if(!res.ok)throw Error(data.error||"HTTP "+res.status);
  return data;
 }
 $("refresh").onclick=async()=>{
  $("refresh").disabled=true;$("status").textContent="Loading existing NFL model; no automatic BUY activation…";
- $("models").innerHTML="";$("modelSummary").innerHTML="";
+
  try{
- const d=await request({mode:"board",live:1});
- $("status").textContent=d.sourceError?"Model unavailable: "+d.sourceError:"Model snapshot "+d.generatedAt;
+ const d=await snapshot("board");
+ $("status").textContent=d.sourceError?"Model unavailable: "+d.sourceError:stamp(d)+"NFL snapshot "+d.generatedAt;
  $("modelSummary").innerHTML=Object.entries(d.sports||{}).map(([sport,v])=>'<div><strong>'+esc(sport)+'</strong><div class="small">'+esc(v.state)+'</div></div>').join("");
  $("models").innerHTML=(d.rows||[]).length ? d.rows.slice(0,40).map(r=>'<tr><td>'+esc(r.matchup||r.eventId)+' · '+esc(r.label)+' '+esc(r.marketType)+' '+esc(r.line??"")+'</td><td>'+pct(r.modelProbability)+'<div class="small">'+esc(r.probabilitySource==='market_only'?'Market reference only':r.probabilitySource==='market_blend'?'Market + model blend':'Source unverified')+'</div><div class="small">'+esc(r.note)+'</div></td><td>'+pct(r.marketFairProbability)+'</td><td>'+ (typeof r.edgePercentagePoints==="number"?r.edgePercentagePoints.toFixed(1)+" pp":"—")+'</td><td class="warn">'+esc(r.decision)+' (shadow)</td></tr><tr class="team-scoring-row"><td colspan="5">'+teamScoringHtml(r.teamScoringContext)+'</td></tr>').join(""):'<tr><td colspan="5">No current validated model rows. Check availability, game window or model service.</td></tr>';
- }catch(e){$("status").textContent=e.message;}finally{$("refresh").disabled=false;}
+ }catch(e){clearModel("board");$("status").textContent=e.message;}finally{$("refresh").disabled=false;}
 };
+const expiry={};
+function clearModel(mode){
+ const nba=mode==="nba";
+ clearTimeout(expiry[mode]);
+ for(const id of nba?["nbaRows","nbaValueRows","nbaWinners","nbaCoverage"]:["models","modelSummary"])$(id).replaceChildren();
+ $(nba?"nbaStatus":"status").textContent="Snapshot expired. Checking again automatically.";
+}
+const stamp=d=>"Synced · "+new Date(d.syncedAt).toLocaleTimeString()+" · ";
+async function snapshot(mode){
+ const d=await request({mode,sync:1});
+ if(d.pending)throw Error("Refresh in progress or cooling down. Retrying automatically.");
+ const remaining=Date.parse(d.expiresAt)-Date.now();
+ if(!(remaining>0))throw Error("Expired snapshot");
+ clearTimeout(expiry[mode]);
+ expiry[mode]=setTimeout(()=>clearModel(mode),remaining);
+ if(mode==="board")d.rows=d.rows?.filter(row=>Date.parse(row.startsAt)>Date.now());
+ return d;
+}
+function syncModels(){
+ if(document.hidden||!navigator.onLine)return;
+ for(const id of ["refresh","refreshNba"])if(!$(id).disabled)$(id).click();
+}
+document.addEventListener("visibilitychange",syncModels);
+window.addEventListener("online",syncModels);
+window.addEventListener("pageshow",e=>{if(e.persisted)syncModels();});
+setInterval(syncModels,60000);
+syncModels();
 $("calculate").onclick=async()=>{
  try{
  const d=await request({mode:"alt",mean:$("mean").value,threshold:$("threshold").value,direction:$("direction").value,odds:$("odds").value,kalshiPrice:$("contractPrice").value,fees:$("fees").value});
@@ -129,4 +156,3 @@ $("ledger").onclick=async()=>{
  }catch(e){$("ledgerResult").textContent=e.message;}
 };
 </script></body></html>
-
