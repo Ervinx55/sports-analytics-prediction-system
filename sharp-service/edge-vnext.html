@@ -123,11 +123,13 @@ const stamp=d=>"Synced · "+new Date(d.syncedAt).toLocaleTimeString()+" · ";
 async function snapshot(mode){
  const d=await request({mode,sync:1});
  if(d.pending)throw Error("Refresh in progress or cooling down. Retrying automatically.");
- const remaining=Date.parse(d.expiresAt)-Date.now();
+ // Clear rankings together with their rows at the first game start.
+ const starts=(d.rows||[]).map(row=>Date.parse(row.startsAt)).filter(Number.isFinite);
+ const remaining=Math.min(Date.parse(d.expiresAt),...starts)-Date.now();
  if(!(remaining>0))throw Error("Expired snapshot");
  clearTimeout(expiry[mode]);
  expiry[mode]=setTimeout(()=>clearModel(mode),remaining);
- if(mode==="board")d.rows=d.rows?.filter(row=>Date.parse(row.startsAt)>Date.now());
+
  return d;
 }
 function syncModels(){

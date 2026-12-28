@@ -15,7 +15,8 @@ test('legacy probability table labels market-only references and unvalidated ble
  ]}});
  const html=fs.readFileSync(new URL('../../sharp-service/edge-vnext.html',import.meta.url),'utf8');
  const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*;$/gm,'');
- const context=vm.createContext({document:{getElementById:get},teamScoringHtml,location:{origin:'https://example.test'},URL,fetch:async()=>({ok:true,json:async()=>data})});
+ const context=vm.createContext({document:{hidden:true,addEventListener(){},getElementById:get},
+  window:{addEventListener(){}},AbortSignal,setInterval(){},setTimeout(){},clearTimeout(){},teamScoringHtml,location:{origin:'https://example.test'},URL,fetch:async()=>({ok:true,json:async()=>({...data,syncedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+300000).toISOString()})})});
  vm.runInContext(script,context);
  await get('refresh').onclick();
  assert.match(get('models').innerHTML,/Market reference only/);
