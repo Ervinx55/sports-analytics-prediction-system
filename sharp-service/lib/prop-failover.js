@@ -51,22 +51,26 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
   try{
    const catalog=read===fetchSharpApiOdds?await nbaPropCatalog(apiKey):[];
    // Public market identifiers only. Keep provider exceptions and raw rows private.
-   comboCoverage.pricedIds=catalog.map(m=>m.id).filter(id=>/^[a-z0-9_]{1,80}$/.test(id)&&
-    /point|assist|rebound|pra|pts|reb_|ast_/.test(id)).slice(0,40);
+   comboCoverage.pricedIds=catalog.map(m=>m.id).filter(id=>missing.includes(comboKey(id))).slice(0,12);
    const aliases=new Map();
    for(const {id,name} of catalog){
-    if(!/^[a-z0-9_]{1,90}$/.test(id))continue;
+    if(!/^[a-z0-9_+&-]{1,90}$/.test(id))continue;
     const key=comboKey(id)||(/^player[ _]/i.test(name)?comboKey(name):null);
     if(missing.includes(key))aliases.set(id,key);
    }
    for(const key of missing)if(![...aliases.values()].includes(key))aliases.set(key,key);
    const extra=await read({...options,market:[...aliases.keys()].slice(0,12).join(','),allPropBooks:true,maxPages:2,timeoutMs:1800});
    comboCoverage.received=extra.payload.data.length;
+   comboCoverage.returnedTypes=[...new Set(extra.payload.data.map(r=>r?.market_type)
+    .filter(id=>typeof id==='string'&&/^[a-z0-9_+& -]{1,90}$/i.test(id)))].slice(0,12);
    comboCoverage.truncated=Boolean(extra.payload.pagination?.truncated);
    const at=now??Date.now();
    if(!extra.servedStale&&Number.isFinite(extra.fetchedAt)&&extra.fetchedAt<=at&&at-extra.fetchedAt<300000)
-    supplement=extra.payload.data.filter(r=>r?.is_main_line===true&&aliases.has(r.market_type))
-      .map(r=>({...r,market_type:aliases.get(r.market_type)}));
+    supplement=extra.payload.data.flatMap(r=>{
+     if(r?.is_main_line!==true)return [];
+     const key=aliases.get(r.market_type)||comboKey(r.market_type);
+     return missing.includes(key)?[{...r,market_type:key}]:[];
+    });
   }catch{comboCoverage.unavailable=true;}
  }
  const clock=now??Date.now();
