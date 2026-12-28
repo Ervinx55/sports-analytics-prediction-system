@@ -21,7 +21,7 @@ const numeric=v=>typeof v==='number'||typeof v==='string'&&/^[+-]?\d+(?:\.\d+)?$
 // Accept exact player combinations only. Never construct a price from component bets.
 export function comboKey(value){
  const tokens=clean(value).toLowerCase().replace(/^player[ _]+/,'').split(/[ +_&-]+/)
-  .filter(word=>word!=='and').map(word=>({pts:'points',reb:'rebounds',rebs:'rebounds',ast:'assists',asts:'assists'})[word]||word);
+  .filter(word=>word!=='and'&&word!=='plus').map(word=>({pts:'points',reb:'rebounds',rebs:'rebounds',ast:'assists',asts:'assists'})[word]||word);
  if(tokens.length===1&&tokens[0]==='pra')return 'player_points_rebounds_assists';
  const order=['points','rebounds','assists'];
  if(tokens.length<2||tokens.some(t=>!order.includes(t))||new Set(tokens).size!==tokens.length)return null;
@@ -46,9 +46,13 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  const missing=league==='NBA'&&(batch.payload?.pagination?.truncated||read===fetchSharpApiOdds)&&!batch.servedStale?
   combo.filter(k=>!batch.payload.data.some(r=>r?.market_type===k&&r.is_main_line===true)):[];
  let supplement=[];
+ const comboCoverage=missing.length?{requested:missing.length,pricedIds:[],received:0}:null;
  if(missing.length){
   try{
    const catalog=read===fetchSharpApiOdds?await nbaPropCatalog(apiKey):[];
+   // Public market identifiers only. Keep provider exceptions and raw rows private.
+   comboCoverage.pricedIds=catalog.map(m=>m.id).filter(id=>/^[a-z0-9_]{1,80}$/.test(id)&&
+    /point|assist|rebound|pra|pts|reb_|ast_/.test(id)).slice(0,40);
    const aliases=new Map();
    for(const {id,name} of catalog){
     if(!/^[a-z0-9_]{1,90}$/.test(id))continue;
@@ -57,11 +61,13 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
    }
    for(const key of missing)if(![...aliases.values()].includes(key))aliases.set(key,key);
    const extra=await read({...options,market:[...aliases.keys()].slice(0,12).join(','),allPropBooks:true,maxPages:2,timeoutMs:1800});
+   comboCoverage.received=extra.payload.data.length;
+   comboCoverage.truncated=Boolean(extra.payload.pagination?.truncated);
    const at=now??Date.now();
    if(!extra.servedStale&&Number.isFinite(extra.fetchedAt)&&extra.fetchedAt<=at&&at-extra.fetchedAt<300000)
     supplement=extra.payload.data.filter(r=>r?.is_main_line===true&&aliases.has(r.market_type))
       .map(r=>({...r,market_type:aliases.get(r.market_type)}));
-  }catch{ /* Keep valid prices from the initial batch. */ }
+  }catch{comboCoverage.unavailable=true;}
  }
  const clock=now??Date.now();
  if(!Number.isFinite(batch?.fetchedAt)||!Array.isArray(batch.payload?.data))return null;
@@ -111,7 +117,7 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  health.stage='NORMALIZATION';
  const body={contract:league.toLowerCase()+'-multibook-research-v1',events:rows,source:'SharpAPI',generatedAt,
   ...(league==='NFL'?{candidates:[]}:{}),productionEligible:false,productionWeight:0,partialCoverage:true,
-  coverage:{period,markets,includeAltLines,eventsComplete:false,providerTruncated:Boolean(batch.payload.pagination?.truncated),reasons:['PRIMARY_UNAVAILABLE','LIMITED_BACKUP_COVERAGE']},
+  coverage:{period,markets,includeAltLines,eventsComplete:false,...(comboCoverage?{comboCoverage}:{}),providerTruncated:Boolean(batch.payload.pagination?.truncated),reasons:['PRIMARY_UNAVAILABLE','LIMITED_BACKUP_COVERAGE']},
   bookCoverage:{requested:requestedBooks}};
  return {status:200,body:boundResearchResponse(league==='NBA'?withNbaPropReadiness(body,clock):body,{now:clock})};
 }
