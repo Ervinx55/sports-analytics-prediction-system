@@ -1410,6 +1410,16 @@
       "appliedToProduction": true,
       "statementCount": null,
       "productionVersion": "20261220051122"
+    },
+    {
+      "version": "20261228182330",
+      "name": "edge_admin_workspaces",
+      "path": "supabase/migrations/20261228182330_edge_admin_workspaces.sql",
+      "sha256": "09bb2af769d198535e09e80cedc093eeae0929269042a48c11026ffad678572b",
+      "recoveredFromProduction": false,
+      "appliedToProduction": true,
+      "statementCount": null,
+      "productionVersion": "20261228182330"
     }
   ],
   "final_verified_at": "2026-09-24T09:21:26Z",

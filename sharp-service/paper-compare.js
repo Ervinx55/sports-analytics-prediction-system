@@ -1,3 +1,5 @@
+import {connect} from './admin-sync.js';
+import {feed} from './admin-feed.js';
 import {capture,quoteMetrics,grade,summarize} from './paper-compare-math.js';
 
 const KEY='edge-lab-paper-compare-v1';
@@ -6,26 +8,24 @@ const status=document.querySelector('#status');
 const list=document.querySelector('#records');
 const summary=document.querySelector('#summary');
 const exportButton=document.querySelector('#export');
-let rows=[],stored=true;
+let rows=[];
 function say(message,error=false){status.textContent=message;status.classList.toggle('warn',error);}
-try{
- const saved=JSON.parse(localStorage.getItem(KEY)??'[]');
- if(!Array.isArray(saved))throw Error('Invalid journal');
- rows=saved;
-}catch{
- say('This browser journal could not be opened. Existing data has not been overwritten.',true);
- stored=false;
- for(const control of form.elements)control.disabled=true;
-}
-function save(next){
- if(!stored)throw Error('Browser storage is unavailable.');
- if(next.length>250)throw Error('This local journal can hold 250 records.');
- let saved=false;
- try{localStorage.setItem(KEY,JSON.stringify(next));saved=true;}catch{}
- if(!saved)throw Error('Could not save on this device. Your previous journal is unchanged.');
- rows=next;
- render();
-}
+const save=connect('paper',()=>rows,next=>{rows=next;render();},KEY);
+const localTime=value=>{
+ const date=new Date(value);
+ return new Date(+date-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+};
+feed('paper',(r,side)=>{
+ if(form.elements.core.value&&!confirm('Replace the current draft with this price?'))return;
+ form.reset();
+ const price=r[side];
+ const values={mode:'alt',platform:r.book,event:r.event,core:r.subject+' · '+r.market+' · full game',
+  side,standard:side==='over'?Math.ceil(r.line):Math.floor(r.line),start:localTime(r.startsAt),
+  quoted:localTime(r.observedAt),base:(price>0?1+price/100:1-100/price).toFixed(5)};
+ for(const [name,value] of Object.entries(values))form.elements[name].value=value;
+ modes();form.scrollIntoView({block:'start'});
+ say('Regular price loaded. Verify the easier line separately before saving.');
+});
 const elem=(tag,string,parent)=>{const x=document.createElement(tag);if(string)x.textContent=string;if(parent)parent.append(x);return x;};
 const fmt=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d});
 const pct=v=>v===null?'Unavailable':fmt(v*100)+'%';
@@ -45,17 +45,17 @@ function fillClock(){
  form.elements.quoted.value=new Date(now.getTime()-offset).toISOString().slice(0,16);
 }
 fillClock();modes();
-form.addEventListener('submit',e=>{
+form.addEventListener('submit',async e=>{
  e.preventDefault();
  try{
   const raw=Object.fromEntries(new FormData(form));
   const pair=capture({...raw,start:new Date(raw.start).getTime(),quoted:new Date(raw.quoted).getTime(),confirmed:raw.confirmed==='on'});
   const key=p=>JSON.stringify([p.mode,p.platform,p.event,p.core,p.start,p.side,p.standard,p.easier,p.addon].map(v=>typeof v==='string'?v.toLowerCase().replace(/\s+/g,' '):v));
   if(rows.some(p=>key(p)===key(pair)))throw Error('This exact comparison is already in your journal.');
-  save([...rows,{...pair,id:crypto.randomUUID()}]);
+  await save([...rows,{...pair,id:crypto.randomUUID()}]);
   const mode=raw.mode;form.reset();form.elements.mode.value=mode;
   fillClock();modes();
-  say('Pregame comparison saved on this device.');
+  say('Pregame comparison saved to the shared journal.');
  }catch(err){say(err.message,true);}
 });
 function field(parent,label,name,type){
@@ -81,12 +81,12 @@ function resultForm(row,card){
  const help=elem('p','Enter documented gross multiples: 0 for a loss, 1 for a documented refund, or the exact partial or full return. Use this after final settlement.',amounts);
  help.className='paper-wide';
  const button=elem('button','Save grade',f);button.type='submit';
- f.addEventListener('submit',e=>{
+ f.addEventListener('submit',async e=>{
   e.preventDefault();
   try{
    const raw=Object.fromEntries(new FormData(f));
    const result=grade(row,{...raw,special:raw.special==='on'});
-   save(rows.map(p=>p.id===row.id?{...p,result}:p));
+   await save(rows.map(p=>p.id===row.id?{...p,result}:p));
    say('Paper grade saved.');
   }catch(err){say(err.message,true);}
  });
@@ -143,3 +143,4 @@ exportButton.addEventListener('click',()=>{
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 render();
+

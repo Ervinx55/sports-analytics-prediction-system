@@ -1,3 +1,5 @@
+import {connect} from './admin-sync.js';
+import {feed} from './admin-feed.js';
 import {project,compareSides,createLogLoader} from './nba-manual-model.js';
 import {teams,markets,parseLines,compare,injury,reportCache} from './nba-manual.js';
 import {manualNbaDefense,loadPublicMatchups,loadPublicRoster} from './matchup-evidence.js';
@@ -122,12 +124,12 @@ function draw(){
         link(p,[f.sourceName||'Source',f.windowLabel,f.season].filter(Boolean).join(' · '),f.sourceUrl);
       }
     }).catch(()=>{defense.textContent='Defense unavailable';});
-    add(card,'button','Remove').onclick=()=>{lines.delete(id);draw();};
+    add(card,'button','Remove').onclick=()=>save([...lines.values()].filter(x=>x.id!==id)).catch(e=>message.textContent=e.message);
   }
   get('check').disabled=get('clear').disabled=!lines.size;
   if(lines.size)timer=setTimeout(draw,Math.max(1,Math.min(next-now,60000)));
 }
-function ingest(text){
+async function ingest(text){
   try{
     const incoming=parseLines(text);
     const merged=new Map(lines);
@@ -137,17 +139,17 @@ function ingest(text){
       merged.set(row.id,row);
     }
     if(merged.size>50)throw Error('Keep at most 50 active lines.');
-    for(const row of incoming)lines.set(row.id,row);
+    await save([...merged.values()]);
     message.textContent='';
     draw();
     return true;
   }catch(error){message.textContent=error.message;return false;}
 }
-form.onsubmit=e=>{
+form.onsubmit=async e=>{
   e.preventDefault();
   const v=Object.fromEntries(new FormData(form));
   if(Object.values(v).some(x=>/[|,\r\n]/.test(x))){message.textContent='Remove separators from form fields.';return;}
-  if(ingest([v.player,v.team,v.away+'@'+v.home,new Date(v.start).toISOString(),v.market,v.line,v.book,
+  if(await ingest([v.player,v.team,v.away+'@'+v.home,new Date(v.start).toISOString(),v.market,v.line,v.book,
     v.over,v.under,new Date(v.observed).toISOString()].join('|'))){
     for(const field of ['over','under','observed'])form.elements[field].value='';
   }
@@ -161,15 +163,31 @@ get('file').onchange=async e=>{
     get('text').value=await file.text();
   }catch{message.textContent='Choose a readable text file under 20 KB.';}
 };
-get('import').onclick=()=>{
-  if(ingest(get('text').value))get('text').value=get('file').value='';
+get('import').onclick=async()=>{
+  if(await ingest(get('text').value))get('text').value=get('file').value='';
 };
 get('check').onclick=draw;
-get('clear').onclick=()=>{
-  lines.clear();
+get('clear').onclick=async()=>{
+  if(!confirm('Clear all shared manual lines?'))return;
+  try{await save([]);}catch(e){message.textContent=e.message;return;}
   form.reset();
   message.textContent=get('text').value=get('file').value='';
   draw();
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lines.size)draw();});
 draw();
+
+
+const save=connect('manual',()=>[...lines.values()],next=>{
+ lines.clear();
+ for(const row of next)if(compare(row))lines.set(row.id,row);
+ draw();
+});
+feed('manual',async r=>{
+ const code=name=>teams.find(t=>t.name===name)?.abbreviation;
+ const team=code(r.team),away=code(r.away),home=code(r.home);
+ if(!team||!away||!home||![away,home].includes(team))throw Error('Team not verified. Use manual entry.');
+ if(!await ingest([r.subject,team,away+'@'+home,r.startsAt,r.market,r.line,r.book,r.over,r.under,r.observedAt].join('|')))throw Error(message.textContent);
+ get('nba').open=true;
+ get('results').scrollIntoView({block:'start'});
+});
