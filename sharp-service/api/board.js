@@ -448,7 +448,7 @@ export default async function handler(req, res) {
     }
   }
 
-  const apiKey = process.env.SPORTS_ODDS_API_KEY;
+  const apiKey = process.env.SPORTS_ODDS_API_KEY || process.env.Sports_Game_Odds_API;
   const sharpApiKey = process.env.SHARPAPI_KEY;
   const theOddsApiKey = process.env.THE_ODDS_API_KEY;
   if (!apiKey && !sharpApiKey && !theOddsApiKey) {
