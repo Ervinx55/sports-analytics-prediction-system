@@ -22,13 +22,19 @@ export function fit(rows,market){
  assert.ok(rows.length>=200&&rows.every(r=>r.season===2024));
  const current=score(rows,r=>r.current);
  let best=current,params=null;
+ const rushing=market==='rushing_yards',passing=market==='passing_yards';
+ // Optimize 2024 only. Penalize directional drift and large misses.
+ const loss=s=>rushing?s.mae+.5*s.rmse+.35*Math.abs(s.bias):
+    passing?s.mae+s.rmse+.1*Math.abs(s.bias):s.mae;
  const unit={passing_yards:5,passing_touchdowns:.1,rushing_yards:1,receiving_receptions:.1}[market];
- for(const window of [4,8])for(const robust of [0,.5,1])
- for(const weight of [0,.125,.25,.5])for(const scale of [1,.95,1.05,.9,1.1])
+ for(const window of (passing||rushing?[4,6,8]:[4,8]))for(const robust of [0,.5,1])
+ for(const weight of (passing||rushing?[0,.125,.25,.375,.5,.625,.75]:[0,.125,.25,.5]))for(const scale of [1,.95,1.05,.9,1.1])
  for(const offset of [0,-unit,unit,-2*unit,2*unit]){
   const p={window,robust,weight,scale,offset};
   const s=score(rows,r=>predict(r,p));
-  if(s.mae<best.mae&&s.rmse<=current.rmse*1.02){params=p;best=s;}
+  if(rushing&&Math.abs(s.bias)>1)continue;
+  if(passing&&s.rmse>current.rmse)continue;
+  if(loss(s)<loss(best)&&s.rmse<=current.rmse*1.02){params=p;best=s;}
  }
  return {params,current,best};
 }
