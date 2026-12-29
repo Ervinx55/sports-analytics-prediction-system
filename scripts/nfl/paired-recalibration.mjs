@@ -47,7 +47,7 @@ function compare(rows,p){
   let n=0,sum=0;
   for(let i=0;i<weeks.length;i++){
    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
-   const b=weeks[Math.floor(seed/4294967296)];sum+=b.sum;n+=b.n;
+   const b=weeks[Math.floor(seed/4294967296*weeks.length)];sum+=b.sum;n+=b.n;
   }
   return sum/n;
  }).sort((a,b)=>a-b);
@@ -64,6 +64,10 @@ function read(season){
  return data;
 }
 if(process.argv.includes('--run')){
+ // Distinct weeks with opposite errors must produce a nondegenerate interval.
+ const probe=[0,2].map((actual,i)=>({season:2024,week:i+4,history:[2],actual,current:0,prediction:2}));
+ const ci=compare(probe,{window:4,robust:0,weight:0,scale:1,offset:0}).improvementCI;
+ assert.deepEqual(ci,[-2,2]);
  const train=read(2024);
  const frozen=Object.fromEntries(markets.map(m=>[m,fit(train[m],m)]));
  fs.writeFileSync('parameters.json',JSON.stringify(frozen,null,2));
