@@ -1,11 +1,12 @@
 name: NFL production mobile check
 on:
-  push:
-    branches: [qa/nfl-live-1229]
+  pull_request:
+    branches: [master]
 permissions:
   contents: read
 jobs:
   mobile:
+    if: github.head_ref == 'qa/nfl-live-1229'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
