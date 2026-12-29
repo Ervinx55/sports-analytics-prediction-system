@@ -17,7 +17,7 @@ export function playContext(row){
   (row.weatherRisk?.hold||row.weatherRisk?.review?row.weatherRisk.label:
    row.returnLabel?'Playing time and role may change after a return.':
    row.historyMatch?.season?'Prior season only. Current role unknown.':
-   'Participation and workload unconfirmed. Recheck inactives before kickoff.'):null;
+   'Participation unverified. Recheck workload and inactives before kickoff.'):null;
  const risk=row.liveStatus||nflRisk||row.weatherRisk?.label||
   (row.scheduleConflict?'Start time disputed.':game?
    (row.nflForecast?.historyOnly?'Starting quarterback unconfirmed.':'Experimental forecast. Recheck the lineup and price.'):
