@@ -34,7 +34,7 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  if(!apiKey||!Object.hasOwn(stats,league)||period!=='game'||
     requestedBooks.length&&!requestedBooks.some(b=>platformType(b)==='sportsbook'))return null;
  health.stage="UPSTREAM";
- const options={league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:league==='NBA'?6:16,
+ const options={league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:league==='NBA'?6:7,
   freshMs:180000,staleMs:300000,timeoutMs:3500};
  const [main,extra]=await Promise.allSettled([read(options),includeAltLines?read({...options,alternates:true,maxPages:3}):null]);
  const secondary=extra.value;
@@ -46,6 +46,21 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  const missing=league==='NBA'&&(batch.payload?.pagination?.truncated||read===fetchSharpApiOdds)&&!batch.servedStale?
   combo.filter(k=>!batch.payload.data.some(r=>r?.market_type===k&&r.is_main_line===true)):[];
  let supplement=[];
+ // Broaden only incomplete weekly slates. Preserve the original four-book
+ // batch and never overwrite an existing price or resolve a conflict by order.
+ const ids=new Set(batch.payload.data.map(r=>String(r?.event_id)));
+ let expanded=false;
+ if(league==='NFL'&&read===fetchSharpApiOdds&&!requestedBooks.length&&!includeAltLines&&
+    ids.size<16&&!batch.servedStale&&!batch.payload.pagination?.truncated){
+  try{
+   const extra=await read({...options,allPropBooks:true,maxPages:9,timeoutMs:2200});
+   const at=now??Date.now();
+   if(!extra.servedStale&&extra.fetchedAt<=at&&at-extra.fetchedAt<180000){
+    supplement=extra.payload.data.filter(r=>r?.is_main_line===true&&!ids.has(String(r.event_id)));
+    expanded=true;
+   }
+  }catch{ /* Keep the usable primary batch on throttling. */ }
+ }
  const comboCoverage=missing.length?{requested:missing.length,pricedIds:[],received:0}:null;
  if(missing.length){
   try{
@@ -121,7 +136,7 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  health.stage='NORMALIZATION';
  const body={contract:league.toLowerCase()+'-multibook-research-v1',events:rows,source:'SharpAPI',generatedAt,
   ...(league==='NFL'?{candidates:[]}:{}),productionEligible:false,productionWeight:0,partialCoverage:true,
-  coverage:{period,markets,includeAltLines,eventsComplete:false,...(comboCoverage?{comboCoverage}:{}),providerTruncated:Boolean(batch.payload.pagination?.truncated),reasons:['PRIMARY_UNAVAILABLE','LIMITED_BACKUP_COVERAGE']},
+  coverage:{...(league==='NFL'?{expanded}:{}),period,markets,includeAltLines,eventsComplete:false,...(comboCoverage?{comboCoverage}:{}),providerTruncated:Boolean(batch.payload.pagination?.truncated),reasons:['PRIMARY_UNAVAILABLE','LIMITED_BACKUP_COVERAGE']},
   bookCoverage:{requested:requestedBooks}};
  return {status:200,body:boundResearchResponse(league==='NBA'?withNbaPropReadiness(body,clock):body,{now:clock})};
 }
