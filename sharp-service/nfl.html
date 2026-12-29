@@ -98,7 +98,7 @@ async function load(force=false){
  $('forecast-refresh').hidden=false;$('forecast-refresh').disabled=true;controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),60000);
  $('refresh').disabled=true;$('status').className='';$('status').textContent='Loading NFL '+(kind==='teams'?'team markets':'player props')+'… Cold requests can take up to a minute.';$('cards').replaceChildren();$('source').textContent='';
  try{
-  const result=kind==='teams'?await nflForecastRequest():null;
+  const result=kind==='teams'?await nflForecastRequest(fetch):null;
   const response=result?.response??await fetch('/api/nflprops',{signal:controller.signal,cache:'no-store'});
   const data=result?result.data:await response.json();if(!response.ok||data.error)throw new Error(data.error||'API returned '+response.status);
   if(request!==sequence)return;state[kind]=data;populate();render();
