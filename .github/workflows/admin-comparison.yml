@@ -16,4 +16,4 @@ jobs:
           persist-credentials: false
       - run: npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
       - run: cd tests/browser && npx playwright install --with-deps webkit
-      - run: node tests/browser/admin-comparison.mjs
+      - run: CHECK_DEPLOYED=1 node tests/browser/admin-comparison.mjs
