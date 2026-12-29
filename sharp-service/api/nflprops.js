@@ -1,3 +1,4 @@
+import {screenNflEstimate} from '../lib/nfl-research-screen.js';
 import {attachRosterLabels} from '../lib/public-rosters.js';
 import {singlePriceEstimates,recoverNflHistory,snapProfiles} from '../lib/prop-recovery.js';
 import {recoverPropQuotes,sharpPropBackup} from '../lib/prop-failover.js';
@@ -510,7 +511,7 @@ export default async function handler(req, res) {
     }
     return res.status(result.status).json(result.body);
   }
-  const apiKey = process.env.SPORTS_ODDS_API_KEY;
+  const apiKey = process.env.SPORTS_ODDS_API_KEY || process.env.Sports_Game_Odds_API;
   const sharpApiKey = process.env.SHARPAPI_KEY;
   const theOddsApiKey = process.env.THE_ODDS_API_KEY;
   if (!apiKey && !sharpApiKey && !theOddsApiKey) {
@@ -844,6 +845,15 @@ async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}
           opponentSnapshot: opponent ? snapshots.get(opponent) : null
         });
 
+        if(provider.review){
+          const evidence=opportunity.featureAvailability?.injuries;
+          const {player}=provider.review.get(prop);
+          const report=evidence?.status==='REPORT_OBSERVED'?
+            evidence.reportStatus||evidence.practiceStatus||'Report observed':null;
+          if(report)player.reportStatus=report;
+          provider.review.get(prop).review={quality:opportunity.dataQuality,games:opportunity.historyGames,
+            team:opportunity.team,rosterTeam:player.rosterLabel?normalizeTeam(player.rosterLabel.team):null,report};
+        }
         const graded = gradePropMarket(prop, opportunity);
         if(provider.backupResearch)graded.push(...singlePriceEstimates(prop,opportunity));
         candidates.push(
@@ -853,6 +863,7 @@ async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}
             away: event.matchup.away.name,
             home: event.matchup.home.name,
             ...candidate,
+            ...(provider.review?{review:provider.review.get(prop).review}:{}),
             ...(provider.backupResearch?{lineType:prop.lineType,projectedMean:opportunity.projections?.[prop.statID]?.mean}:{})
           }))
         );
@@ -907,15 +918,22 @@ async function evaluateBackup(body){
   const [nflData,playerData]=await researchInputs(season);
   const weatherByEvent=await loadEventWeatherContexts(events,{schedule:nflData.schedule,season});
   events.forEach((event,i)=>{body.events[i].weatherRisk=weatherRisk(weatherByEvent.get(event));});
-  const {candidates}=await evaluateProps({provider:{events,backupResearch:true},nflData,playerData,season,weatherByEvent});
+  const review=new Map(body.events.flatMap(e=>e.players.map(p=>[p.prop,{player:p}])));
+  const {candidates}=await evaluateProps({provider:{events,backupResearch:true,review},nflData,playerData,season,weatherByEvent});
   const profile=snapProfiles(playerData,nflData.schedule,new Date().toISOString());
   for(const event of body.events)for(const player of event.players)player.workloadSample=profile(event,player.prop);
   await recoverNflHistory(body.events,candidates,season,{stats:playerData.playerStats,schedule:nflData.schedule}).catch(()=>{});
-  return candidates.filter(c=>c.productionEligible===false&&Number.isFinite(c.rawIndependentProbability))
+  const validation=body.validation={checked:candidates.length,retained:0,participationConfirmed:false};
+  return candidates.filter(c=>{
+    const reason=screenNflEstimate(c,c.review);
+    if(reason){validation[reason]=(validation[reason]||0)+1;return false;}
+    validation.retained++;
+    return c.productionEligible===false;
+  })
     .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,lineType,side,odds,updatedAt,rawIndependentProbability,projectedMean})=>({
        eventID,startsAt,away,home,playerName,playerID,statID,book,line,lineType,side,odds,updatedAt,rawIndependentProbability,
        reason:(Number.isFinite(projectedMean)?'Projected '+statID.replaceAll('_',' ')+' · '+projectedMean.toFixed(1)+' vs line '+line+'. ':'NFL player estimate. ')+
-         'Uses the displayed prices without a game spread or total adjustment. Availability unverified.',
+         'Roster matched. Research only. No spread or total adjustment. Availability unverified.',
        productionEligible:false,productionWeight:0
     }));
 }
