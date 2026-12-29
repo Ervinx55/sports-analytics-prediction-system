@@ -26,6 +26,7 @@ try{
  await page.waitForFunction(()=>!document.querySelector('.edge-preview')?.innerText.includes('Checking '),null,{timeout:70000});
  await Promise.all(feeds);
  const cards=preview.locator('.board-edge');
+ await cards.first().waitFor({timeout:65000}).catch(()=>{});
  const count=await cards.count();
  const width=await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);
  console.log('Board width',width,'ranked cards',count);
