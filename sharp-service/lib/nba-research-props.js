@@ -3,7 +3,7 @@ import {bookCoverage,bookmakerIds} from './bookmakers.js';
 import {PROP_BOOKS,platformType,assessPropQuote} from '../prop-price-checks.js';
 import {canonicalBookmaker} from '../book-catalog.js';
 import {withNbaPropReadiness} from './nba-prop-readiness.js';
-import {researchScopeQuery,RESEARCH_PROP_MARKETS} from '../research-scope.js';
+import {researchWindowMs,researchScopeQuery,RESEARCH_PROP_MARKETS} from '../research-scope.js';
 import {boundResearchResponse} from './research-response-budget.js';
 export {researchScopeQuery} from '../research-scope.js';
 const PAGE_SIZE=16,MAX_PAGES=2,MAX_ALTERNATES_PER_BOOK=40;
@@ -85,11 +85,11 @@ export async function researchPropsResponse({now=null,key=process.env.SPORTS_ODD
  if(objectPolicy.blocked)return {status:429,body:{...empty,status:'UNAVAILABLE',reason:league+'_RESEARCH_OBJECT_QUOTA_EXHAUSTED',providerFailures:[{objectBudgetBlocked:true}]}};
  const pageSize=Math.max(1,Math.min(requestedPageSize,Math.floor(objectPolicy.effectiveLimit)||requestedPageSize));
  const bucket=Math.floor(clock()/3600000)*3600000;
- const params={leagueID:league,type:'match',oddIDs:markets.flatMap(m=>['over','under'].map(s=>`${m}-PLAYER_ID-${scope.period}-ou-${s}`)).join(','),...(books.length?{bookmakerID:books.join(',')}:{}),oddsAvailable:'true',finalized:'false',includeAltLines:String(scope.includeAltLines),startsAfter:new Date(bucket).toISOString(),startsBefore:new Date(bucket+48*3600000).toISOString(),limit:String(pageSize)};
+ const params={leagueID:league,type:'match',oddIDs:markets.flatMap(m=>['over','under'].map(s=>`${m}-PLAYER_ID-${scope.period}-ou-${s}`)).join(','),...(books.length?{bookmakerID:books.join(',')}:{}),oddsAvailable:'true',finalized:'false',includeAltLines:String(scope.includeAltLines),startsAfter:new Date(bucket).toISOString(),startsBefore:new Date(bucket+researchWindowMs(league)).toISOString(),limit:String(pageSize)};
  const raw=new Map(),times=[],reasons=[],seenCursors=new Set();let cursor=null,pagesFetched=0,eventsComplete=false;
  for(let i=0;i<MAX_PAGES;i++){
   try{
-   const result=await fetchPage({url:'https://api.sportsgameodds.com/v2/events?'+new URLSearchParams({...params,...(cursor?{cursor}:{})}),apiKey:key,consumer:league.toLowerCase()+'-research-quotes',priority:'background',freshMs:60000,staleMs:300000,timeoutMs:8000,objectPolicy});
+   const result=await fetchPage({url:'https://api.sportsgameodds.com/v2/events?'+new URLSearchParams({...params,...(cursor?{cursor}:{})}),apiKey:key,consumer:league.toLowerCase()+'-research-quotes',priority:'background',freshMs:league==='NFL'?150000:60000,staleMs:300000,timeoutMs:8000,objectPolicy});
    const checkedAt=clock();
    if(result.payload?.success!==true||!Array.isArray(result.payload.data)||result.payload.data.length>pageSize||!Number.isFinite(result.fetchedAt)||result.fetchedAt>checkedAt||checkedAt-result.fetchedAt>300000)throw Error('Invalid provider response');
    pagesFetched++;times.push(result.fetchedAt);
@@ -111,6 +111,6 @@ export async function researchPropsResponse({now=null,key=process.env.SPORTS_ODD
  for(const {price} of quotes)delete price.priceCheck;
  if(diagnostics.alternateRowsTruncated)reasons.push('ALTERNATE_ROW_LIMIT_REACHED');
  const observedMarkets=new Set(events.flatMap(e=>e.players.map(p=>p.prop.statID)));
- const body={...empty,events,generatedAt,source:'SportsGameOdds',scope:league+' all-book research; '+(scope.period==='1h'?'first half':'full game')+'; '+(scope.includeAltLines?'main and alternate lines':'main lines only')+'; 48-hour window. Frozen validation collection unchanged.',partialCoverage:true,coverage:{pagesFetched,eventsComplete,reasons,returnedEvents:events.length,providerEvents:raw.size,bookmakers:books.length?books:'account-entitled bookmakers',...scope,marketsWithoutQuotes:markets.filter(m=>!observedMarkets.has(m)),alternateQuoteSides:quotes.filter(q=>q.price.lineType==='ALTERNATE').length,alternateRowsTruncated:diagnostics.alternateRowsTruncated},capabilities:{periods:['game','1h'],markets:RESEARCH_PROP_MARKETS[league],alternateLines:true,modelCoverage:'No new model probabilities; observed quotes only.'},bookCoverage:{...coverage,configured,scope:'Returned research lines only. The displayed list includes monitored platforms and observed books; missing lines do not establish missing entitlement. DFS and exchange execution terms remain separate.'}};
+ const body={...empty,events,generatedAt,source:'SportsGameOdds',scope:league+' all-book research; '+(scope.period==='1h'?'first half':'full game')+'; '+(scope.includeAltLines?'main and alternate lines':'main lines only')+'; '+researchWindowMs(league)/3600000+'-hour window. Frozen validation collection unchanged.',partialCoverage:true,coverage:{pagesFetched,eventsComplete,reasons,returnedEvents:events.length,providerEvents:raw.size,bookmakers:books.length?books:'account-entitled bookmakers',...scope,marketsWithoutQuotes:markets.filter(m=>!observedMarkets.has(m)),alternateQuoteSides:quotes.filter(q=>q.price.lineType==='ALTERNATE').length,alternateRowsTruncated:diagnostics.alternateRowsTruncated},capabilities:{periods:['game','1h'],markets:RESEARCH_PROP_MARKETS[league],alternateLines:true,modelCoverage:'No new model probabilities; observed quotes only.'},bookCoverage:{...coverage,configured,scope:'Returned research lines only. The displayed list includes monitored platforms and observed books; missing lines do not establish missing entitlement. DFS and exchange execution terms remain separate.'}};
  return {status:200,body:boundResearchResponse(league==='NBA'?withNbaPropReadiness(body,evaluatedAt):body,{now:evaluatedAt})};
 }

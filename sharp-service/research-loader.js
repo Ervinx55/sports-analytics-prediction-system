@@ -3,7 +3,7 @@ import {normalizeGameResearch} from './research-comparison.js';
 import {researchFreshness} from './prop-price-checks.js';
 import {providerLeague} from './league-codes.js';
 import {attachCfbForecasts} from './cfb-research.js';
-import {researchScopeQuery,researchPeriodLabel,researchMarketLabel} from './research-scope.js';
+import {researchWindowMs,researchScopeQuery,researchPeriodLabel,researchMarketLabel} from './research-scope.js';
 export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.now}={}){
  let busy=false,loadedOptions={},nextRead=Infinity,failures=0;
  let state={sport:'NBA',kind:'props',status:'idle',rows:[],message:''},sequence=0,controller;
@@ -25,10 +25,10 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
   }
   const timer=setTimeout(()=>request.abort(),sport==='NFL'?65000:45000);
   const get=async(url,signal=request.signal)=>{const response=await fetchImpl(url,{signal,cache:'no-store'});return {response,data:await response.json()};};
-  let estimateController,estimateTimer,abortEstimate;
+  let estimateController,estimateTimer,abortEstimate,retryMs=0;
   try{
    const bucket=Math.floor(now()/3600000)*3600000;
-   const gameParams=new URLSearchParams({view:'research',leagues:sport,limit:sport==='NCAAF'?'100':'16',startsAfter:new Date(bucket).toISOString(),startsBefore:new Date(bucket+48*3600000).toISOString()});
+   const gameParams=new URLSearchParams({view:'research',leagues:sport,limit:sport==='NCAAF'?'100':'16',startsAfter:new Date(bucket).toISOString(),startsBefore:new Date(bucket+researchWindowMs(sport)).toISOString()});
    const propParams=new URLSearchParams({view:'research'});
    for(const params of [gameParams,propParams]){
     if(scope.period!=='game')params.set('period',scope.period);
@@ -49,11 +49,15 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    const quoteResult=await quoteRequest;
    if(current!==sequence)return;
    const {response,data}=quoteResult;
+   if(sport==='NFL'){
+    const failures=[...(Array.isArray(data?.providerFailures)?data.providerFailures:[]),data?.backupCoverage];
+    for(const f of failures)if(f?.status===429&&Number.isFinite(f.retryAfterSeconds))retryMs=Math.max(retryMs,f.retryAfterSeconds*1000);
+   }
    if(!response.ok&&response.status===429&&Array.isArray(data?.providerFailures)&&data.providerFailures.some(f=>f?.objectBudgetBlocked===true)){
     state={sport,kind,scope,status:'error',rows:[],quota:true,message:'Provider quota is exhausted. Live quotes are unavailable until quota resets or another configured provider supplies data. Repeated refreshes will not restore the exhausted quota.'};return;
    }
-   if(response.status===503){
-    state={sport,kind,scope,status:'error',rows:[],limited:data?.backupCoverage?.status===429,message:sport+(kind==='props'?' player prop':' game')+' quotes are temporarily unavailable. Model comparisons require current prices. Please retry later.'};return;
+   if(response.status===503||sport==='NFL'&&response.status===429){
+    state={sport,kind,scope,status:'error',rows:[],limited:response.status===429||data?.backupCoverage?.status===429,message:sport+(kind==='props'?' player prop':' game')+' quotes are temporarily unavailable. Model comparisons require current prices. Please retry later.'};return;
    }
    if(!response.ok||request.signal.aborted)throw Error('Unavailable');
    if(kind==='games'&&data.emptySchedule===true&&(sport==='MLB'&&data.source==='MLB schedule'||['MLS','WNBA'].includes(sport)&&data.source==='ESPN schedule'&&data.league===sport)&&data.events?.length===0){
@@ -130,7 +134,7 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
       state.limited?300000:Math.min(240000,60000*backoff);
      const age=now()-Date.parse(state.generatedAt);
      const delay=failed?retry:Math.max(60000,210000-(Number.isFinite(age)?Math.max(0,age):0));
-     nextRead=now()+delay;
+     nextRead=now()+Math.max(delay,failed?retryMs:0);
      if(prior&&state.status==='error')state={...prior,message:'Update unavailable. Only current prices are comparable.'};
      if(failed)state.message=state.message.replace(/(Please retry later\.|Refresh to retry\.)/g,'')+' Automatic retry scheduled.';
     }

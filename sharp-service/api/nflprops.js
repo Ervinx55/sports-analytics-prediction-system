@@ -474,7 +474,9 @@ export default async function handler(req, res) {
     catch(error) { return res.status(400).json({error:'INVALID_RESEARCH_SCOPE',reason:error.message,events:[],candidates:[],productionEligible:false}); }
     const options={league:'NFL',requestedBooks:bookmakerQuery(req.query.books),...scope};
     let result=await researchPropsResponse(options);
-    if(result.status===503&&result.body?.reason==='NFL_RESEARCH_QUOTES_UNAVAILABLE'){
+    const emptyPrimary=result.status===200&&result.body.source==='SportsGameOdds'&&
+      result.body.events.length===0&&scope.period==='game';
+    if(emptyPrimary||result.status===503&&result.body?.reason==='NFL_RESEARCH_QUOTES_UNAVAILABLE'){
       result=await recoverPropQuotes(result,options);
     }
     if(result.status===200&&result.body.events?.length)await attachRosterLabels(result.body.events,'NFL');
@@ -501,8 +503,11 @@ export default async function handler(req, res) {
         for(const event of events)event.weatherRisk=weatherRisk(null);
       }
     }
-    if(result.status===200&&result.body.source==='SharpAPI'&&result.body.events.length)
-      res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=45, must-revalidate');
+    if(result.status===200&&result.body.events.length){
+      // Share identical research responses only while the original observation is fresh.
+      const age=Math.ceil((Date.now()-Date.parse(result.body.generatedAt))/1000);
+      if(age>=0&&age<240)res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage='+Math.min(120,240-age)+', must-revalidate');
+    }
     return res.status(result.status).json(result.body);
   }
   const apiKey = process.env.SPORTS_ODDS_API_KEY;
@@ -848,7 +853,7 @@ async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}
             away: event.matchup.away.name,
             home: event.matchup.home.name,
             ...candidate,
-            ...(provider.backupResearch?{lineType:prop.lineType}:{})
+            ...(provider.backupResearch?{lineType:prop.lineType,projectedMean:opportunity.projections?.[prop.statID]?.mean}:{})
           }))
         );
 
@@ -907,9 +912,10 @@ async function evaluateBackup(body){
   for(const event of body.events)for(const player of event.players)player.workloadSample=profile(event,player.prop);
   await recoverNflHistory(body.events,candidates,season,{stats:playerData.playerStats,schedule:nflData.schedule}).catch(()=>{});
   return candidates.filter(c=>c.productionEligible===false&&Number.isFinite(c.rawIndependentProbability))
-    .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,lineType,side,odds,updatedAt,rawIndependentProbability})=>({
+    .map(({eventID,startsAt,away,home,playerName,playerID,statID,book,line,lineType,side,odds,updatedAt,rawIndependentProbability,projectedMean})=>({
        eventID,startsAt,away,home,playerName,playerID,statID,book,line,lineType,side,odds,updatedAt,rawIndependentProbability,
-       reason:'NFL player research using the displayed prices. No game spread or total adjustment. Availability unverified.',
+       reason:(Number.isFinite(projectedMean)?'Projected '+statID.replaceAll('_',' ')+' · '+projectedMean.toFixed(1)+' vs line '+line+'. ':'NFL player estimate. ')+
+         'Uses the displayed prices without a game spread or total adjustment. Availability unverified.',
        productionEligible:false,productionWeight:0
     }));
 }
