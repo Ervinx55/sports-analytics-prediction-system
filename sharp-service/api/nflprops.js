@@ -847,11 +847,11 @@ async function evaluateProps({provider,nflData,playerData,season,weatherByEvent}
 
         if(provider.review){
           const evidence=opportunity.featureAvailability?.injuries;
-          const player=provider.review.get(prop);
+          const {player}=provider.review.get(prop);
           const report=evidence?.status==='REPORT_OBSERVED'?
             evidence.reportStatus||evidence.practiceStatus||'Report observed':null;
           if(report)player.reportStatus=report;
-          player.review={quality:opportunity.dataQuality,games:opportunity.historyGames,
+          provider.review.get(prop).review={quality:opportunity.dataQuality,games:opportunity.historyGames,
             team:opportunity.team,rosterTeam:player.rosterLabel?normalizeTeam(player.rosterLabel.team):null,report};
         }
         const graded = gradePropMarket(prop, opportunity);
@@ -918,13 +918,12 @@ async function evaluateBackup(body){
   const [nflData,playerData]=await researchInputs(season);
   const weatherByEvent=await loadEventWeatherContexts(events,{schedule:nflData.schedule,season});
   events.forEach((event,i)=>{body.events[i].weatherRisk=weatherRisk(weatherByEvent.get(event));});
-  const review=new Map(body.events.flatMap(e=>e.players.map(p=>[p.prop,p])));
+  const review=new Map(body.events.flatMap(e=>e.players.map(p=>[p.prop,{player:p}])));
   const {candidates}=await evaluateProps({provider:{events,backupResearch:true,review},nflData,playerData,season,weatherByEvent});
   const profile=snapProfiles(playerData,nflData.schedule,new Date().toISOString());
   for(const event of body.events)for(const player of event.players)player.workloadSample=profile(event,player.prop);
   await recoverNflHistory(body.events,candidates,season,{stats:playerData.playerStats,schedule:nflData.schedule}).catch(()=>{});
   const validation=body.validation={checked:candidates.length,retained:0,participationConfirmed:false};
-  for(const player of review.values())delete player.review;
   return candidates.filter(c=>{
     const reason=screenNflEstimate(c,c.review);
     if(reason){validation[reason]=(validation[reason]||0)+1;return false;}
