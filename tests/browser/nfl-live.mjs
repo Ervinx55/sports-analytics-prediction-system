@@ -14,7 +14,7 @@ try{
   feeds.push((async()=>{
    const body=await response.json();
    console.log('Feed',url.pathname,response.status(),JSON.stringify({
-    failures:body.providerFailures?.map(f=>[f.provider,f.status,/missing/i.test(f.error)?'missing':/probe/i.test(f.error)?'probe':/circuit/i.test(f.error)?'circuit':/budget/i.test(f.error)?'budget':'other']),truncated:body.coverage?.providerTruncated,matched:body.events?.flatMap(e=>e.players||[]).filter(p=>p.rosterLabel).length,reports:body.events?.flatMap(e=>e.players||[]).filter(p=>p.reportStatus).length,validation:body.validation,provider:body.source,events:body.events?.length,estimates:body.candidates?.length,
+    teams:body.events?.map(e=>e.matchup?.home?.name),failures:body.providerFailures?.map(f=>[f.provider,f.status,/subscription|upgrade|plan|tier/i.test(f.error)?'PLAN':/quota|objects|monthly|usage|limit/i.test(f.error)?'QUOTA':/billing|payment/i.test(f.error)?'BILLING':/invalid|key|token/i.test(f.error)?'CREDENTIAL':/missing/i.test(f.error)?'missing':/probe/i.test(f.error)?'probe':/circuit/i.test(f.error)?'circuit':/budget/i.test(f.error)?'budget':'other']),truncated:body.coverage?.providerTruncated,matched:body.events?.flatMap(e=>e.players||[]).filter(p=>p.rosterLabel).length,reports:body.events?.flatMap(e=>e.players||[]).filter(p=>p.reportStatus).length,validation:body.validation,provider:body.source,events:body.events?.length,estimates:body.candidates?.length,
     coverage:body.backupCoverage?.stage,rejectedBatchSize:body.backupCoverage?.received,
     limits:body.providerFailures?.map(f=>f.status),unavailable:body.unavailableLeagues?.length
    }));
