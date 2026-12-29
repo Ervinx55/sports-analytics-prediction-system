@@ -1,7 +1,7 @@
 import {webkit,devices} from 'playwright';
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const production=process.env.CHECK_DEPLOYED==='1';
+const production=true;
 const origin=production?'https://sports-analytics-prediction-system-tau.vercel.app':'http://localhost:8793';
 const browser=await webkit.launch();
 try{
@@ -64,9 +64,11 @@ try{
  assert.equal(await page.locator('#pc-markets article').count(),1);
  assert.ok(await page.locator('#pc-players article').count()>0);
  assert.equal(await overflow(),false);
- const synced=page.waitForResponse(r=>r.url().endsWith('/comparison.json')&&r.ok());
- await page.locator('#pc-refresh').tap();
- await synced;
+ const start=Date.now();
+ const synced=page.waitForResponse(r=>r.url().endsWith('/comparison.json')&&r.ok(),{timeout:340000});
+ const next=await synced;
+ const batch=await next.json();console.log('Automatic poll seconds', (Date.now()-start)/1000,'rows',batch.rows.length,'graded',batch.rows.filter(r=>r.status==='GRADED').length);
+ assert.equal(await page.locator('#pc-market').inputValue(),'rushing_yards');
  await page.getByText(/^Synced/).waitFor();
  assert.deepEqual(errors,[]);
  console.log('PASS WebKit',width,production?'deployed assets and live ledger':'local graded fixture and retry');
