@@ -1,6 +1,6 @@
 # NFL projection comparison · 2026
 
-Updated 2026-12-29T22:47:49.415Z. Research only. Roster matches do not confirm participation.
+Updated 2026-12-29T23:07:35.210Z. Research only. Roster matches do not confirm participation.
 
 The first pregame forecast is frozen before the game date in UTC. Final weekly player stats determine errors. Missing stats never count as zero. Lower mean absolute error (MAE) is better. Negative bias indicates underprojection.
 
