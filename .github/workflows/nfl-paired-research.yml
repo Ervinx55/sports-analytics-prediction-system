@@ -1,0 +1,32 @@
+name: Paired NFL research
+on:
+  pull_request:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.head_ref == 'research/nfl-four-market-recalibration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Replay prior weeks only
+        run: |
+          for season in 2024 2025 2026; do
+            node scripts/nfl/backtest-nfl-player-props.mjs --paired-research --season=$season &
+            pids="$pids $!"
+          done
+          for pid in $pids; do wait $pid; done
+      - run: node scripts/nfl/paired-recalibration.mjs --run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nfl-paired-research
+          path: |
+            parameters.json
+            paired-results.json

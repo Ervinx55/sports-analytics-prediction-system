@@ -346,7 +346,7 @@ function residualCalibration(rows, {
   };
 }
 
-async function backtestSeason(season, minWeek) {
+async function backtestSeason(season, minWeek, paired = false) {
   const [nflData, playerData] = await Promise.all([
     loadNflData(season),
     loadNflPlayerData(season)
@@ -383,6 +383,7 @@ async function backtestSeason(season, minWeek) {
         num(row.season) === season &&
         week !== null &&
         week >= minWeek &&
+        (!paired || week <= (season === 2026 ? 16 : 18)) &&
         rowTeam(row) &&
         targetMarkets(row).length > 0
       );
@@ -414,6 +415,11 @@ async function backtestSeason(season, minWeek) {
     }
 
     const event = eventFromGame(game);
+    if (paired) {
+      // Use only prior weeks, no closing game prices or same-day depth updates.
+      event.markets = {};
+      event.startsAt = game.gameday + 'T00:00:00Z';
+    }
     const opponent =
       game.home_team === team ? game.away_team : game.home_team;
     const normalizedPlayer = normalizePlayerName(playerName(target));
@@ -453,7 +459,8 @@ async function backtestSeason(season, minWeek) {
       event,
       schedule: nflData.schedule,
       season,
-      playerStats: scopedStats,
+      playerStats: paired ? scopedStats.filter(r=>num(r.season)<season ||
+        (num(r.season)===season && num(r.week)!==null && num(r.week)<week)) : scopedStats,
       snapCounts: scopedSnaps,
       ngs: scopedNgs,
       depthCharts: depthChartsByTeam.get(team) || [],
@@ -461,6 +468,8 @@ async function backtestSeason(season, minWeek) {
       opponentSnapshot
     });
 
+    if (paired && (!playerId(target) || opportunity.player?.id !== playerId(target) ||
+        opportunity.team !== team || opportunity.player?.position !== rowPosition(target))) continue;
     qualityCounts[opportunity.dataQuality] =
       (qualityCounts[opportunity.dataQuality] || 0) + 1;
     targetPlayers += 1;
@@ -482,6 +491,16 @@ async function backtestSeason(season, minWeek) {
         field: actualField
       });
 
+      if (paired) {
+        const history = playerRows.filter(r=>num(r.season)===season && rowTeam(r)===team &&
+          num(r.week)>0 && num(r.week)<week && scheduleGame(nflData.schedule,season,num(r.week),team))
+          .sort((a,b)=>num(b.week)-num(a.week)).map(r=>num(r[actualField])).filter(Number.isFinite).slice(0,8);
+        const current = num(projection?.mean);
+        if (current === null) continue;
+        rowsByMarket[market].push({season,week,gameId:game.game_id,id:playerId(target),
+          current,prediction,actual,baseline,history});
+        continue;
+      }
       rowsByMarket[market].push({
         season,
         week,
@@ -498,6 +517,7 @@ async function backtestSeason(season, minWeek) {
     }
   }
 
+  if (paired) return rowsByMarket;
   const marketMetrics = Object.fromEntries(
     Object.entries(rowsByMarket).map(([market, rows]) => [
       market,
@@ -656,4 +676,8 @@ async function main() {
   );
 }
 
-await main();
+if (process.argv.includes('--paired-research')) {
+  const season = Number(argValue('season','2024'));
+  if (![2024,2025,2026].includes(season)) throw Error('Unexpected season');
+  fs.writeFileSync('paired-'+season+'.json',JSON.stringify(await backtestSeason(season,4,true)));
+} else await main();
