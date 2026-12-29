@@ -16,6 +16,7 @@ export function addLeg(row,description,now=Date.now()){
     !['game','reg','1h'].includes(row.period)||row.freshness!=='CURRENT')return 'Needs a current quote with a verified period';
  if(data.legs.some(l=>l.id===row.id))return 'Already in builder';
  if(data.legs.length>=8)return 'Builder full';
- data.legs.push({id:row.id,sport:row.sport,event:row.eventID,description,startsAt:row.startsAt,book:row.book});
+ data.legs.push({id:row.id,sport:row.sport,event:row.eventID,description,startsAt:row.startsAt,book:row.book,
+  ...(typeof row.why==='string'?{why:row.why.slice(0,800),risk:String(row.risk||'').slice(0,400)}:{})});
  return writeDrafts(data)?'Added to builder':'Storage unavailable';
 }

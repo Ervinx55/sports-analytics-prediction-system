@@ -108,8 +108,13 @@ try{
  assert.equal(await page.locator('#legs article').count(),2);
  assert.equal(await page.locator('.edge-view-nav a').first().getAttribute('href'),'/nfl.html');
  await page.locator('#save-slip').click();
- await page.locator('#saved-list summary').waitFor();
- await page.reload();await page.locator('#saved-list summary').waitFor();
+ await page.locator('#saved-list > details > summary').waitFor();
+ await page.reload();await page.locator('#saved-list > details > summary').waitFor();
+ await page.locator('#saved-list > details > summary').click();
+ const reasons=page.locator('#saved-list .leg-why');
+ assert.equal(await reasons.count(),2);
+ await reasons.first().locator('summary').click();
+ assert.match(await reasons.first().innerText(),/At save time/);
  await page.locator('.slip-tabs a[href="#graded"]').click();
  await page.locator('.result-tile').first().waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

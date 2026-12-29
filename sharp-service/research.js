@@ -1,3 +1,4 @@
+import {playContext} from './play-context.js';
 import {createReturnMonitor,statusFor,adjustedReturn} from './return-monitor.js';
 import {offeredPrice,hasComparison} from './prop-comparisons.js';
 import {supplementalEstimate,reconcileStart} from './research-estimates.js';
@@ -158,7 +159,7 @@ const monitor=createReturnMonitor({onChange:index=>{
  showReports(index);
  if(loader.state.status==='ready'){render();if($('detail').open)drawDetail();}
 }});
-let requestedEvent=null;
+let requestedEvent=null,requestedQuote=null;
 const loader=createResearchLoader({onChange:state=>{
 
  if($('nba-lines'))$('nba-lines').hidden=state.sport!=='NBA'||state.kind!=='games'||state.scope?.period!=='game';
@@ -183,7 +184,19 @@ const loader=createResearchLoader({onChange:state=>{
 
  render();
 
- if(state.status==='ready'&&selected&&$('detail').open){
+ if(state.status==='ready'&&requestedQuote){
+  const match=liveRows().find(r=>r.id===requestedQuote&&r.eventID===new URLSearchParams(location.search).get('event'));
+  requestedQuote=null;
+  if(match?.available&&match.freshness==='CURRENT'&&!match.quoteConflict&&Date.parse(match.startsAt)>Date.now())openDetail(match);
+  else {
+   const notice=document.createElement('p');
+   notice.className='play-risk';
+   notice.setAttribute('role','status');
+   notice.textContent='That Board line is no longer current. Check the latest prices below.';
+   $('research-board').before(notice);
+   notice.scrollIntoView({block:'center'});
+  }
+ }else if(state.status==='ready'&&selected&&$('detail').open){
   const updated=state.rows.find(row=>row.id===selected.id);
   if(updated){selected=updated;drawDetail();}else $('detail').close();
  }
@@ -359,7 +372,7 @@ function quoteOption(parent,row,comparisons){
   const figures=quoteMetrics(latest,comparisonIndex().get(row.id)).map(([name,value])=>name+' '+value);
   if(conditionalPrice(latest))figures.push(conditionalPrice(latest));
   const snapshot=figures.length?' · Research snapshot '+date(new Date().toISOString())+' · '+figures.join(' · '):'';
-  builder.textContent=addLeg(latest,caption+snapshot+(latest.scheduleSource?' · '+scheduleNote(latest):''));
+  builder.textContent=addLeg({...latest,...playContext(latest)},caption+snapshot+(latest.scheduleSource?' · '+scheduleNote(latest):''));
   updateBuilder();
   if(!option.querySelector('.open-builder')&&readDrafts().legs.length){
    add(option,'a','Open '+$('builder-link').textContent,'open-builder').href=$('builder-link').href;
@@ -577,6 +590,11 @@ function render(){
    if(row.model!=null&&(row.supplemental||row.returnLabel))metrics.push(row.kind==='games'?'Recent results':row.returnLabel?row.returnLabel:row.historyMatch?.season?'Historical only · Current role unknown':'Player history');
    if(metrics.length)add(heading,'span',metrics.join(' · '),'market-meta');
   }
+  if(Number.isFinite(row.model)&&row.available&&row.freshness==='CURRENT'){
+   const {why,risk}=playContext(row);
+   add(heading,'span','Research only · '+why,'play-why');
+   if(game)add(heading,'span','Main risk · '+risk,'play-risk');
+  }
   if(!game){
    if(row.scheduleSource)add(heading,'span',scheduleNote(row),'market-meta');
    if(row.scheduleConflict)add(heading,'span','Schedule conflict · Model and edge withheld','market-risk');
@@ -659,6 +677,13 @@ function drawDetail(){
 
  add(body,'p',bookLabel(row.book)+' · '+priceLabel(row)+' · '+date(row.startsAt),'muted');
 
+ if(row.kind==='games')add(body,'p',row.away+' at '+row.home,'muted');
+ if(row.available&&row.freshness==='CURRENT'&&Number.isFinite(row.model)){
+  const {why,risk}=playContext(row);
+  section('Why this estimate',why);
+  section('Main risk',risk,'play-risk');
+  appendMatchupEvidence(body,row,{sport:row.sport});
+ }
  if(row.available===false)section('Quote unavailable',row.reason||'The latest observation is unavailable. An earlier price is not current.');
  if(row.liveStatus)section('Injury and workload update',row.liveStatus+' · '+row.reason);
  section('NOT CLEARED — research only',row.model===null&&!Number.isFinite(row.nflForecast?.conditional)?'This line has no validated prediction attached. Platform checks and player availability still matter.':'The model is still being tested. Its estimated chance has not earned approval for live plays.','decision-summary');
@@ -798,7 +823,7 @@ function changeView(sport,kind,record=true){
  if(record){
   requestedEvent=null;
   const url=new URL(location.href);
-  url.searchParams.delete('event');
+  url.searchParams.delete('event');requestedQuote=null;url.searchParams.delete('quote');
   url.searchParams.set('sport',sport);
   url.searchParams.set('kind',kind);
   for(const key of ['period','includeAltLines','markets'])url.searchParams.delete(key);
@@ -856,7 +881,7 @@ setInterval(checkUpdates,15000);
 setInterval(()=>{render();if($('detail').open)drawDetail();},60000);
 function restoreBoard(){
  const params=new URLSearchParams(location.search);
- requestedEvent=params.get('event');
+ requestedEvent=params.get('event');requestedQuote=requestedEvent?params.get('quote'):null;
  const requestedSport=(params.get('sport')||'NBA').toUpperCase();
  const sport=/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(requestedSport)?requestedSport:'NBA';
  const kind=params.get('kind')==='games'||!RESEARCH_PROP_MARKETS[sport]?'games':'props';

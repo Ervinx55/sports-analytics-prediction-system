@@ -226,3 +226,14 @@ body.el-theme,body.el-theme.edge-shell-page,body.ink-lab-page {background:var(--
  .el-research .research-scope-controls button{min-width:0;white-space:normal;overflow-wrap:anywhere}
  .el-research #other-league input{max-width:100%;min-width:0}
 }
+
+.el-theme .edge-preview {grid-column:1/-1;overflow-wrap:anywhere}
+.el-theme .board-edge {gap:8px;padding:16px;border:1px solid #36474b}
+.el-theme .board-edge:focus-visible {outline:3px solid #91e6ce}
+.el-theme .board-edge .play-name {font-size:1.13rem;line-height:1.3}
+.el-theme .board-edge small,.el-theme .play-kicker {font-size:.88rem;color:#c1cfd5}
+.el-theme .board-edge .play-link {color:#91e6ce;font-weight:600}
+.el-theme :is(.play-why,.play-risk,.play-kicker,.leg-why) {display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.45;margin-top:5px}
+.el-theme .play-why,.el-theme .board-edge .play-why {color:#e3eded;font-size:.95rem;font-weight:400}
+.el-theme .play-risk,.el-theme .board-edge .play-risk,.el-theme .leg-why p+p {color:#ffaca9;font-size:.94rem;font-weight:500}
+.el-theme .leg-why summary {cursor:pointer;color:#91e6ce;min-height:44px;padding:11px 0;box-sizing:border-box}
