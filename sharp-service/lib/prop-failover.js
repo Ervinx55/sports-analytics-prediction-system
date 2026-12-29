@@ -34,7 +34,7 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
  if(!apiKey||!Object.hasOwn(stats,league)||period!=='game'||
     requestedBooks.length&&!requestedBooks.some(b=>platformType(b)==='sportsbook'))return null;
  health.stage="UPSTREAM";
- const options={league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:league==='NBA'?6:7,
+ const options={league,apiKey,researchProps:true,market:Object.keys(stats[league]).join(','),live:'false',maxPages:league==='NBA'?6:16,
   freshMs:180000,staleMs:300000,timeoutMs:3500};
  const [main,extra]=await Promise.allSettled([read(options),includeAltLines?read({...options,alternates:true,maxPages:3}):null]);
  const secondary=extra.value;
