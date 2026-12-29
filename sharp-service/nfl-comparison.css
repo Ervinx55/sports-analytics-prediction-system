@@ -1,0 +1,19 @@
+#nfl-comparison{background:#111d22;color:#f4faf9;border:1px solid #39534f;border-radius:18px;padding:clamp(12px,3vw,22px);margin:16px 0;min-width:0;overflow-wrap:anywhere;scroll-margin-top:70px;font-variant-numeric:tabular-nums}
+#nfl-comparison *{box-sizing:border-box;min-width:0}
+#nfl-comparison [hidden]{display:none!important}
+#nfl-comparison :is(h2,h3,h4){color:#f4faf9;margin:5px 0;font-size:18px;letter-spacing:-.02em}
+#nfl-comparison h3{margin-top:22px}
+#nfl-comparison p{margin:7px 0;color:#bcced1;font-size:14px;line-height:1.45}
+#nfl-comparison small,#nfl-comparison #pc-sync{color:#8ee3cb;font-size:13px;line-height:1.4}
+#nfl-comparison #pc-sync[data-warn=true]{color:#ffc889}
+#nfl-comparison .pc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#nfl-comparison :is(select,input,button){background:#1c3036;border:1px solid #53736f;border-radius:10px;padding:8px;min-height:44px;max-width:100%;color:white;font:inherit;font-size:16px;white-space:normal}
+#nfl-comparison :is(select,input){width:100%}
+#nfl-comparison button{cursor:pointer;color:#a0f3db;font-size:14px}
+#nfl-comparison summary{padding:14px 0 5px;cursor:pointer;font-weight:700;border-top:1px solid #39534f;min-height:44px}
+#nfl-comparison .pc-line,#nfl-comparison .pc-filters{display:grid;gap:6px;margin:12px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+#nfl-comparison .pc-filters{grid-template-columns:repeat(auto-fit,minmax(min(124px,100%),1fr))}
+#nfl-comparison .pc-line strong{display:block;color:#fff;font-size:20px;margin:4px 0}
+#pc-players,#pc-markets{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+#nfl-comparison article{padding:12px;border:1px solid #32484d;border-radius:12px;background:#19282e}
+#pc-more{width:100%;margin-top:10px}

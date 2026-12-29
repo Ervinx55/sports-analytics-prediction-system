@@ -71,3 +71,9 @@ fs.mkdirSync(dir,{recursive:true});
 fs.writeFileSync(file,JSON.stringify(rows,null,2)+'\n');
 fs.writeFileSync(dir+'README.md',report);
 if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,report);
+
+ // Publish one atomic, trimmed copy of the graded ledger for the admin view.
+ const snapshot={season,updatedAt:new Date().toISOString(),teams,verified,
+   rows:rows.map(({id,week,gameId,team,playerName,market,current,challenger,status,actual,recordedAt,gradedAt})=>
+    ({id,week,gameId,team,playerName,market,current,challenger,status,actual,recordedAt,gradedAt}))};
+ fs.writeFileSync(dir+'comparison.json',JSON.stringify(snapshot)+'\n');

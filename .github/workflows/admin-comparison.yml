@@ -1,0 +1,19 @@
+name: NFL admin comparison WebKit
+on:
+  pull_request:
+    branches: [master]
+    paths: ['sharp-service/admin.html', 'sharp-service/nfl-comparison.*', 'tests/browser/admin-comparison.mjs', '.github/workflows/admin-comparison.yml']
+permissions:
+  contents: read
+jobs:
+  mobile:
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
+      - run: cd tests/browser && npx playwright install --with-deps webkit
+      - run: node tests/browser/admin-comparison.mjs

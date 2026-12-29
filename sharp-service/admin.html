@@ -23,7 +23,27 @@
 <h1>Edge Lab admin</h1><nav class="hub-links">
 <a href="/edge-vnext">Probability Lab</a><a href="/chat-handoff.html">Chat review queue</a><a href="/paper-compare.html">Paper comparison</a>
 <a href="/dashboard#sharp">Sharp gate</a><a href="/dashboard#calibration">Calibration</a><a href="/dashboard#system">System health</a>
-</nav><div id="workspace"></div>
+<a href="#nfl-comparison">NFL comparison</a></nav>
+<section id="nfl-comparison" aria-labelledby="pair-title">
+ <div class="pc-top"><div><small>NFL · SHADOW TEST</small><h2 id="pair-title">Model comparison</h2></div><button id="pc-refresh">Refresh</button></div>
+ <p id="pc-sync" role="status">Loading paired forecasts…</p>
+ <div id="pc-data" hidden>
+  <div id="pc-counts"></div>
+  <details id="pc-details">
+   <summary>Compare markets and players</summary>
+   <p>Research only · No effect on BUY picks. Lower mean absolute error (MAE) wins. Negative bias means the challenger projected too low.</p>
+   <div class="pc-filters"><select id="pc-week" aria-label="Week"></select><select id="pc-market" aria-label="Market"><option value="">All markets</option></select></div>
+   <div id="pc-markets"></div>
+   <h3>Player forecasts</h3>
+   <div class="pc-filters"><input id="pc-search" type="search" placeholder="Player or team" aria-label="Player or team"><select id="pc-status" aria-label="Grade status"><option value="">All results</option><option value="PENDING">Pending</option><option value="GRADED">Graded</option><option value="excluded">Excluded</option></select></div>
+   <p id="pc-found" role="status"></p><div id="pc-players"></div>
+   <button id="pc-more" hidden>Show more</button>
+   <p>First pregame forecasts stay locked. The grader checks final player stats twice daily. Missing stats never count as zero. The page checks for updates every five minutes while open.</p>
+  </details>
+ </div>
+</section>
+<link rel="stylesheet" href="/nfl-comparison.css"><script type="module" src="/nfl-comparison.js"></script>
+<div id="workspace"></div>
 <section id="live-props" aria-label="Current player props"></section>
 <details id="manual-nba" class="card">
  <summary>Manual NBA props · import &amp; check lines</summary>
