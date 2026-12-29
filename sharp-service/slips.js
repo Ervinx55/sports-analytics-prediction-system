@@ -1,3 +1,4 @@
+import {whyLeg} from './play-context.js';
 import {readDrafts,writeDrafts} from './slip-store.js';
 import {mountSlipPostgame,gradeLeg,gradeDraft} from './slip-postgame.js';
 import {formatCentralTime} from './ui-format.js';
@@ -28,6 +29,7 @@ function showLeg(parent,leg){
  const row=add(parent,'article','');
  add(row,'strong',leg.description);
  add(row,'p',(Date.parse(leg.startsAt)<=Date.now()?'Started · ':'')+formatCentralTime(leg.startsAt));
+ whyLeg(row,leg.why?'At save time · '+leg.why:null,leg.risk);
  return row;
 }
 let gradesLoaded=false;

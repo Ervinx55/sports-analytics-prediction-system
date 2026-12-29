@@ -1,0 +1,34 @@
+// Display only. Never promote a research estimate or infer an original review.
+export function playContext(row){
+ const game=row.kind==='games';
+ const history=row.supplemental&&!game&&!row.returnLabel&&row.playerSample;
+ const season=row.historyMatch?.season;
+ let why=row.reason||'No explanation was supplied for this price.';
+ if(Array.isArray(history)&&history.length&&Number.isFinite(row.line)&&['OVER','UNDER'].includes(row.side)){
+  const hits=history.filter(n=>row.side==='OVER'?n>row.line:n<row.line).length;
+  why=hits+' of '+history.length+' '+(season?season+' ':'')+'appearances finished '+row.side.toLowerCase()+' '+row.line+'. The estimate adds one win and one loss to smooth the sample.';
+ }
+ const risk=row.liveStatus||row.weatherRisk?.label||
+  (row.scheduleConflict?'Start time disputed.':game?
+   (row.nflForecast?.historyOnly?'Starting quarterback unconfirmed.':'Experimental forecast. Recheck the lineup and price.'):
+   season?'Prior season only. Current role unknown.':
+   row.returnLabel?'Workload may change.':
+   row.matchupIdentityStatus==='CONFLICT'?'Conflicting player or team records.':
+   row.supplemental?'Participation unverified. Minutes and injuries can change the estimate.':
+   row.propReadiness?.summary||'Check participation and workload before relying on this line.');
+ return {why,risk};
+}
+
+export function whyLeg(parent,note,risk){
+ const details=parent.ownerDocument.createElement('details');
+ details.className='leg-why';
+ const append=(tag,value)=>{
+  const node=parent.ownerDocument.createElement(tag);
+  node.textContent=value;
+  details.append(node);
+ };
+ append('summary','Why this play?');
+ append('p',typeof note==='string'&&note.trim()?note:'No original analysis was saved for this leg. It is tracked for results only.');
+ if(risk)append('p','Main risk · '+risk);
+ parent.append(details);
+}

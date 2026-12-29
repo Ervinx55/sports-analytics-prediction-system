@@ -129,14 +129,15 @@ export function mountReviewedPicks({
   const focusKey=roots.some(root=>root.contains(active))?active?.getAttribute?.('data-reviewed-focus'):null;
   for(const root of roots)for(const node of root.querySelectorAll('[data-reviewed-disclosure]')){const key=node.getAttribute('data-reviewed-disclosure');if(node.open)expanded.add(key);else expanded.delete(key);}
   for(const root of roots)root.replaceChildren();
-  const destinations=new Map();
+  const destinations=new Map(),ranks=new Map();
   const noPriority=board&&current&&!picks.some(p=>!p.historyOnly&&!p.reviewUpdate&&timestamp(p.startsAt)>time&&['BUY','WATCH'].includes(p.decision));
   if(board){
    if(noPriority)add(list,'p',sport==='NFL'&&!picks.length?'No upcoming NFL reviews.':'No upcoming BUY or WATCH picks.','priority-empty');
    if(noPriority){
+    add(list,'p','Tracked slips show results separately. They do not count as current recommendations.','priority-empty');
     if(['NBA','NFL'].includes(sport)&&doc.defaultView){
-     const preview=add(list,'div','Checking current game edges…','edge-preview');
-     import('./board-edges.js').then(m=>m.showEdges(preview,sport)).catch(()=>preview.remove());
+     const preview=add(list,'div','Checking games and player props…','edge-preview');
+     import('./board-edges.js').then(m=>m.showEdges(preview,sport,picks)).catch(()=>{preview.textContent='Preview unavailable. Use the comparison links below.';});
     }
     const links=add(list,'nav',undefined,'flow-links');
     links.setAttribute('aria-label','Research by largest probability gap');
@@ -151,7 +152,8 @@ export function mountReviewedPicks({
     group.setAttribute('data-priority',decision);
     add(group,'h3',decision+' picks · '+picksForGroup.length,'priority-heading');
     const cards=add(group,'div',undefined,'live-cards');
-    for(const pick of picksForGroup)destinations.set(pick,cards);
+    if(picksForGroup.length)add(group,'small','Earliest start first · Recorded prices');
+    picksForGroup.forEach((pick,i)=>{destinations.set(pick,cards);ranks.set(pick,i+1);});
     if(!picksForGroup.length)add(group,'p','No upcoming '+decision+' picks.','priority-empty');
    }
    if(other){
@@ -179,9 +181,16 @@ export function mountReviewedPicks({
    else if(isTeam)add(copy,'h3',name,'player-row-heading');
    else {const strip=add(copy,'span',undefined,'ink-summary-identity');appendSummaryPortrait(strip,pick.playerId);const nameRow=add(strip,'span',undefined,'ink-player-heading');add(nameRow,'h3',name,'player-row-heading');appendReviewedPlayerTeam(nameRow,ownTeam);}
    add(copy,'span',selection(pick),'player-row-market');
-   if(sport==='NFL')add(copy,'span',formatCentralTime(pick.startsAt),'reviewed-row-date');
+   if(ranks.has(pick))add(copy,'span',pick.decision+' #'+ranks.get(pick)+' · '+formatCentralTime(pick.startsAt),'play-kicker');
+   else if(sport==='NFL')add(copy,'span',formatCentralTime(pick.startsAt),'reviewed-row-date');
    add(copy,'span',recordedPrice(pick),'reviewed-row-price');
    add(copy,'span',badge,'reviewed-row-status '+(buy?'reviewed-buy':''));
+   const why=(text(pick.reviewNote)||'').split(/(?:^|[.!?]\s+)risk:\s*/i)[0].trim().replace(/^why:\s*/i,'')||'No review explanation supplied.';
+   const caution=risk||'The recorded price may have changed. Check the current line.';
+   if(ranks.has(pick)){
+    add(copy,'span','Why · '+why,'play-why');
+    add(copy,'span','Main risk · '+caution,'play-risk');
+   }
    if(history)add(copy,'span',[started?'Game started':null,!current?'Saved review':null,'Original review unverified'].filter(Boolean).join(' · '),'reviewed-row-context');
    if(pick.reviewUpdate)add(copy,'span','Later review: '+pick.reviewUpdate.decision+' at changed terms','reviewed-row-update');
    add(top,'span','Back to reviewed picks','player-row-back');const arrow=add(top,'img',undefined,'player-row-chevron');arrow.src='/assets/icons/chevron-right.svg';arrow.alt='';
@@ -196,7 +205,8 @@ export function mountReviewedPicks({
    add(player,'p',selection(pick),'target-card-selection');add(player,'p',recordedPrice(pick),'target-card-book');
    add(card,'p',`${pick.sourceLabel}${history?' · History only; original review unverified':''}${!current?' · Saved review':''}${started?' · Game started':''}${validOdds(pick.priceLimit)?' · Price limit: '+odds(pick.priceLimit)+' or better':''}`,'target-card-reason');
    if(pick.reviewUpdate)add(card,'p','Later review: '+pick.reviewUpdate.decision+' at changed terms','reviewed-card-update');
-   if(risk){const line=add(card,'div',undefined,'ink-risk');add(line,'strong','Main risk');add(line,'span',risk);}
+   if(ranks.has(pick))add(card,'p','Why · '+why,'play-why');
+   if(risk||ranks.has(pick)){const line=add(card,'div',undefined,'ink-risk');add(line,'strong','Main risk');add(line,'span',caution);}
    appendMatchupEvidence(card,pick,{sport,document:doc,now});
    const details=disclosure(card,pick.id+':details','target-research-details');summary(details,history?'Reported selection & later review':'Review & recorded price',pick.id+':details');
    add(details,'p',`${history?'Reported prior '+pick.reportedDecision:'Recorded decision: '+pick.decision} · Source: ${pick.sourceLabel}`);

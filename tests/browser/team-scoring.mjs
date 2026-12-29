@@ -155,6 +155,7 @@ try{
      model:{productionEligible:false,projectedTotal:41,projectedHomeMargin:5},markets:[]
     }]
    }:nfl;
+   else if(url.pathname==='/api/nflprops'&&url.searchParams.get('view')==='research')data={contract:'nfl-multibook-research-v1',source:'SharpAPI',partialCoverage:true,sameBatchEstimates:true,generatedAt:stamp,events:[],candidates:[]};
    else if(testingReviewedGames&&url.pathname==='/api/nbaprops'&&url.searchParams.get('view')==='research')data=propQuotes;
    else if(url.pathname==='/api/dashboard'&&url.searchParams.get('activeDrafts')==='1')data={contract:'edge-reviewed-slips-v1',date:reviewedDay(now),publishedAt:stamp,slips:[]};
    else if(url.pathname==='/api/dashboard'&&url.searchParams.get('reviewedPicks')==='1'){

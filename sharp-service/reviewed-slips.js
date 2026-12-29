@@ -136,7 +136,7 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
     add(item,'p',slip.platformType==='dfs'?`Recorded line: ${leg.line} · ${bookLabel(leg.book)}`:`Recorded ${odds(leg.odds)} · ${bookLabel(leg.book)}`,'reviewed-slip-price');
     add(item,'p',`${slip.id.startsWith('auto-')?'Review issued':'Quote observed'} ${formatCentralTime(leg.quoteUpdatedAt,{seconds:true})}${time-stamp(leg.quoteUpdatedAt)>QUOTE_AGE_MS?' · Recheck':''}`,'reviewed-slip-quote-time');
     if(validOdds(leg.priceLimit))add(item,'p',`Review price limit: ${odds(leg.priceLimit)} or better.`,'reviewed-slip-quote-note');
-    const details=add(item,'details',undefined,'reviewed-slip-detail'),key=slip.id+':'+index;details.setAttribute('data-slip-details',key);details.open=expanded.has(key);add(details,'summary','Matchup and review');
+    const details=add(item,'details',undefined,'reviewed-slip-detail'),key=slip.id+':'+index;details.setAttribute('data-slip-details',key);details.open=expanded.has(key);add(details,'summary','Why this play? · Matchup and review');
     add(details,'p',leg.reviewNote,'reviewed-slip-review-note');
     appendMatchupEvidence(details,{...leg,kind:teamMarkets.has(leg.marketType)?'games':'props',matchup:{away:leg.away,home:leg.home}},{sport:leg.sport,document:doc,now,fetchImpl});
    }

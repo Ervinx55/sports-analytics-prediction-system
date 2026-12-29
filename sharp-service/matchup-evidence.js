@@ -70,6 +70,19 @@ function boundIdentity(row,sport){
  return {...match,own,opponent,position};
 }
 
+// A unique two-roster match is display evidence only. Never override provider bindings.
+function displayRoster(row,sport,now){
+ const label=row.rosterLabel;
+ if(!['NBA','NFL'].includes(sport)||!label||!(Date.parse(label.expiresAt)>now)||
+    !(Date.parse(startsOf(row))>now)||!eventOf(row)||!text(row.player)||row.scheduleConflict||
+    row.matchupIdentityStatus!=='UNVERIFIED'||row.matchupIdentity||row.context?.matchupIdentity||row.explanationBinding)return null;
+ const home=keyTeam(sport,row.home),away=keyTeam(sport,row.away),own=keyTeam(sport,label.team);
+ if(!home||!away||home===away||!own||![home,away].includes(own)||!text(label.position)||
+    [row.verifiedTeam,row.historyMatch?.team].some(t=>t&&keyTeam(sport,t)!==own)||
+    (row.position&&positionScope(sport,row.position).label!==positionScope(sport,label.position).label))return null;
+ return {own,opponent:own===home?away:home,position:label.position,tentative:true};
+}
+
 function positionScope(sport,value){
  const raw=text(value).toUpperCase().replace(/\s+/g,' ');
  const names={'POINT GUARD':'PG','SHOOTING GUARD':'SG','SMALL FORWARD':'SF','POWER FORWARD':'PF',CENTER:'C',GUARD:'G',FORWARD:'F',QUARTERBACK:'QB','RUNNING BACK':'RB','WIDE RECEIVER':'WR','TIGHT END':'TE'};
@@ -187,7 +200,7 @@ export function buildMatchupEvidence(row={},options={}){
  const now=typeof options.now==='function'?options.now():options.now??Date.now(),sport=sportOf(row,options),market=marketOf(row);
  const firstHalf=['1h','first_half'].includes(text(row.period||row.periodID||row.marketScope||row.market_scope).toLowerCase());
  const isGame=row.kind==='games'||['moneyline','spread','total','threeWay','ml','sp','ou'].includes(market)&&!playerOf(row);
- const binding=boundIdentity(row,sport),rosterPosition=isGame?null:resolveRosterPosition(row,options.roster,{sport,now}),providerPosition=text(binding?.position).toUpperCase(),rosterCanRefine=sport==='NBA'&&['G','F'].includes(providerPosition)&&positionScope(sport,rosterPosition?.position).exact,position=positionScope(sport,rosterCanRefine?rosterPosition.position:providerPosition||rosterPosition?.position),teams=isGame?gameTeams(row,sport):binding?[binding.opponent]:[];
+ const binding=boundIdentity(row,sport)||(!isGame&&displayRoster(row,sport,now)),rosterPosition=isGame?null:resolveRosterPosition(row,options.roster,{sport,now}),providerPosition=text(binding?.position).toUpperCase(),rosterCanRefine=sport==='NBA'&&['G','F'].includes(providerPosition)&&positionScope(sport,rosterPosition?.position).exact,position=positionScope(sport,rosterCanRefine?rosterPosition.position:providerPosition||rosterPosition?.position),teams=isGame?gameTeams(row,sport):binding?[binding.opponent]:[];
  const metrics=metricAliases[market]||providerMetricAliases[market]||[],start=Date.parse(startsOf(row)),upcoming=Number.isFinite(start)&&start>now;
  const data=options.dataset,validData=data?.contract===CONTRACT&&data.sport===sport&&Array.isArray(data.rows)&&data.rows.length<=6000;
  const retrieved=validData?Date.parse(data.fetchedAt):NaN,expires=validData?Date.parse(data.expiresAt):NaN;
@@ -197,6 +210,7 @@ export function buildMatchupEvidence(row={},options={}){
  const addPublic=(item,label)=>{available.push(publicFact(item,label));addSource(item.sourceName,item.sourceUrl,[item.season,item.windowLabel,item.cutoffLabel||item.cutoff||'Results cutoff not published'].filter(Boolean).join(' · '));};
  if(rosterPosition)addSource(rosterPosition.sourceName,rosterPosition.sourceUrl,`${rosterPosition.teamName} · Position ${rosterPosition.position} · ${rosterPosition.matchMethod} · Retrieved ${formatCentralTime(rosterPosition.fetchedAt)}`);
  let identity=isGame?teams.join(' vs '):binding?`${binding.opponent} · ${position.label}`:'Opponent not linked to this play';
+ if(binding?.tentative)identity+=' · Roster match only · Participation unverified';
  if(!isGame&&binding&&!position.exact&&position.positions.length)identity+=position.label==='Position not supplied'?' · all position splits shown':' · position splits shown separately';
  if(upcoming&&currentData&&!isGame&&binding&&metrics.length){
   for(const metric of metrics)for(const pos of position.positions){
@@ -390,7 +404,7 @@ function refreshPanel(state){
  Promise.all([loadPublicMatchups(state.sport,state.options),rosterBinding?loadPublicRoster(state.sport,rosterBinding.own,state.options):null]).then(([dataset,roster])=>{
   state.loading=false;if(state.node.isConnected===false)return;
   const now=typeof state.options.now==='function'?state.options.now():state.options.now??Date.now();
-  state.nextAt=Math.min(Date.parse(dataset?.expiresAt)||now+60000,rosterBinding?(Date.parse(roster?.expiresAt)||now+60000):Infinity,Date.parse(startsOf(state.row)));
+  state.nextAt=Math.min(Date.parse(state.row.rosterLabel?.expiresAt)>now?Date.parse(state.row.rosterLabel.expiresAt):Infinity,Date.parse(dataset?.expiresAt)||now+60000,rosterBinding?(Date.parse(roster?.expiresAt)||now+60000):Infinity,Date.parse(startsOf(state.row)));
   renderDom(state.node,buildMatchupEvidence(state.row,{...state.options,sport:state.sport,dataset,roster}),state.doc);
  });
 }
