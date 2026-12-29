@@ -7,14 +7,15 @@ try{
  const page=await browser.newPage({...devices['iPhone 13'],timezoneId:'America/Chicago'});
  const errors=[];
  page.on('pageerror',error=>errors.push(error.name));
- const feeds=[];
+ const feeds=[],checks=[];
  page.on('response',response=>{
   const url=new URL(response.url());
   if(!['/api/nflprops','/api/board'].includes(url.pathname)||url.searchParams.get('view')!=='research')return;
   feeds.push((async()=>{
    const body=await response.json();
+   if(url.pathname==='/api/nflprops'&&body.source==='SharpAPI')checks.push(Boolean(body.validation&&body.validation.retained===body.candidates?.length&&body.candidates.every(c=>c.productionEligible===false&&c.productionWeight===0&&c.rawIndependentProbability>0&&c.rawIndependentProbability<1)));
    console.log('Feed',url.pathname,response.status(),JSON.stringify({
-    teams:body.events?.map(e=>e.matchup?.home?.name),failures:body.providerFailures?.map(f=>[f.provider,f.status,/subscription|upgrade|plan|tier/i.test(f.error)?'PLAN':/quota|objects|monthly|usage|limit/i.test(f.error)?'QUOTA':/billing|payment/i.test(f.error)?'BILLING':/invalid|key|token/i.test(f.error)?'CREDENTIAL':/missing/i.test(f.error)?'missing':/probe/i.test(f.error)?'probe':/circuit/i.test(f.error)?'circuit':/budget/i.test(f.error)?'budget':'other']),truncated:body.coverage?.providerTruncated,matched:body.events?.flatMap(e=>e.players||[]).filter(p=>p.rosterLabel).length,reports:body.events?.flatMap(e=>e.players||[]).filter(p=>p.reportStatus).length,validation:body.validation,provider:body.source,events:body.events?.length,estimates:body.candidates?.length,
+    expanded:body.coverage?.expanded,teams:body.events?.map(e=>e.matchup?.home?.name),failures:body.providerFailures?.map(f=>[f.provider,f.status,/subscription|upgrade|plan|tier/i.test(f.error)?'PLAN':/quota|objects|monthly|usage|limit/i.test(f.error)?'QUOTA':/billing|payment/i.test(f.error)?'BILLING':/invalid|key|token/i.test(f.error)?'CREDENTIAL':/missing/i.test(f.error)?'missing':/probe/i.test(f.error)?'probe':/circuit/i.test(f.error)?'circuit':/budget/i.test(f.error)?'budget':'other']),truncated:body.coverage?.providerTruncated,matched:body.events?.flatMap(e=>e.players||[]).filter(p=>p.rosterLabel).length,reports:body.events?.flatMap(e=>e.players||[]).filter(p=>p.reportStatus).length,validation:body.validation,provider:body.source,events:body.events?.length,estimates:body.candidates?.length,
     coverage:body.backupCoverage?.stage,rejectedBatchSize:body.backupCoverage?.received,
     limits:body.providerFailures?.map(f=>f.status),unavailable:body.unavailableLeagues?.length
    }));
@@ -55,6 +56,6 @@ try{
  console.log('Detail',JSON.stringify(text.slice(0,380)));
  assert.match(text,/Why this estimate/);
  assert.match(text,/Main risk/);
- assert.deepEqual(errors,[]);
+ assert.deepEqual(errors,[]);assert.ok(checks.length&&checks.every(Boolean),'Expected screened backup feed');
  console.log('PASS iPhone 13 WebKit production Board and exact prop detail');
 }finally{await browser.close();}
