@@ -13,7 +13,12 @@ export function playContext(row){
   const hits=history.filter(n=>row.side==='OVER'?n>row.line:n<row.line).length;
   why=hits+' of '+history.length+' '+(season?season+' ':'')+'appearances finished '+row.side.toLowerCase()+' '+row.line+'. The estimate adds one win and one loss to smooth the sample.';
  }
- const risk=row.liveStatus||row.weatherRisk?.label||
+ const nflRisk=!game&&row.sport==='NFL'?
+  (row.weatherRisk?.hold||row.weatherRisk?.review?row.weatherRisk.label:
+   row.returnLabel?'Playing time and role may change after a return.':
+   row.historyMatch?.season?'Prior season only. Current role unknown.':
+   'Participation and workload unconfirmed. Recheck inactives before kickoff.'):null;
+ const risk=row.liveStatus||nflRisk||row.weatherRisk?.label||
   (row.scheduleConflict?'Start time disputed.':game?
    (row.nflForecast?.historyOnly?'Starting quarterback unconfirmed.':'Experimental forecast. Recheck the lineup and price.'):
    row.returnLabel?'Workload may change.':

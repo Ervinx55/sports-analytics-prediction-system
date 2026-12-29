@@ -576,7 +576,7 @@ export default async function handler(req, res) {
               live,
               startsAfter,
               startsBefore,
-              freshMs: Math.max(60_000, refreshPolicy.freshMs),
+              freshMs: Math.max(league==='NFL'&&researchScope&&!live?150_000:60_000, refreshPolicy.freshMs),
               staleMs: Math.max(PROVIDER_STALE_MS, refreshPolicy.staleMs)
             });
           } catch (error) {
@@ -756,6 +756,7 @@ export default async function handler(req, res) {
         league: row.league,
         provider: row.provider,
         status: row.status || null,
+        ...(row.retryAfterSeconds>0?{retryAfterSeconds:row.retryAfterSeconds}:{}),
         error: row.error || null,
         objectBudgetBlocked:
           Boolean(row.objectBudgetBlocked)
@@ -766,6 +767,7 @@ export default async function handler(req, res) {
         league: row.league,
         provider: row.provider,
         status: row.status || null,
+        ...(row.retryAfterSeconds>0?{retryAfterSeconds:row.retryAfterSeconds}:{}),
         error: row.error || null
       })),
     ...theOddsFallbackResults
@@ -774,6 +776,7 @@ export default async function handler(req, res) {
         league: row.league,
         provider: row.provider,
         status: row.status || null,
+        ...(row.retryAfterSeconds>0?{retryAfterSeconds:row.retryAfterSeconds}:{}),
         error: row.error || null,
         quotaBlocked: Boolean(row.quotaBlocked),
         usage: row.usage || null

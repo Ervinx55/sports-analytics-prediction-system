@@ -2,6 +2,8 @@
 // a request capability list, never a claim that a book currently offers a line.
 // https://sportsgameodds.com/docs/data-types/stats
 // https://sportsgameodds.com/docs/data-types/periods
+// NFL main slates can be several days away. Price freshness is independent of kickoff.
+export const researchWindowMs=league=>(league==='NFL'?168:48)*3600000;
 export const RESEARCH_PROP_MARKETS=Object.freeze({
  NBA:Object.freeze(['points','rebounds','assists','threePointersMade','points+rebounds','points+assists','rebounds+assists','points+rebounds+assists']),
  NFL:Object.freeze(['passing_yards','passing_touchdowns','rushing_yards','receiving_receptions','receiving_yards'])

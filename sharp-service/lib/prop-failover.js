@@ -2,7 +2,7 @@ import {fetchSharpApiOdds,nbaPropCatalog} from './sharpapi-provider.js';
 import {canonicalBookmaker,platformType} from '../book-catalog.js';
 import {providerPeriod} from '../period-evidence.js';
 import {researchFreshness} from '../prop-price-checks.js';
-import {RESEARCH_PROP_MARKETS} from '../research-scope.js';
+import {researchWindowMs,RESEARCH_PROP_MARKETS} from '../research-scope.js';
 import {boundResearchResponse} from './research-response-budget.js';
 import {withNbaPropReadiness} from './nba-prop-readiness.js';
 
@@ -96,7 +96,7 @@ export async function sharpPropBackup({league,requestedBooks=[],period='game',in
   const id=clean(String(r.event_id??'')),start=Date.parse(r.event_start_time);
   if(platformType(book)!=='sportsbook'||requestedBooks.length&&!requestedBooks.includes(book)||
      !['over','under'].includes(side)||!Number.isFinite(line)||line<0||!Number.isSafeInteger(odds)||Math.abs(odds)<100||
-     !id||!playerName||!home||!away||home===away||!(start>clock&&start<clock+48*3600000)||
+     !id||!playerName||!home||!away||home===away||!(start>clock&&start<clock+researchWindowMs(league))||
      researchFreshness(updatedAt,generatedAt,clock)!=='CURRENT')continue;
   const startsAt=new Date(start).toISOString(),eventID='sharpapi:'+id;
   if(!events.has(id))events.set(id,{eventID,startsAt,provider:'SharpAPI',matchup:{home:{name:home},away:{name:away}},props:new Map()});
@@ -134,6 +134,7 @@ export async function recoverPropQuotes(primary,options){
   if(result)return result;
  }catch(error){
   if([400,401,403,404,422,429,500,502,503,504].includes(error?.status))health.status=error.status;
+  if(error?.status===429&&Number.isFinite(error.retryAfter)&&error.retryAfter>0)health.retryAfterSeconds=Math.ceil(error.retryAfter);
  }
  return {...primary,body:{...primary.body,backupCoverage:health}};
 }

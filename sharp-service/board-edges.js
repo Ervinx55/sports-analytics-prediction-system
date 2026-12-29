@@ -135,11 +135,16 @@ export async function showEdges(target,sport,reviews=[]){
   const messages=[];
   for(const kind of ['props','games']){
    if(!ready.has(kind))messages.push('Checking '+kind+'…');
-   else if(ready.get(kind)?.state.quota)messages.push('Provider limit reached for '+kind+'. Automatic retry scheduled.');
+   else if(ready.get(kind)?.state.limited||ready.get(kind)?.state.quota)messages.push('Provider limit reached for '+kind+'. Automatic retry scheduled.');
    else if(ready.get(kind)?.state.status!=='ready')messages.push('Could not load '+kind+'.');
    else if(ready.get(kind).state.coverage?.eventsComplete===false)messages.push('Limited '+kind+' coverage.');
   }
-  if(!ranked.length&&ready.size===2)messages.push('No current positive gaps with matched prices.');
+  if(!ranked.length&&ready.size===2){
+   const feeds=[...ready.values()].map(v=>v?.state);
+   if(feeds.every(s=>s?.status==='ready'))messages.push(feeds.some(s=>s.rows.length)?
+    'No current positive gaps with matched prices.':'No upcoming quotes returned for this window.');
+   else messages.push('Coverage incomplete. Missing prices do not mean there are no plays.');
+  }
   status.textContent=messages.join(' ');
   target.append(status);
  }
