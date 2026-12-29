@@ -1,0 +1,17 @@
+name: NFL production mobile check
+on:
+  push:
+    branches: [qa/nfl-live-1229]
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
+      - run: cd tests/browser && npx playwright install --with-deps webkit
+      - run: node tests/browser/nfl-live.mjs
