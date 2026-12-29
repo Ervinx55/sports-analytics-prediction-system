@@ -1,3 +1,4 @@
+import {nflForecastRequest} from './nfl-forecast-request.js';
 import {normalizeResearch} from './research-data.js';
 import {normalizeGameResearch} from './research-comparison.js';
 import {researchFreshness} from './prop-price-checks.js';
@@ -24,7 +25,17 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    state={sport,kind,scope,status:'loading',rows:[],message:'Loading current research…'};onChange(state);
   }
   const timer=setTimeout(()=>request.abort(),sport==='NFL'?65000:45000);
-  const get=async(url,signal=request.signal)=>{const response=await fetchImpl(url,{signal,cache:'no-store'});return {response,data:await response.json()};};
+  const get=async(url,signal=request.signal)=>{
+   let response=await fetchImpl(url,{signal,cache:'no-store'});
+   // One recovery read for a failed function invocation. Never retry rate
+   // limits, quota errors, structured responses or delayed retries here.
+   if(sport==='NFL'&&kind==='props'&&url.startsWith('/api/nflprops?view=research')&&
+      [500,502,504].includes(response.status)&&!response.headers?.get('retry-after')&&
+      response.headers?.get('content-type')?.startsWith('text/plain')&&!signal.aborted){
+    response=await fetchImpl(url,{signal,cache:'no-store'});
+   }
+   return {response,data:await response.json()};
+  };
   let estimateController,estimateTimer,abortEstimate,retryMs=0;
   try{
    const bucket=Math.floor(now()/3600000)*3600000;
@@ -44,7 +55,8 @@ export function createResearchLoader({fetchImpl=fetch,onChange=()=>{},now=Date.n
    if(nflEstimates||cfb||nflGames){
     estimateController=new AbortController();abortEstimate=()=>estimateController.abort();request.signal.addEventListener('abort',abortEstimate,{once:true});
     estimateTimer=setTimeout(abortEstimate,cfb?8000:61000);
-    if(!nflEstimates)modelRequest=get(nflGames?'/api/nflmodel':'/api/dashboard?cfb=1',estimateController.signal).catch(()=>null);
+    if(!nflEstimates)modelRequest=(nflGames&&fetchImpl===globalThis.fetch?
+     nflForecastRequest():get(nflGames?'/api/nflmodel':'/api/dashboard?cfb=1',estimateController.signal)).catch(()=>null);
    }
    const quoteResult=await quoteRequest;
    if(current!==sequence)return;

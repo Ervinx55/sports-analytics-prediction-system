@@ -178,6 +178,8 @@ export default async function handler(req, res) {
       "Cache-Control",
       "no-store"
     );
+    if(!Object.keys(req.query).length&&projections.length&&markets.length)
+      res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=90, must-revalidate');
     return res.status(200).json({
       version: "NFL Team Markets v3-shadow",
       generatedAt: new Date().toISOString(),
