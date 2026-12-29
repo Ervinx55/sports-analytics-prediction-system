@@ -56,3 +56,23 @@ test('back off for the full NFL provider retry interval',async()=>{
  time+=599999;await loader.refreshDue();assert.equal(calls,1);
  time++;await loader.refreshDue();assert.equal(calls,2);
 });
+test('only retry an unstructured transient function failure once',async()=>{
+ for(const [status,type,retry,count] of [[500,'text/plain',null,2],[502,'text/plain','60',1],[500,'application/json',null,1],[429,'text/plain',null,1],[503,'text/plain',null,1]]){
+  let calls=0;
+  const loader=createResearchLoader({now:()=>now,fetchImpl:async()=>{calls++;return {
+   status,ok:false,headers:{get:key=>key==='content-type'?type:retry},json:async()=>({})
+  }}});
+  await loader.load('NFL','props');
+  assert.equal(calls,count);
+ }
+});
+test('Board and diagnostics share a cold model request and release it after failure',async t=>{
+ const {nflForecastRequest}=await import('../../sharp-service/nfl-forecast-request.js');
+ let calls=0;
+ t.mock.method(globalThis,'fetch',async()=>{calls++;return {json:async()=>{if(calls===1)throw Error('cold');return {events:[]}}}});
+ const first=nflForecastRequest();
+ assert.equal(nflForecastRequest(),first);
+ await assert.rejects(first,/cold/);
+ assert.deepEqual((await nflForecastRequest()).data.events,[]);
+ assert.equal(calls,2);
+});

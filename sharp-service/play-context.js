@@ -14,8 +14,10 @@ export function playContext(row){
   why=hits+' of '+history.length+' '+(season?season+' ':'')+'appearances finished '+row.side.toLowerCase()+' '+row.line+'. The estimate adds one win and one loss to smooth the sample.';
  }
  const nflRisk=!game&&row.sport==='NFL'?
-  (row.weatherRisk?.hold||row.weatherRisk?.review?row.weatherRisk.label:
+  ((row.weatherRisk?.hold||row.weatherRisk?.review)&&/^(passing|receiving)_/.test(row.marketType)?
+   row.weatherRisk.label+' · Check active status and workload.':
    row.returnLabel?'Playing time and role may change after a return.':
+   row.marketType==='rushing_yards'?'Participation unverified. Carry share and game score can change rushing volume.':
    row.historyMatch?.season?'Prior season only. Current role unknown.':
    'Participation unverified. Recheck workload and inactives before kickoff.'):null;
  const risk=row.liveStatus||nflRisk||row.weatherRisk?.label||
