@@ -4,6 +4,11 @@ export function playContext(row){
  const history=row.supplemental&&!game&&!row.returnLabel&&row.playerSample;
  const season=row.historyMatch?.season;
  let why=row.reason||'No explanation was supplied for this price.';
+ if(game&&row.projectedScore)why='Projected score · '+row.projectedScore+'. '+why;
+ else if(game&&row.nflForecast?.game){
+  const {away,home}=row.nflForecast.game;
+  if([away,home].every(Number.isFinite))why='Projected score · '+row.away+' '+away.toFixed(1)+' · '+row.home+' '+home.toFixed(1)+'. '+why;
+ }
  if(Array.isArray(history)&&history.length&&Number.isFinite(row.line)&&['OVER','UNDER'].includes(row.side)){
   const hits=history.filter(n=>row.side==='OVER'?n>row.line:n<row.line).length;
   why=hits+' of '+history.length+' '+(season?season+' ':'')+'appearances finished '+row.side.toLowerCase()+' '+row.line+'. The estimate adds one win and one loss to smooth the sample.';
@@ -11,8 +16,8 @@ export function playContext(row){
  const risk=row.liveStatus||row.weatherRisk?.label||
   (row.scheduleConflict?'Start time disputed.':game?
    (row.nflForecast?.historyOnly?'Starting quarterback unconfirmed.':'Experimental forecast. Recheck the lineup and price.'):
-   season?'Prior season only. Current role unknown.':
    row.returnLabel?'Workload may change.':
+   season?'Prior season only. Current role unknown.':
    row.matchupIdentityStatus==='CONFLICT'?'Conflicting player or team records.':
    row.supplemental?'Participation unverified. Minutes and injuries can change the estimate.':
    row.propReadiness?.summary||'Check participation and workload before relying on this line.');

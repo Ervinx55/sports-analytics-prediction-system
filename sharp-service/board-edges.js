@@ -12,28 +12,37 @@ import {nflGameResearch} from './nfl-game-research.js';
 import {bookLabel} from './book-catalog.js';
 import {researchMarketLabel} from './research-scope.js';
 
-const cache=new Map(),monitors=new Map();
+const cache=new Map(),monitors=new Map(),loaders=new Map();
+// Keep each loader alive so quota holds, retry backoff and quote age survive Board polls.
+async function quotes(sport,kind){
+ const key=sport+kind;
+ let loader=loaders.get(key);
+ if(!loader){
+  loader=createResearchLoader();
+  loaders.set(key,loader);
+  await loader.load(sport,kind);
+ }else await loader.refreshDue();
+ return loader.state;
+}
 async function readProps(sport,scheduleRequest){
- const loader=createResearchLoader();
  if(!monitors.has(sport))monitors.set(sport,createReturnMonitor({onChange:()=>{}}));
  const monitor=monitors.get(sport);
- const [,,schedule]=await Promise.all([
-  loader.load(sport,'props'),monitor.check(sport),
+ const [state,,schedule]=await Promise.all([
+  quotes(sport,'props'),monitor.check(sport),
   scheduleRequest
  ]);
- return {state:loader.state,schedule,monitor};
+ return {state,schedule,monitor};
 }
 async function read(sport,scheduleRequest){
- const loader=createResearchLoader();
  const nba=sport==='NBA';
- const [,snapshot,report,schedule]=await Promise.all([
-  loader.load(sport,'games'),
+ const [state,snapshot,report,schedule]=await Promise.all([
+  quotes(sport,'games'),
   nba?fetch('/api/dashboard?nbaForecast=1&tempo=1',{cache:'no-store',signal:AbortSignal.timeout(25000)}).then(r=>r.ok?r.json():null).catch(()=>null):null,
   nba?reportCache()():null,
-  fetch('/api/dashboard?recentScores='+sport+'&scheduleOnly=1',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(r=>r.ok?r.json():null).catch(()=>null)
+  scheduleRequest
  ]);
  const games=nbaForecastSnapshot(snapshot).rows.map(g=>projectGame(g,snapshot.boxes,report,Date.now()));
- return {games,state:loader.state,schedule};
+ return {games,state,schedule};
 }
 
 export function rankEdges({state,games,schedule,monitor},sport,now=Date.now()){
@@ -62,6 +71,11 @@ export function rankEdges({state,games,schedule,monitor},sport,now=Date.now()){
  return [...unique.values()].sort((a,b)=>b.gap-a.gap||Date.parse(a.r.startsAt)-Date.parse(b.r.startsAt));
 }
 
+function nextCheck(r){
+ const times=[r.updatedAt,r.generatedAt,r.oppositeUpdatedAt,...(r.outcomeQuotes||[]).map(q=>q.updatedAt)];
+ const expiry=times.map(Date.parse).filter(Number.isFinite).map(t=>t+300001);
+ return Math.min(Date.parse(r.startsAt),...expiry);
+}
 const pct=x=>(100*x).toFixed(1)+'%';
 const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'numeric',minute:'2-digit'});
 function card(parent,{r,gap},rank){
@@ -91,7 +105,7 @@ export async function showEdges(target,sport,reviews=[]){
  if(!entry||now>=entry.until){
   const scheduleRequest=fetch('/api/dashboard?recentScores='+sport+'&scheduleOnly=1',{cache:'no-store',signal:AbortSignal.timeout(10000)})
     .then(r=>r.ok?r.json():null).catch(()=>null);
-  entry={until:now+90000,props:readProps(sport,scheduleRequest),games:read(sport,scheduleRequest)};
+  entry={until:now+55000,props:readProps(sport,scheduleRequest),games:read(sport,scheduleRequest)};
   cache.set(sport,entry);
  }
  const ready=new Map();
@@ -103,7 +117,10 @@ export async function showEdges(target,sport,reviews=[]){
    .filter(({r})=>!reviews.some(p=>!p.historyOnly&&p.eventId===r.eventID&&p.marketType===r.marketType&&
     (r.kind==='games'||p.playerId===r.playerID||p.playerName===r.player)))
    .sort((a,b)=>b.gap-a.gap).slice(0,5);
-  if(ranked.length)expiry=setTimeout(draw,Math.max(100,Math.min(30000,...ranked.flatMap(({r})=>[Date.parse(r.startsAt),...[r.updatedAt,r.generatedAt,r.oppositeUpdatedAt].filter(Boolean).map(t=>Date.parse(t)+300001)].filter(Number.isFinite).map(t=>t-Date.now())))));
+  if(ranked.length){
+   const deadline=Math.min(...ranked.map(({r})=>nextCheck(r)));
+   expiry=setTimeout(draw,Math.max(100,Math.min(30000,deadline-Date.now())));
+  }
   const signature=JSON.stringify([ready.size,ranked.map(({r,gap})=>[r.id,r.odds,gap,r.reason,r.liveStatus])]);
   if(target.dataset.rendered===signature)return;
   target.dataset.rendered=signature;
@@ -118,6 +135,7 @@ export async function showEdges(target,sport,reviews=[]){
   const messages=[];
   for(const kind of ['props','games']){
    if(!ready.has(kind))messages.push('Checking '+kind+'…');
+   else if(ready.get(kind)?.state.quota)messages.push('Provider limit reached for '+kind+'. Automatic retry scheduled.');
    else if(ready.get(kind)?.state.status!=='ready')messages.push('Could not load '+kind+'.');
    else if(ready.get(kind).state.coverage?.eventsComplete===false)messages.push('Limited '+kind+' coverage.');
   }

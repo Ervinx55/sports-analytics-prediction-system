@@ -33,3 +33,25 @@ test('display-only roster link requires fresh, consistent evidence',()=>{
  for(const patch of [{rosterLabel:{...row.rosterLabel,expiresAt:stamp}},{verifiedTeam:'Miami Heat'},{matchupIdentityStatus:'CONFLICT'},{scheduleConflict:true}])assert.doesNotMatch(label(patch),/Miami Heat/);
  assert.equal(row.matchupIdentityStatus,'UNVERIFIED');
 });
+test('a game needs the exact forecast and both current outcomes',()=>{
+ const prices=['home','away'].map(side=>({...quote,side,line:null}));
+ const game={kind:'games',league:'NBA',sport:'NBA',side:'HOME',marketType:'moneyline',period:'game',lineType:'MAIN',
+  home:row.home,away:row.away,player:row.home,startsAt,eventID:'test',book:'draftkings',odds:-110,available:true,
+  updatedAt:stamp,generatedAt:stamp,priceQuote:prices[0],outcomeQuotes:prices,priceCheck:{}};
+ const forecast={home:'BOS',away:'MIA',homeWinProbability:.64,awayWinProbability:.36,startsAt};
+ const preview=(q,g)=>rankEdges({state:{rows:[q]},games:[g]},'NBA',now);
+ assert.equal(preview(game,forecast)[0].r.model,.64);
+ assert.equal(preview({...game,outcomeQuotes:prices.slice(0,1)},forecast).length,0);
+ assert.equal(preview(game,{...forecast,startsAt:stamp}).length,0);
+});
+test('NFL comparisons retain their own player and exact line',()=>{
+ const data=structuredClone(fixture),event=data.events[0],player=event.players[0];
+ event.matchup={home:{name:'Buffalo Bills'},away:{name:'Miami Dolphins'}};
+ player.prop.statID='receptions';
+ player.rosterLabel={team:'Buffalo Bills',position:'WR',expiresAt:startsAt};
+ player.historyMatch.team='Buffalo Bills';
+ const [q]=normalizeResearch({...data,contract:'nfl-multibook-research-v1',candidates:[]},'NFL',now);
+ const picks=rankEdges({state:{rows:[q]}},'NFL',now);
+ assert.equal(picks[0].r.id,q.id);
+ assert.equal(picks[0].gap,.25);
+});

@@ -155,7 +155,12 @@ try{
      model:{productionEligible:false,projectedTotal:41,projectedHomeMargin:5},markets:[]
     }]
    }:nfl;
-   else if(url.pathname==='/api/nflprops'&&url.searchParams.get('view')==='research')data={contract:'nfl-multibook-research-v1',source:'SharpAPI',partialCoverage:true,sameBatchEstimates:true,generatedAt:stamp,events:[],candidates:[]};
+   else if(url.pathname==='/api/nflprops'&&url.searchParams.get('view')==='research')data={contract:'nfl-multibook-research-v1',source:'SharpAPI',partialCoverage:true,sameBatchEstimates:true,generatedAt:stamp,candidates:[],events:[{
+    eventID:'nfl-feed',startsAt,matchup:{home:{name:'Buffalo Bills'},away:{name:'Miami Dolphins'}},
+    players:[{playerSample:[5,6,7,3,4,5],historyMatch:{source:'ESPN_GAME_LOG',team:'Buffalo Bills',asOf:now},
+     prop:{playerName:'Sample Receiver',statID:'receptions',period:'game',
+      ...Object.fromEntries(['over','under'].map(side=>[side,{books:{draftkings:{line:3.5,odds:-110,available:true,updatedAt:stamp}}}]))}}]
+   }]};
    else if(testingReviewedGames&&url.pathname==='/api/nbaprops'&&url.searchParams.get('view')==='research')data=propQuotes;
    else if(url.pathname==='/api/dashboard'&&url.searchParams.get('activeDrafts')==='1')data={contract:'edge-reviewed-slips-v1',date:reviewedDay(now),publishedAt:stamp,slips:[]};
    else if(url.pathname==='/api/dashboard'&&url.searchParams.get('reviewedPicks')==='1'){
@@ -274,6 +279,12 @@ try{
   const upcoming=page.locator('#reviewed-picks');
   await upcoming.getByText('No upcoming NFL reviews.',{exact:true}).waitFor();
   assert.equal(await upcoming.locator('[data-reviewed-pick]').count(),0);
+  const preview=upcoming.locator('.board-edge').filter({hasText:'Sample Receiver'});
+  await preview.waitFor();
+  assert.match(await preview.innerText(),/Why · 5 of 6/);
+  assert.match(await preview.innerText(),/Main risk · Participation unverified/);
+  assert.ok(new URL(await preview.getAttribute('href'),origin).searchParams.get('quote'));
+  await noOverflow('NFL Board preview '+width);
   await upcoming.getByRole('link',{name:'NFL review history',exact:true}).click();
   const reviews=page.locator('#reviewed-picks');
   await reviews.locator('[data-reviewed-pick="history-warren"]').waitFor();

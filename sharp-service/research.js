@@ -682,6 +682,7 @@ function drawDetail(){
   const {why,risk}=playContext(row);
   section('Why this estimate',why);
   section('Main risk',risk,'play-risk');
+  appendMatchupEvidence(body,row,{sport:row.sport});
  }
  if(row.available===false)section('Quote unavailable',row.reason||'The latest observation is unavailable. An earlier price is not current.');
  if(row.liveStatus)section('Injury and workload update',row.liveStatus+' · '+row.reason);
