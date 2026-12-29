@@ -36,7 +36,7 @@ let gradesLoaded=false;
 function render(){
  const hash=location.hash.slice(1);
  const direct=document.getElementById(hash);
- const ticket=direct?.closest('#paper-archive, #active')&&/^(kalshi-20261226|dec28-4|dec28-8|dec27-mixed|dec27-51|dec27-11|dec27-12|dec27-6|dec26-8|dec26-13)$/.test(hash);
+ const ticket=direct?.closest('#paper-archive, #active')&&/^(kalshi-20261226|dec29-5|dec28-4|dec28-8|dec27-mixed|dec27-51|dec27-11|dec27-12|dec27-6|dec26-8|dec26-13)$/.test(hash);
  const panel=ticket?(direct.closest('#active')?'active':'graded'):
   ['singles','results'].includes(hash)?'graded':['saved','builder','graded'].includes(hash)?hash:'active';
  $('single-archive').hidden=hash!=='singles';
@@ -95,7 +95,7 @@ function render(){
 }
 // Tickets can move between Active and Graded after results arrive.
 const ticketObserver=new MutationObserver(()=>{
- if(/^#(kalshi-20261226|dec28-4|dec28-8|dec27-mixed|dec27-51|dec27-11|dec27-12|dec27-6|dec26-8|dec26-13)$/.test(location.hash))render();
+ if(/^#(kalshi-20261226|dec29-5|dec28-4|dec28-8|dec27-mixed|dec27-51|dec27-11|dec27-12|dec27-6|dec26-8|dec26-13)$/.test(location.hash))render();
 });
 for(const root of [$('active'),$('paper-archive')])ticketObserver.observe(root,{childList:true});
 window.addEventListener('hashchange',render);

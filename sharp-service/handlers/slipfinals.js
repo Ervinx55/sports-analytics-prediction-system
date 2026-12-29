@@ -1,3 +1,4 @@
+import {singles29} from '../dec29.js';
 import {singles27 as picks} from '../dec27.js';
 import {singles28} from '../dec28.js';
 // Published after kickoff. Store only verified final box scores, never wager results.
@@ -14,9 +15,9 @@ const games = [
  ['football/nfl','WSH','MIN','Kirk Cousins','passing','YDS'],
  ['football/nfl','WSH','MIN','T.J. Hockenson','receiving','YDS']
 ];
-const stats={assists:['statistics','AST'],'rushing yards':['rushing','YDS'],'passing yards':['passing','YDS'],receptions:['receiving','REC'],rebounds:['statistics','REB'],points:['statistics','PTS']};
+const stats={threes:['statistics','3PT'],assists:['statistics','AST'],'rushing yards':['rushing','YDS'],'passing yards':['passing','YDS'],receptions:['receiving','REC'],rebounds:['statistics','REB'],points:['statistics','PTS']};
 const feeds=legs=>[...new Map(legs.map(p=>[p.key,p])).values()].map(p=>[p.sport==='NBA'?'basketball/nba':'football/nfl',p.away,p.home,p.player,...(stats[p.market]||[null,null]),p.team]);
-export const sunday=feeds(picks), monday=feeds(singles28);
+export const sunday=feeds(picks), monday=feeds(singles28), tuesday=feeds(singles29);
 // Miami hosts both the Dolphins and Heat today. Preserve existing archive keys.
 const scoreKey=(league,home,day)=>day===27&&league==='football/nfl'&&home==='MIA'?'NFL:MIA':home;
 const root = 'https://site.api.espn.com/apis/site/v2/sports/';
@@ -54,7 +55,10 @@ function playerResult(game,data,source,rows={}) {
  const {player,group}=matches[0];
  if (player.didNotPlay===true) rows[name]={didNotPlay:true,source};
  else {
-  const actual=number(player.stats?.[group.labels.indexOf(label)]);
+  const raw=player.stats?.[group.labels.indexOf(label)];
+  // ESPN reports three-point makes and attempts together.
+  const pair=label==='3PT' && /^(\d+)-(\d+)$/.exec(String(raw));
+  const actual=pair ? (+pair[1]<=+pair[2]?number(pair[1]):null) : number(raw);
   if (actual!==null) rows[name]={actual,source};
  }
  return rows;
@@ -67,7 +71,7 @@ async function request(url,options={}) {
 }
 export async function collect(existing, get=request, day=26) {
  const boards=new Map(), summaries=new Map();
- const tasks=(day===28?monday:day===27?sunday:games).map(async game=>{
+ const tasks=(day===29?tuesday:day===28?monday:day===27?sunday:games).map(async game=>{
   const [league,away,home,name]=game;
   if(day>=27 ? existing[name||scoreKey(league,home,day)] : (!name||existing[name]) && (league==='football/nfl'||existing[home])) return {};
   if (!boards.has(league)) boards.set(league,get(root+league+'/scoreboard?dates=202612'+day+'&limit=100'));
@@ -91,7 +95,7 @@ export async function collect(existing, get=request, day=26) {
 export async function liveScores(get=request,day=27){
  const boards=new Map(), summaries=new Map(), events={};
  let partial=false;
- await Promise.all((day===28?monday:sunday).map(async game=>{
+ await Promise.all((day===29?tuesday:day===28?monday:sunday).map(async game=>{
   const [league,away,home,name]=game;
   try{
    if(!boards.has(league))boards.set(league,get(root+league+'/scoreboard?dates=202612'+day+'&limit=100'));
@@ -124,7 +128,7 @@ export default async function handler(req,res) {
  if (req.method!=='GET') return res.status(405).end();
  if(req.query?.live==='1'){
   res.setHeader('Cache-Control','public, max-age=0, s-maxage=15, stale-while-revalidate=5');
-  return res.status(200).json(await liveScores(request,req.query.day==='28'?28:27));
+  return res.status(200).json(await liveScores(request,req.query.day==='29'?29:req.query.day==='28'?28:27));
  }
  const cron=req.headers['user-agent']==='vercel-cron/1.0';
  if(cron && process.env.CRON_SECRET && req.headers.authorization!=='Bearer '+process.env.CRON_SECRET)
@@ -137,7 +141,7 @@ export default async function handler(req,res) {
  const read=async()=>Object.fromEntries((await request(url+'?select=leg_id,result&slip_id=eq.'+slip,{headers})).map(x=>[x.leg_id,x.result]));
 
   let results=await read(), partial=false;
-  if (day>=27 ? (day===28?singles28:picks).some(p=>!results[p.key]) : games.some(([league,,home,name])=>(name&&!results[name])||(league==='basketball/nba'&&!results[home]))) {
+  if (day>=27 ? (day===29?singles29:day===28?singles28:picks).some(p=>!results[p.key]) : games.some(([league,,home,name])=>(name&&!results[name])||(league==='basketball/nba'&&!results[home]))) {
    const update=await collect(results,request,day);
    partial=update.partial;
    const rows=Object.entries(update.finals).filter(([k])=>!results[k]).map(([leg_id,result])=>({slip_id:slip,leg_id,result}));
@@ -150,10 +154,10 @@ export default async function handler(req,res) {
  }
  try {
   if(!key)throw Error('Storage unavailable');
-  const [previous,dec27,dec28]=await Promise.allSettled([sync(26,slip),sync(27,'kalshi-20261227'),sync(28,'kalshi-20261228')]);
-  if(previous.status==='rejected'&&dec27.status==='rejected'&&dec28.status==='rejected')throw Error('All archives unavailable');
-  if(previous.status==='rejected'||dec27.status==='rejected'||dec28.status==='rejected')console.error('Partial slip archive response');
-  return res.status(200).json({...previous.value,dec27:dec27.value,dec28:dec28.value,partial:previous.value?.partial??true});
+  const [previous,dec27,dec28,dec29]=await Promise.allSettled([sync(26,slip),sync(27,'kalshi-20261227'),sync(28,'kalshi-20261228'),sync(29,'kalshi-20261229')]);
+  if(dec29.status==='rejected'&&previous.status==='rejected'&&dec27.status==='rejected'&&dec28.status==='rejected')throw Error('All archives unavailable');
+  if(dec29.status==='rejected'||previous.status==='rejected'||dec27.status==='rejected'||dec28.status==='rejected')console.error('Partial slip archive response');
+  return res.status(200).json({...previous.value,dec27:dec27.value,dec28:dec28.value,dec29:dec29.value,partial:previous.value?.partial??true});
  } catch(error) {
   console.error('Slip archive unavailable',error.message);
   return res.status(503).json({error:'Final results unavailable'});

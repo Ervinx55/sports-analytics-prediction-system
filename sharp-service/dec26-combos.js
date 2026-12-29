@@ -1,3 +1,4 @@
+import {singles29} from './dec29.js';
 import {whyLeg} from './play-context.js';
 import {filled4,filled8,singles28} from './dec28.js';
 import {picks,mixed51,defense6,nba12,nba11,singles27} from './dec27.js';
@@ -40,6 +41,8 @@ mount(26,singles,matchups,[games,all]);
 mount(27,singles27,Object.fromEntries(singles27.map(l=>[l.key,l.matchup])),[picks,mixed51,defense6,nba12,nba11]);
 
 mount(28,singles28,Object.fromEntries(singles28.map(l=>[l.key,l.matchup])),[filled4,filled8]);
+
+mount(29,singles29,Object.fromEntries(singles29.map(l=>[l.key,l.matchup])),[singles29]);
 
 function mount(day,singles,matchups,tickets){
 const id='kalshi-202612'+day;
@@ -168,7 +171,7 @@ function card(title,legs,note,expanded){
 function showSingles(sport,kind,archived){
  const visible=singles.filter(l=>l.sport===sport&&(kind==='board'||l.kind===kind));
  if(!visible.length)return;
- if(day===28&&!archived&&!box.dataset.shown){box.open=true;box.dataset.shown='1';}
+ if(day>=28&&!archived&&!box.dataset.shown){box.open=true;box.dataset.shown='1';}
  const heading=add(box,archived?'h2':'summary','Dec '+day+' · '+sport+' singles · '+visible.length);
  heading.style.cssText='font-size:1.1rem;margin:0';
  add(box,'small','Kalshi · Paper grades only · Excluded from model performance');
@@ -194,6 +197,7 @@ function showSingles(sport,kind,archived){
    badge.style.cssText='font-size:.78rem;color:'+({Win:'var(--mint)',Loss:'var(--red)',DNP:'var(--amber)',Pending:'var(--muted)'})[status];
    add(item,'strong',leg.label);
    whyLeg(item);
+   if(day===29)add(item,'small','5-leg filled · Tracking only');
    if(day===28)add(item,'small',filled4.includes(leg)?'4-leg filled · 8-leg filled':'8-leg filled');
    track(item,leg,badge);
    if(status!=='Pending'){
@@ -235,17 +239,17 @@ function render(){
  if(!hub&&!['NBA','NFL'].includes(sport))return;
  if(hub){
   for(const legs of tickets){
-   if((legs===games||legs===nba12||legs===nba11)&&sport!=='NBA')continue;
+   if((legs===singles29||legs===games||legs===nba12||legs===nba11)&&sport!=='NBA')continue;
    const grades=legs.map(grade);
    const pending=grades.filter(g=>g==='Pending').length;
    const settled=grades.includes('Loss')?'Loss':pending?'Pending':grades.includes('DNP')?'Review DNP':'Win';
-   const title=day===28?'NBA + NFL · '+legs.length+' legs · Order filled':day===27?((legs===nba12||legs===nba11)?'NBA · ':'NBA + NFL · ')+legs.length+' legs · '+(legs===picks?'Order filled · 13/13 selections verified':'Order filled')+(legs===defense6?' · Defensive matchups':legs===mixed51?' · 12 live picks':''):legs===all?'NBA + NFL · 13 legs · Order filled · Settled loss':'NBA · 8 legs · Game slip';
+   const title=day===29?'NBA · 5 legs · Order filled':day===28?'NBA + NFL · '+legs.length+' legs · Order filled':day===27?((legs===nba12||legs===nba11)?'NBA · ':'NBA + NFL · ')+legs.length+' legs · '+(legs===picks?'Order filled · 13/13 selections verified':'Order filled')+(legs===defense6?' · Defensive matchups':legs===mixed51?' · 12 live picks':''):legs===all?'NBA + NFL · 13 legs · Order filled · Settled loss':'NBA · 8 legs · Game slip';
    const record=day>=27||legs.length>=13?' · '+grades.filter(g=>g==='Win').length+' won · '+grades.filter(g=>g==='Loss').length+' lost':'';
-   card('Dec '+day+' · Kalshi · '+title,legs,'Box-score grade · '+settled+record+' · '+(legs.length-pending)+'/'+legs.length+' resolved · Excluded from model results',toggles.get(String(legs.length))??(day===28?true:day===27?legs===defense6:legs.length===13));
+   card('Dec '+day+' · Kalshi · '+title,legs,'Box-score grade · '+settled+record+' · '+(legs.length-pending)+'/'+legs.length+' resolved · Excluded from model results',toggles.get(String(legs.length))??(day>=28?true:day===27?legs===defense6:legs.length===13));
    const panel=late||!pending?archive:active;
    const detail=box.lastElementChild;
    detail.dataset['dec'+day]=String(legs.length);
-   detail.id=day===28?'dec28-'+legs.length:day===27?(legs===picks?'dec27-mixed':'dec27-'+legs.length):'dec26-'+legs.length;
+   detail.id=day>=28?'dec'+day+'-'+legs.length:day===27?(legs===picks?'dec27-mixed':'dec27-'+legs.length):'dec26-'+legs.length;
    const jump=add(detail,'a','Direct link');
    jump.href='#'+detail.id;
    panel.prepend(detail);
