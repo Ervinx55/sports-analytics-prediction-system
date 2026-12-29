@@ -1,0 +1,72 @@
+name: NFL paired live grading
+on:
+  pull_request:
+    branches: [master]
+    paths: ['scripts/nfl/*shadow*.mjs', '.github/workflows/nfl-live-grading.yml']
+  push:
+    branches: [master]
+    paths: ['scripts/nfl/*shadow*.mjs', '.github/workflows/nfl-live-grading.yml']
+  schedule:
+    - cron: '27 5,17 * 1,9-12 *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nfl-paired-grading-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/node/nfl-shadow-pairs.test.mjs
+      - name: Load previous forecasts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ledger
+          gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" --jq '.[].name' > "$RUNNER_TEMP/branches"
+          if grep -qx nfl-shadow-ledger "$RUNNER_TEMP/branches"; then
+            gh api "repos/$GITHUB_REPOSITORY/contents?ref=nfl-shadow-ledger" --jq '.[].name' > "$RUNNER_TEMP/files"
+            for file in $(grep -E '^[0-9]{4}\.json$' "$RUNNER_TEMP/files"); do
+              gh api -H "Accept: application/vnd.github.raw+json" "repos/$GITHUB_REPOSITORY/contents/$file?ref=nfl-shadow-ledger" > "ledger/$file"
+            done
+          fi
+      - run: node scripts/nfl/run-shadow-pairs.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nfl-shadow-ledger
+          path: ledger/
+          if-no-files-found: error
+  save:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: compare
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nfl-shadow-ledger
+          path: incoming
+      - name: Publish only the isolated grading branch
+        run: |
+          if git ls-remote --exit-code --heads origin nfl-shadow-ledger; then
+            git fetch origin refs/heads/nfl-shadow-ledger
+            git worktree add --detach "$RUNNER_TEMP/out" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/out" HEAD
+            git -C "$RUNNER_TEMP/out" switch --orphan new-ledger
+          fi
+          cp incoming/*.json incoming/README.md "$RUNNER_TEMP/out/"
+          cd "$RUNNER_TEMP/out"
+          git add -- README.md *.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record paired NFL projections and confirmed final stats'
+          git push origin HEAD:refs/heads/nfl-shadow-ledger
