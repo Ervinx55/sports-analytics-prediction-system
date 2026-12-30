@@ -36,15 +36,22 @@ export async function propsResponse({now=null,key=process.env.SPORTS_ODDS_API_KE
   return {status:200,body:withNbaPropReadiness({...body,bookCoverage:propsBookCoverage(body.events,requestedBooks,evaluatedAt),source:'SportsGameOdds',scope:'NBA DraftKings points/rebounds/assists; up to 32 events within 48 hours; pagination coverage reported',cache:{...cache,fetchedAt:body.generatedAt},productionEligible:false,productionWeight:0},evaluatedAt)};
  }catch{return unavailable();}
 }
+// A backup stays a partial research contract. Never relabel it as a validation feed.
+export async function quoteFallback(result,options,loadBackup=nbaBackup,recover=recoverPropQuotes){
+ let backup;
+ try{backup=await loadBackup(options);}catch{}
+ backup??=await recover(result,{...options,league:'NBA'});
+ if(backup.status!==200)return backup;
+ if(!backup.body?.events?.length)return result;
+ return {...backup,body:{...backup.body,partialCoverage:true,productionEligible:false,productionWeight:0}};
+}
 export async function nbaResearchResponse({loadBackup=nbaBackup,loadQuotes=researchPropsResponse,loadExplanation=explanationSnapshot,loadPlayerEvidence=body=>nbaPlayerEvidenceService.get(body),...options}={}){
  // Start both reads together and handle context failure immediately, including
  // when quote collection fails before the historical read finishes.
  const explanation=Promise.resolve().then(()=>loadExplanation()).catch(()=>null);
  const result=await loadQuotes(options);
  if(result.status===503 && result.body?.reason==="NBA_RESEARCH_QUOTES_UNAVAILABLE"){
-  let backup;
-  try{backup=await loadBackup(options);}catch{}
-  backup??=await recoverPropQuotes(result,{...options,league:'NBA'});
+  const backup=await quoteFallback(result,options,loadBackup);
   try{return await addBackupHistory(backup);}catch{return backup;}
  }
  if(result.status!==200)return result;
@@ -88,7 +95,14 @@ export default async function handler(req,res){
   return res.status(status).json(body);
  }
  const explanation=explanationSnapshot();
- const {status,body}=await propsResponse({requestedBooks:bookmakerQuery(req.query?.books)});
+ const requestedBooks=bookmakerQuery(req.query?.books);
+ const primary=await propsResponse({requestedBooks});
+ const {status,body}=primary;
+ if(status===503&&body.reason==='NBA_QUOTE_PROVIDER_UNAVAILABLE'&&!req.query?.view){
+  const recovered=await quoteFallback(primary,{requestedBooks,period:'game',includeAltLines:false,markets:['points','rebounds','assists']});
+  res.setHeader('Cache-Control','no-store');
+  return res.status(recovered.status).json(recovered.body);
+ }
  let enriched=body;
  if(status===200){
   const [historical,snapshot]=await Promise.all([enrichQuoteExplanations(body,explanation),nbaPlayerEvidenceService.get(body).catch(()=>null)]);

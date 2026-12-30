@@ -131,7 +131,15 @@ function expectedValue(probability, odds) {
   return probability * decimal - 1;
 }
 
-function parseCsv(text) {
+function parseCsv(text, quarterbacksOnly = false) {
+  // Filter before building objects. The daily depth file can exceed 900k rows.
+  let positionColumns;
+  function accept(values) {
+    if (quarterbacksOnly !== true || !rows.length) return true;
+    positionColumns ??= ['pos_abb','pos_name','position'].map(k => rows[0].lastIndexOf(k));
+    const [abb, name, position] = positionColumns;
+    return (values[abb] || values[name] || values[position] || '').toUpperCase() === 'QB';
+  }
   const rows = [];
   let row = [];
   let field = "";
@@ -158,7 +166,7 @@ function parseCsv(text) {
       field = "";
     } else if (char === "\n") {
       row.push(field.replace(/\r$/, ""));
-      rows.push(row);
+      if (accept(row)) rows.push(row);
       row = [];
       field = "";
     } else {
@@ -167,7 +175,7 @@ function parseCsv(text) {
   }
   if (field.length || row.length) {
     row.push(field.replace(/\r$/, ""));
-    rows.push(row);
+    if (accept(row)) rows.push(row);
   }
 
   if (rows.length < 2) return [];
@@ -1644,7 +1652,16 @@ export async function loadNflSchedule(){
   return parseCsv(await fetchTextCached(NFLVERSE_GAMES_URL,5*60_000));
 }
 
-async function loadNflData(season) {
+// Reuse only the parsed subset of the same cached source, never extend its TTL.
+const qbCache = new WeakMap();
+function quarterbackRows(season, text) {
+  const entry = cacheState().get(NFLVERSE_DEPTH_CHART_URL(season));
+  if (entry?.text !== text) return parseCsv(text, true);
+  if (!qbCache.has(entry)) qbCache.set(entry, parseCsv(text, true));
+  return qbCache.get(entry);
+}
+
+async function loadNflData(season, {quarterbacksOnly = false} = {}) {
   const [gamesText, currentStatsText, previousStatsText, depthResult, injuryData] =
     await Promise.all([
       fetchTextCached(NFLVERSE_GAMES_URL),
@@ -1664,7 +1681,7 @@ async function loadNflData(season) {
       ...parseCsv(previousStatsText),
       ...parseCsv(currentStatsText)
     ],
-    depthCharts: depthResult.ok ? parseCsv(depthResult.text) : [],
+    depthCharts: depthResult.ok ? (quarterbacksOnly ? quarterbackRows(season, depthResult.text) : parseCsv(depthResult.text)) : [],
     injuryData,
     sourceHealth: {
       schedule: { status: "HEALTHY", source: "nflverse" },

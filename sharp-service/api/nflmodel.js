@@ -2,13 +2,14 @@ import weatherChecks from '../handlers/nflweather.js';
 import {
   leagueBaselines,
   loadNflData,
+  loadNflSchedule,
   loadWeatherContext,
   normalizeTeam,
   projectEvent,
   seasonForDate,
   teamSnapshot
 } from "../lib/nfl-model.js";
-import { buildTeamScoringContext } from "../lib/team-scoring-context.js";
+import { buildTeamScoringContext, nflStart } from "../lib/team-scoring-context.js";
 
 const DEFAULT_BOARD_URL =
   "https://sports-analytics-prediction-system-tau.vercel.app/api/board";
@@ -51,6 +52,26 @@ function dateWindow(query) {
   return { startsAfter, startsBefore };
 }
 
+// Historical scoring can render before board, depth, injury and weather requests finish.
+export function upcomingScoring(schedule, now) {
+  const season = seasonForDate(new Date(now));
+  const cutoffAt = new Date(now).toISOString();
+  const games = [];
+  const seen = new Set();
+  for (const g of schedule) {
+    if (+g.season !== season || g.game_type !== 'REG' || seen.has(g.game_id)) continue;
+    const startsAt = nflStart(g);
+    const ms = Date.parse(startsAt);
+    if (!(ms > now && ms <= now + 7 * 86400000)) continue;
+    const event = {eventId:g.game_id,season,startsAt,home:{teamId:g.home_team},away:{teamId:g.away_team}};
+    const context = buildTeamScoringContext({sport:'NFL',event,games:schedule,cutoffAt});
+    if (![context.home,context.away].every(side=>side.windows[0].gameCount)) continue;
+    seen.add(g.game_id);
+    games.push({startsAt,context});
+  }
+  return {generatedAt:cutoffAt,games:games.sort((a,b)=>a.startsAt.localeCompare(b.startsAt))};
+}
+
 export default async function handler(req, res) {
   if(req.headers?.["user-agent"]==="vercel-cron/1.0")return weatherChecks(req,res);
   if (req.method !== "GET") {
@@ -59,6 +80,12 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (req.query.view === 'scoring') {
+      const body = upcomingScoring(await loadNflSchedule(), Date.now());
+      res.setHeader('Cache-Control','no-store');
+      if (body.games.length) res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=120, must-revalidate');
+      return res.status(200).json(body);
+    }
     const season = Number(req.query.season) || seasonForDate(new Date());
     const { startsAfter, startsBefore } = dateWindow(req.query);
     const boardUrl = process.env.EDGE_LAB_BOARD_URL || DEFAULT_BOARD_URL;
@@ -70,7 +97,7 @@ export default async function handler(req, res) {
     });
     const [board, nflData] = await Promise.all([
       fetchJson(`${boardUrl}?${boardQuery.toString()}`),
-      loadNflData(season)
+      loadNflData(season, {quarterbacksOnly:true})
     ]);
 
     const events = (board.events || [])
@@ -127,12 +154,22 @@ export default async function handler(req, res) {
     );
     const weatherByEvent = new Map(weatherEntries);
 
+    // Index once. Retain every observation and rank for freshness and conflict checks.
+    const qbs = new Map();
+    for (const row of nflData.depthCharts) {
+      const team = normalizeTeam(row.team);
+      if (!qbs.has(team)) qbs.set(team, []);
+      qbs.get(team).push(row);
+    }
     const projections = events.map((event) => {
       const projection = projectEvent({
         event,
         schedule: nflData.schedule,
         stats: nflData.stats,
-        depthCharts: nflData.depthCharts,
+        depthCharts: ['home','away'].flatMap(side=>{
+          const team = event.matchup?.[side];
+          return qbs.get(normalizeTeam(team?.name || team?.short)) || [];
+        }),
         snapshots,
         baseline,
         season,

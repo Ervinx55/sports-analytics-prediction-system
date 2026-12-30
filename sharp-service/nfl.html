@@ -27,6 +27,7 @@
 <section id="reviewed-slips" data-reviewed-slips-mount data-board-slips data-live-drafts aria-label="Active slips"></section>
 <details class="board-panel" id="other-reviews" hidden><summary>Other reviews</summary><div class="live-cards reviewed-picks-list" id="other-review-list"></div></details>
 <details class="board-panel board-diagnostics" id="model-diagnostics"><summary>Model diagnostics</summary>
+<section id="scoring-preview" hidden aria-label="Historical scoring"></section>
 <section id="nfl-research-forecast" class="card" aria-labelledby="forecast-title" hidden>
 <h2 id="forecast-title">Independent game forecast</h2>
 <p class="muted">Research only · Automatic BUYs are off. These are score estimates from the independent model, not a market win probability.</p>
@@ -96,7 +97,7 @@ async function load(force=false){
  state[kind]=null;$('nfl-research-forecast').hidden=kind!=='teams';
  $('forecast-games').replaceChildren();$('forecast-status').textContent='Loading the independent forecast…';
  $('forecast-refresh').hidden=false;$('forecast-refresh').disabled=true;controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),60000);
- $('refresh').disabled=true;$('status').className='';$('status').textContent='Loading NFL '+(kind==='teams'?'team markets':'player props')+'… Cold requests can take up to a minute.';$('cards').replaceChildren();$('source').textContent='';
+ $('refresh').disabled=true;$('status').className='';$('status').textContent='Loading NFL '+(kind==='teams'?'team markets':'player props')+'…';$('cards').replaceChildren();$('source').textContent='';
  try{
   const result=kind==='teams'?await nflForecastRequest(fetch):null;
   const response=result?.response??await fetch('/api/nflprops',{signal:controller.signal,cache:'no-store'});
@@ -108,4 +109,4 @@ async function load(force=false){
 }
 function populate(){const selected=$('game').value;const games=new Map(modelRows(state[$('kind').value],$('kind').value).map(r=>[r.eventID,r.away+' @ '+r.home]));$('game').innerHTML='<option value="">All games</option>'+[...games].map(([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join('');if(games.has(selected))$('game').value=selected;}
 $('kind').addEventListener('change',()=>load());$('refresh').addEventListener('click',()=>load(true));$('forecast-refresh').addEventListener('click',()=>load(true));$('search').addEventListener('input',render);$('game').addEventListener('change',render);setInterval(()=>{if(!$('refresh').disabled)render();},60000);load();
-</script><script type="module" src="/dec26-combos.js"></script></body></html>
+</script><script type="module" src="/dec26-combos.js"></script><script type="module" src="/nfl-scoring-preview.js"></script></body></html>
