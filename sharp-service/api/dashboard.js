@@ -1,3 +1,4 @@
+import session from '../handlers/admin-session.js';
 import workspace from '../handlers/admin-workspace.js';
 import slipFinals from '../handlers/slipfinals.js';
 import {recentScores} from '../lib/recent-scores.js';
@@ -128,6 +129,7 @@ async function publicNbaForecast(req,res){
 }
 
 export default async function handler(req, res) {
+  if(req.query?.adminSession==='1')return session(req,res);
   if(req.query?.workspace!==undefined)return workspace(req,res);
   if(req.query?.slipfinals==='1')return slipFinals(req,res);
   if(req.query?.recentScores)return recentScores(req,res);
@@ -141,9 +143,8 @@ export default async function handler(req, res) {
   const view=String(req.query.view||'today');
   if(['all','calibration','sharp','system'].includes(view)||req.query?.edgeVnext==='1'){
     res.setHeader('Cache-Control','private, no-store');
-    res.setHeader('Vary','Authorization');
-    if(!await authorized(req.headers?.authorization,process.env.EDGE_ADMIN_PASSWORD)){
-      res.setHeader('WWW-Authenticate','Basic realm="Edge Lab admin", charset="UTF-8"');
+    res.setHeader('Vary','Authorization, Cookie');
+    if(!await authorized(req.headers?.authorization,process.env.EDGE_ADMIN_PASSWORD,req.headers?.cookie)){
       return res.status(401).json({error:'Admin sign-in required'});
     }
   }
