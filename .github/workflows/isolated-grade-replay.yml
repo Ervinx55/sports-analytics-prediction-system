@@ -25,7 +25,7 @@ jobs:
           const browser=await webkit.launch();
           const origin='https://sports-analytics-prediction-system-tau.vercel.app';
           let errors=[];
-          for(const route of ['/dashboard','/nfl.html','/research.html?kind=games&sport=NBA']){
+          for(const route of ['/dashboard','/nfl.html','/nba.html']){
           const p=await browser.newPage({...devices['iPhone 13'],timezoneId:'America/Chicago'});
           p.setDefaultTimeout(35000);
           p.on('pageerror',e=>errors.push(e.message));
@@ -36,17 +36,27 @@ jobs:
             const ready=()=>p.waitForFunction(()=>!document.querySelector('#refreshBtn').disabled);
             await ready();
             console.log('BOARD',(await p.locator('body').innerText()).slice(0,400).replaceAll('\n',' '));
-            const done=p.waitForResponse(r=>r.url().includes('view=today')&&r.ok());
-            await p.locator('#refreshBtn').tap();await done;await ready();
+            console.log('BUTTON',await p.locator('#refreshBtn').isVisible());const done=p.waitForResponse(r=>r.url().includes('view=today')&&r.ok());
+            await Promise.all([done,p.locator('#refreshBtn').tap()]);await ready();
             for(const v of ['calibration','results']){
              const response=p.waitForResponse(r=>r.url().includes('view='+v)&&r.ok());
              await p.goto(origin+'/dashboard#'+v);await response;await ready();
              console.log('VIEW',v,await p.locator('#mGrades').textContent());
             }
+           }else if(route==='/nba.html'){
+            if(!await p.locator('#nba-forecast-refresh').isVisible())await p.locator('#model-diagnostics > summary').tap();
+            await p.locator('#nba-forecast-refresh').tap();
+            await p.waitForFunction(()=>!document.querySelector('#nba-forecast-refresh').disabled);
+            const cards=p.locator('#nba-forecast-games article');
+            console.log('NBA',await p.locator('#nba-forecast-status').innerText(),await cards.count(),(await cards.allInnerTexts()).map(x=>x.slice(0,120).replaceAll('\n',' ')).slice(0,1));
+            assert.ok(await cards.count()>0);
+            assert.ok((await cards.allInnerTexts()).every(x=>/Model total · [0-9]/.test(x)&&!x.includes('NaN')));
            }else{
             if(route==='/nfl.html')await p.locator('#model-diagnostics > summary').tap();
             const blocks=p.locator('#cards .team-scoring');
-            await blocks.first().waitFor();
+            await p.waitForFunction(()=>!document.querySelector('#refresh').disabled);
+            console.log('NFL',await p.locator('#status').innerText(),(await p.locator('#cards').innerText()).slice(0,190).replaceAll('\n',' '));
+            await blocks.first().waitFor({timeout:5000});
             console.log('SCORES',route,await blocks.count(),(await blocks.first().innerText()).slice(0,235).replaceAll('\n',' '));
             const detail=blocks.first().locator('details');
             await detail.locator('summary').first().tap();assert.ok(await detail.first().evaluate(d=>d.open));
@@ -62,7 +72,7 @@ jobs:
             const w=await p.evaluate(()=>document.documentElement.scrollWidth);
             console.log('WIDTH',route,width,w);assert.ok(w<=width+1);
            }
-          }catch(e){console.log('ISSUE',route,e.message.slice(0,330),(await p.locator('body').innerText()).slice(0,380).replaceAll('\n',' '));errors.push(route)}
+          }catch(e){console.log('ISSUE',route,e.message.slice(0,330),(await p.locator('body').innerText()).slice(0,380).replaceAll('\n',' '));errors.push(route);console.log('DEBUG',route,await p.url(),await p.locator('button:visible').evaluateAll(ns=>ns.slice(0,6).map(x=>x.id)))}
           finally{await p.close()}
           }
           await browser.close();assert.deepEqual(errors,[]);
