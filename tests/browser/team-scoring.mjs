@@ -1,3 +1,4 @@
+import {liveSlipFixture,checkLiveSlipRoute} from './live-slip-fixture.mjs';
 import {readFile,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {createRequire} from 'node:module';
@@ -131,10 +132,10 @@ try{
   }
   if(url.href===failedTeamLogo)return route.fulfill({status:404,body:''});
   if(url.pathname.startsWith('/api/')){
+   const live=liveSlipFixture(url);
+   if(live)return route.fulfill({json:live});
    let data;
-   if(url.pathname==='/api/slipfinals'&&url.search==='?live=1&day=29')data={slip:'kalshi-20261229',results:{}};
-   else if(url.pathname==='/api/slipfinals'&&url.search==='?live=1&day=28')data={slip:'kalshi-20261228',results:{}};
-   else if(url.pathname==='/api/slipfinals'&&['','?live=1'].includes(url.search))data={slip:'kalshi-20261226',results:{}};
+   if(url.pathname==='/api/slipfinals'&&['','?live=1'].includes(url.search))data={slip:'kalshi-20261226',results:{}};
    else if(url.pathname==='/api/matchups')data=matchupFixture(url,testingReviewedGames?gameNow:now);
    else if(url.pathname==='/api/dashboard'&&url.searchParams.has('recentScores'))data={league:url.searchParams.get('recentScores'),generatedAt:gameStamp,games:[],productionEligible:false};
    else if(url.pathname==='/api/nbaavailability')data={};
@@ -264,6 +265,7 @@ try{
   await screenshot('probability-lab-'+width);
 
   await page.goto(origin+'/nfl.html');
+  await checkLiveSlipRoute(page);
   await page.locator("#model-diagnostics > summary").click();
   const nflCard=page.locator('#cards article').first();
   await checkScoring(nflCard.locator('.team-scoring'));

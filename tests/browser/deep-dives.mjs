@@ -1,3 +1,4 @@
+import {liveSlipFixture,checkLiveSlipRoute} from './live-slip-fixture.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
@@ -26,6 +27,9 @@ quotes.events[0].players[0].context.matchupIdentity=matchupIdentity;
 let matchupRequests=0;
 await page.route('**/api/**',async route=>{
  const url=new URL(route.request().url());let data;
+ // Live scores share the endpoint but must never enter the module request log.
+ const scores=liveSlipFixture(url);
+ if(scores)return route.fulfill({json:scores});
  if(url.pathname==='/api/matchups'){matchupRequests++;data=matchupDataset;}
  else if(url.searchParams.has('nbaLive'))data=live;
  else if(url.pathname==='/api/nbaprops')data=quotes;
@@ -45,6 +49,7 @@ await page.route('**/api/**',async route=>{
 });
 try{
  await page.goto('http://127.0.0.1:8787/nba.html');
+ await checkLiveSlipRoute(page);
  await page.locator("#model-diagnostics > summary").click();
  const liveBoard=page.locator('#nba-live-decisions');
  await liveBoard.getByRole('heading',{name:'Test Player',exact:true}).waitFor();
