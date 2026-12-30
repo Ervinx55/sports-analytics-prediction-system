@@ -1,0 +1,121 @@
+name: Isolated NFL grade replay
+on:
+  push:
+    branches: ['qa/nfl-grade-replay-20261229']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/node/nfl-shadow-pairs.test.mjs
+      - name: Verify paired errors against historical weekly results
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from 'node:fs';
+          import {loadNflData,seasonForDate,teamSnapshot} from './sharp-service/lib/nfl-model.js';
+          import {loadNflPlayerData,normalizePlayerName,createProjectionInputIndex,projectPlayerOpportunity,NFL_PROP_V2_VERSION} from './sharp-service/lib/nfl-player-props.js';
+          
+          import {settings,fields,freeze,grade,key,numeric,predict,summary} from './scripts/nfl/shadow-pairs.mjs';
+          
+          
+          import assert from 'node:assert/strict';
+          const season=2026,ledger=new Map();
+          const [nfl,data]=await Promise.all([loadNflData(season),loadNflPlayerData(season)]);
+          const schedule=nfl.schedule.filter(g=>+g.season===season&&g.game_type==='REG');
+          const stats=data.playerStats.filter(s=>+s.season===season&&s.season_type==='REG');
+          if(!schedule.length||!stats.length)throw Error('Missing season inputs');
+          const games=new Map(schedule.map(g=>[g.game_id,g]));
+          const name=s=>s.player_display_name||s.player_name;
+          const positions={QB:['passing_yards','passing_touchdowns'],RB:['rushing_yards'],FB:['rushing_yards'],
+           WR:['receiving_receptions'],TE:['receiving_receptions']};
+          let teams=0,verified=0;
+          for(const g of schedule){
+           const cutoff=g.gameday+'T00:00:00Z',ms=Date.parse(cutoff),week=+g.week;
+           if(week<13||week>16||numeric(g.home_score)===null||numeric(g.away_score)===null)continue;
+           const now=ms-3600000;
+           const past=s=>+s.season<season||(+s.season===season&&+s.week>0&&+s.week<week);
+           const hist=nfl.schedule.filter(past);
+           const event={startsAt:cutoff,eventID:g.game_id,matchup:{home:{name:g.home_team},away:{name:g.away_team}},markets:{}};
+           const prior=stats.filter(s=>+s.week<week&&+s.week>0);
+           const index=createProjectionInputIndex({...data,schedule:hist,depthCharts:nfl.depthCharts.filter(past),injuryData:null,
+           snapCounts:data.snapCounts.filter(past),ngs:Object.fromEntries(Object.entries(data.ngs).map(([k,v])=>[k,v.filter(past)])),
+            playerStats:data.playerStats.filter(s=>+s.season<season||(+s.season===season&&+s.week<week))});
+           for(const [team,opponent] of [[g.home_team,g.away_team],[g.away_team,g.home_team]]){
+            teams++;
+            const roster={players:[...new Map(prior.filter(x=>x.team===team).sort((a,b)=>a.week-b.week).map(x=>[x.player_id,{position:x.position,displayName:name(x)}])).values()]};
+            const snapshot=teamSnapshot(hist,nfl.stats.filter(past),season,opponent,{beforeDate:g.gameday,beforeWeek:week});
+            const local=prior.filter(s=>s.team===team).sort((a,b)=>+b.week- +a.week);
+            for(const p of roster.players){
+             const markets=positions[p.position];
+             if(!markets)continue;
+             const norm=normalizePlayerName(p.displayName);
+             if(!norm||roster.players.filter(x=>normalizePlayerName(x.displayName)===norm).length!==1)continue;
+             const rows=local.filter(s=>normalizePlayerName(name(s))===norm);
+             const id=rows[0]?.player_id;
+             if(!id||rows[0].position!==p.position||+rows[0].week<week-3||
+                rows.some(s=>s.player_id!==id)||new Set(rows.map(s=>s.week)).size!==rows.length)continue;
+             const playerName=name(rows[0]);
+             const opportunity=projectPlayerOpportunity({...index.forPlayer({event,playerName}),event,season,playerName,
+               asOf:new Date(now).toISOString(),opponentSnapshot:snapshot,weatherContext:null});
+             if(opportunity.player?.id!==id||opportunity.team!==team||opportunity.player.position!==p.position)continue;
+             for(const market of markets){
+              const proj=opportunity.projections?.[market],current=proj?.mean,prediction=proj?.opportunityMean??current;
+              const history=rows.map(s=>numeric(s[fields[market]])).filter(Number.isFinite).slice(0,8);
+              if(!history.length||!Number.isFinite(current)||!Number.isFinite(prediction))continue;
+              const challenger=predict({current,prediction,history},settings[market]);
+              freeze(ledger,{season,week,gameId:g.game_id,team,id,playerName,market,current,challenger,
+               history,prediction,cutoff,recordedAt:new Date(now).toISOString(),baselineVersion:NFL_PROP_V2_VERSION});
+             }
+            }
+           }
+          }
+          
+          const rows=[...ledger.values()],markets={passing_yards:'passing_yards',passing_touchdowns:'passing_tds',rushing_yards:'rushing_yards',receiving_receptions:'receptions'};
+          const finals=new Map();
+          for(const x of stats){
+           const k=[x.week,x.team,x.player_id].join('/');
+           finals.set(k,[...(finals.get(k)||[]),x]);
+          }
+          const results={},seen=new Set(); let zero=0,checks=0;
+          for(const r of rows){
+           const g=games.get(r.gameId),t=Date.parse(g.gameday+'T00:00:00Z');
+           const a=finals.get([r.week,r.team,r.id].join('/'))||[];
+           const v=a.length===1?a[0][markets[r.market]]:null;
+           const valid=v!=null&&String(v).trim()!==''&&Number.isFinite(Number(v));
+           const orig=structuredClone(r);
+           grade(r,g,stats,t+36*3600000); assert.deepEqual(r,orig);
+           grade(r,g,stats,t+8*86400000);
+           assert.equal(r.status,valid?'GRADED':'NO STAT');
+           const b=results[r.market]??={n:0,missing:0,c:0,h:0,bias:0,zeros:0};
+           if(valid){
+            const actual=+v;
+            assert.equal(r.actual,actual);
+            const c=Math.abs(orig.current-actual),h=Math.abs(orig.challenger-actual);
+            assert.equal(r.currentError,c); assert.equal(r.challengerError,h);
+            b.n++;b.c+=c;b.h+=h;b.bias+=orig.challenger-actual;
+            if(actual===0)b.zeros++;
+            seen.add(r.gameId);
+           }else{b.missing++;assert.equal(r.actual,undefined)}
+           const once=structuredClone(r);grade(r,g,stats,t+9*86400000);assert.deepEqual(r,once);checks++;
+          }
+          console.log('REPLAY',checks,seen.size,JSON.stringify(results));
+          for(const line of summary(rows)){
+           const b=results[line[0]];assert(b.n>0);
+           assert.deepEqual(line.slice(1),[0,b.n,b.missing,...[b.c,b.h,b.bias].map(v=>(v/b.n).toFixed(3))]);
+           console.log('AUDIT',line.join(' '));
+          }
+          for(const week of [13,14,15,16]){
+           const w=rows.filter(r=>r.week===week);
+           console.log('WEEK',week,new Set(w.map(r=>r.gameId)).size,JSON.stringify(summary(w)));
+           assert(summary(w).every(r=>r[2]>0));
+          }
+          
+          EOF
