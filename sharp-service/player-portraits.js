@@ -4,6 +4,10 @@ import { NFL_PORTRAITS } from './nfl-portrait-identities.js';
 // See assets/players/SOURCES.json for the paired sources. Photos are presentation
 // only: this module does not verify event eligibility, team, injury, or decisions.
 const VERIFIED_PORTRAITS = Object.freeze({
+  // Dec 29 curated selections use explicit ESPN keys, independent of feed IDs.
+  "ESPN_4711294_NBA": Object.freeze(["4711294", "Matas Buzelis"]),
+  "ESPN_4683778_NBA": Object.freeze(["4683778", "Jared McCain"]),
+  "ESPN_4222252_NBA": Object.freeze(["4222252", "Isaiah Hartenstein"]),
   "AARON_GORDON_1_NBA": Object.freeze(["3064290", "Aaron Gordon"]),
   "AARON_NESMITH_1_NBA": Object.freeze(["4396909", "Aaron Nesmith"]),
   "AARON_WIGGINS_1_NBA": Object.freeze(["4397183", "Aaron Wiggins"]),
