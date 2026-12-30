@@ -4,14 +4,20 @@ import {getTeamIdentity} from './team-identity.js';
 const panel=document.getElementById('scoring-preview');
 const cards=document.getElementById('cards');
 const kind=document.getElementById('kind');
-const waiting=()=>kind.value==='teams'&&!cards.childElementCount;
+const search=document.getElementById('search');
+const game=document.getElementById('game');
+// A provider can return an empty market notice before or after the schedule.
+// Only replace the history once real scoring cards are available.
+function showHistory(){
+ panel.hidden=kind.value!=='teams'||Boolean(game.value||search.value.trim()||cards.querySelector('.team-scoring'));
+}
 async function preview(){
- if(!waiting())return;
+
  try{
   const response=await fetch('/api/nflmodel?view=scoring',{signal:AbortSignal.timeout(10000)});
   if(!response.ok)return;
   const data=await response.json();
-  if(!waiting()||!Array.isArray(data.games))return;
+  if(!Array.isArray(data.games))return;
   const title=document.createElement('h2');
   title.textContent='Team scoring · upcoming games';
   const grid=document.createElement('div');
@@ -29,11 +35,11 @@ async function preview(){
   }
   if(!grid.childElementCount)return;
   panel.replaceChildren(title,grid);
-  panel.hidden=false;
-  const clear=()=>{panel.hidden=true;panel.replaceChildren();observer.disconnect();kind.removeEventListener('change',clear);};
-  const observer=new MutationObserver(()=>{if(!waiting())clear();});
-  observer.observe(cards,{childList:true});
-  kind.addEventListener('change',clear);
+  new MutationObserver(showHistory).observe(cards,{childList:true});
+  kind.addEventListener('change',showHistory);
+  game.addEventListener('change',showHistory);
+  search.addEventListener('input',showHistory);
+  showHistory();
  }catch{/* The full model request runs independently. */}
 }
 preview();
