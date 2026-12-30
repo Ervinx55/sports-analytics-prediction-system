@@ -29,7 +29,9 @@ export function pair(row,history,now){
  }
  const blended=(base.over+fair)/2;
  const adjusted=shot===null?blended:(shot+fair)/2;
- return {...row,version:'nba-pair-v1',productionEligible:false,baseline:base.over,fair,blended,adjusted,
+ const v3=.8*fair+.2*base.over;
+ const v3Side=v3>implied(over)+.03?'OVER':1-v3>implied(under)+.03?'UNDER':'PASS';
+ return {...row,v3,v3Side,v3Version:'80-market-20-history-3pp-v1',version:'nba-pair-v1',productionEligible:false,baseline:base.over,fair,blended,adjusted,
    minutes:base.minutes,attempts,flags,sample:base.n};
 }
 
@@ -65,21 +67,31 @@ export function report(rows){
    if(f.type!==type||seen.has(key))return false;
    seen.add(key);return true;
   });
-  const scores=['baseline','fair','blended','adjusted','guarded'].map(model=>{
-   let squared=0,picks=0,wins=0,units=0;
+  const scores=['baseline','fair','blended','adjusted','v3','guarded'].map(model=>{
+   let squared=0,n=0;
+   const bucket=()=>({picks:0,wins:0,units:0});
+   const total=bucket(),OVER=bucket(),UNDER=bucket();
+   const stats=b=>({...b,roi:b.picks?b.units/b.picks:null});
    for(const {forecast:f,grade:g} of main){
     const p=f[model==='guarded'?'adjusted':model];
+    if(!Number.isFinite(p))continue;
+    n++;
     squared+=(p-Number(g.win))**2;
-    const over=p>implied(f.over);
-    if(!over&&1-p<=implied(f.under))continue;
+    const over=model==="v3"?f.v3Side==="OVER":p>implied(f.over);
+    if(model==="v3"?!["OVER","UNDER"].includes(f.v3Side):!over&&1-p<=implied(f.under))continue;
     if(model==='guarded'&&(f.flags.length||Math.max(p,1-p)<.60))continue;
     const odds=over?f.over:f.under;
-    picks++;
-    if(over===g.win){wins++;units+=odds>0?odds/100:-100/odds;}else units--;
+    for(const b of [total,over?OVER:UNDER]){
+     b.picks++;
+     if(over===g.win){b.wins++;b.units+=odds>0?odds/100:-100/odds;}else b.units--;
+    }
    }
-   return {model,brier:main.length&&model!=='guarded'?squared/main.length:null,picks,wins,roi:picks?units/picks:null};
+   return {model,n,brier:n&&model!=='guarded'?squared/n:null,...stats(total),OVER:stats(OVER),UNDER:stats(UNDER)};
   });
-  return {market,type,n:main.length,scores};
+  const tracked=rows.filter(({forecast:f})=>f.type===type&&(market==='all'||f.market===market)&&Number.isFinite(f.v3));
+  const pending=tracked.filter(r=>!r.grade);
+  return {market,type,n:main.length,scores,tracked:tracked.length,pending:pending.length,
+   nextSides:['OVER','UNDER','PASS'].map(side=>pending.filter(r=>r.forecast.v3Side===side).length)};
  }));
  return {groups,total:rows.length,graded:done.length,alternates:rows.filter(r=>r.forecast.type==='ALTERNATE').length,
   pending:rows.filter(r=>!r.grade).length,dnp:rows.filter(r=>r.grade?.status==='DNP').length,

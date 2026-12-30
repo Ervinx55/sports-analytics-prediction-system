@@ -61,6 +61,10 @@ export async function nbaResearchResponse({loadBackup=nbaBackup,loadQuotes=resea
 export default async function handler(req,res){
  if(req.query?.view==='prizepicks')return prizePicksDiagnosticHandler(req,res);
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'GET required'});}
+ if(req.query?.view==='nba-capture'){
+  const {scheduled}=await import('../lib/nba-pair-tracker.js');
+  return scheduled(req,res,()=>nbaResearchResponse({requestedBooks:[],period:'game',includeAltLines:false,markets:['points','rebounds','assists','threePointersMade']}));
+ }
  if(req.query?.view==='nba-grade'){
   const {scheduled}=await import('../lib/nba-pair-tracker.js');
   return scheduled(req,res);
