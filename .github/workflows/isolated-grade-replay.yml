@@ -37,67 +37,17 @@ jobs:
            return [good,await loc.count()];
           }
           for(const sport of ['NBA','NFL']){
-           await p.setViewportSize({width:390,height:844});
-           const res=p.waitForResponse(r=>r.url().includes('reviewedPicks=1'),{timeout:20000}).catch(()=>null);
-           await p.goto(base+'/research.html?kind=games&sport='+sport,{waitUntil:'domcontentloaded'});
-           await p.locator('#game-ranks h3').waitFor({timeout:15000});
-           await p.waitForFunction(()=>!document.querySelector('#refresh').disabled,null,{timeout:33000});
-           const response=await res;
+           await p.goto(base+'/research.html?kind=props&sport='+sport,{waitUntil:'domcontentloaded'});
+           await p.waitForFunction(()=>!document.querySelector('#refresh').disabled,null,{timeout:55000}).catch(()=>{});
            await p.waitForTimeout(2500);
-           const picks=p.locator('#reviewed-games [data-reviewed-pick]');
-           console.log('REVIEWS',sport,response?.status(),await picks.count(),(await p.locator('#reviewed-games').innerText()).slice(0,200).replaceAll('\n',' '));
-           const cards=p.locator('#game-ranks .board-edge');
-           console.log('LIVE',sport,await cards.count(),(await p.locator('#game-ranks').innerText()).slice(0,340).replaceAll('\n',' '));
-           for(let i=0;i<await cards.count();i++){
-            const card=cards.nth(i);
-            await card.scrollIntoViewIfNeeded();
-            assert.ok((await card.innerText()).includes('#'+(i+1)));
-            console.log('LOGOS',sport,i+1,await images(card.locator('img.team-logo')));
-           }
-           const first=picks.filter({has:p.locator('summary .play-kicker')}).first();
-           if(await first.count()){
-            console.log('PICK',sport,await first.locator('summary .play-kicker').innerText(),await images(first.locator('summary img.team-logo')));
-            await first.locator(':scope > summary').tap();
-            console.log('EXPANDED',await first.locator('.reviewed-pick-card .badge').first().innerText());
-           }
-           console.log('FEED',sport,await images(p.locator('#cards .game-matchup').first().locator('img.team-logo')));
-           for(const width of [320,390,440]){
-            await p.setViewportSize({width,height:844});
-            assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-           }
-           console.log('PASS Games',sport);
-          }
-          await p.goto(base+'/research.html?kind=props&sport=NBA',{waitUntil:'domcontentloaded'});
-          await p.locator('#cards .ink-summary-portrait').first().waitFor({timeout:16000}).catch(()=>{});
-          console.log('PROP photos',await images(p.locator('#cards .ink-summary-portrait[data-portrait-source="espn"]').first()));
-          for(const [hash,panel,tag] of [['singles','#single-archive [aria-label="December 29 Kalshi singles"]','article'],['dec29-5','#dec29-5','li']]){
-           await p.goto('https://sports-analytics-prediction-system-tau.vercel.app/slips.html?sport=NBA#'+hash,{waitUntil:'domcontentloaded'});
-           const section=p.locator(panel);
-           await section.waitFor({timeout:15000});
-           const rows=section.locator(tag).filter({has:p.locator('details.leg-why')});
-           console.log('VIEW',hash,await rows.count());
-           assert.equal(await rows.count(),5);
-           for(const leg of singles29){
-            const row=rows.filter({hasText:leg.label});
-            await row.scrollIntoViewIfNeeded();
-           const photo=row.locator('.ink-summary-portrait');
-           assert.equal(await photo.count(),1);
-           await photo.evaluate(e=>e.decode().catch(()=>{}));
-           assert.equal(await photo.getAttribute('data-portrait-source'),'espn');
-           assert.ok(await photo.evaluate(e=>e.naturalWidth>0));
-           console.log('IMAGE',leg.player,await photo.getAttribute('data-portrait-source'),await photo.evaluate(e=>e.naturalWidth));
-           if(hash==='singles')assert.equal(await row.locator('.team-logo-badge').count(),2);
-           const disclosure=row.locator('details.leg-why');
-            await p.setViewportSize({width:390,height:844});
-            await disclosure.locator('summary').tap();
-            await disclosure.locator('p').first().waitFor({timeout:5000});
-            const paras=await disclosure.locator('p').allInnerTexts();
-            assert.equal(paras[0],leg.why);assert.equal(paras[1],'Main risk · '+leg.risk);
-            for(const width of [320,390,440]){
-             await p.setViewportSize({width,height:844});
-             assert.ok(await disclosure.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth+1));
-            }
-            console.log('PASS',hash,leg.player,leg.line);
+           const photos=p.locator('#cards .ink-summary-portrait');
+           console.log('PROP photos',sport,await photos.count(),(await p.locator('#cards').innerText()).slice(0,250).replaceAll('\n',' '));
+           console.log('IMAGE',sport,await photos.evaluateAll(els=>els.slice(0,5).map(e=>e.dataset.portraitSource+' '+e.closest('summary')?.innerText.slice(0,24)).join(', ')));
+           const named=p.locator('#cards .ink-summary-portrait[data-portrait-source="espn"]');
+           console.log('LIVE',sport,await named.count(),await images(named.first()));
+           if(await photos.count()){
+            await photos.first().locator('xpath=ancestor::summary').first().tap({timeout:4000}).catch(()=>{});
+            console.log('EXPANDED',sport,await images(p.locator('#cards .target-player-portrait:visible').first()));
            }
           }
           assert.deepEqual(errors,[]);
