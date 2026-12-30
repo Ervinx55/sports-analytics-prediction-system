@@ -35,6 +35,13 @@ try{
   assert.equal(lock.status(),401);
   console.log('Anonymous admin access denied');
  }
+ // Exercise the NBA controls in WebKit without reading private production data.
+ const {report}=await import('../../sharp-service/lib/nba-pair-model.js');
+ const fixture=report(['PTS','AST','REB','3PT'].flatMap(market=>['MAIN','ALTERNATE'].flatMap(type=>
+  ['OVER','UNDER'].map((v3Side,i)=>({forecast:{game:'1',athlete:String(i),type,market,line:1.5,
+   v3Side,v3:i?.3:.7,baseline:.5,adjusted:.5,blended:.5,fair:.5,flags:[],over:-110,under:-110},
+   grade:{status:'FINAL',win:true},captured:new Date().toISOString()})))));
+ await page.route(origin+'/api/nbaprops?view=nba-comparison',r=>r.fulfill({json:fixture}));
  await page.goto(url+'#nfl-comparison');
  await page.locator('#pc-data').waitFor({timeout:25000});
  console.log('Sync',await page.locator('#pc-sync').innerText(),'counts',await page.locator('#pc-counts').innerText());
@@ -77,6 +84,20 @@ try{
  await page.locator('#pc-refresh').tap();
  await synced;
  await page.getByText(/^Synced/).waitFor();
+ const nba=page.locator('#nba-comparison');
+ const v3=nba.locator('article').first();
+ await v3.waitFor({timeout:10000});
+ for(const stat of ['3PT','AST','REB','PTS']){
+  await nba.locator('#nba-split').selectOption(stat);
+  await nba.locator('#nba-type').selectOption(stat==='REB'?'ALTERNATE':'MAIN');
+  await nba.locator('#nba-side').selectOption('OVER');
+  assert.match(await v3.innerText(),/OVER · 1W 0L/);
+  assert.doesNotMatch(await v3.innerText(),/UNDER/);
+  await nba.locator('#nba-side').selectOption('UNDER');
+  assert.match(await v3.innerText(),/UNDER · 0W 1L/);
+  assert.equal(await nba.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
+ }
+ console.log('NBA V3 iPhone 13 side filters passed with graded fixture');
  assert.deepEqual(errors,[]);
  console.log('PASS WebKit',width,production?'deployed assets and live ledger':'local graded fixture and retry');
 }finally{await browser.close();}

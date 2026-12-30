@@ -1,3 +1,4 @@
+import {platformType} from '../book-catalog.js';
 import {pair,fields,settle,report} from './nba-pair-model.js';
 import {manualHistory} from './nba-manual-history.js';
 import {publicRosterService} from './public-rosters.js';
@@ -20,12 +21,12 @@ async function db(query='',method='GET',body,table='nba_shadow_pairs_v1'){
  },body:body?JSON.stringify(body):undefined});
 }
 const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.'’]/g,'').toLowerCase().trim();
-export function offers(prop,now){
+export function offers(prop,now,provider){
  if(prop?.period!=='game'||!Object.hasOwn(fields,prop.statID)||!['MAIN','ALTERNATE'].includes(prop.lineType))return [];
  const out=[];
  for(const [book,o] of Object.entries(prop.over?.books||{}).sort(([a],[b])=>a.localeCompare(b))){
   const u=prop.under?.books?.[book];
-  if(![o,u].every(q=>q?.available===true&&q.platformType==='sportsbook'&&!q.quoteConflict&&
+  if(![o,u].every(q=>q?.available===true&&(q.platformType==='sportsbook'||(provider==='SharpAPI'&&q.platformType===undefined&&platformType(book)==='sportsbook'))&&!q.quoteConflict&&
    q.period==='game'&&q.lineType===prop.lineType&&Number.isFinite(q.line)&&
    Date.parse(q.updatedAt)<=now&&now-Date.parse(q.updatedAt)<300000)||o.line!==u.line)continue;
   out.push({book,market:fields[prop.statID],type:prop.lineType,line:o.line,over:o.odds,under:u.odds,overAt:o.updatedAt,underAt:u.updatedAt});
@@ -36,12 +37,12 @@ let next=0;
 export async function capture(body){
  const start=Date.now();
  if(start<next||!body?.events?.length)return;
- next=start+120000;
+ 
  const boards=new Map(),jobs=new Map();
  for(const event of body.events.slice(0,16)){
   const tip=Date.parse(event.startsAt);
   if(!(tip>start+60000&&tip<=start+86400000))continue;
-  const quotes=(event.players||[]).map(({prop})=>({prop,prices:offers(prop,start)})).filter(x=>x.prices.length);
+  const quotes=(event.players||[]).map(({prop})=>({prop,prices:offers(prop,start,event.provider||body.source)})).filter(x=>x.prices.length);
   if(!quotes.length)continue;
   const clubs=await Promise.all(['away','home'].map(k=>publicRosterService.get('NBA',event.matchup[k].name)));
   if(clubs.some(c=>c.status!=='AVAILABLE'||Date.parse(c.expiresAt)<=start))continue;
@@ -67,7 +68,10 @@ export async function capture(body){
    for(const q of prices)jobs.get(k).rows.push({...q,game,espnTip,away,home,athlete,team:c.espnTeamId,start:event.startsAt,source:event.provider||body.source});
   }
  }
- const queue=[...jobs.values()].sort((a,b)=>Number(b.rows.some(q=>q.market==='3PT'))-Number(a.rows.some(q=>q.market==='3PT')));
+ const queue=[...jobs.values()];
+ // Rotate across events instead of starving players beyond the first 48.
+ if(queue.length>48)queue.push(...queue.splice(0,Math.floor(start/120000)*47%queue.length));
+ if(queue.length)next=start+120000;
  const pairs=new Map();
  async function worker(){
   while(queue.length&&Date.now()-start<18000){
@@ -87,6 +91,8 @@ export async function capture(body){
  await Promise.all(Array.from({length:4},worker));
  const saved=[...pairs.values()].filter(x=>Date.parse(x.tip)>Date.now()+5000);
  if(saved.length)await db('on_conflict=id','POST',saved);
+ console.info('NBA capture',{events:body.events.length,matched:jobs.size,eligible:saved.length});
+ return saved.length;
 }
 export async function grade(){
  const rows=await db('grade=is.null&tip=lt.'+new Date(Date.now()-90*60000).toISOString()+'&tip=gt.'+new Date(Date.now()-7*86400000).toISOString()+'&order=tip.desc&limit=1000');
@@ -121,13 +127,22 @@ export async function comparison(req,res){
   return res.status(200).json(report(rows.reverse()));
  }catch{return res.status(503).json({error:'Comparison unavailable'});}
 }
-export async function scheduled(req,res){
+export async function scheduled(req,res,collect){
  res.setHeader('Cache-Control','no-store');
  if(req.headers['user-agent']!=='vercel-cron/1.0'||(process.env.CRON_SECRET&&req.headers.authorization!=='Bearer '+process.env.CRON_SECRET))return res.status(401).end();
  try{
-  const slot=Math.floor(Date.now()/1800000);
+  const now=new Date();
+  const hour=now.getUTCHours();
+  if(collect&&![15,19,22,0,2].includes(hour))return res.status(204).end();
+  const slot=collect?-Math.floor(now.getTime()/3600000):Math.floor(now.getTime()/1800000);
   const lock=await db('on_conflict=slot','POST',{slot},'nba_shadow_ticks_v1');
   if(!lock?.length)return res.status(204).end();
+  if(collect){
+   const feed=await collect();
+   if(!feed?.body?.events?.length)return res.status(feed?.status===200?204:503).end();
+   await capture(feed.body);
+   return res.status(200).end();
+  }
   const result=await grade();
   return res.status(result.failedGames?503:200).end();
  }catch{return res.status(503).end();}

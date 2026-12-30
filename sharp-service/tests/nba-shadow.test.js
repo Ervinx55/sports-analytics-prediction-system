@@ -66,3 +66,35 @@ test('main and alternate thresholds settle independently in storage',async()=>{
   assert.deepEqual(data.groups.filter(g=>g.market==='3PT').map(g=>g.n),[1,1]);
  }finally{global.fetch=old;if(key===undefined)delete process.env.SUPABASE_SECRET_KEY;else process.env.SUPABASE_SECRET_KEY=key;}
 });
+
+test('SharpAPI missing label requires catalog sportsbook and never overrides explicit labels',()=>{
+ const quote={available:true,period:'game',lineType:'MAIN',line:3.5,odds:-110,updatedAt:new Date(now).toISOString()};
+ const books={draftkings:quote,fanduel:quote,unknown:quote,prizepicks:quote,betmgm:{...quote,platformType:'exchange'}};
+ const p={statID:'assists',period:'game',lineType:'MAIN',over:{books},under:{books}};
+ assert.equal(offers(p,now).length,0);
+ assert.deepEqual(offers(p,now,'SharpAPI').map(x=>x.book),['draftkings','fanduel']);
+ assert.equal(offers(p,now+300000,'SharpAPI').length,0);
+});
+test('V3 is prospective, compares both prices and only takes edges above three points',()=>{
+ assert.equal(f.v3,.8*f.fair+.2*f.baseline);
+ const run=line=>pair({...row,market:'PTS',line}, {...history,games:history.games.map((x,i)=>({...x,PTS:10+i%2}))},now);
+ assert.equal(run(8.5).v3Side,'OVER');
+ assert.equal(run(12.5).v3Side,'UNDER');
+ assert.equal(run(10.5).v3Side,'PASS');
+ assert.equal(run(8.5).productionEligible,false);
+});
+test('per-market over and under accounting, pending, legacy exclusions and DNP',()=>{
+ const rows=['PTS','AST','REB','3PT'].flatMap(market=>['OVER','UNDER','PASS','LEGACY','DNP','WAIT'].map((side,i)=>({
+  forecast:{...f,market,athlete:String(i),over:120,under:-140,v3:side==='LEGACY'?undefined:.52,v3Side:i>=4?'OVER':side},
+  grade:side==='DNP'?{status:'DNP'}:side==='WAIT'?null:{status:'FINAL',win:true}
+ })));
+ const result=report(rows);
+ for(const g of result.groups.filter(g=>g.type==='MAIN'&&g.market!=='all')){
+  const v=g.scores.find(s=>s.model==='v3');
+  assert.equal(v.n,3);assert.equal(v.picks,2);
+  assert.equal(v.OVER.roi,1.2);assert.equal(v.UNDER.roi,-1);
+  assert.equal(v.wins,1);assert.deepEqual(g.nextSides,[1,0,0]);
+ }
+ assert.equal(result.dnp,4);
+ assert.equal(result.groups[0].scores.find(s=>s.model==='v3').picks,8);
+});

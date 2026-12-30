@@ -24,25 +24,37 @@
 <a href="/edge-vnext">Probability Lab</a><a href="/chat-handoff.html">Chat review queue</a><a href="/paper-compare.html">Paper comparison</a>
 <a href="/dashboard#sharp">Sharp gate</a><a href="/dashboard#calibration">Calibration</a><a href="/dashboard#system">System health</a>
 <a href="#nba-comparison">NBA comparison</a><a href="#nfl-comparison">NFL comparison</a></nav>
+<style>
+#nba-comparison{min-width:0;max-width:100%;line-height:1.45}
+#nba-comparison select,#nba-comparison button{max-width:100%;min-height:44px;padding:8px;font:inherit;font-size:16px;border:1px solid #687583;border-radius:8px;color:#fff;background:#14191f}
+#nba-comparison label{display:grid;min-width:0;gap:5px}
+#nba-filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+#nba-scores article{border-top:1px solid #637284;padding:12px 0}
+#nba-scores article p{margin:4px 0;font-variant-numeric:tabular-nums}
+#nba-comparison summary{padding:12px 0;cursor:pointer}
+</style>
 <section id="nba-comparison" style="margin:16px 0;padding:16px;border:1px solid #637284;border-radius:14px;overflow-wrap:anywhere">
  <small>NBA · RESEARCH ONLY</small>
- <h2>Pregame model comparison</h2>
- <p>Separate from picks and wagers. Records matched, two-sided player quotes as research pages load. No automatic promotion.</p>
- <label>Market <select id="nba-split" style="font-size:16px;padding:8px"><option value="all">All props</option><option>3PT</option><option>REB</option><option>AST</option><option>PTS</option></select></label>
+ <h2>NBA V3 · Pregame comparison</h2>
+ <p>Separate from picks and wagers. Scheduled pregame scans and research page visits save matched sportsbook prices. No automatic promotion.</p>
+ <div id="nba-filters"><label>Market <select id="nba-split" style="font-size:16px;padding:8px"><option value="all">All props</option><option>3PT</option><option>REB</option><option>AST</option><option>PTS</option></select></label>
  <label>Line <select id="nba-type" style="font-size:16px;padding:8px"><option value="MAIN">Main</option><option value="ALTERNATE">Alternate</option></select></label>
+ <label>Side <select id="nba-side"><option value="both">Both sides</option><option value="OVER">Over</option><option value="UNDER">Under</option></select></label></div>
  <p id="nba-sync" role="status">Checking archive…</p>
  <div id="nba-scores"></div>
  <details><summary>How to read the comparison</summary>
+ <p>V3 uses 80% margin-free market probability and 20% history. A simulated pick must exceed the quoted break-even probability by more than 3 percentage points. Only new forecasts include V3. Side filters change pick results. Brier scores cover all graded probabilities.</p>
  <p>Latest 1,000 records. One first-seen main line per game, player and stat. Alternate lines are graded separately and excluded from main results. Multiple thresholds for one player are correlated. DNPs are excluded. Results depend on participation.</p>
  <p>Lower Brier scores mean more accurate probabilities. ROI uses one hypothetical unit at the saved American odds only when the estimate beats the break-even price. The market reference removes the margin.</p>
  <p>The blend weights the existing NBA manual history model and the market equally. The adjusted version substitutes a shot-volume estimate for threes. The guarded rule skips probabilities below 60%, low or unstable minutes and low attempt volume. These thresholds are experimental.</p>
  </details>
+ <button type="button" id="nba-mobile" aria-pressed="false">Preview at 390 px</button>
  <details><summary>Check the cost of adding a leg</summary>
  <p>Use two simultaneous, fee-inclusive payout quotes for the same stake. Works for team totals and player props. Related legs need a conditional probability.</p>
  <div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))">
  <label>Payout before ($)<input id="risk-0" type="number" step="any" min="0" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px"></label><label>Payout after ($)<input id="risk-1" type="number" step="any" min="0" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px"></label><label>Chance added leg hits if others hit (%)<input id="risk-2" type="number" step="any" min="0" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px"></label>
  </div><p id="risk-note" role="status">Enter both quotes to compare.</p></details>
-</section><script type="module" src="/nba-comparison.js"></script>
+</section><script type="module" src="/nba-comparison.js?v=3"></script>
 <section id="nfl-comparison" aria-labelledby="pair-title">
  <div class="pc-top"><div><small>NFL · SHADOW TEST</small><h2 id="pair-title">Model comparison</h2></div><button id="pc-refresh">Refresh</button></div>
  <p id="pc-sync" role="status">Loading paired forecasts…</p>
