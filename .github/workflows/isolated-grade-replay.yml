@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: c476f95fcf7a02144804828248609474592d6c8f
+          ref: 4c305a5486bd69fcd197f4b28722ed5d4c762caa
       - run: npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
       - run: cd tests/browser && npx playwright install --with-deps webkit
       - name: Check live dashboard and scoring
@@ -62,14 +62,14 @@ jobs:
             assert.ok((await cards.allInnerTexts()).every(x=>/Model total · [0-9]/.test(x)&&!x.includes('NaN')));
            }else{
             if(route==='/nfl.html')await p.locator('#model-diagnostics > summary').tap();
-            const blocks=p.locator('#cards .team-scoring');
+            const blocks=p.locator('.team-scoring:visible');
             await p.locator('.team-scoring').first().waitFor();
             console.log('FIRST_SCORE_MS',Date.now()-start,'preview',await p.locator('#scoring-preview article').count());
             assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),390);
             await p.waitForFunction(()=>!document.querySelector('#refresh').disabled);
             console.log('FULL_MS',Date.now()-start);console.log('NFL',await p.locator('#status').innerText(),(await p.locator('#cards').innerText()).slice(0,190).replaceAll('\n',' '));
             await blocks.first().waitFor({timeout:5000});
-            console.log('SCORES',route,await blocks.count(),(await blocks.first().innerText()).slice(0,235).replaceAll('\n',' '));
+            console.log('MARKETS',await p.locator('#cards .team-scoring').count());console.log('SCORES',route,await blocks.count(),(await blocks.first().innerText()).slice(0,235).replaceAll('\n',' '));
             const detail=blocks.first().locator('details');
             await detail.locator('summary').first().tap();assert.ok(await detail.first().evaluate(d=>d.open));
             console.log('DETAIL',route,(await detail.first().innerText()).slice(0,210).replaceAll('\n',' '));
@@ -87,7 +87,14 @@ jobs:
           }catch(e){console.log('ISSUE',route,e.message.slice(0,330),(await p.locator('body').innerText()).slice(0,380).replaceAll('\n',' '));errors.push(route);console.log('DEBUG',route,await p.url(),await p.locator('button:visible').evaluateAll(ns=>ns.slice(0,6).map(x=>x.id)))}
           finally{await p.close()}
           }
-          await browser.close();assert.deepEqual(errors,[]);
+          const empty=await browser.newPage({...devices['iPhone 13'],timezoneId:'America/Chicago'});
+          await empty.route('**/api/nflmodel',r=>r.fulfill({json:{generatedAt:new Date().toISOString(),markets:[],events:[]}}));
+          await empty.goto(origin+'/nfl.html',{waitUntil:'domcontentloaded'});
+          await empty.locator('#model-diagnostics > summary').tap();
+          await empty.locator('#cards').getByText(/No upcoming team markets/).waitFor();
+          await empty.locator('#scoring-preview .team-scoring').first().waitFor();
+          console.log('EMPTY_SIM',await empty.locator('#scoring-preview .team-scoring').count());
+          await empty.close();await browser.close();assert.deepEqual(errors,[]);
           EOF
       - if: always()
         run: CHECK_DEPLOYED=1 node tests/browser/admin-comparison.mjs
