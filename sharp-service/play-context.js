@@ -43,4 +43,5 @@ export function whyLeg(parent,note,risk){
  append('p',typeof note==='string'&&note.trim()?note:'No original analysis was saved for this leg. It is tracked for results only.');
  if(risk)append('p','Main risk · '+risk);
  parent.append(details);
+ return details;
 }

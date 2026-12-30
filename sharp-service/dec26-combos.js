@@ -55,6 +55,16 @@ const box=document.createElement(hub?'section':'details');
 box.setAttribute('aria-label','December '+day+' Kalshi singles');
 box.style.cssText='margin:12px 0;line-height:1.55;overflow-wrap:anywhere';
 const results={};
+// Box-score settlement rebuilds the cards. Preserve the reader's open analysis
+// separately for a single and each ticket that shares the same selection.
+const disclosures=new Map();
+function showReview(item,leg,view){
+ const key=view+'|'+leg.label;
+ const prior=disclosures.get(key);
+ const next=whyLeg(item,leg.why,leg.risk);
+ next.open=prior?.open??false;
+ disclosures.set(key,next);
+}
 
 // Refresh only the progress text so expanded tickets and scroll position survive.
 const fields=[],headers=[];
@@ -158,7 +168,7 @@ function card(title,legs,note,expanded){
   list.style.cssText='padding-left:20px;margin:0';
   for(const leg of group){
    const item=add(list,'li',(leg.live?'Live pick · ':'')+leg.label);
-   whyLeg(item,leg.why,leg.risk);
+   showReview(item,leg,tickets.indexOf(legs));
    const status=grade(leg);
    if(status==='Pending'){track(item,leg);continue;}
    const r=results[leg.key];
@@ -197,7 +207,7 @@ function showSingles(sport,kind,archived){
    const badge=add(top,'strong',status.toUpperCase());
    badge.style.cssText='font-size:.78rem;color:'+({Win:'var(--mint)',Loss:'var(--red)',DNP:'var(--amber)',Pending:'var(--muted)'})[status];
    add(item,'strong',leg.label);
-   whyLeg(item,leg.why,leg.risk);
+   showReview(item,leg,'single');
    if(day===29)add(item,'small','5-leg filled · Tracking only');
    if(day===28)add(item,'small',filled4.includes(leg)?'4-leg filled · 8-leg filled':'8-leg filled');
    track(item,leg,badge);
