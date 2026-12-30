@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: e15e53e5f614609b8159e72a54c4c633bed76663
+          ref: 86b3acce4f7f19f13b8066d6621eeb37d19ee91b
       - run: npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
       - run: cd tests/browser && npx playwright install --with-deps webkit
       - run: |
@@ -25,6 +25,14 @@ jobs:
           try{
           const p=await browser.newPage({...devices['iPhone 13'],timezoneId:'America/Chicago'});
           const errors=[];
+          for(const path of ['dec26-combos.js','play-context.js'])await p.route('**/'+path,r=>r.fulfill({path:'../../sharp-service/'+path,contentType:'application/javascript'}));
+          let release;
+          const delay=new Promise(resolve=>{release=resolve});
+          await p.route('**/api/slipfinals',async r=>{
+           const data=await r.fetch();
+           await delay;
+           await r.fulfill({response:data});
+          });
           p.on('pageerror',e=>errors.push(e.message));
           for(const [hash,panel,tag] of [['singles','#single-archive [aria-label="December 29 Kalshi singles"]','article'],['dec29-5','#dec29-5','li']]){
            await p.goto('https://sports-analytics-prediction-system-tau.vercel.app/slips.html?sport=NBA#'+hash,{waitUntil:'domcontentloaded'});
@@ -36,8 +44,15 @@ jobs:
            for(const leg of singles29){
             const row=rows.filter({hasText:leg.label});
             const disclosure=row.locator('details.leg-why');
+            await p.setViewportSize({width:390,height:844});
             await disclosure.locator('summary').tap();
             await disclosure.locator('p').first().waitFor({timeout:5000});
+            if(hash==='singles'&&leg===singles29[0]){
+             release();
+             await row.getByText(/Final ·/).first().waitFor({timeout:15000});
+             assert.ok(await disclosure.evaluate(el=>el.open));
+             console.log('PASS expanded through settlement');
+            }
             const paras=await disclosure.locator('p').allInnerTexts();
             assert.equal(paras[0],leg.why);assert.equal(paras[1],'Main risk · '+leg.risk);
             for(const width of [320,390,440]){
