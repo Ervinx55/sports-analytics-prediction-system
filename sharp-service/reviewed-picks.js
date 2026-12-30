@@ -212,7 +212,7 @@ export function mountReviewedPicks({
    const contents=add(row,'div',undefined,'player-market-content'),card=add(contents,'article',undefined,'target-player-card prop-selection reviewed-pick-card'+(isTeam?' game-quote-card':''));
    const meta=add(card,'div',undefined,'target-card-meta');
    const game=add(meta,'span',[sport,isTeam?null:matchup,sport==='NFL'?formatCentralTime(pick.startsAt):centralTime.format(timestamp(pick.startsAt))+' CT'].filter(Boolean).join(' · '),'target-card-game');game.setAttribute('title',formatCentralTime(pick.startsAt));
-   add(meta,'span',badge,'badge '+(buy?'good':'neutral'));
+   add(meta,'span',badge+(gamesOnly&&ranks.has(pick)?' #'+ranks.get(pick):''),'badge '+(buy?'good':'neutral'));
    const showPortrait=!isTeam,identity=add(card,'div',undefined,'target-player-identity'+(!showPortrait?' reviewed-game-identity':''));
    if(showPortrait){const portrait=add(identity,'img',undefined,'target-player-portrait');applyPlayerPortrait(portrait,pick.playerId);}
    const player=add(identity,'div',undefined,'target-player-copy');

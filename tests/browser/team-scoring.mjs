@@ -375,6 +375,7 @@ try{
  assert.equal(await denverReview.locator(':scope > summary .team-logo-badge').count(),2);
  await denverReview.locator(':scope > summary').click();
  assert.match(await denverReview.innerText(),/Price limit: -110 or better/);await noOverflow('Reviewed NBA Games 390');
+ assert.match(await denverReview.locator('.reviewed-pick-card .badge').first().innerText(),/REVIEWED BUY #1/i);
  await screenshot('reviewed-games-390');
  holdGameQuotes=true;await page.locator('#refresh').click();await page.waitForFunction(()=>document.querySelector('#refresh').disabled);
  const requestCount=reviewRequests.length;
