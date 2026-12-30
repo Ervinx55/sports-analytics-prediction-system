@@ -182,15 +182,12 @@ async function request(path,section,signal){
  const status=$(section+'-status');status.className='status';status.textContent=`Loading NBA ${section==='team'?'team estimates':'player quotes'}…`;
  try{
  const options={signal,cache:'no-store',headers:{accept:'application/json'}};
- let response=await fetch(path,options);
- if(section==='props'&&response.status===503){
-  response=await fetch('/api/nbaprops?view=research',options);
- }
+ const response=await fetch(path,options);
  const data=await response.json();if(signal.aborted)return;if(!response.ok||data.error)throw new Error(data.error||`HTTP ${response.status}`);if(section==='team')renderTeam(data);else renderProps(data);}
  catch(error){if(signal.aborted&&controller?.signal!==signal)return;status.className='status error';status.textContent=error.name==='AbortError'?'Request timed out. Refresh to retry.':`NBA ${section==='team'?'team':'prop'} data unavailable: ${error.message}`;$(section+'-metrics').hidden=true;$('more-'+section).hidden=true;empty($(section+'-cards'),'No data available from this request.');if(section==='team'){empty($('unpriced-cards'),'No event estimates available.');empty($('unavailable-cards'),'No event coverage available.');}}
 }
 let controller;
-async function refresh(){controller?.abort();controller=new AbortController();const current=controller;const button=$('refresh');button.disabled=true;const timer=setTimeout(()=>current.abort(),45000);try{await Promise.all([Promise.resolve().then(()=>{$('team-title').closest('section').hidden=true;$('team-status').textContent='Legacy team estimates are not published by this production API. Reviewed player decisions and current quotes are shown on this page.';}),request('/api/nbaprops','props',current.signal)]);}finally{clearTimeout(timer);if(controller===current)button.disabled=false;}}
+async function refresh(){controller?.abort();controller=new AbortController();const current=controller;const button=$('refresh');button.disabled=true;const timer=setTimeout(()=>current.abort(),45000);try{await Promise.all([Promise.resolve().then(()=>{$('team-title').closest('section').hidden=true;$('team-status').textContent='Legacy team estimates are not published by this production API. Reviewed player decisions and current quotes are shown on this page.';}),request('/api/nbaprops?view=research','props',current.signal)]);}finally{clearTimeout(timer);if(controller===current)button.disabled=false;}}
 $('props-query').addEventListener('input',()=>{if(lastProps)renderProps(lastProps);});
 $('refresh').addEventListener('click',refresh);refresh();
 </script><script type="module" src="/nba-live.js"></script><script type="module" src="/nba-forecast-view.js"></script><script type="module" src="/dec26-combos.js"></script></body></html>

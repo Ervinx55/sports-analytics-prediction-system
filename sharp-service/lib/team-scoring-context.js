@@ -21,7 +21,7 @@ const descriptions = {
 };
 
 // nflverse times are Eastern local times. Require an exact, unambiguous instant.
-function nflStart(game) {
+export function nflStart(game) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(game.gameday || '') || !/^\d{2}:\d{2}$/.test(game.gametime || '')) return null;
   const wall = Date.parse(`${game.gameday}T${game.gametime}:00Z`);
   if (!Number.isFinite(wall)) return null;
