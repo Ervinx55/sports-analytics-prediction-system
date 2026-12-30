@@ -1,3 +1,5 @@
+import {appendGameMatchup} from './game-card-view.js';
+import {appendSummaryPortrait} from './player-portraits.js';
 // Read-only preview. Reuse the Games quote and forecast contracts. No pick publication.
 import {createReturnMonitor,statusFor,adjustedReturn} from './return-monitor.js';
 import {playContext} from './play-context.js';
@@ -46,12 +48,10 @@ async function read(sport,scheduleRequest){
 }
 
 export function rankEdges({state,games,schedule,monitor},sport,now=Date.now()){
- const unique=new Map();
+ const rows=[];
  for(const quote of latestResearchObservations(state.rows,now)){
   const base=reconcileStart(refreshResearchRow(quote,now),schedule,now);
-  if(base.scheduleConflict||base.period!=='game'||base.lineType!=='MAIN'||base.freshness!=='CURRENT'||
-     !base.available||base.quoteConflict||!base.eventID||!(Date.parse(base.startsAt)>now)||
-     base.priceCheck?.status!=='COMPARABLE'||!Number.isFinite(base.market)||!Number.isFinite(base.odds))continue;
+  if(!eligible(base,now))continue;
   const game=base.kind==='games';
   let r;
   if(game&&sport==='NBA')r=withGameEstimate(base,games);
@@ -62,6 +62,27 @@ export function rankEdges({state,games,schedule,monitor},sport,now=Date.now()){
    if(base.matchupIdentityStatus==='CONFLICT'||base.weatherRisk?.hold||['OUT','DOUBTFUL','QUESTIONABLE','SOURCE_CONFLICT'].includes(base.propReadiness?.availability?.status))continue;
    r=adjustedReturn(supplementalEstimate(base,schedule,now),statusFor(base,monitor?.index,now),now);
   }
+  rows.push(r);
+ }
+ return rankCurrent(rows);
+}
+
+function eligible(base,now){
+ return !base.scheduleConflict&&base.period==='game'&&base.lineType==='MAIN'&&base.freshness==='CURRENT'&&
+  base.available&&!base.quoteConflict&&base.eventID&&Date.parse(base.startsAt)>now&&
+  base.priceCheck?.status==='COMPARABLE'&&Number.isFinite(base.market)&&Number.isFinite(base.odds);
+}
+
+// Games already has enriched, filtered rows. Never request a second feed here.
+export function rankGamePicks(rows,reviews=[],now=Date.now()){
+ return rankCurrent(rows.filter(r=>r.kind==='games'&&eligible(r,now)&&!r.historyOnly&&
+  !reviews.some(p=>!p.historyOnly&&p.eventId===r.eventID&&p.marketType===r.marketType)));
+}
+
+function rankCurrent(rows){
+ const unique=new Map();
+ for(const r of rows){
+  const game=r.kind==='games';
   if(!Number.isFinite(r.model)||r.model>1||r.model<=r.market||r.nflForecast?.historyOnly||
      (r.historyMatch?.season&&!r.returnLabel))continue;
   const key=JSON.stringify([r.eventID,game?null:r.playerID||r.player]);
@@ -78,7 +99,7 @@ function nextCheck(r){
 }
 const pct=x=>(100*x).toFixed(1)+'%';
 const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'numeric',minute:'2-digit'});
-function card(parent,{r,gap},rank){
+export function card(parent,{r,gap},rank){
  const link=document.createElement('a');
  link.className='board-edge';
  const game=r.kind==='games',kind=game?'games':'props';
@@ -89,8 +110,10 @@ function card(parent,{r,gap},rank){
  const side=['HOME','AWAY'].includes(r.side)?(r.side==='HOME'?r.home:r.away):r.side;
  const line=r.marketType==='spread'&&r.line>0?'+'+r.line:r.line;
  add('small','#'+rank+' · '+(game?'Game':'Player prop')+' · '+clock.format(Date.parse(r.startsAt))+' CT','play-kicker');
+ appendGameMatchup(link,{sport:r.sport,away:r.away,home:r.home,separator:'at',compact:true,tag:'span'});
+ if(!game)appendSummaryPortrait(link,r.playerID);
  add('strong',[game?null:r.player,side,line,researchMarketLabel(r.marketType)].filter(x=>x!=null).join(' '),'play-name');
- add('small',r.away+' at '+r.home+' · '+bookLabel(r.book)+' '+(r.odds>0?'+':'')+r.odds,'play-price');
+ add('small',bookLabel(r.book)+' '+(r.odds>0?'+':'')+r.odds,'play-price');
  add('span','Model '+pct(r.model)+' · No-vig market '+pct(r.market)+' · Edge +'+(gap*100).toFixed(1)+' pp','play-metrics');
  const {why,risk}=playContext(r);
  add('span','Why · '+why,'play-why');

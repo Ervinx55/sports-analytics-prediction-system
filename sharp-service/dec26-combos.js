@@ -1,3 +1,5 @@
+import {appendGameMatchup} from './game-card-view.js';
+import {appendSummaryPortrait} from './player-portraits.js';
 import {singles29} from './dec29.js';
 import {whyLeg} from './play-context.js';
 import {filled4,filled8,singles28} from './dec28.js';
@@ -167,7 +169,9 @@ function card(title,legs,note,expanded){
   const list=add(detail,'ul','');
   list.style.cssText='padding-left:20px;margin:0';
   for(const leg of group){
-   const item=add(list,'li',(leg.live?'Live pick · ':'')+leg.label);
+   const item=add(list,'li','');
+   if(leg.portraitID)appendSummaryPortrait(item,leg.portraitID);
+   add(item,'span',(leg.live?'Live pick · ':'')+leg.label);
    showReview(item,leg,tickets.indexOf(legs));
    const status=grade(leg);
    if(status==='Pending'){track(item,leg);continue;}
@@ -202,11 +206,17 @@ function showSingles(sport,kind,archived){
    item.style.cssText='display:flex;flex-direction:column;gap:6px;background:var(--panel,#191f26);border:1px solid var(--line,#394149);border-radius:12px;padding:12px;min-width:0';
    const top=add(item,'div','');
    top.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap';
-   add(top,'small',(leg.live?'Live pick · ':'')+matchups[leg.key]).style.color='var(--muted)';
+   if(leg.away&&leg.home&&!leg.live)appendGameMatchup(top,{sport:leg.sport,away:leg.away,home:leg.home,separator:'at',compact:true,tag:'small',className:'match'});
+   else add(top,'small',(leg.live?'Live pick · ':'')+matchups[leg.key]).style.color='var(--muted)';
    const status=grade(leg);
    const badge=add(top,'strong',status.toUpperCase());
    badge.style.cssText='font-size:.78rem;color:'+({Win:'var(--mint)',Loss:'var(--red)',DNP:'var(--amber)',Pending:'var(--muted)'})[status];
-   add(item,'strong',leg.label);
+   const identity=leg.portraitID?add(item,'div',''):item;
+   if(leg.portraitID){
+    identity.className='ink-summary-identity';
+    appendSummaryPortrait(identity,leg.portraitID);
+   }
+   add(identity,'strong',leg.label);
    showReview(item,leg,'single');
    if(day===29)add(item,'small','5-leg filled · Tracking only');
    if(day===28)add(item,'small',filled4.includes(leg)?'4-leg filled · 8-leg filled':'8-leg filled');

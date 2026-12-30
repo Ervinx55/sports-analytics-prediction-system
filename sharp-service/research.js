@@ -1,3 +1,4 @@
+import {rankGamePicks,card as edgeCard} from './board-edges.js';
 import {playContext} from './play-context.js';
 import {createReturnMonitor,statusFor,adjustedReturn} from './return-monitor.js';
 import {offeredPrice,hasComparison} from './prop-comparisons.js';
@@ -86,9 +87,28 @@ function quoteMetrics(row,comparison){
 function withinOpenDisclosures(node,root){for(let parent=node.parentElement;parent&&parent!==root;parent=parent.parentElement)if(parent.hidden||(parent.tagName==='DETAILS'&&!parent.open))return false;return true;}
 
 const collapsed=new Set(),saved=new Map(),expandedGroups=new Set(),viewedQuotes=new Set();let shortlist=false,shown=24,selected=null;
-const reviewedGames=mountReviewedGames();
+const gameReviews=new Map();
+let rankingRows=[];
+const reviewedGames=mountReviewedGames({onGameReviews(sport,picks){
+ gameReviews.set(sport,picks);
+ drawRankings();
+}});
+function drawRankings(){
+ const panel=$('game-ranks'),{kind,sport}=loader.state;
+ panel.hidden=kind!=='games'||!['NBA','NFL'].includes(sport)||shortlist;
+ panel.replaceChildren();
+ if(panel.hidden)return;
+ const ranked=rankGamePicks(rankingRows.filter(r=>r.sport===sport),gameReviews.get(sport)).slice(0,5);
+ add(panel,'h3',sport+' game rankings');
+ if(!ranked.length){
+  add(panel,'p',loader.state.status==='loading'?'Checking game prices…':loader.state.status!=='ready'?'Game prices unavailable. Refresh to try again.':'No additional current model edges for these filters.','muted');
+  return;
+ }
+ add(panel,'p','Research only · Top five by model probability minus no-vig market probability. One main line per game.','muted');
+ ranked.forEach((entry,i)=>edgeCard(panel,entry,i+1));
+}
 // Keep published picks first. Empty reviews remain available below the markets.
-const reviewPanel=$('reviewed-games'),shortcuts=$('builder-link').parentElement;
+const reviewPanel=$('reviewed-games'),shortcuts=$('game-ranks');
 new MutationObserver(()=>{
  const anchor=reviewPanel.querySelector('[data-reviewed-pick]')?shortcuts:$('other-league');
  if(reviewPanel.nextElementSibling!==anchor)anchor.before(reviewPanel);
@@ -435,6 +455,7 @@ function render(){
  $('scope-note').textContent=`${researchPeriodLabel(state.scope?.period||'game')} · ${state.scope?.includeAltLines?'main and alternate quotes':'main quotes'} loaded separately. ${state.scope?.period==='1h'?'First-half estimates are not validated. ':state.kind==='games'?'Full-game and regulation quotes retain their exact period on each selection. ':''}Available markets depend on the quotes returned by each platform.`;
  const all=sourceRows(),comparisons=comparisonIndex();
  const rows=filterResearch(all,{query:$('query').value,book:$('book').value,market:$('market').value,freshness:$('freshness').value,side:$('side').value,game:$('game').value,status:$('research-status').value}).filter(row=>!$('best-prices').checked||comparisons.get(row.id)?.best);
+ rankingRows=rows;drawRankings();
  const allGroups=groupResearchRows(all),groups=sortResearchGroups(groupResearchRows(rows),$('sort').value);
  $('refresh').disabled=state.status==='loading';$('count').textContent=state.status==='ready'?allGroups.length:'—';$('modeled').textContent=state.status==='ready'?allGroups.filter(g=>g.rows.some(r=>(r.model!=null||Number.isFinite(r.nflForecast?.conditional))&&r.available!==false)).length:'—';$('fresh').textContent=state.status==='ready'?allGroups.filter(g=>g.rows.some(r=>r.freshness==='CURRENT'&&r.available!==false)).length:'—';$('saved-count').textContent=saved.size;
  const coverage=$('metric-coverage');
