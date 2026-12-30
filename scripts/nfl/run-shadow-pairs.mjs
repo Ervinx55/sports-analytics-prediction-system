@@ -62,7 +62,10 @@ const report=['# NFL projection comparison · '+season,'','Updated '+new Date().
  '. Research only. Roster matches do not confirm participation.','',
  'The first pregame forecast is frozen before the game date in UTC. Final weekly player stats determine errors. Missing stats never count as zero. Lower mean absolute error (MAE) is better. Negative bias indicates underprojection.','',
  '| Market | Pending | Graded | Excluded | Current MAE | Challenger MAE | Challenger bias |',
- '|---|---:|---:|---:|---:|---:|---:|',...summary(rows).map(r=>'| '+r.join(' | ')+' |'),'',
+ '|---|---:|---:|---:|---:|---:|---:|',...summary(rows).map(([m,...values])=>{
+  const label=m==='rushing_yards'?'Rushing yards V1':m==='rushing-v2'?'Rushing yards V2':m;
+  return '| '+[label,...values].join(' | ')+' |';
+ }),'',
  'Roster feeds available for '+verified+' of '+teams+' upcoming teams. [Frozen forecasts and grades]('+season+'.json).',''].join('\n');
 console.log(report);
 console.log('NEW',rows.length-previous.length,'GAMES',new Set(rows.map(r=>r.gameId)).size);
@@ -74,6 +77,6 @@ if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUM
 
  // Publish one atomic, trimmed copy of the graded ledger for the admin view.
  const snapshot={season,updatedAt:new Date().toISOString(),teams,verified,
-   rows:rows.map(({id,week,gameId,team,playerName,market,current,challenger,status,actual,recordedAt,gradedAt})=>
-    ({id,week,gameId,team,playerName,market,current,challenger,status,actual,recordedAt,gradedAt}))};
+   rows:rows.map(({id,week,gameId,team,playerName,market,version,current,challenger,status,actual,recordedAt,gradedAt})=>
+    ({id,week,gameId,team,playerName,market,version,current,challenger,status,actual,recordedAt,gradedAt}))};
  fs.writeFileSync(dir+'comparison.json',JSON.stringify(snapshot)+'\n');
