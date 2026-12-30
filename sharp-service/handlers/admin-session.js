@@ -1,4 +1,4 @@
-import {authorized,sessionCookie} from '../lib/admin-access.js';
+import {adminSecret,authorized,sessionCookie} from '../lib/admin-access.js';
 const attempts=new Map();
 export default async function session(req,res){
  res.setHeader('Cache-Control','private, no-store');
@@ -11,7 +11,7 @@ export default async function session(req,res){
   res.setHeader('Set-Cookie',await sessionCookie(null));
   return reply(200,true);
  }
- const secret=process.env.EDGE_ADMIN_PASSWORD;
+ const secret=adminSecret();
  if(!secret||secret.length<24)return reply(503);
  const ip=String(h['x-vercel-forwarded-for']||req.socket?.remoteAddress||'local').split(',')[0];
  const now=Date.now();

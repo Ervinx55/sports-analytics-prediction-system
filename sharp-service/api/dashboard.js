@@ -2,7 +2,7 @@ import session from '../handlers/admin-session.js';
 import workspace from '../handlers/admin-workspace.js';
 import slipFinals from '../handlers/slipfinals.js';
 import {recentScores} from '../lib/recent-scores.js';
-import {authorized} from '../lib/admin-access.js';
+import {adminSecret,authorized} from '../lib/admin-access.js';
 import performanceHandler from '../handlers/nba-performance.js';
 import nbaLiveHandler from '../handlers/nba-live-decisions.js';
 import reviewedPicksHandler from '../handlers/reviewed-picks.js';
@@ -144,7 +144,7 @@ export default async function handler(req, res) {
   if(['all','calibration','sharp','system'].includes(view)||req.query?.edgeVnext==='1'){
     res.setHeader('Cache-Control','private, no-store');
     res.setHeader('Vary','Authorization, Cookie');
-    if(!await authorized(req.headers?.authorization,process.env.EDGE_ADMIN_PASSWORD,req.headers?.cookie)){
+    if(!await authorized(req.headers?.authorization,adminSecret(),req.headers?.cookie)){
       return res.status(401).json({error:'Admin sign-in required'});
     }
   }

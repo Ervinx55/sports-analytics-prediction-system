@@ -2,7 +2,7 @@ import {platformType} from '../book-catalog.js';
 import {pair,fields,settle,report} from './nba-pair-model.js';
 import {manualHistory} from './nba-manual-history.js';
 import {publicRosterService} from './public-rosters.js';
-import {authorized} from './admin-access.js';
+import {adminSecret,authorized} from './admin-access.js';
 
 const root='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
 const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Chicago'}).replaceAll('-','');
@@ -119,7 +119,7 @@ export async function grade(){
 }
 export async function comparison(req,res){
  res.setHeader('Cache-Control','private, no-store');
- const ok=await authorized(req.headers.authorization,process.env.EDGE_ADMIN_PASSWORD,req.headers.cookie);
+ const ok=await authorized(req.headers.authorization,adminSecret(),req.headers.cookie);
  if(!ok)return res.status(401).json({error:'Admin only'});
  try{
 

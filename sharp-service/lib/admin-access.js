@@ -1,3 +1,9 @@
+// Preview deployments never fall back to the production admin password.
+// The preview secret is configured only on the weighted BUY development branch.
+export function adminSecret(env=process.env){
+ return env.VERCEL_ENV==='preview'?env.EDGE_PREVIEW_ADMIN_PASSWORD:env.EDGE_ADMIN_PASSWORD;
+}
+
 // No shared viewer or database credentials. Keep the dashboard locked until
 // an operator supplies a dedicated random secret in the deployment environment.
 export async function authorized(header,secret,cookies){
