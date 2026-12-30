@@ -27,7 +27,7 @@ jobs:
           const errors=[];
           const base='https://sports-analytics-prediction-system-tau.vercel.app';
           for(const file of ["board-edges.js","reviewed-picks.js","research.html","research.js","player-portraits.js","dec29.js","dec26-combos.js"]){
-           await p.route(base+'/'+file,r=>r.fulfill({path:'../../sharp-service/'+file,contentType:file.endsWith('.js')?'application/javascript':'text/html'}));
+           await p.route(url=>url.origin===base&&url.pathname==='/'+file,r=>r.fulfill({path:'../../sharp-service/'+file,contentType:file.endsWith('.js')?'application/javascript':'text/html'}));
           }
           for(const sport of ['NBA','NFL']){
            await p.goto(base+'/research.html?kind=games&sport='+sport,{waitUntil:'domcontentloaded'});
