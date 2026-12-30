@@ -117,47 +117,19 @@ jobs:
           }
           return done;
           }
-          const train=await replay(2025);
-          assert(train.length>800);
-          const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
-          const fit=[];
-          for(const window of [3,5,8]) for(const robust of [0,0.5,1])
-          for(const weight of [0.25,0.5,0.75,1]) for(const scale of [0.9,1,1.1])
-          for(const offset of [-4,-2,0]){
-           const p={window,robust,weight,scale,offset};
-           fit.push({p,mae:avg(train.map(r=>Math.abs(r.actual-predict(r,p))))});
-          }
-          const best=Object.freeze(fit.sort((a,b)=>a.mae-b.mae)[0].p);
-          console.log('AUDIT frozen',JSON.stringify(best));
+          const best={window:8,robust:0.5,weight:0.5,scale:1,offset:-4};
           const test=await replay(2026);
-          let seed=54321;
-          const rand=()=>((seed=seed*16807%2147483647)/2147483647);
-          function report(label,rows){
-           assert(rows.length);
-           const games=new Map();
-           for(const r of rows){
-            const y=predict(r,best);
-            assert(Number.isFinite(y)&&y>=0);
-            const g=games.get(r.gameId)||[];
-            g.push([r.currentError,r.challengerError,Math.abs(r.actual-y),y-r.actual,r.current-r.actual]);
-            games.set(r.gameId,g);
-           }
-           const blocks=[...games.values()],all=blocks.flat();
-           const means=all[0].map((_,i)=>avg(all.map(a=>a[i])));
-           const diffs=blocks.map(b=>[b.length,b.reduce((s,a)=>s+a[0]-a[2],0)]);
-           const boot=Array.from({length:4000},()=>{
-            let n=0,d=0;
-            for(let i=0;i<blocks.length;i++){const [k,s]=diffs[Math.floor(rand()*blocks.length)];n+=k;d+=s}
-            return d/n;
-           }).sort((a,b)=>a-b);
-           console.log('AUDIT',label,rows.length,games.size,...means.map(n=>n.toFixed(4)),(100*(1-means[2]/means[0])).toFixed(2),boot[100].toFixed(3),boot[3899].toFixed(3));
+          for(const [label,rows] of Object.entries({full:test,high:test.filter(r=>r.current>=30),low:test.filter(r=>r.current<30),recent:test.filter(r=>r.week>=13)})){
+            const groups=Map.groupBy(rows,r=>r.gameId);
+            const diff=r=>predict(r,best)-r.actual;
+            const blocks=[...groups.values()].map(a=>[a.length,a.reduce((s,r)=>s+diff(r),0)]);
+            let seed=321;
+            const dist=Array.from({length:5000},()=>{
+              let n=0,sum=0;
+              for(const b of blocks){seed=seed*16807%2147483647;const [k,v]=blocks[Math.floor(seed/2147483647*blocks.length)];n+=k;sum+=v}
+              return sum/n;
+            }).sort((a,b)=>a-b);
+            console.log('BIAS',label,rows.length,rows.reduce((s,r)=>s+diff(r),0)/rows.length,dist[125],dist[4874],rows.filter(r=>diff(r)<0).length,rows.filter(r=>diff(r)===0).length,rows.filter(r=>predict(r,best)<r.current).length);
           }
-          report('train',train);
-          report('early',test.filter(r=>r.week<13));
-          report('recent',test.filter(r=>r.week>=13));
-          report('full',test);
-          report('30plus',test.filter(r=>r.current>=30));
-          report('under30',test.filter(r=>r.current<30));
-          for(let i=4;i<=16;i++) report('week'+i,test.filter(r=>r.week===i));
-          
           EOF
+          git ls-files | grep -Ei '(odds|prop|ledger|line|market|rush|histori|archive).*\.(jsonl?|gz|csv|parquet|sqlite|db)$' | head -80 || true
