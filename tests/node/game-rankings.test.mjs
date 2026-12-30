@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {rankGamePicks} from '../sharp-service/board-edges.js';
+import {rankGamePicks} from '../../sharp-service/board-edges.js';
 
 test('game rankings retain one best current edge per event and respect reviews',()=>{
  const row={kind:'games',eventID:'a',period:'game',lineType:'MAIN',freshness:'CURRENT',available:true,

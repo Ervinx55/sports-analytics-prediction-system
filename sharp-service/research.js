@@ -101,7 +101,7 @@ function drawRankings(){
  const ranked=rankGamePicks(rankingRows.filter(r=>r.sport===sport),gameReviews.get(sport)).slice(0,5);
  add(panel,'h3',sport+' game rankings');
  if(!ranked.length){
-  add(panel,'p',loader.state.status==='loading'?'Checking game prices…':'No additional current model edges for these filters.','muted');
+  add(panel,'p',loader.state.status==='loading'?'Checking game prices…':loader.state.status!=='ready'?'Game prices unavailable. Refresh to try again.':'No additional current model edges for these filters.','muted');
   return;
  }
  add(panel,'p','Research only · Top five by model probability minus no-vig market probability. One main line per game.','muted');
