@@ -1,4 +1,4 @@
-name: Production rushing V2 iPhone WebKit
+name: Edge Lab production iPhone smoke checks
 on:
   push:
     branches: ['qa/nfl-grade-replay-20261229']
@@ -13,7 +13,59 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 24f81925f10d93759a402b0d0d81277e22dc8ca9
+          ref: 1bcd38594e27a78f42c0cf92defd3dcbbf6fd0e3
       - run: npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
       - run: cd tests/browser && npx playwright install --with-deps webkit
-      - run: CHECK_DEPLOYED=1 node tests/browser/admin-comparison.mjs
+      - name: Check live dashboard and scoring
+        run: |
+          cd tests/browser
+          node --input-type=module <<'EOF'
+          import {webkit,devices} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await webkit.launch();
+          const origin='https://sports-analytics-prediction-system-tau.vercel.app';
+          let errors=[];
+          for(const route of ['/dashboard','/nfl.html','/research.html?kind=games&sport=NBA']){
+          const p=await browser.newPage({...devices['iPhone 13'],timezoneId:'America/Chicago'});
+          p.setDefaultTimeout(35000);
+          p.on('pageerror',e=>errors.push(e.message));
+          p.on('response',r=>{let u=new URL(r.url());if(u.pathname==='/api/dashboard'&&u.searchParams.has('view')||r.status()>=400&&u.host===new URL(origin).host)console.log('HTTP',u.pathname,u.searchParams.get('view'),r.status())});
+          try{
+           const r=await p.goto(origin+route,{waitUntil:'domcontentloaded'});assert.ok(r.ok());
+           if(route==='/dashboard'){
+            const ready=()=>p.waitForFunction(()=>!document.querySelector('#refreshBtn').disabled);
+            await ready();
+            console.log('BOARD',(await p.locator('body').innerText()).slice(0,400).replaceAll('\n',' '));
+            const done=p.waitForResponse(r=>r.url().includes('view=today')&&r.ok());
+            await p.locator('#refreshBtn').tap();await done;await ready();
+            for(const v of ['calibration','results']){
+             const response=p.waitForResponse(r=>r.url().includes('view='+v)&&r.ok());
+             await p.goto(origin+'/dashboard#'+v);await response;await ready();
+             console.log('VIEW',v,await p.locator('#mGrades').textContent());
+            }
+           }else{
+            if(route==='/nfl.html')await p.locator('#model-diagnostics > summary').tap();
+            const blocks=p.locator('#cards .team-scoring');
+            await blocks.first().waitFor();
+            console.log('SCORES',route,await blocks.count(),(await blocks.first().innerText()).slice(0,235).replaceAll('\n',' '));
+            const detail=blocks.first().locator('details');
+            await detail.locator('summary').first().tap();assert.ok(await detail.first().evaluate(d=>d.open));
+            console.log('DETAIL',route,(await detail.first().innerText()).slice(0,210).replaceAll('\n',' '));
+            for(const width of [320,390,440]){
+              await p.setViewportSize({width,height:844});
+              const bad=await blocks.evaluateAll(bs=>bs.filter(b=>{let r=b.getBoundingClientRect();return r.width&&(r.left< -1||r.right>innerWidth+1||r.width<220||b.scrollWidth>b.clientWidth+1)}).length);
+              console.log('FIT',route,width,bad);assert.equal(bad,0);
+            }
+           }
+           for(const width of [320,390,440]){
+            await p.setViewportSize({width,height:844});
+            const w=await p.evaluate(()=>document.documentElement.scrollWidth);
+            console.log('WIDTH',route,width,w);assert.ok(w<=width+1);
+           }
+          }catch(e){console.log('ISSUE',route,e.message.slice(0,330),(await p.locator('body').innerText()).slice(0,380).replaceAll('\n',' '));errors.push(route)}
+          finally{await p.close()}
+          }
+          await browser.close();assert.deepEqual(errors,[]);
+          EOF
+      - if: always()
+        run: CHECK_DEPLOYED=1 node tests/browser/admin-comparison.mjs
