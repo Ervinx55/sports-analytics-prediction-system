@@ -2,7 +2,7 @@ name: NFL admin comparison WebKit
 on:
   pull_request:
     branches: [master]
-    paths: ['sharp-service/admin.html', 'sharp-service/nfl-comparison.*', 'tests/browser/admin-comparison.mjs', '.github/workflows/admin-comparison.yml']
+    paths: ['sharp-service/admin.html', 'sharp-service/nfl-comparison.*', 'sharp-service/nba-comparison.js', 'sharp-service/lib/nba-buy-shadow.js', 'sharp-service/lib/nba-pair-model.js', 'sharp-service/lib/nba-pair-tracker.js', 'tests/browser/admin-comparison.mjs', '.github/workflows/admin-comparison.yml']
 permissions:
   contents: read
 jobs:

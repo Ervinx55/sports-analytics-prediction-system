@@ -37,10 +37,14 @@ try{
  }
  // Exercise the NBA controls in WebKit without reading private production data.
  const {report}=await import('../../sharp-service/lib/nba-pair-model.js');
+ const {freezeBuyShadow}=await import('../../sharp-service/lib/nba-buy-shadow.js');
+ const captured=new Date(Date.now()-86400000).toISOString(),tip=new Date(Date.now()-3600000).toISOString();
  const fixture=report(['PTS','AST','REB','3PT'].flatMap(market=>['MAIN','ALTERNATE'].flatMap(type=>
-  ['OVER','UNDER'].map((v3Side,i)=>({forecast:{game:'1',athlete:String(i),type,market,line:1.5,
-   v3Side,v3:i?.3:.7,baseline:.5,adjusted:.5,blended:.5,fair:.5,flags:[],over:-110,under:-110},
-   grade:{status:'FINAL',win:true},captured:new Date().toISOString()})))));
+  ['OVER','UNDER'].map((v3Side,i)=>{
+   const forecast={game:'1',athlete:String(i),type,market,line:1.5,book:'draftkings',team:'3',start:tip,espnTip:tip,
+    v3Side,v3:i?.3:.7,baseline:i?.25:.75,adjusted:.5,blended:.5,fair:.5,flags:[],over:-110,under:-110};
+   return {forecast:{...forecast,buyShadow:freezeBuyShadow(forecast,null,Date.parse(captured))},grade:{status:'FINAL',win:true},captured};
+  }))));
  await page.route(origin+'/api/nbaprops?view=nba-comparison',r=>r.fulfill({json:fixture}));
  await page.goto(url+'#nfl-comparison');
  await page.locator('#pc-data').waitFor({timeout:25000});
@@ -98,6 +102,19 @@ try{
   assert.equal(await nba.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
  }
  console.log('NBA V3 iPhone 13 side filters passed with graded fixture');
+ if(!production){
+  await nba.locator('#nba-split').selectOption('AST');
+  await nba.locator('#nba-type').selectOption('MAIN');
+  await nba.locator('#nba-side').selectOption('both');
+  await nba.locator('#buy-shadow-panel summary').tap();
+  const shadow=nba.locator('#buy-shadow-results');
+  assert.match(await shadow.innerText(),/2 captured/);
+  assert.match(await shadow.innerText(),/Weighted · EV 3%/);
+  assert.match(await shadow.innerText(),/CLV unavailable/);
+  await nba.locator('#buy-shadow-cohort').selectOption('replay');
+  assert.match(await shadow.innerText(),/Waiting for qualifying historical forecasts/);
+  assert.equal(await nba.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
+ }
  assert.deepEqual(errors,[]);
  console.log('PASS WebKit',width,production?'deployed assets and live ledger':'local graded fixture and retry');
 }finally{await browser.close();}
