@@ -113,7 +113,11 @@ try{
   assert.match(await shadow.innerText(),/CLV unavailable/);
   await nba.locator('#buy-shadow-cohort').selectOption('replay');
   assert.match(await shadow.innerText(),/Waiting for qualifying historical forecasts/);
-  assert.equal(await nba.evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
+  for(const width of [320,390]){
+   await page.setViewportSize({width,height:700});
+   assert.equal(await nba.evaluate(el=>[el,...el.querySelectorAll('#buy-shadow-panel,#buy-shadow-panel label,#buy-shadow-panel select,#buy-shadow-results')].some(n=>n.scrollWidth>n.clientWidth+1)),false,`Weighted research overflow at ${width}px`);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+  }
  }
  assert.deepEqual(errors,[]);
  console.log('PASS WebKit',width,production?'deployed assets and live ledger':'local graded fixture and retry');

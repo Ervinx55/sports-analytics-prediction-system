@@ -27,7 +27,9 @@
 <style>
 #nba-comparison{min-width:0;max-width:100%;line-height:1.45}
 #nba-comparison select,#nba-comparison button{max-width:100%;min-height:44px;padding:8px;font:inherit;font-size:16px;border:1px solid #687583;border-radius:8px;color:#fff;background:#14191f}
-#nba-comparison label{display:grid;min-width:0;gap:5px}
+#nba-comparison label{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:5px}
+#nba-comparison select{display:block;width:100%;min-width:0}
+#buy-shadow-panel,#buy-shadow-results{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #nba-filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
 #nba-scores article,#buy-shadow-results article{border-top:1px solid #637284;padding:12px 0}
 #nba-scores article p,#buy-shadow-results article p{margin:4px 0;font-variant-numeric:tabular-nums}
