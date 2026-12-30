@@ -61,10 +61,24 @@ export async function nbaResearchResponse({loadBackup=nbaBackup,loadQuotes=resea
 export default async function handler(req,res){
  if(req.query?.view==='prizepicks')return prizePicksDiagnosticHandler(req,res);
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'GET required'});}
+ if(req.query?.view==='nba-grade'){
+  const {scheduled}=await import('../lib/nba-pair-tracker.js');
+  return scheduled(req,res);
+ }
+ if(req.query?.view==='nba-comparison'){
+  const {comparison}=await import('../lib/nba-pair-tracker.js');
+  return comparison(req,res);
+ }
  if(req.query?.view==='research'){
   let scope;try{scope=researchScopeQuery(req.query,'NBA');}catch(error){res.setHeader('Cache-Control','no-store');return res.status(400).json({error:'INVALID_RESEARCH_SCOPE',reason:error.message});}
   const {status,body}=await nbaResearchResponse({requestedBooks:bookmakerQuery(req.query?.books),...scope});
   if(status===200&&body.events?.length)await attachRosterLabels(body.events,'NBA');
+  if(status===200&&body.events?.length&&process.env.VERCEL){
+   try{
+    const {waitUntil}=await import('@vercel/functions');
+    waitUntil(import('../lib/nba-pair-tracker.js').then(m=>m.capture(body)).catch(()=>console.warn('NBA research capture unavailable')));
+   }catch{console.warn('NBA research background unavailable');}
+  }
   if(status===200&&body.source==='SharpAPI'&&body.events.length)res.setHeader('Vercel-CDN-Cache-Control','public, s-maxage=45, must-revalidate');
   res.setHeader('Cache-Control','no-store');
   return res.status(status).json(body);

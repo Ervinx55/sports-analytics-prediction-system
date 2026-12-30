@@ -99,11 +99,18 @@ export async function liveScores(get=request,day=27){
   const [league,away,home,name]=game;
   try{
    if(!boards.has(league))boards.set(league,get(root+league+'/scoreboard?dates=202612'+day+'&limit=100'));
-   const board=await boards.get(league);
+   const board=await Promise.resolve(boards.get(league)).catch(()=>null);
    const side=(c,key)=>c.competitors?.find(x=>x.homeAway===key);
    const matches=c=>c&&abbr(side(c,'away')?.team)===away&&abbr(side(c,'home')?.team)===home;
    const today=date=>new Date(date).toLocaleDateString('en-US',{timeZone:'America/Chicago'})==='12/'+day+'/2026';
-   const e=board.events.find(x=>matches(x.competitions?.[0])&&today(x.date||x.competitions[0].date));
+   const find=b=>b?.events?.find(x=>matches(x.competitions?.[0])&&today(x.date||x.competitions[0].date));
+   let e=find(board);
+   if(!e){
+    // A dated board can be unavailable at midnight UTC. Never accept a different CT slate.
+    const key=league+'-current';
+    if(!boards.has(key))boards.set(key,get(root+league+'/scoreboard'));
+    e=find(await boards.get(key));
+   }
    if(!e||!/^\d+$/.test(e.id)){partial=true;return;}
    const c=e.competitions[0],status=c.status||e.status;
    const state=status.type.state;
@@ -119,6 +126,7 @@ export async function liveScores(get=request,day=27){
    if(h?.id!==e.id||!matches(contest)||!today(contest.date||e.date)){partial=true;return;}
    const stat=playerResult(game,data,null)[name];
    if(Number.isInteger(stat?.actual))row.players[name]=stat.actual;
+   else partial=true;
   }catch{partial=true;}
  }));
  return {slip:'kalshi-202612'+day,checked:Date.now(),partial,events};

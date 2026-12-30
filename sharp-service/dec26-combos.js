@@ -118,10 +118,11 @@ async function poll(){
  if((document.hidden&&snapshot)||Date.now()>cutoff+6*3600000||singles.every(l=>grade(l)!=='Pending'))return;
  loading=true;
  try{
-  const res=await fetch('/api/slipfinals?live=1&day='+day,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  const res=await fetch('/api/dashboard?slipfinals=1&live=1&day='+day,{cache:'no-store',signal:AbortSignal.timeout(20000)});
   if(!res.ok)throw Error();
   const data=await res.json();
   if(data.slip!==id||!data.events||!Number.isFinite(data.checked)||!Object.keys(data.events).length)throw Error();
+  if(snapshot&&data.checked<snapshot.checked)throw Error();
   snapshot=data;
   offline=false;
  }catch{offline=true;}

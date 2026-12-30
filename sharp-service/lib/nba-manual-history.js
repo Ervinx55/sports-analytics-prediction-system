@@ -22,7 +22,7 @@ export function parseGameLog(data,team,now){
       const shot=/^(\d+)-(\d+)$/.exec(get('3PT'));
       if(!(minutes>0&&minutes<=80&&PTS<=120&&REB<=60&&AST<=40))continue;
       const threes=shot&&+shot[1]<=+shot[2]&&+shot[1]*3<=PTS?+shot[1]:null;
-      const row={time,minutes,PTS,REB,AST,PRA:PTS+REB+AST,'3PT':threes};
+      const row={time,minutes,PTS,REB,AST,PRA:PTS+REB+AST,'3PT':threes,attempts:threes===null?null:+shot[2]};
       if(rows.has(id)&&JSON.stringify(rows.get(id))!==JSON.stringify(row))conflicts.add(id);
       rows.set(id,row);
     }
