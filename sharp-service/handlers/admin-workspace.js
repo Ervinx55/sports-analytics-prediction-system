@@ -28,10 +28,9 @@ function validate(scope, rows) {
 
 export default async function workspace(req,res,request=fetch){
   res.setHeader('Cache-Control','private, no-store');
-  res.setHeader('Vary','Authorization');
+  res.setHeader('Vary','Authorization, Cookie');
   const fail=(code,error)=>res.status(code).json({error});
-  if(!await authorized(req.headers.authorization,process.env.EDGE_ADMIN_PASSWORD)){
-    res.setHeader('WWW-Authenticate','Basic realm="Edge Lab admin", charset="UTF-8"');
+  if(!await authorized(req.headers.authorization,process.env.EDGE_ADMIN_PASSWORD,req.headers?.cookie)){
     return fail(401,'Admin sign-in required');
   }
   const scope=req.query.workspace;
