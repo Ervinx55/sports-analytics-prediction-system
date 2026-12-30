@@ -158,7 +158,7 @@ function card(title,legs,note,expanded){
   list.style.cssText='padding-left:20px;margin:0';
   for(const leg of group){
    const item=add(list,'li',(leg.live?'Live pick · ':'')+leg.label);
-   whyLeg(item);
+   whyLeg(item,leg.why,leg.risk);
    const status=grade(leg);
    if(status==='Pending'){track(item,leg);continue;}
    const r=results[leg.key];
@@ -197,7 +197,7 @@ function showSingles(sport,kind,archived){
    const badge=add(top,'strong',status.toUpperCase());
    badge.style.cssText='font-size:.78rem;color:'+({Win:'var(--mint)',Loss:'var(--red)',DNP:'var(--amber)',Pending:'var(--muted)'})[status];
    add(item,'strong',leg.label);
-   whyLeg(item);
+   whyLeg(item,leg.why,leg.risk);
    if(day===29)add(item,'small','5-leg filled · Tracking only');
    if(day===28)add(item,'small',filled4.includes(leg)?'4-leg filled · 8-leg filled':'8-leg filled');
    track(item,leg,badge);
