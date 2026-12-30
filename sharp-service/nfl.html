@@ -27,7 +27,6 @@
 <section id="reviewed-slips" data-reviewed-slips-mount data-board-slips data-live-drafts aria-label="Active slips"></section>
 <details class="board-panel" id="other-reviews" hidden><summary>Other reviews</summary><div class="live-cards reviewed-picks-list" id="other-review-list"></div></details>
 <details class="board-panel board-diagnostics" id="model-diagnostics"><summary>Model diagnostics</summary>
-<section id="scoring-preview" hidden aria-label="Historical scoring"></section>
 <section id="nfl-research-forecast" class="card" aria-labelledby="forecast-title" hidden>
 <h2 id="forecast-title">Independent game forecast</h2>
 <p class="muted">Research only · Automatic BUYs are off. These are score estimates from the independent model, not a market win probability.</p>
@@ -38,7 +37,7 @@
 <h2 class="edge-page-heading">NFL models</h2>
 <div class="notice"><strong>Automated models · research only</strong><br>Winner and spread probabilities currently come from market prices alone. Totals may blend market prices with an unvalidated model contribution, shown on each card. Player props show the independent research estimate separately. A market favorite is not a validated model prediction. Conflicting or missing starter evidence blocks team forecasts. Current-season injury and practice reports are shown where matched. Quantitative injury adjustments are not validated; final inactives remain unverified. NFL settlement tracking is not connected to this view.</div>
 <div class="controls"><select id="kind" aria-label="Market type"><option value="teams">Team markets</option><option value="props">Player props</option></select><input id="search" aria-label="Filter teams or players" placeholder="Filter team, player or market"><select id="game" aria-label="Game"><option value="">All games</option></select></div>
-<div id="status" role="status" aria-live="polite">Loading NFL team models…</div><div id="source" class="muted"></div><div id="cards" class="cards"></div>
+<div id="status" role="status" aria-live="polite">Loading NFL team models…</div><div id="source" class="muted"></div><section id="scoring-preview" hidden aria-label="Historical scoring"></section><div id="cards" class="cards"></div>
 </details>
 </main><script type="module" src="/reviewed-slips.js"></script><script type="module" src="/reviewed-picks.js"></script><script type="module">
 import {nflForecastRequest} from './nfl-forecast-request.js';
