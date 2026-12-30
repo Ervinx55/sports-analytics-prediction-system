@@ -18,10 +18,10 @@ export const settings={
   },
   "rushing_yards": {
     "window": 8,
-    "robust": 0,
-    "weight": 0.625,
+    "robust": 0.5,
+    "weight": 0.5,
     "scale": 1,
-    "offset": -1
+    "offset": -4
   },
   "receiving_receptions": {
     "window": 8,
@@ -32,6 +32,7 @@ export const settings={
   }
 };
 export const version='paired-v1';
+export const rushingV2='rushing-v2';
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 function median(a){
  const b=[...a].sort((x,y)=>x-y);
@@ -51,7 +52,7 @@ export function freeze(ledger,r){
  if(!Object.hasOwn(fields,r.market)||!r.id||!r.team||!r.gameId||
     !Number.isFinite(r.current)||!Number.isFinite(r.challenger)||
     !(Date.parse(r.recordedAt)<Date.parse(r.cutoff))||ledger.has(key(r)))return false;
- ledger.set(key(r),{...r,version,productionWeight:0,status:'PENDING'});
+ ledger.set(key(r),{...r,version:r.market==='rushing_yards'?rushingV2:version,productionWeight:0,status:'PENDING'});
  return true;
 }
 export function grade(r,g,stats,now){
@@ -73,8 +74,10 @@ export function grade(r,g,stats,now){
   currentError:Math.abs(actual-r.current),challengerError:Math.abs(actual-r.challenger)});
 }
 export function summary(rows){
- return Object.keys(fields).map(m=>{
-  const all=rows.filter(r=>r.market===m),done=all.filter(r=>r.status==='GRADED');
+ return [...Object.keys(fields),rushingV2].map(m=>{
+  const all=rows.filter(r=>r.market==='rushing_yards'
+   ? (r.version===rushingV2?rushingV2:r.market)===m
+   : r.market===m),done=all.filter(r=>r.status==='GRADED');
   const avg=fn=>done.length?mean(done.map(fn)).toFixed(3):'—';
   return [m,all.filter(r=>r.status==='PENDING').length,done.length,
    all.filter(r=>['NO STAT','VOID'].includes(r.status)).length,
