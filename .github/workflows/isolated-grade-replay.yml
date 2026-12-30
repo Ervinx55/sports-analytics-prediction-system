@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 86b3acce4f7f19f13b8066d6621eeb37d19ee91b
+          ref: b4e5bb6c64286127ed390e13279f4fea73c49870
       - run: npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
       - run: cd tests/browser && npx playwright install --with-deps webkit
       - run: |
@@ -25,7 +25,6 @@ jobs:
           try{
           const p=await browser.newPage({...devices['iPhone 13'],timezoneId:'America/Chicago'});
           const errors=[];
-          for(const path of ['dec26-combos.js','play-context.js'])await p.route('**/'+path,r=>r.fulfill({path:'../../sharp-service/'+path,contentType:'application/javascript'}));
           let release;
           const delay=new Promise(resolve=>{release=resolve});
           await p.route('**/api/slipfinals',async r=>{
