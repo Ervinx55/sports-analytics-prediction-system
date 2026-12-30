@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Admin sign in · Edge Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:18px;background:#091115;color:#f1f9fa;font:16px/1.5 system-ui}
+main{width:min(100%,390px);min-width:0;padding:clamp(18px,6vw,32px);background:#132126;border:1px solid #34534f;border-radius:20px}
+b,a{color:#87e7c8}b{font-size:13px;letter-spacing:.16em}h1{font-size:28px;margin:12px 0 20px;letter-spacing:-.04em}
+label{display:block;margin:16px 0;color:#d0e0e4}input,button{font:inherit;display:block;width:100%;padding:12px;border-radius:10px;background:#0d171c;color:white;border:1px solid #54706e;margin-top:6px}
+button{font-weight:700;background:#8dedcd;color:#0b2521;cursor:pointer}button:disabled{opacity:.6}p,a{font-size:14px}p{color:#b7c8cc}#message{color:#ffb49d}
+</style></head><body><main><b>EDGE LAB</b><h1>Admin sign in</h1>
+<form id="admin-login" method="post">
+<label>Username<input name="username" type="text" value="admin" autocomplete="username" autocapitalize="none" required></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<button type="submit" disabled>Sign in</button><p id="message" role="alert"></p>
+</form><p>Your session lasts two hours on this device.</p><a href="/nfl.html">Back to NFL board</a>
+</main><script type="module" src="/admin-session.js"></script></body></html>
