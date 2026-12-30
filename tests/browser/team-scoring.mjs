@@ -1,4 +1,4 @@
-import {liveSlipFixture} from './live-slip-fixture.mjs';
+import {liveSlipFixture,checkLiveSlipRoute} from './live-slip-fixture.mjs';
 import {readFile,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {createRequire} from 'node:module';
@@ -265,6 +265,7 @@ try{
   await screenshot('probability-lab-'+width);
 
   await page.goto(origin+'/nfl.html');
+  await checkLiveSlipRoute(page);
   await page.locator("#model-diagnostics > summary").click();
   const nflCard=page.locator('#cards article').first();
   await checkScoring(nflCard.locator('.team-scoring'));

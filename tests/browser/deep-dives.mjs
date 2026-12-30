@@ -1,4 +1,4 @@
-import {liveSlipFixture} from './live-slip-fixture.mjs';
+import {liveSlipFixture,checkLiveSlipRoute} from './live-slip-fixture.mjs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {resolve,extname} from 'node:path';
@@ -49,6 +49,7 @@ await page.route('**/api/**',async route=>{
 });
 try{
  await page.goto('http://127.0.0.1:8787/nba.html');
+ await checkLiveSlipRoute(page);
  await page.locator("#model-diagnostics > summary").click();
  const liveBoard=page.locator('#nba-live-decisions');
  await liveBoard.getByRole('heading',{name:'Test Player',exact:true}).waitFor();
