@@ -1,4 +1,4 @@
-name: Verify Dec 29 original analysis on iPhone WebKit
+name: Check Games and tracked photos on iPhone WebKit
 on:
   push:
     branches: ['qa/nfl-grade-replay-20261229']
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: b4e5bb6c64286127ed390e13279f4fea73c49870
+          ref: c1a64a80643985a852cb7215353ebedbc4919990
       - run: npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
       - run: cd tests/browser && npx playwright install --with-deps webkit
       - run: |
@@ -25,6 +25,21 @@ jobs:
           try{
           const p=await browser.newPage({...devices['iPhone 13'],timezoneId:'America/Chicago'});
           const errors=[];
+          const base='https://sports-analytics-prediction-system-tau.vercel.app';
+          for(const file of ["board-edges.js","reviewed-picks.js","research.html","research.js","player-portraits.js","dec29.js","dec26-combos.js"]){
+           await p.route(base+'/'+file,r=>r.fulfill({path:'../../sharp-service/'+file,contentType:file.endsWith('.js')?'application/javascript':'text/html'}));
+          }
+          for(const sport of ['NBA','NFL']){
+           await p.goto(base+'/research.html?kind=games&sport='+sport,{waitUntil:'domcontentloaded'});
+           await p.locator('#game-ranks h3').waitFor({timeout:15000});
+           await p.waitForFunction(()=>!document.querySelector('#refresh').disabled,null,{timeout:33000});
+           console.log('RANKINGS',sport,await p.locator('#game-ranks').innerText().then(t=>t.slice(0,160)));
+           for(const width of [320,390,440]){
+            await p.setViewportSize({width,height:844});
+            assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+           }
+           console.log('PASS Games',sport);
+          }
           let release;
           const delay=new Promise(resolve=>{release=resolve});
           await p.route('**/api/slipfinals',async r=>{
@@ -32,7 +47,7 @@ jobs:
            await delay;
            await r.fulfill({response:data});
           });
-          p.on('pageerror',e=>errors.push(e.message));
+          p.on('pageerror',e=>(console.log("PAGE ERROR",e.message),errors.push(e.message)));
           for(const [hash,panel,tag] of [['singles','#single-archive [aria-label="December 29 Kalshi singles"]','article'],['dec29-5','#dec29-5','li']]){
            await p.goto('https://sports-analytics-prediction-system-tau.vercel.app/slips.html?sport=NBA#'+hash,{waitUntil:'domcontentloaded'});
            const section=p.locator(panel);
@@ -42,7 +57,13 @@ jobs:
            assert.equal(await rows.count(),5);
            for(const leg of singles29){
             const row=rows.filter({hasText:leg.label});
-            const disclosure=row.locator('details.leg-why');
+            await row.scrollIntoViewIfNeeded();
+           const photo=row.locator('.ink-summary-portrait');
+           assert.equal(await photo.count(),1);
+           await photo.evaluate(e=>e.decode().catch(()=>{}));
+           console.log('IMAGE',leg.player,await photo.getAttribute('data-portrait-source'),await photo.evaluate(e=>e.naturalWidth));
+           if(hash==='singles')assert.equal(await row.locator('.team-logo-badge').count(),2);
+           const disclosure=row.locator('details.leg-why');
             await p.setViewportSize({width:390,height:844});
             await disclosure.locator('summary').tap();
             await disclosure.locator('p').first().waitFor({timeout:5000});
