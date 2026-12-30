@@ -28,7 +28,7 @@ try{
   await page.route('https://raw.githubusercontent.com/**',r=>{
    requests++;
    if(requests===2)return r.fulfill({status:503,body:''});
-   return r.fulfill({headers:{'access-control-allow-origin':'*'},json:{season:2026,updatedAt:new Date().toISOString(),rows:[row,{...row,id:'2',status:'NO STAT'},{...row,id:'3',status:'PENDING'}]}});
+   return r.fulfill({headers:{'access-control-allow-origin':'*'},json:{season:2026,updatedAt:new Date().toISOString(),rows:[row,{...row,id:'2',status:'NO STAT'},{...row,id:'3',status:'PENDING'},{...row,id:'4',version:'rushing-v2',actual:8}]}});
   });
  }else{
   const lock=await page.request.get(origin+'/admin.html');
@@ -38,7 +38,7 @@ try{
  await page.goto(url+'#nfl-comparison');
  await page.locator('#pc-data').waitFor({timeout:25000});
  console.log('Sync',await page.locator('#pc-sync').innerText(),'counts',await page.locator('#pc-counts').innerText());
- assert.equal(await page.locator('#pc-markets article').count(),4);
+ assert.equal(await page.locator('#pc-markets article').count(),5);
  assert.ok(await page.locator('#pc-players article').count()>0);
  const width=await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);
  assert.deepEqual(width,[390,390]);
@@ -47,6 +47,11 @@ try{
  if(!production){
   const card=await page.locator('#pc-markets article').nth(2).innerText();
   for(const s of ['1 graded of 3','5.00','2.00'])assert.ok(card.includes(s));
+  await page.locator('#pc-market').selectOption('rushing-v2');
+  const v2=await page.locator('#pc-markets').innerText();
+  for(const s of ['Rushing yards · V2','1 graded of 1','-6.00','below actual yards in 1 of 1','Current bias -3.00'])assert.ok(v2.includes(s),v2);
+  assert.equal(await page.locator('#pc-players article').count(),1);
+  await page.locator('#pc-market').selectOption('rushing_yards');
   await page.locator('#pc-status').selectOption('GRADED');
   assert.equal(await page.locator('#pc-players article').count(),1);
   await page.locator('#pc-refresh').tap();
@@ -55,6 +60,10 @@ try{
   await page.setViewportSize({width:320,height:700});
   assert.equal(await overflow(),false);
  }else{
+  await page.locator('#pc-market').selectOption('rushing-v2');
+  assert.match(await page.locator('#pc-markets').innerText(),/Rushing yards · V2/);
+  assert.equal(await overflow(),false);
+  await page.locator('#pc-market').selectOption('');
   await page.locator('#pc-more').tap();
   assert.equal(await page.locator('#pc-players article').count(),20);
   await page.locator('#pc-week').selectOption('17');
