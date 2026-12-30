@@ -1,4 +1,4 @@
-name: Isolated NFL grade replay
+name: Isolated NFL rushing replay
 on:
   push:
     branches: ['qa/nfl-grade-replay-20261229']
@@ -27,19 +27,19 @@ jobs:
           
           
           import assert from 'node:assert/strict';
-          const season=2026,ledger=new Map();
+          async function replay(season){
+          const ledger=new Map();
           const [nfl,data]=await Promise.all([loadNflData(season),loadNflPlayerData(season)]);
           const schedule=nfl.schedule.filter(g=>+g.season===season&&g.game_type==='REG');
           const stats=data.playerStats.filter(s=>+s.season===season&&s.season_type==='REG');
           if(!schedule.length||!stats.length)throw Error('Missing season inputs');
           const games=new Map(schedule.map(g=>[g.game_id,g]));
           const name=s=>s.player_display_name||s.player_name;
-          const positions={QB:['passing_yards','passing_touchdowns'],RB:['rushing_yards'],FB:['rushing_yards'],
-           WR:['receiving_receptions'],TE:['receiving_receptions']};
+          const positions={RB:['rushing_yards'],FB:['rushing_yards']};
           let teams=0,verified=0;
           for(const g of schedule){
            const cutoff=g.gameday+'T00:00:00Z',ms=Date.parse(cutoff),week=+g.week;
-           if(week<13||week>16||numeric(g.home_score)===null||numeric(g.away_score)===null)continue;
+           if(week<4||week>(season===2025?18:16)||numeric(g.home_score)===null||numeric(g.away_score)===null)continue;
            const now=ms-3600000;
            const past=s=>+s.season<season||(+s.season===season&&+s.week>0&&+s.week<week);
            const hist=nfl.schedule.filter(past);
@@ -106,16 +106,58 @@ jobs:
            }else{b.missing++;assert.equal(r.actual,undefined)}
            const once=structuredClone(r);grade(r,g,stats,t+9*86400000);assert.deepEqual(r,once);checks++;
           }
-          console.log('REPLAY',checks,seen.size,JSON.stringify(results));
-          for(const line of summary(rows)){
-           const b=results[line[0]];assert(b.n>0);
-           assert.deepEqual(line.slice(1),[0,b.n,b.missing,...[b.c,b.h,b.bias].map(v=>(v/b.n).toFixed(3))]);
-           console.log('AUDIT',line.join(' '));
+          
+          console.log('REPLAY',season,checks,seen.size,JSON.stringify(results));
+          const done=rows.filter(r=>r.status==='GRADED');
+          if(season===2026)for(const r of done){
+           const y=predict(r,best);
+           const v2={...r,status:'PENDING',challenger:y,actual:undefined,challengerError:undefined};
+           grade(v2,games.get(r.gameId),stats,Date.parse(r.cutoff)+8*86400000);
+           assert.equal(v2.challengerError,Math.abs(y-r.actual));assert.equal(v2.currentError,r.currentError);
           }
-          for(const week of [13,14,15,16]){
-           const w=rows.filter(r=>r.week===week);
-           console.log('WEEK',week,new Set(w.map(r=>r.gameId)).size,JSON.stringify(summary(w)));
-           assert(summary(w).every(r=>r[2]>0));
+          return done;
           }
+          const train=await replay(2025);
+          assert(train.length>800);
+          const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+          const fit=[];
+          for(const window of [3,5,8]) for(const robust of [0,0.5,1])
+          for(const weight of [0.25,0.5,0.75,1]) for(const scale of [0.9,1,1.1])
+          for(const offset of [-4,-2,0]){
+           const p={window,robust,weight,scale,offset};
+           fit.push({p,mae:avg(train.map(r=>Math.abs(r.actual-predict(r,p))))});
+          }
+          const best=Object.freeze(fit.sort((a,b)=>a.mae-b.mae)[0].p);
+          console.log('AUDIT frozen',JSON.stringify(best));
+          const test=await replay(2026);
+          let seed=54321;
+          const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+          function report(label,rows){
+           assert(rows.length);
+           const games=new Map();
+           for(const r of rows){
+            const y=predict(r,best);
+            assert(Number.isFinite(y)&&y>=0);
+            const g=games.get(r.gameId)||[];
+            g.push([r.currentError,r.challengerError,Math.abs(r.actual-y),y-r.actual,r.current-r.actual]);
+            games.set(r.gameId,g);
+           }
+           const blocks=[...games.values()],all=blocks.flat();
+           const means=all[0].map((_,i)=>avg(all.map(a=>a[i])));
+           const diffs=blocks.map(b=>[b.length,b.reduce((s,a)=>s+a[0]-a[2],0)]);
+           const boot=Array.from({length:4000},()=>{
+            let n=0,d=0;
+            for(let i=0;i<blocks.length;i++){const [k,s]=diffs[Math.floor(rand()*blocks.length)];n+=k;d+=s}
+            return d/n;
+           }).sort((a,b)=>a-b);
+           console.log('AUDIT',label,rows.length,games.size,...means.map(n=>n.toFixed(4)),(100*(1-means[2]/means[0])).toFixed(2),boot[100].toFixed(3),boot[3899].toFixed(3));
+          }
+          report('train',train);
+          report('early',test.filter(r=>r.week<13));
+          report('recent',test.filter(r=>r.week>=13));
+          report('full',test);
+          report('30plus',test.filter(r=>r.current>=30));
+          report('under30',test.filter(r=>r.current<30));
+          for(let i=4;i<=16;i++) report('week'+i,test.filter(r=>r.week===i));
           
           EOF
