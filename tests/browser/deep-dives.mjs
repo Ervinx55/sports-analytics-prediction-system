@@ -28,8 +28,8 @@ let matchupRequests=0;
 await page.route('**/api/**',async route=>{
  const url=new URL(route.request().url());let data;
  // Live scores share the endpoint but must never enter the module request log.
- const live=liveSlipFixture(url);
- if(live)return route.fulfill({json:live});
+ const scores=liveSlipFixture(url);
+ if(scores)return route.fulfill({json:scores});
  if(url.pathname==='/api/matchups'){matchupRequests++;data=matchupDataset;}
  else if(url.searchParams.has('nbaLive'))data=live;
  else if(url.pathname==='/api/nbaprops')data=quotes;
