@@ -1,4 +1,4 @@
-name: Profile NFL scoring
+name: Compare NFL data paths
 on:
   push:
     branches: ['qa/nfl-grade-replay-20261229']
@@ -13,13 +13,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: d6712005a3019dc59f1b6c1ff1ddcb48838c0185
+          ref: 05780cdb70d35d1875d1ba0c54e32f81eee9c294
       - run: |
-          git grep -nE '(api/nbaprops|NBA_QUOTE_PROVIDER_UNAVAILABLE|nflForecastRequest|api/nflmodel)' -- tests/node sharp-service/*.html | cut -c1-170 | head -60
+          node --test tests/node/score-load-and-quote-recovery.test.mjs
           node --input-type=module <<'EOF'
           import {loadNflData,loadNflSchedule} from './sharp-service/lib/nfl-model.js';
-          const read=global.fetch;
-          global.fetch=async(u,...a)=>{let t=Date.now();let r=await read(u,...a);console.log('TIME',new URL(u).pathname.slice(-48),r.status,Date.now()-t);return r};
-          console.time('DATA');let n=await loadNflData(2026);console.timeEnd('DATA');console.log('SIZES',n.schedule.length,n.depthCharts.length);
-          console.time('DATA2');await loadNflData(2026);console.timeEnd('DATA2')
+          import {upcomingScoring} from './sharp-service/api/nflmodel.js';
+          import assert from 'node:assert/strict';
+          console.time('PREVIEW');const rows=upcomingScoring(await loadNflSchedule(),Date.now());console.timeEnd('PREVIEW');console.log('GAMES',rows.games.length);
+          console.time('TEAM');let n=await loadNflData(2026,{quarterbacksOnly:true});console.timeEnd('TEAM');
+          console.time('WARM');await loadNflData(2026,{quarterbacksOnly:true});console.timeEnd('WARM');
+          console.time('FULL');const all=await loadNflData(2026);console.timeEnd('FULL');
+          console.log('ROWS',all.depthCharts.length,n.depthCharts.length);
+          assert.deepEqual(n.depthCharts,all.depthCharts.filter(r=>String(r.pos_abb||r.pos_name||r.position||'').toUpperCase()==='QB'));
           EOF
