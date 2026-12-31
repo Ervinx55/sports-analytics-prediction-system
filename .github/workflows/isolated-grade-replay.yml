@@ -36,14 +36,22 @@ jobs:
            }
            return [good,await loc.count()];
           }
-          await Promise.all(['NBA','NFL'].map(async sport=>{
-           const resp=await p.request.get(base+'/api/'+sport.toLowerCase()+'props?view=research',{timeout:80000});
-           const data=await resp.json();const rows=data.events?.flatMap(e=>e.players)||data.candidates||[];
-           const player=rows[0]||{};
-           console.log('RAW',sport,data.contract,Object.keys(player).join(','),Object.keys(player.prop||{}).join(','));
-           console.log('META',sport,JSON.stringify(player.rosterLabel),JSON.stringify(Object.fromEntries(Object.entries(player.prop||player).filter(([k,v])=>/ID|name|roster|identity|espn/i.test(k)&&typeof v!=='object'))));
-           const seen=new Set();
-           for(const item of rows){const r=item.prop||item;if(seen.has(r.playerName))continue;seen.add(r.playerName);console.log('MAP',sport,JSON.stringify([r.playerName,r.identityStatus,item.rosterLabel?.team,item.rosterLabel?.athleteId,r.espnId,r.playerID]));}
-          }));
+          import {execFileSync} from 'node:child_process';
+          console.log(execFileSync('git',['grep','-n','rosterLabel:','--','../../sharp-service'],{encoding:'utf8'}).split('\n').map(l=>l.slice(0,190)).slice(0,18).join('\n'));
+          for(const [sport,league] of [['NBA','basketball/nba'],['NFL','football/nfl']]){
+           const root='https://site.api.espn.com/apis/site/v2/sports/'+league+'/teams';
+           const teams=(await (await fetch(root+'?limit=40')).json()).sports[0].leagues[0].teams.map(t=>t.team);
+           const norm=s=>s.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase();
+           const names=new Set((["Moussa Diabate","Brandon Miller","Dylan Harper","Naz Reid","Dennis Schroder","Victor Wembanyama","Julian Champagnie","Grayson Allen","Christian Anderson","Stephon Castle","Tobias Harris","Devin Vassell","Carter Bryant","Grant Williams","Nate Ament","Kingston Flemings","Dyson Daniels","Kel'el Ware","Nickeil Alexander-Walker","AJ Green","Luguentz Dort","Brayden Burries","Onyeka Okongwu","Tyler Herro","Evan Mobley","Jarrett Allen","Peyton Watson","Craig Porter Jr.","Sam Merrill","Donovan Mitchell","James Harden","Wendell Carter Jr.","Anthony Black","Jalen Suggs","Pascal Siakam","Kevin Porter Jr.","Nikola Vucevic","Aaron Nesmith","Kelly Oubre Jr.","Ivica Zubac","Andrew Nembhard","Obi Toppin","Desmond Bane","Tristan Da Silva","Cam Johnson","Rudy Gobert","Nikola Jokic","Cody Williams","Julian Strawther","Jaden McDaniels","Christian Braun","Jamal Murray","Trey Lyles","Donte DiVincenzo","Ayo Dosunmu","LaMelo Ball","Kris Dunn","Aday Mara","Kenrich Williams","Bam Adebayo","Bennett Stirtz","Jared McCain","Alex Caruso","Shai Gilgeous-Alexander","Pelle Larsson","Klay Thompson","Giannis Antetokounmpo","Isaiah Hartenstein","Jeremiah Fears","Walker Kessler","Luka Doncic","Zion Williamson","Jalen Green","Michael Porter Jr.","Quentin Grimes","Austin Reaves","Jake Laravia","Matisse Thybulle","Ziaire Williams","Joe Burrow","Jacoby Brissett","Jack Endries","Ja'Kobi Lane","Mike Gesicki","Chase Brown","Zay Flowers","Ja'Marr Chase","Matthew Hibner","Drew Sample","Samaje Perine","Mark Andrews","Andrei Iosivas","Derrick Henry","Justice Hill","Tee Higgins","Trevor Lawrence","Jayden Daniels","Stefon Diggs","Chigoziem Okonkwo","Brenton Strange","Jakobi Meyers","Parker Washington","Antonio Williams","Jacory Croskey-Merritt","J.K. Dobbins","Austin Ekeler","Bhayshul Tuten","Justin Herbert","Patrick Mahomes","David Njoku","Cyrus Allen","Charlie Kolar","Emmett Johnson","Rashee Rice","Josh Downs","Kenneth Walker III","Xavier Worthy","Noah Gray","Ladd McConkey","Quentin Johnston","Travis Kelce","Omarion Hampton","Kyle McCord","Josh Allen","Dawson Knox","Chris Bell","Kevin Coleman Jr.","D.J. Moore","Keon Coleman","Caleb Douglas","Khalil Shakir","Greg Dulcich","James Cook","Dalton Kincaid","Ollie Gordon II"]).map(norm));
+           for(let i=0;i<teams.length;i+=4)await Promise.all(teams.slice(i,i+4).map(async team=>{
+            try{
+             const raw=await (await fetch(root+'/'+team.id+'/roster',{signal:AbortSignal.timeout(12000)})).json();
+             for(const a of raw.athletes.flatMap(g=>g.items||[g])){
+              if(![a.fullName,a.displayName].some(s=>s&&names.has(norm(s))))continue;
+              console.log('ROSTER',sport,JSON.stringify([a.id,a.fullName,a.displayName,team.id,team.displayName]));
+             }
+            }catch{console.log('UNAVAILABLE',sport,team.id)}
+           }));
+          }
           }finally{await browser.close();}
           EOF
