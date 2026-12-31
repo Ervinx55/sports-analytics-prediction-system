@@ -1,4 +1,5 @@
-import {candidate,statusFor} from './nba-tempo.js';
+import {candidate,statusFor,code} from './nba-tempo.js';
+import {injury} from './nba-manual.js';
 import {formatCentralTime} from './ui-format.js';
 
 const signed=n=>(n>0?'+':'')+n.toFixed(1);
@@ -29,6 +30,24 @@ export function appendTempo(article,row,add,boxes,report,now){
  add(article,'p','Line comparisons use these projected rotations.','muted');
 }
 
+// Keep display metadata separate from the minutes and probability calculations.
+function rotationAvailability(row,model,boxes,report,now){
+ const players=[];
+ for(const side of ['away','home']){
+  const team=code(row[side]);
+  const samples=boxes.flatMap(box=>box.teams?.[team]?.players||[]);
+  for(const {name,status} of model[side].rotation){
+   if(!['Out','Doubtful','Questionable','Probable'].includes(status))continue;
+   const ids=new Set(samples.filter(p=>p.name===name).map(p=>p.portraitId)
+    .filter(id=>typeof id==='string'&&/^[1-9]\d{0,19}$/.test(id)));
+   const detail=injury({player:name,team,matchup:code(row.away)+'@'+code(row.home),start:row.startsAt},report,now);
+   const reason=detail.startsWith(status+' · ')?detail.slice(status.length+3):'';
+   players.push({name,team,status,reason,portraitId:ids.size===1?[...ids][0]:null});
+  }
+ }
+ return {players,incomplete:[...model.home.rotation,...model.away.rotation].some(p=>p.status==='Unknown')};
+}
+
 // Always reprice from the untouched score history, never a previous adjustment.
 export function projectGame(row,boxes,report,now){
  const fallback={...row,rotationNote:'Baseline only · Insufficient rotation data. No injury adjustment.'};
@@ -49,6 +68,6 @@ export function projectGame(row,boxes,report,now){
   pending.length?'Assumes playing · '+pending.join(', '):'',
   players.some(p=>p.status==='Unknown')?'Incomplete injury coverage · unknown statuses unchanged':'NBA report checked'
  ].filter(Boolean).join(' · ');
- return {...row,rotationModel:model,rotationNote,projectedHomePoints,projectedAwayPoints,projectedHomeMargin,
+ return {...row,rotationModel:model,rotationNote,availability:rotationAvailability(row,model,boxes,report,now),projectedHomePoints,projectedAwayPoints,projectedHomeMargin,
   projectedHomeSpread,projectedTotal,homeWinProbability,awayWinProbability:1-homeWinProbability,productionEligible:false};
 }

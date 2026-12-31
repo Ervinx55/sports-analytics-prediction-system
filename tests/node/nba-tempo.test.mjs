@@ -5,7 +5,7 @@ import {parseBox} from '../../sharp-service/lib/nba-tempo-boxes.js';
 const now=Date.parse('2026-12-19T23:00:00Z');
 const row={eventId:'200',startsAt:'2026-12-20T02:00:00Z',home:'DEN',away:'LAL',
  projectedHomePoints:115,projectedAwayPoints:110,projectedHomeMargin:5,projectedTotal:225};
-const players=Array.from({length:10},(_,i)=>({name:i?'Reserve '+i:'Test Player',minutes:24,points:i?10:30}));
+const players=Array.from({length:10},(_,i)=>({portraitId:String(i+123),name:i?'Reserve '+i:'Test Player',minutes:24,points:i?10:30}));
 const team={players,points:120,poss:100},opp={poss:100,points:100};
 const sample=makeTeamSample(team,opp);
 const boxes=Array.from({length:5},(_,i)=>({id:String(i),start:now-(i+1)*86400000,received:now-(i+.5)*86400000,teams:{DEN:sample,LAL:sample}}));
@@ -62,7 +62,7 @@ test('automatic report changes reprice all markets from the original score snaps
   generatedAt:new Date(now).toISOString(),rows:[original],boxes};
  const report=()=>({sha256:'a'.repeat(64),url:'https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-19_05_45PM.pdf',
   publishedAt:new Date(now-900000).toISOString(),retrievedAt:new Date(clock).toISOString(),
-  rows:[{team:'Denver Nuggets',player:'Player, Test',submission:'SUBMITTED',gameDate:'12/19/2026',gameTime:'09:00 (ET)',matchup:'LAL@DEN',status:state}]});
+  rows:[{team:'Denver Nuggets',player:'Player, Test',submission:'SUBMITTED',gameDate:'12/19/2026',gameTime:'09:00 (ET)',matchup:'LAL@DEN',status:state,reason:'Ankle'}]});
  const node=()=>({append(){},replaceChildren(){},addEventListener(){}});
  const refresh=mountNbaForecast({tempo:true,list:node(),status:node(),button:node(),document:{createElement:node},
   clock:()=>clock,interval:f=>{tick=f;},onChange:s=>{game=s?.rows[0];},
@@ -73,15 +73,18 @@ test('automatic report changes reprice all markets from the original score snaps
   available:true,market:.5,priceCheck:{status:'COMPARABLE'}},[game]).model);
  await refresh();
  assert.match(game.rotationNote,/Assumes playing/);
+ assert.deepEqual(game.availability.players,[{team:'DEN',name:'Test Player',status:'Questionable',reason:'Ankle',portraitId:'123'}]);
  const before=markets();
  assert.ok(before.every(Number.isFinite));
  state='Out';clock+=60000;await tick();
  assert.match(game.rotationNote,/Out · Test Player/);
+ assert.equal(game.availability.players[0].status,'Out');
  assert.ok(markets().every((x,i)=>Number.isFinite(x)&&x<before[i]));
  assert.equal(game.projectedHomeSpread,-game.projectedHomeMargin);
  assert.equal(game.homeWinProbability+game.awayWinProbability,1);
  assert.equal(game.productionEligible,false);
  state='Available';clock+=60000;await tick();
+ assert.deepEqual(game.availability.players,[]);
  assert.deepEqual(markets(),before);
  assert.equal(original.projectedHomePoints,115);
 });

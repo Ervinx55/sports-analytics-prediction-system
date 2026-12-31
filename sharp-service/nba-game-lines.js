@@ -49,7 +49,7 @@ export function withGameEstimate(row,games){
   if(!['HOME','AWAY'].includes(row.side)||![h,a].every(p=>Number.isFinite(p)&&p>=0&&p<=1)||Math.abs(h+a-1)>1e-8)return row;
   const probability=row.side==='HOME'?h:a;
   const comparable=row.period==='game'&&row.priceCheck?.status==='COMPARABLE'&&Number.isFinite(row.market);
-  return {...row,rotationNote,nbaLineEstimate:true,productionEligible:false,
+  return {...row,availability:game.availability,rotationNote,nbaLineEstimate:true,productionEligible:false,
    fullGameLine:row.player+' win '+(probability*100).toFixed(1)+'%',
    model:comparable?probability:null,status:comparable?'SHADOW':'QUOTE ONLY',
    reason:'Experimental full-game win estimate. '+rotationNote+' · Research only.'};
@@ -57,7 +57,7 @@ export function withGameEstimate(row,games){
  const projected=row.marketType==='total'?game.projectedTotal:game.projectedHomeSpread;
  if(!Number.isFinite(projected))return row;
  const fullGameLine=row.marketType==='total'?projected.toFixed(1):game.home+' '+(projected>0?'+':'')+projected.toFixed(1);
- const reference={...row,projectedScore:[game.projectedAwayPoints,game.projectedHomePoints].every(Number.isFinite)?game.away+" "+game.projectedAwayPoints.toFixed(1)+" · "+game.home+" "+game.projectedHomePoints.toFixed(1):null,fullGameLine,rotationNote,nbaLineEstimate:true,productionEligible:false};
+ const reference={...row,availability:game.availability,projectedScore:[game.projectedAwayPoints,game.projectedHomePoints].every(Number.isFinite)?game.away+" "+game.projectedAwayPoints.toFixed(1)+" · "+game.home+" "+game.projectedHomePoints.toFixed(1):null,fullGameLine,rotationNote,nbaLineEstimate:true,productionEligible:false};
  if(row.period!=='game'||row.priceCheck?.status!=='COMPARABLE')return {...reference,
   reason:row.period!=='game'?'Full-game projection only. The provider did not verify the quote period.':'Full-game projection only. '+(row.priceCheck?.summary||'No verified price pair.')};
  const estimate=lineEstimate(matches[0],row.marketType,row.side,row.line);
