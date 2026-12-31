@@ -131,7 +131,7 @@ export function mountReviewedPicks({
   for(const root of roots)root.replaceChildren();
   const destinations=new Map(),ranks=new Map();
   if(gamesOnly){
-   onGameReviews?.(sport,picks);
+   onGameReviews?.(sport,picks,current);
    if(current){
     for(const decision of ['BUY','WATCH']){
      picks.filter(p=>!p.historyOnly&&!p.reviewUpdate&&timestamp(p.startsAt)>time&&p.decision===decision)

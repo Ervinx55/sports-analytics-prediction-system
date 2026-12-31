@@ -156,10 +156,20 @@ export async function attachRosterLabels(events,sport,service=publicRosterServic
    const prop=player.prop,n=key(prop?.playerName);
    if(!n.includes(' '))continue;
    const matches=all.filter(({p})=>sport==='NFL'&&nflRosterAlias(n,p)||[p.name,p.displayName].some(s=>key(s)===n||key(s).replace(/ (jr|sr|ii|iii|iv)$/,'')===n));
-   if(matches.length!==1)continue;
-   const {p,t}=matches[0];
+   // A portrait alias must match both the official name and athlete ID
+   // on one of these two live rosters. It cannot authorize a roster label.
+   const alias=sport==='NBA'&&n==='cam johnson'?['3138196','cameron johnson']:
+    sport==='NFL'&&n==='matthew hibner'?['4432260','matt hibner']:null;
+   const candidates=matches.length||!alias?matches:all.filter(({p})=>
+    p.espnPlayerID===alias[0]&&key(p.displayName)===alias[1]);
+   if(candidates.length!==1)continue;
+   const {p,t}=candidates[0];
    if([prop.espnPlayerID,player.historyMatch?.athlete].some(id=>id&&String(id)!==p.espnPlayerID)||
       prop.verifiedTeam&&key(prop.verifiedTeam)!==key(t.teamName))continue;
+   if(!prop.playerID&&event.eventID&&p.espnPlayerID){
+    player.rosterPortrait={sport,eventID:event.eventID,player:prop.playerName.trim(),id:p.espnPlayerID,expiresAt:t.expiresAt};
+   }
+   if(!matches.length)continue;
    player.rosterLabel={team:t.teamName,position:p.position,expiresAt:t.expiresAt};
   }
  }));

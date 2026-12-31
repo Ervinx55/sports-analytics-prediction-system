@@ -89,8 +89,8 @@ function withinOpenDisclosures(node,root){for(let parent=node.parentElement;pare
 const collapsed=new Set(),saved=new Map(),expandedGroups=new Set(),viewedQuotes=new Set();let shortlist=false,shown=24,selected=null;
 const gameReviews=new Map();
 let rankingRows=[];
-const reviewedGames=mountReviewedGames({onGameReviews(sport,picks){
- gameReviews.set(sport,picks);
+const reviewedGames=mountReviewedGames({onGameReviews(sport,picks,current){
+ gameReviews.set(sport,{picks,current});
  drawRankings();
 }});
 function drawRankings(){
@@ -98,8 +98,12 @@ function drawRankings(){
  panel.hidden=kind!=='games'||!['NBA','NFL'].includes(sport)||shortlist;
  panel.replaceChildren();
  if(panel.hidden)return;
- const ranked=rankGamePicks(rankingRows.filter(r=>r.sport===sport),gameReviews.get(sport)).slice(0,5);
+ const reviews=gameReviews.get(sport);
+ const ranked=rankGamePicks(rankingRows.filter(r=>r.sport===sport),reviews?.picks).slice(0,5);
  add(panel,'h3',sport+' game rankings');
+ if(reviews?.current&&!reviews.picks.length){
+  add(panel,'p','No reviewed BUY or WATCH picks published '+(sport==='NBA'?'for today.':'for upcoming games.')+' Model rankings are research only.','board-note');
+ }
  if(!ranked.length){
   add(panel,'p',loader.state.status==='loading'?'Checking game prices…':loader.state.status!=='ready'?'Game prices unavailable. Refresh to try again.':'No additional current model edges for these filters.','muted');
   return;
@@ -345,7 +349,7 @@ function quoteOption(parent,row,comparisons){
  const match=add(meta,'span',[row.sport==='NCAAF'?'CFB':row.sport,isGame?null:`${row.away||'Away unavailable'} vs ${row.home||'Home unavailable'}`,tipoff(row.startsAt)].filter(Boolean).join(' · '),'target-card-game');match.title=date(row.startsAt);
  add(meta,'span',unavailable?'UNAVAILABLE':'NOT CLEARED','badge '+(unavailable?'unavailable':'neutral'));
  const identity=add(option,'div',undefined,'target-player-identity'+(isGame?' is-game':''));
- if(!isGame){const portrait=add(identity,'img',undefined,'target-player-portrait');applyPlayerPortrait(portrait,row.playerID);}
+ if(!isGame){const portrait=add(identity,'img',undefined,'target-player-portrait');applyPlayerPortrait(portrait,row.playerID,null,row);}
  const copy=add(identity,'div',undefined,'target-player-copy');
  if(isGame)appendGameMatchup(copy,{sport:row.sport,away:{name:row.away||'Away unavailable',id:row.awayID},home:{name:row.home||'Home unavailable',id:row.homeID}});
  else add(copy,'h3',displayPlayerName(row.player,row.playerID).name,'player-name');
@@ -580,7 +584,7 @@ function render(){
   const head=add(card,'summary',undefined,'player-row-summary');head.dataset.focusKey='market:'+group.key;
   const heading=add(head,'span',undefined,'player-row-copy');
   const identity=game?heading:add(heading,'span',undefined,'ink-summary-identity');
-  if(!game)appendSummaryPortrait(identity,row.playerID);
+  if(!game)appendSummaryPortrait(identity,row.playerID,row);
   const name=add(identity,'span',game?researchMarketLabel(row.marketType):displayPlayerName(row.player,row.playerID).name,'player-row-heading');
   name.setAttribute('role','heading');name.setAttribute('aria-level','3');
   if(!game){
