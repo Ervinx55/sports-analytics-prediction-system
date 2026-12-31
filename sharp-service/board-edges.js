@@ -111,7 +111,7 @@ export function card(parent,{r,gap},rank){
  const line=r.marketType==='spread'&&r.line>0?'+'+r.line:r.line;
  add('small','#'+rank+' · '+(game?'Game':'Player prop')+' · '+clock.format(Date.parse(r.startsAt))+' CT','play-kicker');
  appendGameMatchup(link,{sport:r.sport,away:r.away,home:r.home,separator:'at',compact:true,tag:'span'});
- if(!game)appendSummaryPortrait(link,r.playerID);
+ if(!game)appendSummaryPortrait(link,r.playerID,r);
  add('strong',[game?null:r.player,side,line,researchMarketLabel(r.marketType)].filter(x=>x!=null).join(' '),'play-name');
  add('small',bookLabel(r.book)+' '+(r.odds>0?'+':'')+r.odds,'play-price');
  add('span','Model '+pct(r.model)+' · No-vig market '+pct(r.market)+' · Edge +'+(gap*100).toFixed(1)+' pp','play-metrics');

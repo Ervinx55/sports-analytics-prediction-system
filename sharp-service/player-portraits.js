@@ -231,9 +231,23 @@ export function getPlayerPortrait(playerID, suppliedUrl = null) {
   };
 }
 
+// ID-less quotes may carry a short-lived, event-specific portrait from the
+// server's two-roster check. Never turn it into a model or grading identity.
+export function researchPortrait(row,now=Date.now()){
+  const fallback=getPlayerPortrait(row.playerID);
+  const photo=row.rosterPortrait;
+  if(row.playerID||!photo||row.matchupIdentityStatus==='CONFLICT'||
+     !['NBA','NFL'].includes(row.sport)||photo.sport!==row.sport||
+     !row.eventID||photo.eventID!==row.eventID||!row.player||photo.player!==row.player||
+     !(Date.parse(photo.expiresAt)>now)||typeof photo.id!=='string'||!/^[1-9]\d{0,19}$/.test(photo.id)||
+     (row.espnPlayerID&&row.espnPlayerID!==photo.id))return fallback;
+  return {...fallback,source:'espn',alt:row.player+' portrait',
+    src:'https://a.espncdn.com/i/headshots/'+row.sport.toLowerCase()+'/players/full/'+photo.id+'.png'};
+}
+
 /** Apply a portrait to an existing image, including a one-shot icon fallback. */
-export function applyPlayerPortrait(image, playerID, suppliedUrl = null) {
-  const portrait = getPlayerPortrait(playerID, suppliedUrl);
+export function applyPlayerPortrait(image, playerID, suppliedUrl = null, row = null) {
+  const portrait = row && !playerID ? researchPortrait(row) : getPlayerPortrait(playerID, suppliedUrl);
   image.alt = portrait.alt;
   image.loading = 'lazy';
   image.decoding = 'async';
@@ -250,11 +264,11 @@ export function applyPlayerPortrait(image, playerID, suppliedUrl = null) {
 }
 
 /** The player's name is already visible in a summary; its thumbnail is decorative. */
-export function appendSummaryPortrait(parent, playerID) {
+export function appendSummaryPortrait(parent, playerID, row = null) {
   const image = parent.ownerDocument.createElement('img');
   image.className = 'ink-summary-portrait';
   image.width = image.height = 36;
-  applyPlayerPortrait(image, playerID);
+  applyPlayerPortrait(image, playerID, null, row);
   image.alt = '';
   const fallback = image.onerror;
   if (fallback) image.onerror = () => { fallback(); image.alt = ''; };
