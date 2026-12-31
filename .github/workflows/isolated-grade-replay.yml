@@ -13,31 +13,12 @@ jobs:
         with:
           persist-credentials: false
           ref: 95ebda464a56171518ad8d0b70297786e22977eb
-      - run: npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
-      - run: cd tests/browser && npx playwright install --with-deps webkit
       - run: |
           cd tests/browser
           node --input-type=module <<'EOF'
-          import {webkit,devices} from 'playwright';
-          import assert from 'node:assert/strict';
-          import {singles29} from '../../sharp-service/dec29.js';
-          import {reviewedDateWindow,reviewedDay} from '../../sharp-service/reviewed-picks-contract.js';
-          const browser=await webkit.launch();
           try{
-          const p=await browser.newPage({...devices['iPhone 13'],timezoneId:'America/Chicago'});
-          const errors=[];
-          const base='https://sports-analytics-prediction-system-tau.vercel.app';
-          p.on('pageerror',e=>(console.log("PAGE ERROR",e.message),errors.push(e.message)));
-          async function images(loc){
-           let good=0;
-           for(const img of await loc.all()){
-            await img.evaluate(async el=>{el.loading='eager';await el.decode().catch(()=>{})});
-            if(await img.evaluate(el=>el.naturalWidth>0&&el.getBoundingClientRect().width>0))good++;
-           }
-           return [good,await loc.count()];
-          }
-          import {execFileSync} from 'node:child_process';
-          console.log(execFileSync('git',['grep','-n','rosterLabel:','--','../../sharp-service'],{encoding:'utf8'}).split('\n').map(l=>l.slice(0,190)).slice(0,18).join('\n'));
+          const {execFileSync}=await import('node:child_process');
+          console.log(execFileSync('git',['grep','-n','rosterLabel','--','../../sharp-service'],{encoding:'utf8'}).split('\n').map(l=>l.slice(0,190)).slice(0,32).join('\n'));
           for(const [sport,league] of [['NBA','basketball/nba'],['NFL','football/nfl']]){
            const root='https://site.api.espn.com/apis/site/v2/sports/'+league+'/teams';
            const teams=(await (await fetch(root+'?limit=40')).json()).sports[0].leagues[0].teams.map(t=>t.team);
@@ -53,5 +34,5 @@ jobs:
             }catch{console.log('UNAVAILABLE',sport,team.id)}
            }));
           }
-          }finally{await browser.close();}
+          }finally{}
           EOF
