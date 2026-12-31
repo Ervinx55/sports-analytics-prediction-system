@@ -1,3 +1,4 @@
+import './play-stake.js';
 import {reviewedRisk,reviewedPlayerTeam,appendReviewedPlayerTeam} from './ink-mint-display.js';
 import {displayPlayerName,formatCentralTime} from './ui-format.js';
 import {bookLabel} from './book-catalog.js';
@@ -219,6 +220,17 @@ export function mountReviewedPicks({
    if(teams)appendGameMatchup(player,{sport,...teams});else {const nameRow=add(player,'div',undefined,'ink-player-heading');add(nameRow,'h3',name,'player-name');appendReviewedPlayerTeam(nameRow,ownTeam);}
    add(player,'p',selection(pick),'target-card-selection');add(player,'p',recordedPrice(pick),'target-card-book');
    add(card,'p',`${pick.sourceLabel}${history?' · History only; original review unverified':''}${!current?' · Saved review':''}${started?' · Game started':''}${validOdds(pick.priceLimit)?' · Price limit: '+odds(pick.priceLimit)+' or better':''}`,'target-card-reason');
+   if(!archived&&!history&&current&&!started&&!pick.reviewUpdate){
+    if(buy&&(!validOdds(pick.priceLimit)||pick.odds>=pick.priceLimit)){
+     const stake=doc.createElement('play-stake');
+     stake.setAttribute('start',pick.startsAt);
+     stake.setAttribute('expires',String(timestamp(data.generatedAt)+STALE_MS));
+     card.append(stake);
+     add(card,'p','Only at the reviewed line and qualifying price. Verify both first.','target-card-reason');
+    }else if(['WATCH','AVOID','PASS','BUY'].includes(pick.decision)){
+     add(card,'p','Suggested stake · $0.00','target-card-reason');
+    }
+   }
    if(pick.reviewUpdate)add(card,'p','Later review: '+pick.reviewUpdate.decision+' at changed terms','reviewed-card-update');
    if(ranks.has(pick))add(card,'p','Why · '+why,'play-why');
    if(risk||ranks.has(pick)){const line=add(card,'div',undefined,'ink-risk');add(line,'strong','Main risk');add(line,'span',caution);}
