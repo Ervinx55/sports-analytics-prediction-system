@@ -13,21 +13,36 @@ jobs:
         with:
           persist-credentials: false
           ref: b39346483771fdb20f120ff8d178ba3c9d82d961
+      - run: npm install --prefix tests/browser --ignore-scripts --no-audit --no-fund
+      - run: cd tests/browser && npx playwright install --with-deps webkit
       - run: |
           cd tests/browser
           node --input-type=module <<'EOF'
+          import {webkit,devices} from 'playwright';
+          import assert from 'node:assert/strict';
+          import {singles29} from '../../sharp-service/dec29.js';
+          import {reviewedDateWindow,reviewedDay} from '../../sharp-service/reviewed-picks-contract.js';
+          const browser=await webkit.launch();
           try{
-          const {execFileSync}=await import('node:child_process');
-          const {createResearchLoader}=await import('../../sharp-service/research-loader.js');
-          const loader=createResearchLoader({fetchImpl:async(path,options)=>{
-           const r=await fetch('https://sports-analytics-prediction-system-tau.vercel.app'+path,options);
-           if(path.startsWith('/api/board')){
-           const d=await r.clone().json();
-           console.log('FEED',r.status,d.events?.length,d.error?.code,d.oddsProvider,d.backupCoverage?.status,d.coverage?.status,Object.keys(d).join(','));
+          const p=await browser.newPage({...devices['iPhone 13'],timezoneId:'America/Chicago'});
+          const errors=[];
+          const base='https://sports-analytics-prediction-system-tau.vercel.app';
+          p.on('pageerror',e=>(console.log("PAGE ERROR",e.message),errors.push(e.message)));
+          async function images(loc){
+           let good=0;
+           for(const img of await loc.all()){
+            await img.evaluate(async el=>{el.loading='eager';await el.decode().catch(()=>{})});
+            if(await img.evaluate(el=>el.naturalWidth>0&&el.getBoundingClientRect().width>0))good++;
            }
-           return r;
-          }});
-          await loader.load('NFL','games');
-          console.log('STATUS',loader.state.status,loader.state.rows.length,loader.state.message);
-          }finally{}
+           return [good,await loc.count()];
+          }
+          p.on('response',async r=>{if(r.url().includes('/api/board?')){const d=await r.json().catch(()=>({}));console.log('FEED',r.status(),d.events?.length,d.providersUsed,d.providerFailures?.map?.(f=>f.status))}});
+          await p.goto(base+'/research.html?kind=games&sport=NFL',{waitUntil:'domcontentloaded'});
+          await p.waitForFunction(()=>!document.querySelector('#refresh').disabled,null,{timeout:70000});
+          await p.waitForTimeout(4000);
+          console.log('GAMES',(await p.locator('#game-ranks').innerText()).slice(0,250).replaceAll('\n',' '));
+          console.log('CARDS',await p.locator('#cards .research-market').count(),(await p.locator('#cards').innerText()).slice(0,160).replaceAll('\n',' '));
+          console.log('NOTICE',(await p.locator('body').innerText()).split('\n').filter(l=>/quota|temporarily|provider request|rate limited|configured feeds/.test(l)).slice(0,4).join(' '));
+          assert.deepEqual(errors,[]);
+          }finally{await browser.close();}
           EOF
