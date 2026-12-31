@@ -103,6 +103,27 @@ try{
  assert.equal(await quoteResearch.getAttribute('open'),'','Exact-quote research stays expanded after refresh');
  await page.getByRole('button',{name:'Why isn’t this cleared?',exact:true}).first().click();
  assert.equal(await sources.getAttribute('open'),'');assert.equal(await sources.locator('.el-deep-dive').getAttribute('open'),'');
+ // Exercise the game panel in the research dialog with synthetic data only.
+ await page.route('https://a.espncdn.com/i/headshots/nba/players/full/987654321.png',route=>route.abort());
+ await page.route('https://a.espncdn.com/i/headshots/nba/players/full/987654322.png',route=>route.fulfill({
+  contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44"/>'}));
+ await page.evaluate(async()=>{
+  const {appendGameInjuries}=await import('/game-injuries.js');
+  const add=(p,t,v,c)=>{const el=document.createElement(t);if(v)el.textContent=v;if(c)el.className=c;p.append(el);return el;};
+  appendGameInjuries(document.querySelector('#detail-body'),{players:[
+   {name:'Long Test Player Jr.',team:'DEN',status:'Questionable',reason:'Left ankle sprain',portraitId:'987654321'},
+   {name:'Test Player',team:'LAL',status:'Out',portraitId:'987654322'}
+  ]},add);
+ });
+ const injuries=page.locator('#detail-body .game-injuries');
+ await page.waitForFunction(()=>document.querySelector('.game-injuries li:first-child img')?.naturalWidth===44 &&
+  !document.querySelector('.game-injuries li:last-child img'));
+ assert.match(await injuries.innerText(),/Out[\s\S]*Questionable[\s\S]*Left ankle sprain/i);
+ assert.equal(await injuries.locator('.injury-avatar').last().textContent(),'LT');
+ for(const width of [320,375,390,440]){
+  await page.setViewportSize({width,height:844});
+  assert.ok(await injuries.evaluate(el=>[el,...el.querySelectorAll('li')].every(x=>x.scrollWidth<=x.clientWidth+1)));
+ }
  await page.locator('#close-detail').click();
  for(const width of [320,390]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`No horizontal overflow at ${width}px`);}
  await page.screenshot({path:'../deep-dives-mobile.png',fullPage:true});

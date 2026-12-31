@@ -15,7 +15,7 @@ function teamBox(group,points){
   const attempts=k=>Number(/^(?:\d+)[-\/](\d+)$/.exec(get(k))?.[1]);
   const count=(...keys)=>/^\d+$/.test(get(...keys))?Number(get(...keys)):NaN;
   poss+=attempts('FG')+.44*attempts('FT')-count('OREB','OR')+count('TO','TOV');
-  if(minutes)players.push({name:item.athlete?.displayName,minutes,points:count('PTS')});
+  if(minutes)players.push({name:item.athlete?.displayName,portraitId:item.athlete?.id,minutes,points:count('PTS')});
  }
  return {players,points,poss};
 }

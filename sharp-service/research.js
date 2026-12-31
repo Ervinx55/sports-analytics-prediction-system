@@ -1,3 +1,4 @@
+import {appendGameInjuries,estimateSummary} from './game-injuries.js';
 import {rankGamePicks,card as edgeCard} from './board-edges.js';
 import {playContext} from './play-context.js';
 import {createReturnMonitor,statusFor,adjustedReturn} from './return-monitor.js';
@@ -705,7 +706,8 @@ function drawDetail(){
  if(row.kind==='games')add(body,'p',row.away+' at '+row.home,'muted');
  if(row.available&&row.freshness==='CURRENT'&&Number.isFinite(row.model)){
   const {why,risk}=playContext(row);
-  section('Why this estimate',why);
+  section('Why this estimate',estimateSummary(row,why));
+  if(row.nbaLineEstimate)appendGameInjuries(body,row.availability,add);
   section('Main risk',risk,'play-risk');
   appendMatchupEvidence(body,row,{sport:row.sport});
  }
