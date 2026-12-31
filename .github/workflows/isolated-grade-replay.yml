@@ -36,14 +36,14 @@ jobs:
            }
            return [good,await loc.count()];
           }
-          await p.goto(base+'/research.html?kind=games&sport=NBA',{waitUntil:'domcontentloaded'});
-          for(const sport of ['NBA','NFL']){
-           const rows=await p.evaluate(async sport=>{
-           const {createResearchLoader}=await import('/research-loader.js');const loader=createResearchLoader();await loader.load(sport,'props');
-           return [...new Map(loader.state.rows.map(r=>[r.playerID||r.player,[r.playerID,r.player,r.matchupIdentity?.teamId,r.rosterLabel?.team]])).values()];
-           },sport);
-           console.log('PLAYERS',sport,rows.length);
-           for(const row of rows)console.log('IDENTITY',sport,JSON.stringify(row));
-          }
+          await Promise.all(['NBA','NFL'].map(async sport=>{
+           const resp=await p.request.get(base+'/api/'+sport.toLowerCase()+'props?view=research',{timeout:80000});
+           const data=await resp.json();const rows=data.events?.flatMap(e=>e.players)||data.candidates||[];
+           const player=rows[0]||{};
+           console.log('RAW',sport,data.contract,Object.keys(player).join(','),Object.keys(player.prop||{}).join(','));
+           console.log('META',sport,JSON.stringify(player.rosterLabel),JSON.stringify(Object.fromEntries(Object.entries(player.prop||player).filter(([k,v])=>/ID|name|roster|identity|espn/i.test(k)&&typeof v!=='object'))));
+           const seen=new Set();
+           for(const item of rows){const r=item.prop||item;if(seen.has(r.playerName))continue;seen.add(r.playerName);console.log('MAP',sport,JSON.stringify([r.playerName,r.identityStatus,item.rosterLabel?.team,item.rosterLabel?.athleteId,r.espnId,r.playerID]));}
+          }));
           }finally{await browser.close();}
           EOF
