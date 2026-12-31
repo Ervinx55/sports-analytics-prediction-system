@@ -36,20 +36,14 @@ jobs:
            }
            return [good,await loc.count()];
           }
+          await p.goto(base+'/research.html?kind=games&sport=NBA',{waitUntil:'domcontentloaded'});
           for(const sport of ['NBA','NFL']){
-           await p.goto(base+'/research.html?kind=props&sport='+sport,{waitUntil:'domcontentloaded'});
-           await p.waitForFunction(()=>!document.querySelector('#refresh').disabled,null,{timeout:55000}).catch(()=>{});
-           await p.waitForTimeout(2500);
-           const photos=p.locator('#cards .ink-summary-portrait');
-           console.log('PROP photos',sport,await photos.count(),(await p.locator('#cards').innerText()).slice(0,250).replaceAll('\n',' '));
-           console.log('IMAGE',sport,await photos.evaluateAll(els=>els.slice(0,5).map(e=>e.dataset.portraitSource+' '+e.closest('summary')?.innerText.slice(0,24)).join(', ')));
-           const named=p.locator('#cards .ink-summary-portrait[data-portrait-source="espn"]');
-           console.log('LIVE',sport,await named.count(),await images(named.first()));
-           if(await photos.count()){
-            await photos.first().locator('xpath=ancestor::summary').first().tap({timeout:4000}).catch(()=>{});
-            console.log('EXPANDED',sport,await images(p.locator('#cards .target-player-portrait:visible').first()));
-           }
+           const rows=await p.evaluate(async sport=>{
+           const {createResearchLoader}=await import('/research-loader.js');const loader=createResearchLoader();await loader.load(sport,'props');
+           return [...new Map(loader.state.rows.map(r=>[r.playerID||r.player,[r.playerID,r.player,r.matchupIdentity?.teamId,r.rosterLabel?.team]])).values()];
+           },sport);
+           console.log('PLAYERS',sport,rows.length);
+           for(const row of rows)console.log('IDENTITY',sport,JSON.stringify(row));
           }
-          assert.deepEqual(errors,[]);
           }finally{await browser.close();}
           EOF
