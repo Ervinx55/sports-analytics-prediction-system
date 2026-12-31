@@ -18,7 +18,7 @@ jobs:
           node --input-type=module <<'EOF'
           try{
           const {execFileSync}=await import('node:child_process');
-          console.log(execFileSync('git',['grep','-n','rosterLabel','--','../../sharp-service'],{encoding:'utf8'}).split('\n').map(l=>l.slice(0,190)).slice(0,32).join('\n'));
+          console.log(execFileSync('git',['grep','-n','rosterLabel','--','../node'],{encoding:'utf8'}).split('\n').map(l=>l.slice(0,180)).slice(0,18).join('\n'));
           for(const [sport,league] of [['NBA','basketball/nba'],['NFL','football/nfl']]){
            const root='https://site.api.espn.com/apis/site/v2/sports/'+league+'/teams';
            const teams=(await (await fetch(root+'?limit=40')).json()).sports[0].leagues[0].teams.map(t=>t.team);
@@ -28,7 +28,7 @@ jobs:
             try{
              const raw=await (await fetch(root+'/'+team.id+'/roster',{signal:AbortSignal.timeout(12000)})).json();
              for(const a of raw.athletes.flatMap(g=>g.items||[g])){
-              if(![a.fullName,a.displayName].some(s=>s&&names.has(norm(s))))continue;
+              if(!/hibner|cameron johnson/i.test(a.fullName+' '+a.displayName))continue;
               console.log('ROSTER',sport,JSON.stringify([a.id,a.fullName,a.displayName,team.id,team.displayName]));
              }
             }catch{console.log('UNAVAILABLE',sport,team.id)}
