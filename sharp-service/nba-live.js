@@ -96,7 +96,7 @@ export function groupLiveDecisions(data,now=Date.now()){
   const active=group.latest.filter(row=>Date.parse(row.issuedAt)<=now&&Date.parse(row.validUntil)>now&&Date.parse(row.startsAt)>now);
   const held=group.exact&&!group.conflicting&&active.find(r=>Date.parse(r.quoteAt)===newestQuote&&currentApproval(r,data,now)&&!isCurrentPlay(r,data,now));
   if(held&&!group.current.size){
-   group.status=held.opportunityCheck?.status==='AVOID'?'AVOID':'WATCH';
+   group.status=held.opportunityCheck?.status==='AVOID'?'AVOID':'PASS';
    group.opportunityReason=held.opportunityCheck?.reason||'Missing or expired workload review.';
    continue;
   }

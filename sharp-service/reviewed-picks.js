@@ -119,7 +119,7 @@ export function mountReviewedPicks({
    return archived?historical:!historical;
   }).map(pick=>pick.playerId&&pick.decision==='BUY'&&timestamp(pick.startsAt)>time&&
     !(pick.opportunityCheck?.status==='VERIFIED'&&timestamp(pick.opportunityCheck.expiresAt)>time)
-    ?{...pick,decision:'WATCH',reviewNote:'Missing or expired opportunity review.'}:pick
+    ?{...pick,decision:pick.sport==='NBA'?'PASS':'WATCH',reviewNote:'Missing or expired opportunity review.'}:pick
   ).sort((a,b)=>timestamp(a.startsAt)-timestamp(b.startsAt)||a.id.localeCompare(b.id));
  };
  const fresh=time=>Boolean(data&&!failed&&data.date===day(time)&&time-timestamp(data.generatedAt)>=0&&time-timestamp(data.generatedAt)<=STALE_MS);
