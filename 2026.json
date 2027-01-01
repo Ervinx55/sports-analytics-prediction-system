@@ -25,7 +25,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 0,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 10,
+    "challengerError": 6.488125
   },
   {
     "season": 2026,
@@ -53,7 +57,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 12,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 43.25,
+    "challengerError": 39.555625
   },
   {
     "season": 2026,
@@ -81,7 +89,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 410,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 187.862,
+    "challengerError": 188.9689
   },
   {
     "season": 2026,
@@ -109,7 +121,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 4,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 2.5,
+    "challengerError": 2
   },
   {
     "season": 2026,
@@ -137,7 +153,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 12,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 3.75,
+    "challengerError": 5.30465
   },
   {
     "season": 2026,
@@ -239,7 +259,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 3,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 2,
+    "challengerError": 1.567175
   },
   {
     "season": 2026,
@@ -288,7 +312,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 7,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 4,
+    "challengerError": 3.10905
   },
   {
     "season": 2026,
@@ -313,7 +341,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 2,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 0.25,
+    "challengerError": 0.2532000000000003
   },
   {
     "season": 2026,
@@ -341,7 +373,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 1,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 0.25,
+    "challengerError": 0.09062500000000007
   },
   {
     "season": 2026,
@@ -369,7 +405,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 22,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 21.25,
+    "challengerError": 17.2025
   },
   {
     "season": 2026,
@@ -397,7 +437,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 1,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 0.5,
+    "challengerError": 0.43899999999999983
   },
   {
     "season": 2026,
@@ -449,7 +493,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 2,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 1,
+    "challengerError": 1.165675
   },
   {
     "season": 2026,
@@ -526,7 +574,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 2,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 1,
+    "challengerError": 1.0098250000000002
   },
   {
     "season": 2026,
@@ -580,7 +632,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 328,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 87.685,
+    "challengerError": 89.70027500000003
   },
   {
     "season": 2026,
@@ -606,7 +662,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 1,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 0.25,
+    "challengerError": 0
   },
   {
     "season": 2026,
@@ -634,7 +694,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 1,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 0.25,
+    "challengerError": 0.17632500000000007
   },
   {
     "season": 2026,
@@ -656,7 +720,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 0,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 0,
+    "challengerError": 0.14984999999999998
   },
   {
     "season": 2026,
@@ -684,7 +752,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 7,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 2,
+    "challengerError": 2.33005
   },
   {
     "season": 2026,
@@ -712,7 +784,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 109,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 65.75,
+    "challengerError": 60.16375
   },
   {
     "season": 2026,
@@ -740,7 +816,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 37,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 27.5,
+    "challengerError": 17.068125000000002
   },
   {
     "season": 2026,
@@ -768,7 +848,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 2,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 1.75,
+    "challengerError": 0.6910999999999996
   },
   {
     "season": 2026,
@@ -863,7 +947,11 @@
     "baselineVersion": "NFL Player Props v2.1 baseline-anchored shadow",
     "version": "paired-v1",
     "productionWeight": 0,
-    "status": "PENDING"
+    "status": "GRADED",
+    "actual": 1,
+    "gradedAt": "2027-01-01T13:51:50.900Z",
+    "currentError": 0.667,
+    "challengerError": 0.6851666666666667
   },
   {
     "season": 2026,
