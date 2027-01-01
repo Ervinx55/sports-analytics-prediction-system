@@ -17,3 +17,23 @@ test('DvP cannot silently omit a conflicting same-position player',()=>{const s=
 test('usage rejects an unmapped extra positive-minute archived player',()=>{const s=fixture();for(const h of s.history)h.raw.home_team.players.push({...h.raw.home_team.players[0],player:{id:999,position:'G'}});assert.equal(explanationContext(s,target,'points',cutoff).features.historicalUsage.value,null);});
 
 
+
+test('head-to-head uses same-team, verified prior meetings only, newest first',()=>{
+ const s=fixture();
+ s.history.push(s.history[0]);
+ const games=(market,t=target)=>explanationContext(s,t,market,cutoff).headToHead.games;
+ assert.deepEqual(games('pra').map(g=>g.value),[27,27,27]);
+ assert.equal(games('rebounds')[0].startsAt,'2026-11-03T00:00:00Z');
+ assert.equal(games('rebounds')[0].minutes,48);
+ assert.deepEqual(games('threes'),[]);
+ for(const patch of [{playerID:'unknown'},{teamId:'C'},{opponentTeamId:'C'}])assert.deepEqual(games('points',{...target,...patch}),[]);
+ assert.equal(games('points',{...target,eventID:'sgo:0'}).length,2);
+ assert.equal(games('points',{...target,startsAt:'2026-11-09T00:00:00Z'}).length,0);
+});
+test('exclude zero minutes, unreconciled totals, and post-cutoff data',()=>{
+ const s=fixture();
+ s.history[0].summary.players[0].minutes=0;s.history[0].raw.home_team.players[0].min='0:00';
+ s.history[1].raw.home_team.players[0].reb=9;
+ s.history[2].summary.observedAt='2026-11-15T00:00:00Z';
+ assert.deepEqual(explanationContext(s,target,'rebounds',cutoff).headToHead.games,[]);
+});

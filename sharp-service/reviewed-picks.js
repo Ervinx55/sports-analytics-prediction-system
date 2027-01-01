@@ -117,10 +117,13 @@ export function mountReviewedPicks({
    if(sport!=='NFL')return true;
    const historical=pick.historyOnly===true||start<=time;
    return archived?historical:!historical;
-  }).sort((a,b)=>timestamp(a.startsAt)-timestamp(b.startsAt)||a.id.localeCompare(b.id));
+  }).map(pick=>pick.playerId&&pick.decision==='BUY'&&timestamp(pick.startsAt)>time&&
+    !(pick.opportunityCheck?.status==='VERIFIED'&&timestamp(pick.opportunityCheck.expiresAt)>time)
+    ?{...pick,decision:'WATCH',reviewNote:'Missing or expired opportunity review.'}:pick
+  ).sort((a,b)=>timestamp(a.startsAt)-timestamp(b.startsAt)||a.id.localeCompare(b.id));
  };
  const fresh=time=>Boolean(data&&!failed&&data.date===day(time)&&time-timestamp(data.generatedAt)>=0&&time-timestamp(data.generatedAt)<=STALE_MS);
- const fingerprint=time=>JSON.stringify([day(time),fresh(time),failed,windowPicks(time).map(pick=>[pick.id,timestamp(pick.startsAt)<=time])]);
+ const fingerprint=time=>JSON.stringify([day(time),fresh(time),failed,windowPicks(time).map(pick=>[pick.id,pick.decision,timestamp(pick.startsAt)<=time])]);
  function disclosure(parent,key,className){const node=add(parent,'details',undefined,className);node.setAttribute('data-reviewed-disclosure',key);node.open=expanded.has(key);return node;}
  function summary(parent,label,key,className){const node=add(parent,'summary',label,className);node.setAttribute('data-reviewed-focus',key);return node;}
  function render(){

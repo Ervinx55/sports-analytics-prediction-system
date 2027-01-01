@@ -44,6 +44,6 @@ export function verifiedArchivedPlayers(item,cutoff){
   const x=officialRow(rows[0],p,s);if(!x)return [];
   const m=minutes(x.min);
   if(!finite(m)||!finite(p.minutes)||Math.abs(p.minutes*60-Math.round(p.minutes*60))>1e-6||Math.abs(Math.round(m*60)-Math.round(p.minutes*60))>1||x.pts!==p.points||x.reb!==p.rebounds||x.ast!==p.assists)return [];
-  return [{...p,archiveSide:x.archiveSide,position:positions.has(x.player.position)?x.player.position:null,fga:x.fga,fta:x.fta,tov:x.turnover}];
+  return [{...p,archiveSide:x.archiveSide,position:positions.has(x.player.position)?x.player.position:null,threesMade:x.fg3m,fga:x.fga,fta:x.fta,tov:x.turnover}];
  });
 }

@@ -1,3 +1,4 @@
+import {liveProp} from '../lib/prop-opportunity.js';
 import {enrichLiveExplanations,explanationSnapshot} from '../lib/nba-explanation-snapshot.js';
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
@@ -10,7 +11,9 @@ export default async function handler(req,res){
   const response=await fetch((process.env.SUPABASE_URL||'https://yeoxroijaptomomshdii.supabase.co').replace(/\/$/,'')+'/rest/v1/rpc/read_nba_live_decisions_v1',{method:'POST',headers,body:'{}',cache:'no-store',signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw Error('Unavailable');const body=await response.json();
   if(body.contract!=='nba-reviewed-live-v1'||!Array.isArray(body.decisions))throw Error('Invalid response');
-  return res.status(200).json(await enrichLiveExplanations(body,explanation));
+  const enriched=await enrichLiveExplanations(body,explanation);
+  const now=Date.now();
+  return res.status(200).json({...enriched,decisions:enriched.decisions.map(row=>liveProp(row,now))});
  }catch{return res.status(503).json({error:'NBA decision service unavailable',decisions:[]});}
 }
 

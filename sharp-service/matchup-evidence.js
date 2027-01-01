@@ -285,11 +285,12 @@ export function buildMatchupEvidence(row={},options={}){
   else if(finite(f.expectedMinutes?.value)&&eligibleEvidence(f.expectedMinutes,row,now))usage.push(`${number(f.expectedMinutes.value)} ${firstHalf?'full-game ':''}historical minutes${finite(f.expectedMinutes.gameCount)?` · ${f.expectedMinutes.gameCount} games`:''}`);
   if(finite(f.historicalUsage?.value)&&eligibleEvidence(f.historicalUsage,row,now))usage.push(`${number(f.historicalUsage.value)}% ${firstHalf?'full-game ':''}historical usage`);
  }
- return {sport,isGame,title:isGame||!['NBA','NFL'].includes(sport)?'Opponent matchup':'Defense vs position',identity:identity||'Matchup teams not linked',metrics:available,missing,sources:[...sources.values()],read,tone,usage,publicCount,retrievedAt:publicCount?data.fetchedAt:null,explanationOnly:true};
+ const headToHead=sport==='NBA'&&upcoming&&!isGame&&playerOf(row)&&finite(row.line)?headToHeadText(row,now):null;
+ return {headToHead,sport,isGame,title:isGame||!['NBA','NFL'].includes(sport)?'Opponent matchup':'Defense vs position',identity:identity||'Matchup teams not linked',metrics:available,missing,sources:[...sources.values()],read,tone,usage,publicCount,retrievedAt:publicCount?data.fetchedAt:null,explanationOnly:true};
 }
 
 function evidenceContent(model){
- return `<div class="matchup-heading"><h4>${esc(model.title)}</h4><span class="matchup-context-label">MATCHUP CONTEXT</span></div><p class="matchup-identity">${esc(model.identity)}</p>${model.metrics.length?`<dl class="matchup-metrics">${model.metrics.map(f=>`<div><dt>${esc(f.label)}</dt><dd><strong>${esc(number(f.value))}</strong> <span>${esc(f.unit)}</span></dd>${f.detail?`<p class="matchup-metric-detail">${esc(f.detail)}</p>`:''}${f.kind!=='public'?`<p class="matchup-metric-detail">${esc(f.sourceName)} · Cutoff ${esc(f.cutoff?formatCentralTime(f.cutoff):'not recorded')}</p>`:''}</div>`).join('')}</dl><p class="matchup-read ${esc(model.tone)}">${esc(model.read)}</p>`:''}${model.usage.length?`<p class="matchup-usage">${esc(model.usage.join(' · '))}</p>`:''}${model.missing.length?`<p class="matchup-missing">${esc(model.missing.join(' '))}</p>`:''}${model.sources.length?`<div class="matchup-sources">${model.sources.map(s=>`<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>${s.note?` · ${esc(s.note)}`:''}</p>`).join('')}</div>`:''}${model.retrievedAt?`<p class="matchup-updated">Retrieved ${esc(formatCentralTime(model.retrievedAt))}</p>`:''}<p class="matchup-note">${model.publicCount&&!model.isGame?'Position totals/averages describe the opponent, not this player’s projection. ':''}Matchup context does not change the recorded decision.</p>`;
+ return `<div class="matchup-heading"><h4>${esc(model.title)}</h4><span class="matchup-context-label">MATCHUP CONTEXT</span></div><p class="matchup-identity">${esc(model.identity)}</p>${model.headToHead?`<p class="matchup-usage">${esc(model.headToHead)}</p>`:''}${model.metrics.length?`<dl class="matchup-metrics">${model.metrics.map(f=>`<div><dt>${esc(f.label)}</dt><dd><strong>${esc(number(f.value))}</strong> <span>${esc(f.unit)}</span></dd>${f.detail?`<p class="matchup-metric-detail">${esc(f.detail)}</p>`:''}${f.kind!=='public'?`<p class="matchup-metric-detail">${esc(f.sourceName)} · Cutoff ${esc(f.cutoff?formatCentralTime(f.cutoff):'not recorded')}</p>`:''}</div>`).join('')}</dl><p class="matchup-read ${esc(model.tone)}">${esc(model.read)}</p>`:''}${model.usage.length?`<p class="matchup-usage">${esc(model.usage.join(' · '))}</p>`:''}${model.missing.length?`<p class="matchup-missing">${esc(model.missing.join(' '))}</p>`:''}${model.sources.length?`<div class="matchup-sources">${model.sources.map(s=>`<p><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>${s.note?` · ${esc(s.note)}`:''}</p>`).join('')}</div>`:''}${model.retrievedAt?`<p class="matchup-updated">Retrieved ${esc(formatCentralTime(model.retrievedAt))}</p>`:''}<p class="matchup-note">${model.publicCount&&!model.isGame?'Position totals/averages describe the opponent, not this player’s projection. ':''}Matchup context does not change the recorded decision.</p>`;
 }
 
 // Keep only display evidence in HTML payloads; never serialize a decision's
@@ -298,13 +299,15 @@ function payloadRow(row){
  const keys=['sport','league','kind','eventID','eventId','event_id','playerID','playerId','player_id','playerName','player_name','player','nameSource','espnPlayerID','startsAt','starts_at','marketType','market_type','statID','stat_id','side','market_side','side_key','position','away','home','awayTeam','homeTeam','away_team','home_team','matchupIdentityStatus','period','periodID','marketScope','market_scope'];
  const scalar=v=>typeof v==='string'||finite(v)||typeof v==='boolean';
  const clean=(value,fields)=>Object.fromEntries(fields.filter(k=>scalar(value?.[k])).map(k=>[k,typeof value[k]==='string'?value[k].slice(0,1800):value[k]]));
- const result=clean(row,keys);
+ const result=clean(row,keys);if(finite(row.line))result.line=row.line;
  for(const key of ['away','home','awayTeam','homeTeam','away_team','home_team'])if(row[key]&&typeof row[key]==='object')result[key]=clean(row[key],['name','id','teamId','teamID']);
  if(typeof row.market==='string')result.market=row.market;
  const identity=v=>v?clean(v,['contract','sport','eventID','playerID','startsAt','teamId','opponentTeamId','position','source','positionSource']):undefined;
  result.matchupIdentity=identity(row.matchupIdentity);result.explanationBinding=identity(row.explanationBinding);
  const fact=v=>v?clean(v,['value','gameCount','sampleCount','source','sourceUrl','cutoff','observedAt','method']):undefined;
  if(row.context){const c=row.context;result.context={position:text(c.position),matchupIdentity:identity(c.matchupIdentity),features:Object.fromEntries(['opponentDefensiveRating','defenseVsPosition','expectedMinutes','historicalUsage'].filter(k=>c.features?.[k]).map(k=>[k,fact(c.features[k])])),opponentDefense:fact(c.opponentDefense)};const allowance=c.opponentAllowanceByPosition?.[row.position||c.position]?.[marketOf(row)];if(allowance)result.context.opponentAllowanceByPosition={[text(row.position||c.position)]:{[marketOf(row)]:fact(allowance)}};}
+ const h=row.context?.headToHead;
+ if(Array.isArray(h?.games)&&h.games.length<=5)result.context.headToHead={market:text(h.market),games:h.games.map(g=>clean(g,['startsAt','minutes','value']))};
  const scoring=row.teamScoringContext||row.cfbForecast?.teamScoringContext;
  if(scoring?.contract==='team-scoring-context-v1')result.teamScoringContext={...clean(scoring,['contract','purpose','adjustmentApplied','source','cutoffAt','observedAt']),...Object.fromEntries(['home','away'].map(s=>[s,{teamName:text(scoring[s]?.teamName),windows:scoring[s]?.windows?.filter(w=>w.key==='history').map(w=>clean(w,['key','label','pointsAgainst','gameCount']))}]))};
  if(typeof row.matchup==='string')result.matchup=row.matchup.slice(0,240);
@@ -372,6 +375,7 @@ function renderDom(node,model,doc){
  node.replaceChildren();
  const heading=add(node,'div',undefined,'matchup-heading');add(heading,'h4',model.title);add(heading,'span','MATCHUP CONTEXT','matchup-context-label');
  add(node,'p',model.identity,'matchup-identity');
+ if(model.headToHead)add(node,'p',model.headToHead,'matchup-usage');
  if(model.metrics.length){const grid=add(node,'dl',undefined,'matchup-metrics');for(const f of model.metrics){const tile=add(grid,'div');add(tile,'dt',f.label);const value=add(tile,'dd');add(value,'strong',number(f.value));add(value,'span',' '+f.unit);if(f.detail)add(tile,'p',f.detail,'matchup-metric-detail');if(f.kind!=='public')add(tile,'p',f.sourceName+' · Cutoff '+(f.cutoff?formatCentralTime(f.cutoff):'not recorded'),'matchup-metric-detail');}add(node,'p',model.read,'matchup-read '+model.tone);}
  if(model.usage.length)add(node,'p',model.usage.join(' · '),'matchup-usage');
  if(model.missing.length)add(node,'p',model.missing.join(' '),'matchup-missing');
@@ -417,6 +421,23 @@ function hydrateOne(node,row,options={}){
  // Refresh only evidence, including after dataset expiry or kickoff. The
  // surrounding card's disclosure, price and decision remain untouched.
  const state={node,row,options,doc,sport,nextAt:time,loading:false};watchPanel(state);refreshPanel(state);
+}
+
+export function headToHeadText(row,now=Date.now()){
+ const binding=boundIdentity(row,'NBA'),h=row.context?.headToHead,market=marketOf(row);
+ const scope=row.marketScope??row.market_scope??row.periodID??row.period??'game';
+ if(!['FULL_GAME','game'].includes(scope))return 'Head-to-head unavailable for this period.';
+ const unavailable='Head-to-head · No verified same-team meetings available.';
+ const cutoff=Math.min(now,Date.parse(startsOf(row)));
+ if(!binding||!boundIdentity({...row,matchupIdentity:null,explanationBinding:null},'NBA')||h?.market!==market||!Array.isArray(h.games)||!h.games.length||
+    !finite(row.line)||!['OVER','UNDER'].includes(row.side))return unavailable;
+ const games=h.games;
+ if(games.length>5||games.some(g=>!(Date.parse(g?.startsAt)<cutoff)||!finite(g.minutes)||g.minutes<=0||!Number.isSafeInteger(g.value)||g.value<0))return unavailable;
+ const n=games.length,avg=k=>number(games.reduce((s,g)=>s+g[k],0)/n);
+ const hits=games.filter(g=>row.side==='OVER'?g.value>row.line:g.value<row.line).length;
+ const pushes=games.filter(g=>g.value===row.line).length;
+ const results=games.map(g=>g.value).join(', ');
+ return `Head-to-head vs ${binding.opponent} · ${n} verified same-team game${n===1?'':'s'}${n<3?' (small sample)':''} · ${avg('value')} ${market.replaceAll('_',' ')} · ${avg('minutes')} min/game · ${row.side} ${row.line}: ${hits} hit, ${n-hits-pushes} missed, ${pushes} pushed · Latest first: ${results}. Archive only.`;
 }
 
 export function appendMatchupEvidence(parent,row={},options={}){

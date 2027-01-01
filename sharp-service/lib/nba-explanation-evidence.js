@@ -6,6 +6,28 @@ const minutes=x=>typeof x==='string'&&/^\d+:[0-5]\d$/.test(x)?Number(x.split(':'
 const before=(x,t)=>Number.isFinite(Date.parse(x))&&Date.parse(x)<=t;
 // One response can contain hundreds of markets from the same archive snapshot.
 const preparedSnapshots=new WeakMap();
+// Keep individual outcomes so the same history can be compared to alternate lines.
+// Use only the same roster, opposing team and reconciled positive-minute finals.
+function meetings(history,target,market,limit){
+ const fields=market==='pra'?['points','rebounds','assists']:String(market).split('_');
+ if(!fields.every(k=>['points','rebounds','assists','threes'].includes(k)))return [];
+ const games=[],seen=new Set();
+ for(const {summary:s,verified} of history){
+  if(!s.id||!s.teams.some(t=>t.id===target.teamId)||!s.teams.some(t=>t.id===target.opponentTeamId)||
+     !(Date.parse(s.observedAt)<Date.parse(target.startsAt))||!(Date.parse(s.backupEvidence?.retrievedAt)<Date.parse(target.startsAt))||
+     !(Date.parse(s.startsAt)<limit)||seen.has(s.backupEvidence.bdlGameID))continue;
+  const matches=verified.filter(p=>p.id===target.playerID);
+  if(matches.length!==1)continue;
+  const p=matches[0];
+  if(p.teamId!==target.teamId||!(p.minutes>0))continue;
+  const values=fields.map(k=>k==='threes'?p.threesMade:p[k]);
+  if(!values.every(v=>Number.isSafeInteger(v)&&v>=0))continue;
+  seen.add(s.backupEvidence.bdlGameID);
+  games.push({startsAt:s.startsAt,value:sum(values),minutes:p.minutes});
+  if(games.length===5)break;
+ }
+ return games;
+}
 export function explanationContext(snapshot,target,market,cutoff=new Date().toISOString()){
  const time=Date.parse(cutoff),limit=Math.min(time,Date.parse(target.startsAt)||time);
  let prepared=preparedSnapshots.get(snapshot);
@@ -37,7 +59,7 @@ export function explanationContext(snapshot,target,market,cutoff=new Date().toIS
   if(denom<=0)return [];
   return [{h,value:100*(p.fga+.44*p.fta+p.tov)*(sum(team.map(p=>p.minutes))/5)/(p.minutes*denom)}];
  });
- return {contract:'nba-explanation-only-v1',productionEligible:false,productionWeight:0,position:position||null,features:{
+ return {contract:'nba-explanation-only-v1',productionEligible:false,productionWeight:0,headToHead:{market,games:meetings(history,target,market,limit)},position:position||null,features:{
   opponentDefensiveRating:fact(defense,defenseGames,defenseGames.length,'Last up to 10 accepted opponent games; points conceded / mean of both teams’ estimated possessions × 100. No league rank.'),
   defenseVsPosition:fact(sum(appearances.map(p=>p[market]))/appearances.length,dvpGames,appearances.length,`Last up to 10 opponent games; ${market} per positive-minute opposing player appearance with exact archived listed position ${position||'unknown'}. Broad roster label, not assigned defender; not minutes-adjusted.`),
   historicalUsage:fact(sum(usage.map(x=>x.value))/usage.length,usage.map(x=>x.h),usage.length,'Historical box-score usage estimate; mean of up to 10 same-team games. 100 × (FGA + 0.44 FTA + TOV) × (team minutes / 5) / (player minutes × team (FGA + 0.44 FTA + TOV)). Not projected usage.'),

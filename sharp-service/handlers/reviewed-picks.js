@@ -1,3 +1,4 @@
+import {reviewedProp} from '../lib/prop-opportunity.js';
 import {activeDrafts} from '../lib/active-drafts.js';
 // The recommendation journal is service-only. This endpoint publishes only
 // explicitly opted-in card fields; it never publishes conversation evidence,
@@ -78,14 +79,14 @@ export function projectReviewedPicks(rows,{sport='NBA',now=Date.now(),amendments
  }
  // Select the newest capture before suppressing withdrawals. Otherwise an old
  // duplicate BUY could reappear when its latest capture was withdrawn.
- const picks=[...latest.values()].filter(row=>!removed.has(id(row.id))).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)||newer(b,a)).map(row=>({
+ const picks=[...latest.values()].filter(row=>!removed.has(id(row.id))).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)||newer(b,a)).map(row=>reviewedProp({
   id:id(row.id),sport:row.sport,eventId:row.event_id,startsAt:timestamp(row.starts_at),playerId:row.player_id??null,playerName:row.player_name??null,
   marketType:row.market_type,marketScope:row.market_scope,side:row.side,line:row.line??null,book:row.book??null,odds:row.odds??null,decision:row.decision,
   issuedAt:timestamp(row.issued_at),recordedAt:timestamp(row.recorded_at),sourceLabel:historyOnly(row)?'Reported selection':'Manual review',
   historyOnly:historyOnly(row),reportedDecision:historyOnly(row)&&reportedDecisions.has(row.publication.reportedDecision)?row.publication.reportedDecision:null,
   matchup:text(row.publication.matchup),priceLimit:odds(row.publication.priceLimit),reviewNote:text(row.publication.reviewNote,500),reviewUpdate:reviewUpdate(row,now),
   ...(publishedNFLBinding(row,now)?{explanationBinding:publishedNFLBinding(row,now)}:{})
- }));
+ },row.publication.opportunityReview,now));
  return {contract:CONTRACT,generatedAt:new Date(now).toISOString(),date,dateWindow,timezone:'America/Chicago',sport,picks};
 }
 
