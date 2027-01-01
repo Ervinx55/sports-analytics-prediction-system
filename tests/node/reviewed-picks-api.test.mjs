@@ -22,13 +22,13 @@ function setup(t,rows){
 }
 async function invoke(query={},method='GET'){const res=response();await handler({method,query:{reviewedPicks:'1',sport:'NBA',...query}},res);return res;}
 
-test('manual BUY without opportunity evidence stays WATCH',async t=>{
+test('manual BUY without opportunity evidence stays PASS',async t=>{
  setup(t,[row()]);const res=await invoke();
  assert.equal(res.code,200);assert.equal(res.body.contract,'edge-reviewed-picks-v1');
  assert.equal(res.body.date,'2026-11-27');assert.equal(res.body.timezone,'America/Chicago');
  assert.equal(res.headers['Cache-Control'],'no-store');
  assert.deepEqual(res.body.picks.map(p=>[p.playerName,p.marketType,p.side,p.line,p.book,p.odds,p.priceLimit,p.sourceLabel]),[['Andrew Nembhard','points_assists','OVER',23.5,'betrivers',-115,-120,'Manual review']]);
- assert.equal(res.body.picks[0].decision,'WATCH');
+ assert.equal(res.body.picks[0].decision,'PASS');
  for(const name of ['approvalId','productionEligible','productionWeight','modelProbability'])assert.ok(!Object.hasOwn(res.body.picks[0],name));
 });
 
@@ -305,6 +305,9 @@ test('automatic drafts use public upcoming BUYs only, across separate games at t
  };
  assert.deepEqual(await get(),[]);
  for(const r of rows)r.publication={...r.publication,opportunityReview:evidence(r)};
+ const split=rows[1].publication.opportunityReview.defense.assists;
+ split.last5.rank=1;assert.deepEqual(await get(),[]);
+ split.last5.rank=15;
  const [slip]=await get();
  assert.equal(slip.status,'DRAFT');
  assert.deepEqual(slip.legs.map(l=>l.journalId).sort(),['101','102']);

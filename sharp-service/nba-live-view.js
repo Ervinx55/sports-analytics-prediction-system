@@ -33,7 +33,7 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
  const searchLabel=add(filters,'label','Player or game','board-search');const search=add(searchLabel,'input');search.type='search';search.placeholder='Search players or teams';search.setAttribute('aria-label','Search NBA decisions');
  const controls=add(filters,'div',undefined,'board-filters');
  const select=(title,options)=>{const parent=add(controls,'label',title),node=add(parent,'select');for(const [value,title] of options){const option=add(node,'option',title);option.value=value;}return node;};
- const state=select('Status',[['','All statuses'],['BUY','BUY'],['WATCH','WATCH'],['AVOID','AVOID'],['UNVERIFIED','Unverified']]);
+ const state=select('Status',[['','All statuses'],['BUY','BUY'],['WATCH','WATCH'],['PASS','PASS'],['AVOID','AVOID'],['UNVERIFIED','Unverified']]);
  const side=select('Side',[['','Both sides'],['OVER','Over'],['UNDER','Under']]);
  const market=select('Market',[['','All markets']]),book=select('Book',[['','All books']]);
  const sort=select('Sort',[['start','BUY first, then game time'],['name','Player name'],['model','Model probability'],['market','Market probability'],['ev','Expected value'],['edge','Model–market gap']]);

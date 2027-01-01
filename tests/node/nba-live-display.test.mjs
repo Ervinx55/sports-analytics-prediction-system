@@ -373,9 +373,9 @@ test('an approved prop with missing workload becomes WATCH, with matchup sample 
  const games=[{startsAt:'2026-11-10T00:00:00Z',minutes:34,value:6},{startsAt:'2026-11-02T00:00:00Z',minutes:30,value:3}];
  const candidate=cleared({line:6,opportunityCheck:undefined,context:{matchupIdentity,headToHead:{market:'rebounds',games}}});
  const view=await widget(body([candidate]));
- assert.match(view.text,/WATCH/);
+ assert.match(view.text,/PASS/);
  assert.match(view.text,/small sample/);
  assert.match(view.text,/4.5 rebounds · 32 min\/game · UNDER 6: 1 hit, 0 missed, 1 pushed/);
- assert.equal(groupLiveDecisions(body([candidate]),now)[0].status,'WATCH');
+ assert.equal(groupLiveDecisions(body([candidate]),now)[0].status,'PASS');
  assert.equal(groupLiveDecisions(body([cleared({opportunityCheck:{status:'AVOID'}})]),now)[0].status,'AVOID');
 });

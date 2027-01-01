@@ -1,4 +1,5 @@
 // Read-time veto only. A complete record never creates a BUY.
+import {nbaVeto} from './nba-prop-review.js';
 import {reviewedDay} from '../reviewed-picks-contract.js';
 const points=['usageRate','fieldGoalAttempts','freeThrowAttempts'];
 const rebounds=['reboundChances','conversionRate','teammateReboundChances'];
@@ -18,12 +19,13 @@ const rates=new Set(['usageRate','conversionRate','shotQuality','targetShare','s
 const validMetric=(key,x)=>Number.isFinite(x)&&(key==='airYards'||x>=0)&&(!rates.has(key)||x<=1);
 const instant=x=>typeof x==='string'&&reviewedDay(x)?Date.parse(x):NaN;
 const named=x=>typeof x==='string'&&x.trim().length>0;
-const watch=reason=>({status:'WATCH',reason});
+
 const avoid=reason=>({status:'AVOID',reason});
 const implied=o=>o>0?100/(100+o):-o/(100-o);
 const price=o=>Number.isInteger(o)&&Math.abs(o)>=100&&Math.abs(o)<=100000;
 
 export function propReview(p,e,now){
+ const watch=reason=>({status:p.sport==='NBA'?'PASS':'WATCH',reason});
  const metrics=markets.get(p.sport+'/'+p.marketType);
  if(!metrics)return watch('Opportunity checks unavailable for this market.');
  const missing=()=>watch('Missing verified '+metrics[0].replace(/[A-Z]/g,c=>' '+c.toLowerCase())+' or supporting workload data.');
@@ -55,7 +57,16 @@ export function propReview(p,e,now){
  const fair=implied(e.sharpOdds)/(implied(e.sharpOdds)+implied(e.sharpOppositeOdds));
  if(e.modelProbability<=Math.max(implied(p.odds),fair)||(p.priceLimit!=null&&p.odds<p.priceLimit))
   return avoid('Price or no-vig comparison does not support this side.');
- return {status:'VERIFIED',expiresAt:new Date(Math.min(at+600000,instant(e.confirmedAt)+3600000,instant(p.startsAt))).toISOString()};
+ const deadlines=[at+600000,instant(e.confirmedAt)+3600000,instant(p.startsAt)];
+ if(p.sport==='NBA'){
+  const veto=nbaVeto(p,e,instant,now);
+  if(veto)return veto;
+  for(const item of [e.pricing,e.forecast,e.rotation,e.roster,e.headToHead,...Object.values(e.defense)]){
+   const observed=instant(item?.asOf);
+   if(Number.isFinite(observed))deadlines.push(observed+600000);
+  }
+ }
+ return {status:'VERIFIED',expiresAt:new Date(Math.min(...deadlines)).toISOString()};
 }
 
 export function reviewedProp(pick,review,now){
