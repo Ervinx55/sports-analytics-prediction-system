@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readDefense,trackingSample,studyVeto,checkPreview,guardPreview} from '../../sharp-service/lib/nba-study-feeds.js';
+import {windowStart,readDefense,trackingSample,studyVeto,checkPreview,guardPreview} from '../../sharp-service/lib/nba-study-feeds.js';
 const now=Date.now(),stamp=new Date(now).toISOString();
 const html='<time datetime="'+stamp+'"></time>2026-27 numbers 1st = toughest<table>What Boston Celtics allow to opposing point guards per game. Rank 1 allows the least.'+
  ['Points','Assists','Rebounds','3-PT Made'].map(label=>'<tr><td>'+label+'</td><td>3.5<span>1st</span></td><td>3.6 2nd</td><td>3.3 5th</td><td>4.5</td><td>Tough</td></tr>').join('')+'</table>';
@@ -43,4 +43,11 @@ test('preview veto blocks provider failures and does not create approvals',async
  const p={...pick,sport:'NBA',decision:'BUY',opportunityCheck:{status:'VERIFIED'}};
  assert.equal((await guardPreview(p,null)).decision,'PASS');
  assert.equal((await guardPreview({...p,decision:'PASS',opportunityCheck:null},review)).decision,'PASS');
+});
+test('use the last player appearances after missed team games',()=>{
+ const games=[31,29,26,23,21].map(day=>({TEAM_ID:1,GAME_ID:day,GAME_DATE:'2026-12-'+day}));
+ assert.equal(windowStart(games,games,5),null);
+ const missed={TEAM_ID:1,GAME_ID:28,GAME_DATE:'2026-12-28'};
+ assert.equal(windowStart([...games,missed],games,5),'12/21/2026');
+ assert.equal(windowStart([...games,missed],games,0),null);
 });

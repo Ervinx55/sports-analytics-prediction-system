@@ -41,11 +41,12 @@ async function get(url){
  cache.set(url,{at:Date.now(),request});
  try{return await request}catch(err){cache.delete(url);throw err}
 }
-async function nba(url,season,metric,n){
+async function nba(url,season,metric,n,from){
  const {text,at}=await get('https://stats.nba.com/stats/'+url);
  const {parameters:p,resultSets}=JSON.parse(text);
  requireData(p.Season===season&&p.SeasonType==='Regular Season'&&(!metric||
   (p.PerMode==='PerGame'&&(metric==='Advanced'?p.MeasureType==='Advanced'&&p.LastNGames===n:p.PtMeasureType===metric&&p.PlayerOrTeam==='Player'))),'NBA filter mismatch');
+ if(from)requireData(p.DateFrom===from,'NBA date mismatch');
  const {headers,rowSet}=resultSets[0];
  return {at,rows:rowSet.map(row=>Object.fromEntries(headers.map((h,i)=>[h,row[i]])))};
 }
@@ -71,6 +72,16 @@ export function trackingSample(games,feeds){
  }
  return sample;
 }
+// LastNGames uses team games. Use an explicit date for a player who missed a game.
+export function windowStart(logs,games,n){
+ if(!n)return null;
+ const start=games[n-1].GAME_DATE;
+ const ids=new Set(logs.filter(g=>g.TEAM_ID===games[0].TEAM_ID&&g.GAME_DATE>=start).map(g=>g.GAME_ID));
+ if(ids.size===n)return null;
+ requireData(/^\d{4}-\d{2}-\d{2}$/.test(start),'Invalid appearance date');
+ const [y,m,d]=start.split('-');
+ return m+'/'+d+'/'+y;
+}
 export async function collectStudy({playerId,team,opponent,position,season}){
  requireData(Number.isInteger(playerId)&&/^[A-Z]{3}$/.test(team)&&/^[A-Z]{3}$/.test(opponent)&&
   team!==opponent&&/^\d{4}-\d{2}$/.test(season)&&Object.hasOwn(labels,position),'Invalid study target');
@@ -86,12 +97,17 @@ export async function collectStudy({playerId,team,opponent,position,season}){
  const defense=readDefense(page.text,name,position,season,page.at);
  const errors=[],samples={},times=[logs.at,page.at];
  await Promise.all(windows.map(async ([key,n])=>{
-  const feeds={};
+  const feeds={},from=windowStart(logs.rows,games,n);
   await Promise.all(['Passing','Possessions','Rebounding','Advanced'].map(async metric=>{
    const path=metric==='Advanced'?
     'leaguedashplayerstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&GameSegment=&Height=&LastNGames='+n+'&LeagueID=00&Location=&MeasureType=Advanced&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=PerGame&Period=0&PlayerExperience=&PlayerPosition=&PlusMinus=N&Rank=N&Season='+season+'&SeasonSegment=&SeasonType=Regular%20Season&ShotClockRange=&StarterBench=&TeamID=0&TwoWay=0&VsConference=&VsDivision=&Weight=':
     'leaguedashptstats?College=&Conference=&Country=&DateFrom=&DateTo=&Division=&DraftPick=&DraftYear=&GameScope=&Height=&LastNGames='+n+'&LeagueID=00&Location=&Month=0&OpponentTeamID=0&Outcome=&PORound=0&PaceAdjust=N&PerMode=PerGame&Period=0&PlayerExperience=&PlayerOrTeam=Player&PlayerPosition=&PtMeasureType='+metric+'&Season='+season+'&SeasonSegment=&SeasonType=Regular%20Season&StarterBench=&TeamID=0&VsConference=&VsDivision=&Weight=';
-   try{const data=await nba(path,season,metric,n);feeds[metric]=data.rows;times.push(data.at)}
+   try{
+    const query=from?path.replace('DateFrom=','DateFrom='+encodeURIComponent(from)).replace('LastNGames='+n,'LastNGames=0'):path;
+    const data=await nba(query,season,metric,from?0:n,from);
+    feeds[metric]=data.rows;
+    times.push(data.at);
+   }
    catch{errors.push(key+' '+metric+' unavailable')}
   }));
   samples[key]=trackingSample(games.slice(0,n||games.length),feeds);
