@@ -1,3 +1,4 @@
+import {availableMeetings} from './matchup-evidence.js';
 import {reportCache} from './nba-manual.js';
 import {appendTempo,projectGame} from './nba-tempo-view.js';
 import {appendLineInputs} from './nba-game-lines.js';
@@ -49,6 +50,8 @@ export function mountNbaForecast({list,status,button,document,request=fetch,cloc
    const away=getTeamIdentity('NBA',row.away).name,home=getTeamIdentity('NBA',row.home).name;
    const article=add(list,'article','','card');
    add(article,'h3',away+' @ '+home);
+   const meetings=availableMeetings(row,now,'NBA');
+   if(meetings)add(article,'p',meetings,'matchup-usage');
    const margin=Math.abs(row.projectedHomeMargin);
    add(article,'p',margin<0.5?'Projected margin: near even':'Projected margin: '+(row.projectedHomeMargin>0?home:away)+' by '+margin.toFixed(1));
    const spread=-row.projectedHomeMargin;

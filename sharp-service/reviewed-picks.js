@@ -4,7 +4,7 @@ import {bookLabel} from './book-catalog.js';
 import {applyPlayerPortrait,appendSummaryPortrait} from './player-portraits.js';
 import {appendGameMatchup} from './game-card-view.js';
 import {getMatchupTeams} from './team-identity.js';
-import {appendMatchupEvidence} from './matchup-evidence.js';
+import {appendMatchupEvidence,availableMeetings} from './matchup-evidence.js';
 import {reviewedDateWindow,reviewedDay as day} from './reviewed-picks-contract.js';
 
 const CONTRACT='edge-reviewed-picks-v1',STALE_MS=120000;
@@ -201,6 +201,8 @@ export function mountReviewedPicks({
    add(copy,'span',selection(pick),'player-row-market');
    if(ranks.has(pick))add(copy,'span',pick.decision+' #'+ranks.get(pick)+' · '+formatCentralTime(pick.startsAt),'play-kicker');
    else if(sport==='NFL')add(copy,'span',formatCentralTime(pick.startsAt),'reviewed-row-date');
+   const meetings=availableMeetings(pick,time,sport);
+   if(meetings)add(copy,'span',meetings,'play-why');
    add(copy,'span',recordedPrice(pick),'reviewed-row-price');
    add(copy,'span',badge,'reviewed-row-status '+(buy?'reviewed-buy':''));
    const why=(text(pick.reviewNote)||'').split(/(?:^|[.!?]\s+)risk:\s*/i)[0].trim().replace(/^why:\s*/i,'')||'No review explanation supplied.';

@@ -2,7 +2,7 @@
 import {bookLabel} from './book-catalog.js';
 import {formatCentralTime} from './ui-format.js';
 import {reviewedDay} from './reviewed-picks-contract.js';
-import {appendMatchupEvidence} from './matchup-evidence.js';
+import {appendMatchupEvidence,availableMeetings} from './matchup-evidence.js';
 
 const CONTRACT='edge-reviewed-slips-v1',QUOTE_AGE_MS=5*60*1000;
 const sports=new Set(['NBA','NFL','NHL','MLB','CFB','NCAAF']);
@@ -133,6 +133,8 @@ export function mountReviewedSlips({document:doc=globalThis.document,mount=doc?.
    for(const [index,leg] of slip.legs.entries()){
     const item=add(legs,'li',undefined,'reviewed-slip-leg');add(item,'h4',selection(leg,slip.platformType));
     add(item,'p',`${leg.away} at ${leg.home} · ${formatCentralTime(leg.startsAt)}`,'reviewed-slip-matchup');
+    const meetings=availableMeetings(leg,time);
+    if(meetings)add(item,'p',meetings,'reviewed-slip-matchup');
     add(item,'p',slip.platformType==='dfs'?`Recorded line: ${leg.line} · ${bookLabel(leg.book)}`:`Recorded ${odds(leg.odds)} · ${bookLabel(leg.book)}`,'reviewed-slip-price');
     add(item,'p',`${slip.id.startsWith('auto-')?'Review issued':'Quote observed'} ${formatCentralTime(leg.quoteUpdatedAt,{seconds:true})}${time-stamp(leg.quoteUpdatedAt)>QUOTE_AGE_MS?' · Recheck':''}`,'reviewed-slip-quote-time');
     if(validOdds(leg.priceLimit))add(item,'p',`Review price limit: ${odds(leg.priceLimit)} or better.`,'reviewed-slip-quote-note');

@@ -146,11 +146,19 @@ export function buildTeamScoringContext({sport,event,games=[],cutoffAt,observedA
     return row.homeScore !== row.awayScore && row.season === event.season && row.availableAt < cutoff;
   }).sort((a,b) => time(b.start)-time(a.start) || a.id.localeCompare(b.id));
   const relevant = eligible.filter(row => [row.home,row.away].some(team => [event?.home?.teamId,event?.away?.teamId].includes(team)));
+  // Scores always follow the target teams, even when the venue changed.
+  const meetings = relevant.filter(g =>
+    (g.home===event.home.teamId && g.away===event.away.teamId) ||
+    (g.away===event.home.teamId && g.home===event.away.teamId)
+  ).slice(0,5).map(g => ({startsAt:g.start,
+    homeScore:g.home===event.home.teamId?g.homeScore:g.awayScore,
+    awayScore:g.home===event.home.teamId?g.awayScore:g.homeScore}));
   const receipts = relevant.map(row => time(row.observedAt)).filter(Number.isFinite);
   const receipt = observedAt === null ? receipts.length ? new Date(Math.max(...receipts)).toISOString() : null : iso(observedAt);
   return {contract:'team-scoring-context-v1',purpose:'EXPLANATION_ONLY',adjustmentApplied:false,sport,
     cutoffAt:iso(cutoffAt),source:description.source+(targetScheduleEvidence ? '; NFL official schedule correction' : ''),observedAt:receipt,
     scope:description.scope+(targetScheduleEvidence ? ' Target kickoff uses a previously verified NFL schedule correction; scoring history is unchanged.' : ''),
+    ...(meetings.length ? {headToHead:{eventId:event.eventId,startsAt:event.startsAt,games:meetings}} : {}),
     ...(targetScheduleEvidence ? {targetScheduleEvidence} : {}),
     home:sideContext(event?.home,eligible,description.label,missingReason),away:sideContext(event?.away,eligible,description.label,missingReason)};
 }

@@ -2,7 +2,7 @@ import {appendDeepDive,preserveDeepDives} from './deep-dive.js';
 import {formatCentralTime,formatProbability,formatNumber,shortReason} from './ui-format.js';
 import {bookLabel} from './prop-price-checks.js';
 import {applyPlayerPortrait,appendSummaryPortrait} from './player-portraits.js';
-import {appendMatchupEvidence} from './matchup-evidence.js';
+import {appendMatchupEvidence,availableMeetings} from './matchup-evidence.js';
 
 const text=value=>typeof value==='string'&&value.trim()?value.trim():null;
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
@@ -131,7 +131,10 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
    for(const group of all.filter(group=>group.status==='BUY')){
     const [row]=group.current;
     const period=scopeOf(row)==='game'?'':' · '+label(scopeOf(row));
-    add(priority,'p',livePlayerName(group.rows).name+' · '+row.side+' '+row.line+' '+label(row.market)+period+' · '+bookLabel(row.book)+' '+odds(row.odds));
+    const name=livePlayerName(group.rows);
+    const meetings=!name.conflicting&&scopeOf(row)==='game'&&availableMeetings(row,Date.now(),'NBA');
+    add(priority,'p',name.name+' · '+row.side+' '+row.line+' '+label(row.market)+period+' · '+bookLabel(row.book)+' '+odds(row.odds));
+    if(meetings)add(priority,'p',meetings,'matchup-usage');
    }
   }
   countNodes.WATCH.textContent=data?String(all.filter(g=>g.status==='WATCH').length):'—';

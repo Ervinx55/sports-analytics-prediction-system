@@ -49,7 +49,7 @@ export function nflGameResearch(row, snapshot, now=Date.now()){
     m?.productionEligible!==false||!Number.isFinite(m.projectedTotal)||!Number.isFinite(m.projectedHomeMargin)||
     m.projectedTotal<=Math.abs(m.projectedHomeMargin))
   return historyComparison(row,e)??blocked(typeof e.reason==='string'&&e.reason||'NFL forecast inputs are incomplete.');
- const game={total:m.projectedTotal,margin:m.projectedHomeMargin,
+ const game={...(e.teamScoringContext?.headToHead?{teamScoringContext:e.teamScoringContext}:{}),total:m.projectedTotal,margin:m.projectedHomeMargin,
   away:(m.projectedTotal-m.projectedHomeMargin)/2,home:(m.projectedTotal+m.projectedHomeMargin)/2,
   context:e.gameContext,weather:m.weatherAdjustmentPoints,generatedAt:snapshot.generatedAt};
  const quoteOnly=reason=>({game,reason});

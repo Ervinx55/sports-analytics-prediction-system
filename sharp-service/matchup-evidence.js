@@ -157,7 +157,7 @@ function historicalEvidence(row,isGame,now,sport){
  if(!isGame&&eligible(features.defenseVsPosition))addFact(facts,'Recent position sample',features.defenseVsPosition,'allowed / opposing player appearance');
  const allowance=context.opponentAllowanceByPosition?.[row.position||context.position]?.[marketOf(row)];
  if(eligible(allowance))addFact(facts,'Recent position sample',allowance,'allowed / position group / game');
- const scoring=row.teamScoringContext||row.cfbForecast?.teamScoringContext;
+ const scoring=row.teamScoringContext||row.nflForecast?.game?.teamScoringContext||row.cfbForecast?.teamScoringContext;
  if(isGame&&scoring?.contract==='team-scoring-context-v1'&&scoring.purpose==='EXPLANATION_ONLY'&&scoring.adjustmentApplied===false&&eligible({cutoff:scoring.cutoffAt})){
   for(const side of ['away','home']){
    const team=scoring[side],window=team?.windows?.find(w=>w.key==='history');
@@ -285,7 +285,8 @@ export function buildMatchupEvidence(row={},options={}){
   else if(finite(f.expectedMinutes?.value)&&eligibleEvidence(f.expectedMinutes,row,now))usage.push(`${number(f.expectedMinutes.value)} ${firstHalf?'full-game ':''}historical minutes${finite(f.expectedMinutes.gameCount)?` · ${f.expectedMinutes.gameCount} games`:''}`);
   if(finite(f.historicalUsage?.value)&&eligibleEvidence(f.historicalUsage,row,now))usage.push(`${number(f.historicalUsage.value)}% ${firstHalf?'full-game ':''}historical usage`);
  }
- const headToHead=sport==='NBA'&&upcoming&&!isGame&&playerOf(row)&&finite(row.line)?headToHeadText(row,now):null;
+ const headToHead=availableMeetings(row,now,sport)||
+  (sport==='NBA'&&upcoming&&!isGame&&playerOf(row)&&finite(row.line)?headToHeadText(row,now):null);
  return {headToHead,sport,isGame,title:isGame||!['NBA','NFL'].includes(sport)?'Opponent matchup':'Defense vs position',identity:identity||'Matchup teams not linked',metrics:available,missing,sources:[...sources.values()],read,tone,usage,publicCount,retrievedAt:publicCount?data.fetchedAt:null,explanationOnly:true};
 }
 
@@ -308,8 +309,11 @@ function payloadRow(row){
  if(row.context){const c=row.context;result.context={position:text(c.position),matchupIdentity:identity(c.matchupIdentity),features:Object.fromEntries(['opponentDefensiveRating','defenseVsPosition','expectedMinutes','historicalUsage'].filter(k=>c.features?.[k]).map(k=>[k,fact(c.features[k])])),opponentDefense:fact(c.opponentDefense)};const allowance=c.opponentAllowanceByPosition?.[row.position||c.position]?.[marketOf(row)];if(allowance)result.context.opponentAllowanceByPosition={[text(row.position||c.position)]:{[marketOf(row)]:fact(allowance)}};}
  const h=row.context?.headToHead;
  if(Array.isArray(h?.games)&&h.games.length<=5)result.context.headToHead={market:text(h.market),games:h.games.map(g=>clean(g,['startsAt','minutes','value']))};
- const scoring=row.teamScoringContext||row.cfbForecast?.teamScoringContext;
- if(scoring?.contract==='team-scoring-context-v1')result.teamScoringContext={...clean(scoring,['contract','purpose','adjustmentApplied','source','cutoffAt','observedAt']),...Object.fromEntries(['home','away'].map(s=>[s,{teamName:text(scoring[s]?.teamName),windows:scoring[s]?.windows?.filter(w=>w.key==='history').map(w=>clean(w,['key','label','pointsAgainst','gameCount']))}]))};
+ const scoring=row.teamScoringContext||row.nflForecast?.game?.teamScoringContext||row.cfbForecast?.teamScoringContext;
+ if(scoring?.contract==='team-scoring-context-v1')result.teamScoringContext={...clean(scoring,['contract','sport','purpose','adjustmentApplied','source','cutoffAt','observedAt']),...Object.fromEntries(['home','away'].map(s=>[s,{teamName:text(scoring[s]?.teamName),windows:scoring[s]?.windows?.filter(w=>w.key==='history').map(w=>clean(w,['key','label','pointsAgainst','gameCount']))}]))};
+ const meetings=scoring?.headToHead;
+ if(result.teamScoringContext&&Array.isArray(meetings?.games)&&meetings.games.length<=5)
+  result.teamScoringContext.headToHead={...clean(meetings,['eventId','startsAt']),games:meetings.games.map(g=>clean(g,['startsAt','homeScore','awayScore']))};
  if(typeof row.matchup==='string')result.matchup=row.matchup.slice(0,240);
  else if(row.matchup)result.matchup=Object.fromEntries(['home','away'].map(k=>[k,{name:text(row.matchup[k]?.name),id:text(row.matchup[k]?.id)}]));
  if(finite(row.evidence?.projectedMinutes)){result.evidence={projectedMinutes:row.evidence.projectedMinutes};if(text(row.forecastAt))result.forecastAt=row.forecastAt;}
@@ -423,21 +427,53 @@ function hydrateOne(node,row,options={}){
  const state={node,row,options,doc,sport,nextAt:time,loading:false};watchPanel(state);refreshPanel(state);
 }
 
-export function headToHeadText(row,now=Date.now()){
- const binding=boundIdentity(row,'NBA'),h=row.context?.headToHead,market=marketOf(row);
+export function availableMeetings(row,now=Date.now(),sport=sportOf(row,{})){
+ if(playerOf(row)){
+  if(!row.context?.headToHead?.games?.length)return null;
+  const summary=headToHeadText(row,now,sport);
+  return summary.startsWith('Head-to-head vs ')?summary:null;
+ }
+ const c=row.teamScoringContext||row.nflForecast?.game?.teamScoringContext||row.cfbForecast?.teamScoringContext,h=c?.headToHead;
+ if(!h||c.contract!=='team-scoring-context-v1'||c.sport!==sport||c.purpose!=='EXPLANATION_ONLY'||c.adjustmentApplied!==false||
+    !eventOf(row)||h.eventId!==eventOf(row)||!sameStart(h.startsAt,startsOf(row))||
+    !['FULL_GAME','game'].includes(row.marketScope??row.market_scope??row.periodID??row.period??'game'))return null;
+ const cutoff=Date.parse(c.cutoffAt),[away,home]=gameTeams(row,sport);
+ if(!(cutoff<=now&&cutoff<Date.parse(h.startsAt))||!home||!away||
+    keyTeam(sport,c.home?.teamName)!==home||keyTeam(sport,c.away?.teamName)!==away)return null;
+ const games=h.games;
+ if(!Array.isArray(games)||!games.length||games.length>5||games.some(g=>!(Date.parse(g?.startsAt)<cutoff)||
+    ![g.homeScore,g.awayScore].every(v=>Number.isSafeInteger(v)&&v>=0))||
+    new Set(games.map(g=>Date.parse(g.startsAt))).size!==games.length)return null;
+ const sorted=[...games].sort((a,b)=>Date.parse(b.startsAt)-Date.parse(a.startsAt));
+ const n=games.length,total=g=>g.homeScore+g.awayScore;
+ const scores=sorted.map(g=>g.awayScore+'–'+g.homeScore).join(', ');
+ const side=text(row.side||row.market_side||row.side_key).toUpperCase(),market=marketOf(row);
+ let margins;
+ if(['total','ou'].includes(market)&&finite(row.line)&&['OVER','UNDER'].includes(side))
+  margins=games.map(g=>(total(g)-row.line)*(side==='OVER'?1:-1));
+ const ml=['moneyline','ml'].includes(market);
+ if((ml||(['spread','sp'].includes(market)&&finite(row.line)))&&['HOME','AWAY'].includes(side)&&getMatchupTeams(row.matchup)?.separator!=='vs')
+  margins=games.map(g=>(g.homeScore-g.awayScore)*(side==='HOME'?1:-1)+(ml?0:row.line));
+ const record=margins?' · '+side+(ml?' ML':' '+row.line)+' · '+margins.filter(m=>m>0).length+' hit, '+margins.filter(m=>m<0).length+' missed, '+margins.filter(m=>m===0).length+(ml?' tied':' pushed'):'';
+ return 'Head-to-head · '+away+' vs '+home+' · '+n+' archived game'+(n===1?'':'s')+(n<3?' (small sample)':'')+' · Latest first '+scores+' · Average total '+number(games.reduce((a,g)=>a+total(g),0)/n)+record;
+}
+
+export function headToHeadText(row,now=Date.now(),sport=sportOf(row,{})||'NBA'){
+ const side=text(row.side||row.market_side||row.side_key).toUpperCase();
+ const binding=boundIdentity(row,sport),h=row.context?.headToHead,market=marketOf(row);
  const scope=row.marketScope??row.market_scope??row.periodID??row.period??'game';
  if(!['FULL_GAME','game'].includes(scope))return 'Head-to-head unavailable for this period.';
  const unavailable='Head-to-head · No verified same-team meetings available.';
  const cutoff=Math.min(now,Date.parse(startsOf(row)));
- if(!binding||!boundIdentity({...row,matchupIdentity:null,explanationBinding:null},'NBA')||h?.market!==market||!Array.isArray(h.games)||!h.games.length||
-    !finite(row.line)||!['OVER','UNDER'].includes(row.side))return unavailable;
- const games=h.games;
- if(games.length>5||games.some(g=>!(Date.parse(g?.startsAt)<cutoff)||!finite(g.minutes)||g.minutes<=0||!Number.isSafeInteger(g.value)||g.value<0))return unavailable;
+ if(!binding||!boundIdentity({...row,matchupIdentity:null,explanationBinding:null},sport)||h?.market!==market||!Array.isArray(h.games)||!h.games.length||
+    !finite(row.line)||!['OVER','UNDER'].includes(side))return unavailable;
+ const games=[...h.games].sort((a,b)=>Date.parse(b?.startsAt)-Date.parse(a?.startsAt));
+ if(new Set(games.map(g=>Date.parse(g?.startsAt))).size!==games.length||games.length>5||games.some(g=>!(Date.parse(g?.startsAt)<cutoff)||(sport==='NBA'&&(!finite(g.minutes)||g.minutes<=0))||!Number.isSafeInteger(g.value)||g.value<0))return unavailable;
  const n=games.length,avg=k=>number(games.reduce((s,g)=>s+g[k],0)/n);
- const hits=games.filter(g=>row.side==='OVER'?g.value>row.line:g.value<row.line).length;
+ const hits=games.filter(g=>side==='OVER'?g.value>row.line:g.value<row.line).length;
  const pushes=games.filter(g=>g.value===row.line).length;
  const results=games.map(g=>g.value).join(', ');
- return `Head-to-head vs ${binding.opponent} · ${n} verified same-team game${n===1?'':'s'}${n<3?' (small sample)':''} · ${avg('value')} ${market.replaceAll('_',' ')} · ${avg('minutes')} min/game · ${row.side} ${row.line}: ${hits} hit, ${n-hits-pushes} missed, ${pushes} pushed · Latest first: ${results}. Archive only.`;
+ return `Head-to-head vs ${binding.opponent} · ${n} verified same-team game${n===1?'':'s'}${n<3?' (small sample)':''} · ${avg('value')} ${market.replaceAll('_',' ')}${games.every(g=>finite(g.minutes)&&g.minutes>0)?' · '+avg('minutes')+' min/game':''} · ${side} ${row.line}: ${hits} hit, ${n-hits-pushes} missed, ${pushes} pushed · Latest first: ${results}. Archive only.`;
 }
 
 export function appendMatchupEvidence(parent,row={},options={}){

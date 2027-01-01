@@ -1,3 +1,4 @@
+import {availableMeetings} from './matchup-evidence.js';
 import {appendGameMatchup} from './game-card-view.js';
 import {appendSummaryPortrait} from './player-portraits.js';
 // Read-only preview. Reuse the Games quote and forecast contracts. No pick publication.
@@ -115,6 +116,8 @@ export function card(parent,{r,gap},rank){
  add('strong',[game?null:r.player,side,line,researchMarketLabel(r.marketType)].filter(x=>x!=null).join(' '),'play-name');
  add('small',bookLabel(r.book)+' '+(r.odds>0?'+':'')+r.odds,'play-price');
  add('span','Model '+pct(r.model)+' · No-vig market '+pct(r.market)+' · Edge +'+(gap*100).toFixed(1)+' pp','play-metrics');
+ const meetings=availableMeetings(r);
+ if(meetings)add('span',meetings,'play-why');
  const {why,risk}=playContext(r);
  add('span','Why · '+why,'play-why');
  add('span','Main risk · '+risk,'play-risk');

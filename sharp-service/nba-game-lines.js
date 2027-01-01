@@ -34,7 +34,7 @@ export function lineEstimate(game,market,side,line){
 
 export function withGameEstimate(row,games){
  if(row.sport!=='NBA'||row.kind!=='games'||!['game','unverified'].includes(row.period)||row.available!==true||
-    row.quoteConflict||row.model!=null||!['moneyline','spread','total'].includes(row.marketType))return row;
+    row.quoteConflict||!['moneyline','spread','total'].includes(row.marketType))return row;
  const home=club(row.home),away=club(row.away);
  if(!home||!away||home===away)return row;
  for(const [id,code] of [[row.homeID,home],[row.awayID,away]]){
@@ -43,6 +43,12 @@ export function withGameEstimate(row,games){
  const matches=games.filter(g=>club(g.home)===home&&club(g.away)===away&&Date.parse(g.startsAt)===Date.parse(row.startsAt));
  if(matches.length!==1)return row;
  const game=matches[0];
+ // The scoreboard and the quote use different provider IDs. Preserve both
+ // after the unique two-team and tip-time match above.
+ const context=game.teamScoringContext;
+ if(row.period==='game'&&row.eventID&&game.eventId&&context?.headToHead?.eventId===game.eventId)
+  row={...row,teamScoringContext:{...context,headToHead:{...context.headToHead,sourceEventId:game.eventId,eventId:row.eventID}}};
+ if(row.model!=null)return row;
  const rotationNote=game.rotationNote||'No injury or rotation adjustment.';
  if(row.marketType==='moneyline'){
   const {homeWinProbability:h,awayWinProbability:a}=game;
