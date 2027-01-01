@@ -1,3 +1,4 @@
+import {guardPreview} from '../lib/nba-study-feeds.js';
 import {liveProp} from '../lib/prop-opportunity.js';
 import {enrichLiveExplanations,explanationSnapshot} from '../lib/nba-explanation-snapshot.js';
 export default async function handler(req,res){
@@ -13,7 +14,14 @@ export default async function handler(req,res){
   if(body.contract!=='nba-reviewed-live-v1'||!Array.isArray(body.decisions))throw Error('Invalid response');
   const enriched=await enrichLiveExplanations(body,explanation);
   const now=Date.now();
-  return res.status(200).json({...enriched,decisions:enriched.decisions.map(row=>liveProp(row,now))});
+  const decisions=await Promise.all(enriched.decisions.map(async row=>{
+   const out=liveProp(row,now);
+   if(process.env.VERCEL_ENV!=='preview'||row.status!=='PLAY')return out;
+   const checked=await guardPreview({...out,sport:'NBA',eventId:row.eventID,playerId:row.playerID,
+    marketType:row.market,marketScope:row.marketScope??row.market_scope??row.periodID??row.period},row.opportunityReview);
+   return {...out,opportunityCheck:checked.opportunityCheck};
+  }));
+  return res.status(200).json({...enriched,decisions});
  }catch{return res.status(503).json({error:'NBA decision service unavailable',decisions:[]});}
 }
 

@@ -1,3 +1,4 @@
+import {guardPreview} from '../lib/nba-study-feeds.js';
 import {buildTeamScoringContext} from '../lib/team-scoring-context.js';
 import {reviewedProp} from '../lib/prop-opportunity.js';
 import {activeDrafts} from '../lib/active-drafts.js';
@@ -187,5 +188,8 @@ async function publicReviews(sport,key,now){
   // A later private amendment must still remove its public predecessor. Read
   // only the identity/link metadata needed for that removal, never its contents.
   const amendments=ids.length?await read({...common,select:'id,previous_decision_id,recorded_at,sport,event_id,starts_at,player_id,market_type,market_scope,record_kind,provenance',previous_decision_id:'in.('+ids.join(',')+')'}):[];
-  return projectReviewedPicks(rows,{sport,now,amendments});
+  const body=projectReviewedPicks(rows,{sport,now,amendments});
+  if(sport!=='NBA'||process.env.VERCEL_ENV!=='preview')return body;
+  const reviews=new Map(rows.map(row=>[id(row.id),row.publication?.opportunityReview]));
+  return {...body,picks:await Promise.all(body.picks.map(p=>guardPreview(p,reviews.get(p.id))))};
 }
