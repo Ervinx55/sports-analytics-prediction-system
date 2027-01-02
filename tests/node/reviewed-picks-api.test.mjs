@@ -1,3 +1,4 @@
+import {evidence} from './prop-opportunity-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../../sharp-service/api/dashboard.js';
@@ -21,13 +22,13 @@ function setup(t,rows){
 }
 async function invoke(query={},method='GET'){const res=response();await handler({method,query:{reviewedPicks:'1',sport:'NBA',...query}},res);return res;}
 
-test('published manual BUY reaches its own feed even without an automated model approval',async t=>{
+test('manual BUY without opportunity evidence stays WATCH',async t=>{
  setup(t,[row()]);const res=await invoke();
  assert.equal(res.code,200);assert.equal(res.body.contract,'edge-reviewed-picks-v1');
  assert.equal(res.body.date,'2026-11-27');assert.equal(res.body.timezone,'America/Chicago');
  assert.equal(res.headers['Cache-Control'],'no-store');
  assert.deepEqual(res.body.picks.map(p=>[p.playerName,p.marketType,p.side,p.line,p.book,p.odds,p.priceLimit,p.sourceLabel]),[['Andrew Nembhard','points_assists','OVER',23.5,'betrivers',-115,-120,'Manual review']]);
- assert.equal(res.body.picks[0].decision,'BUY');
+ assert.equal(res.body.picks[0].decision,'WATCH');
  for(const name of ['approvalId','productionEligible','productionWeight','modelProbability'])assert.ok(!Object.hasOwn(res.body.picks[0],name));
 });
 
@@ -112,7 +113,7 @@ test('conditional and reported recommendations preserve their exact decision voc
 });
 
 test('publication metadata is projected from explicit bounded fields only',async t=>{
- setup(t,[row({publication:{...published,matchup:{private:'object'},reviewNote:'x'.repeat(501),priceLimit:'-120',internalConversation:'not public',arbitrary:{secret:'not public'}}})]);
+ setup(t,[row({decision:'WATCH',publication:{...published,matchup:{private:'object'},reviewNote:'x'.repeat(501),priceLimit:'-120',internalConversation:'not public',arbitrary:{secret:'not public'}}})]);
  const res=await invoke();assert.equal(res.code,200);const pick=res.body.picks[0];
  assert.equal(pick.matchup,null);assert.equal(pick.reviewNote,null);assert.equal(pick.priceLimit,null);assert.ok(!JSON.stringify(res.body).includes('not public'));
 });
@@ -120,14 +121,14 @@ test('publication metadata is projected from explicit bounded fields only',async
 test('an exact published NFL event roster link exposes only bounded identity fields',()=>{
  const [pick]=projectReviewedPicks([nflRow({...nflBinding,position:'WR',positionSource:'private detail',evidence:{secret:'private detail'},approvalId:'private detail'})],{sport:'NFL',now:NOW}).picks;
  assert.deepEqual(pick.explanationBinding,{...nflBinding,sport:'NFL',startsAt:'2026-11-29T18:00:00.000Z',position:null,positionSource:null});
- assert.equal(pick.decision,'BUY');assert.ok(!JSON.stringify(pick).includes('private detail'));
+ assert.equal(pick.decision,'WATCH');assert.ok(!JSON.stringify(pick).includes('private detail'));
  for(const name of ['approvalId','productionEligible','productionWeight','modelProbability'])assert.ok(!Object.hasOwn(pick,name));
 });
 
 test('NFL reviewed matchup links reject mismatched identities, foreign teams and postgame enrichment',()=>{
  for(const patch of [{contract:'unknown'},{sport:'NBA'},{eventID:'other-event'},{playerID:'other-player'},{startsAt:'2026-11-29T18:01:00Z'},{teamId:'NEW_YORK_JETS_NBA'},{teamId:'UNKNOWN_NFL'},{teamId:'MIAMI_DOLPHINS_NFL'},{opponentTeamId:'BUFFALO_BILLS_NFL'}]){
   const [pick]=projectReviewedPicks([nflRow({...nflBinding,...patch})],{sport:'NFL',now:NOW}).picks;
-  assert.ok(!Object.hasOwn(pick,'explanationBinding'),JSON.stringify(patch));assert.equal(pick.decision,'BUY');
+  assert.ok(!Object.hasOwn(pick,'explanationBinding'),JSON.stringify(patch));assert.equal(pick.decision,'WATCH');
  }
  for(const candidate of [nflRow(null),nflRow(nflBinding,{publication:{...published,explanationBinding:nflBinding}}),nflRow(nflBinding,{player_id:null,player_name:null,market_type:'spread',side:'HOME',line:-3.5})]){
   const [pick]=projectReviewedPicks([candidate],{sport:'NFL',now:NOW}).picks;assert.ok(!Object.hasOwn(pick,'explanationBinding'));
@@ -302,6 +303,8 @@ test('automatic drafts use public upcoming BUYs only, across separate games at t
   assert.equal(res.body.contract,'edge-reviewed-slips-v1');
   return res.body.slips;
  };
+ assert.deepEqual(await get(),[]);
+ for(const r of rows)r.publication={...r.publication,opportunityReview:evidence(r)};
  const [slip]=await get();
  assert.equal(slip.status,'DRAFT');
  assert.deepEqual(slip.legs.map(l=>l.journalId).sort(),['101','102']);

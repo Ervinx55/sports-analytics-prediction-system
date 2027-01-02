@@ -11,6 +11,7 @@ export function activeDrafts(feeds,now=Date.now()){
   if(feed.contract!=='edge-reviewed-picks-v1'||feed.date!==date||!Array.isArray(feed.picks))throw Error('Invalid public feed');
   for(const p of feed.picks){
    const age=now-Date.parse(p.issuedAt);
+   if(p.playerId&&!(p.opportunityCheck?.status==='VERIFIED'&&Date.parse(p.opportunityCheck.expiresAt)>now))continue;
    if(p.sport!==feed.sport||p.decision!=='BUY'||p.historyOnly||p.reviewUpdate||p.marketScope!=='FULL_GAME'||
       !(age>=0&&age<=300000)||reviewedDay(p.startsAt)!==date||!(Date.parse(p.startsAt)>now)||
       !['draftkings','fanduel'].includes(p.book)||!Number.isInteger(p.odds)||Math.abs(p.odds)<100||

@@ -2,7 +2,7 @@ import {appendDeepDive,preserveDeepDives} from './deep-dive.js';
 import {formatCentralTime,formatProbability,formatNumber,shortReason} from './ui-format.js';
 import {bookLabel} from './prop-price-checks.js';
 import {applyPlayerPortrait,appendSummaryPortrait} from './player-portraits.js';
-import {appendMatchupEvidence} from './matchup-evidence.js';
+import {appendMatchupEvidence,availableMeetings} from './matchup-evidence.js';
 
 const text=value=>typeof value==='string'&&value.trim()?value.trim():null;
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
@@ -25,7 +25,7 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
  const countMount=document.querySelector('[data-edge-status-mount]')||section;
  add(countMount,'p','Automated model decisions','automated-count-caption');
  const counts=add(countMount,'div',undefined,'edge-status-grid');
- const countNodes={};for(const title of ['BUY','WATCH','AVOID']){const tile=add(counts,'div',undefined,'edge-status-tile '+title.toLowerCase());add(tile,'small',title);countNodes[title]=add(tile,'strong','—');if(title==='WATCH')tile.setAttribute('title','Watch decisions are not supplied by this feed. Unverified records are not watch recommendations.');}
+ const countNodes={};for(const title of ['BUY','WATCH','AVOID']){const tile=add(counts,'div',undefined,'edge-status-tile '+title.toLowerCase());add(tile,'small',title);countNodes[title]=add(tile,'strong','—');if(title==='WATCH')tile.setAttribute('title','Pending workload and opportunity checks.');}
  const head=add(section,'div',undefined,'target-board-head');add(head,'h2','NBA Player Props');
  const filterToggle=add(head,'button',undefined,'edge-icon-button');filterToggle.type='button';filterToggle.setAttribute('aria-label','Filter player props');filterToggle.setAttribute('aria-expanded','false');filterToggle.setAttribute('aria-controls','nba-prop-filters');const filterIcon=add(filterToggle,'img');filterIcon.src='/assets/icons/filter.svg';filterIcon.alt='';
  const filters=add(section,'div',undefined,'board-filter-options');filters.id='nba-prop-filters';filters.hidden=true;
@@ -33,7 +33,7 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
  const searchLabel=add(filters,'label','Player or game','board-search');const search=add(searchLabel,'input');search.type='search';search.placeholder='Search players or teams';search.setAttribute('aria-label','Search NBA decisions');
  const controls=add(filters,'div',undefined,'board-filters');
  const select=(title,options)=>{const parent=add(controls,'label',title),node=add(parent,'select');for(const [value,title] of options){const option=add(node,'option',title);option.value=value;}return node;};
- const state=select('Status',[['','All statuses'],['BUY','BUY'],['AVOID','AVOID'],['UNVERIFIED','Unverified']]);
+ const state=select('Status',[['','All statuses'],['BUY','BUY'],['WATCH','WATCH'],['AVOID','AVOID'],['UNVERIFIED','Unverified']]);
  const side=select('Side',[['','Both sides'],['OVER','Over'],['UNDER','Under']]);
  const market=select('Market',[['','All markets']]),book=select('Book',[['','All books']]);
  const sort=select('Sort',[['start','BUY first, then game time'],['name','Player name'],['model','Model probability'],['market','Market probability'],['ev','Expected value'],['edge','Model–market gap']]);
@@ -41,7 +41,7 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
  const more=add(section,'button','Show more players','more-markets');more.type='button';more.hidden=true;
  const status=add(section,'p','','status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const updated=add(section,'p','','board-updated');
- add(section,'p','BUY requires current approval. Expired or unverified decisions do not clear a play.','board-note');
+ add(section,'p','BUY requires current approval and a verified opportunity review. Expired or unverified decisions do not clear a play.','board-note');
  const mount=document.querySelector('[data-nba-live-mount]');
  if(mount)mount.append(section);else (document.querySelector('main')||document.querySelector('.app')||document.body).append(section);
  let data=null,controller=null,shown=20,lastFingerprint='',lastSuccess=null;const expanded=new Set(),viewedSelections=new Set();
@@ -73,7 +73,7 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
   const reasons=group.latest.flatMap(r=>Array.isArray(r.reasons)?r.reasons:[]);
   const now=Date.now(),expiredPrice=[row.quoteAt,row.oppositeQuoteAt].some(at=>Number.isFinite(Date.parse(at))&&now-Date.parse(at)>=600000);
   const noApproval=reasons.includes('MODEL_NOT_APPROVED'),oldAvailability=reasons.some(r=>['EXPLICIT_AVAILABILITY_REQUIRED','AVAILABILITY_UNVERIFIED'].includes(r));
-  const reason=clear?'Current approval for this exact quote.':group.conflicting?'Conflicting records require verification.':[
+  const reason=group.opportunityReason?group.opportunityReason:clear?'Current approval for this exact quote.':group.conflicting?'Conflicting records require verification.':[
    noApproval?'No approved model for this play.':null,
    expiredPrice?'Recorded price expired.':group.status==='UNVERIFIED'?'Decision expired or not verified.':null,
    !noApproval&&!expiredPrice&&group.status!=='UNVERIFIED'?shortReason(reasons,'No current production clearance'):null
@@ -131,9 +131,13 @@ export function mountLiveBoard({groupLiveDecisions,groupLiveCards,livePlayerName
    for(const group of all.filter(group=>group.status==='BUY')){
     const [row]=group.current;
     const period=scopeOf(row)==='game'?'':' · '+label(scopeOf(row));
-    add(priority,'p',livePlayerName(group.rows).name+' · '+row.side+' '+row.line+' '+label(row.market)+period+' · '+bookLabel(row.book)+' '+odds(row.odds));
+    const name=livePlayerName(group.rows);
+    const meetings=!name.conflicting&&scopeOf(row)==='game'&&availableMeetings(row,Date.now(),'NBA');
+    add(priority,'p',name.name+' · '+row.side+' '+row.line+' '+label(row.market)+period+' · '+bookLabel(row.book)+' '+odds(row.odds));
+    if(meetings)add(priority,'p',meetings,'matchup-usage');
    }
   }
+  countNodes.WATCH.textContent=data?String(all.filter(g=>g.status==='WATCH').length):'—';
   countNodes.BUY.textContent=data?String(buys):'—';countNodes.AVOID.textContent=data?String(all.filter(g=>g.status==='AVOID').length):'—';
   status.textContent=!data?`Live decisions unavailable. No current BUY can be verified.`:`${buys} BUY · ${allCards.length} player markets · ${all.length} unique selections`;
   updated.textContent=data?`Updated ${formatCentralTime(data.generatedAt,{seconds:true})}`:lastSuccess?'Last successful refresh '+formatCentralTime(lastSuccess):'';

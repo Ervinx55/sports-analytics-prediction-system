@@ -76,7 +76,7 @@ const selections=view=>view.main.querySelectorAll('.prop-selection');
 const badges=view=>selections(view).map(node=>node.querySelector('.badge').textContent);
 const heading=card=>card.querySelector('.player-row-heading').textContent;
 const identity=card=>card.querySelector('.target-research-details');
-const cleared=patch=>row({status:'PLAY',productionEligible:true,productionWeight:1,approvalId:'reviewed-approval',reasons:[],reason:'Reviewed service clearance.',issuedAt:stamp,forecastAt:stamp,quoteAt:stamp,oppositeQuoteAt:stamp,validUntil:new Date(now+300000).toISOString(),...patch});
+const cleared=patch=>row({opportunityCheck:{status:'VERIFIED',expiresAt:new Date(now+300000).toISOString()},status:'PLAY',productionEligible:true,productionWeight:1,approvalId:'reviewed-approval',reasons:[],reason:'Reviewed service clearance.',issuedAt:stamp,forecastAt:stamp,quoteAt:stamp,oppositeQuoteAt:stamp,validUntil:new Date(now+300000).toISOString(),...patch});
 
 test('widget groups an exact quote and retains both labeled evaluations without mutating source',async()=>{
  const data=body(),before=JSON.stringify(data),view=await widget(data);
@@ -261,8 +261,8 @@ test('search, status, side, market and book filters change visible selections wi
 test('status tiles count current decisions without inventing a WATCH recommendation',async()=>{
  const data=body([cleared(),row({playerID:'DERRICK_WHITE_1_NBA',playerName:'Derrick White'})]),view=await widget(data);
  const counts=()=>Object.fromEntries(view.main.querySelectorAll('.edge-status-tile').map(tile=>[tile.querySelector('small').textContent,tile.querySelector('strong').textContent]));
- assert.deepEqual(counts(),{BUY:'1',WATCH:'—',AVOID:'1'});
- view.tick(now+30000);assert.deepEqual(counts(),{BUY:'0',WATCH:'—',AVOID:'0'});
+ assert.deepEqual(counts(),{BUY:'1',WATCH:'0',AVOID:'1'});
+ view.tick(now+30000);assert.deepEqual(counts(),{BUY:'0',WATCH:'0',AVOID:'0'});
  await view.refresh(data,{error:true});assert.deepEqual(counts(),{BUY:'—',WATCH:'—',AVOID:'—'});
  assert.match(view.text,/Automated model decisions/);
 });
@@ -366,4 +366,16 @@ test('expired price and no model approval stay distinct',async()=>{
  assert.equal(g.status,'UNVERIFIED');
  assert.match(view.text,/No approved model/i);
  assert.match(view.text,/Recorded price expired/i);
+});
+
+test('an approved prop with missing workload becomes WATCH, with matchup sample kept separate',async()=>{
+ const matchupIdentity={contract:'edge-matchup-identity-v1',sport:'NBA',eventID,playerID,startsAt,teamId:'HOUSTON_ROCKETS_NBA',opponentTeamId:'LA_CLIPPERS_NBA'};
+ const games=[{startsAt:'2026-11-10T00:00:00Z',minutes:34,value:6},{startsAt:'2026-11-02T00:00:00Z',minutes:30,value:3}];
+ const candidate=cleared({line:6,opportunityCheck:undefined,context:{matchupIdentity,headToHead:{market:'rebounds',games}}});
+ const view=await widget(body([candidate]));
+ assert.match(view.text,/WATCH/);
+ assert.match(view.text,/small sample/);
+ assert.match(view.text,/4.5 rebounds · 32 min\/game · UNDER 6: 1 hit, 0 missed, 1 pushed/);
+ assert.equal(groupLiveDecisions(body([candidate]),now)[0].status,'WATCH');
+ assert.equal(groupLiveDecisions(body([cleared({opportunityCheck:{status:'AVOID'}})]),now)[0].status,'AVOID');
 });

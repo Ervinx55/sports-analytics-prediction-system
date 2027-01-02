@@ -40,6 +40,9 @@ export function setNbaQuoteNames(body,now=Date.now()){
 }
 
 export function isCurrentPlay(row,data,now=Date.now()){
+ return currentApproval(row,data,now)&&row.opportunityCheck?.status==='VERIFIED'&&Date.parse(row.opportunityCheck.expiresAt)>now;
+}
+function currentApproval(row,data,now){
  const stamp=Date.parse(data?.generatedAt),issued=Date.parse(row?.issuedAt),expires=Date.parse(row?.validUntil),start=Date.parse(row?.startsAt);
  const probability=value=>finite(value)&&value>=0&&value<=1;
  const current=value=>typeof value==='string'&&/(Z|[+-]\d{2}:\d{2})$/.test(value)&&Number.isFinite(Date.parse(value))&&Date.parse(value)<=now&&now-Date.parse(value)<600000;
@@ -57,7 +60,7 @@ function quoteKey(row){
  // the old snapshot rather than create another apparent play.
  return JSON.stringify([row.sport??'NBA',row.eventID,Date.parse(row.startsAt),row.playerID,row.market,scopeOf(row),side,row.line,row.book]);
 }
-const decisionSignature=row=>JSON.stringify([row.status,row.available,row.odds,row.oppositeOdds,row.productionEligible,row.productionWeight,row.approvalId,row.forecastAt,row.validUntil,row.quoteAt,row.oppositeQuoteAt,row.modelProbability,row.marketProbability,row.reasons]);
+const decisionSignature=row=>JSON.stringify([row.status,row.available,row.odds,row.oppositeOdds,row.productionEligible,row.productionWeight,row.approvalId,row.forecastAt,row.validUntil,row.quoteAt,row.oppositeQuoteAt,row.modelProbability,row.marketProbability,row.reasons,row.opportunityCheck]);
 export function groupLiveDecisions(data,now=Date.now()){
  const grouped=new Map(),rows=Array.isArray(data?.decisions)?data.decisions:[];
  for(const [index,row] of rows.entries()){
@@ -91,6 +94,12 @@ export function groupLiveDecisions(data,now=Date.now()){
   group.representative=[...newestPrices].sort((a,b)=>Number(b.available===false)-Number(a.available===false)||(Date.parse(b.issuedAt)||0)-(Date.parse(a.issuedAt)||0))[0]??group.latest[0]??group.rows[0];
   const verified=Date.parse(data?.generatedAt)<=now&&now-Date.parse(data?.generatedAt)<30000;
   const active=group.latest.filter(row=>Date.parse(row.issuedAt)<=now&&Date.parse(row.validUntil)>now&&Date.parse(row.startsAt)>now);
+  const held=group.exact&&!group.conflicting&&active.find(r=>Date.parse(r.quoteAt)===newestQuote&&currentApproval(r,data,now)&&!isCurrentPlay(r,data,now));
+  if(held&&!group.current.size){
+   group.status=held.opportunityCheck?.status==='AVOID'?'AVOID':'WATCH';
+   group.opportunityReason=held.opportunityCheck?.reason||'Missing or expired workload review.';
+   continue;
+  }
   group.status=group.current.size?'BUY':group.exact&&!group.conflicting&&verified&&active.length&&active.every(row=>row.status==='PASS')?'AVOID':'UNVERIFIED';
  }
  return [...grouped.values()].sort((a,b)=>Number(b.current.size>0)-Number(a.current.size>0));

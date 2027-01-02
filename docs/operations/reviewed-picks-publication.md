@@ -155,3 +155,33 @@ or DNP needs its platform's entry rules; do not infer a payout from draft prices
 The public history accepts at most 100 rows; before reaching that, date-partition
 archives and expose earlier pages rather than truncating silently. Never include
 private tickets, financial data, or implied official settlements in this feed.
+
+## Pregame prop checks and NBA head-to-head context
+
+The read-time gate evaluates an existing upcoming player BUY using
+`context.publication.opportunityReview`. Live NBA PLAY rows use the same
+review under `opportunityReview` on the server. Only the bounded result
+and reason or expiry are returned. Journal decisions and previously graded
+forecasts stay unchanged. Until a provider or reviewer supplies the evidence,
+a prop cannot clear. Do not fabricate missing fields from game logs.
+
+The review binds sport, eventId, playerId, startsAt, marketType, marketScope,
+side, line, odds and book to one selection. Supply a named source, asOf at
+or before issuance (less than ten minutes old), explicit AVAILABLE status,
+confirmedRole (starter or bench), lineupSource, confirmedAt within one hour,
+projectedWorkload (NBA minutes or NFL snap fraction), and all risk checks
+listed in lib/prop-opportunity.js. Each of last5, last10 and season must
+include games and the market-specific means. Rates are fractions. This
+version requires ten season games. The opportunity and matchup assessments
+are for the selected side. Record modelProbability and both sharp prices
+at the same line. Tested shape in tests/node/prop-opportunity-fixture.mjs
+is synthetic. No tracking feed is provisioned by this change. Reviewers
+are responsible for source quality, matching sharp quotes and accurate
+measurements. These checks validate supplied evidence, not its authenticity.
+
+NBA matchup panels separately compare the selected full-game line to
+up to five same-team appearances against that opponent within the available
+reconciled archive. Counts reflect today's threshold, not historical bets.
+Samples below three are marked small. Missing history never clears or
+disqualifies a pick by itself. Other sports and partial-game H2H are not
+covered by this archive.

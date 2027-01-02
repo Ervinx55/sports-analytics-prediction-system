@@ -10,7 +10,7 @@ function row(patch={}){
  return {contract:'nba-reviewed-live-v1',sport:'NBA',eventID:'sgo:fixture',playerID:'DERRICK_WHITE_1_NBA',
   startsAt:at(3600000),market:'rebounds',side:'OVER',line:3.5,book:'draftkings',odds:-110,oppositeOdds:-110,
   quoteAt:at(0),oppositeQuoteAt:at(0),issuedAt:at(0),forecastAt:at(0),validUntil:at(300000),
-  status:'PLAY',productionEligible:true,productionWeight:1,approvalId:'reviewed',reasons:[],
+  opportunityCheck:{status:'VERIFIED',expiresAt:at(300000)},status:'PLAY',productionEligible:true,productionWeight:1,approvalId:'reviewed',reasons:[],
   modelHash:'minutes-hash',validationProtocol:'minutes-v1',modelProbability:.6,marketProbability:.5,
   decisionId:'current',...patch};
 }

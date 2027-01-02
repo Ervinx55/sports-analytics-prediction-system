@@ -4,7 +4,7 @@ import {bookLabel} from './book-catalog.js';
 import {applyPlayerPortrait,appendSummaryPortrait} from './player-portraits.js';
 import {appendGameMatchup} from './game-card-view.js';
 import {getMatchupTeams} from './team-identity.js';
-import {appendMatchupEvidence} from './matchup-evidence.js';
+import {appendMatchupEvidence,availableMeetings} from './matchup-evidence.js';
 import {reviewedDateWindow,reviewedDay as day} from './reviewed-picks-contract.js';
 
 const CONTRACT='edge-reviewed-picks-v1',STALE_MS=120000;
@@ -117,10 +117,13 @@ export function mountReviewedPicks({
    if(sport!=='NFL')return true;
    const historical=pick.historyOnly===true||start<=time;
    return archived?historical:!historical;
-  }).sort((a,b)=>timestamp(a.startsAt)-timestamp(b.startsAt)||a.id.localeCompare(b.id));
+  }).map(pick=>pick.playerId&&pick.decision==='BUY'&&timestamp(pick.startsAt)>time&&
+    !(pick.opportunityCheck?.status==='VERIFIED'&&timestamp(pick.opportunityCheck.expiresAt)>time)
+    ?{...pick,decision:'WATCH',reviewNote:'Missing or expired opportunity review.'}:pick
+  ).sort((a,b)=>timestamp(a.startsAt)-timestamp(b.startsAt)||a.id.localeCompare(b.id));
  };
  const fresh=time=>Boolean(data&&!failed&&data.date===day(time)&&time-timestamp(data.generatedAt)>=0&&time-timestamp(data.generatedAt)<=STALE_MS);
- const fingerprint=time=>JSON.stringify([day(time),fresh(time),failed,windowPicks(time).map(pick=>[pick.id,timestamp(pick.startsAt)<=time])]);
+ const fingerprint=time=>JSON.stringify([day(time),fresh(time),failed,windowPicks(time).map(pick=>[pick.id,pick.decision,timestamp(pick.startsAt)<=time])]);
  function disclosure(parent,key,className){const node=add(parent,'details',undefined,className);node.setAttribute('data-reviewed-disclosure',key);node.open=expanded.has(key);return node;}
  function summary(parent,label,key,className){const node=add(parent,'summary',label,className);node.setAttribute('data-reviewed-focus',key);return node;}
  function render(){
@@ -198,6 +201,8 @@ export function mountReviewedPicks({
    add(copy,'span',selection(pick),'player-row-market');
    if(ranks.has(pick))add(copy,'span',pick.decision+' #'+ranks.get(pick)+' · '+formatCentralTime(pick.startsAt),'play-kicker');
    else if(sport==='NFL')add(copy,'span',formatCentralTime(pick.startsAt),'reviewed-row-date');
+   const meetings=availableMeetings(pick,time,sport);
+   if(meetings)add(copy,'span',meetings,'play-why');
    add(copy,'span',recordedPrice(pick),'reviewed-row-price');
    add(copy,'span',badge,'reviewed-row-status '+(buy?'reviewed-buy':''));
    const why=(text(pick.reviewNote)||'').split(/(?:^|[.!?]\s+)risk:\s*/i)[0].trim().replace(/^why:\s*/i,'')||'No review explanation supplied.';

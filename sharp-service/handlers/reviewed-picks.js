@@ -1,3 +1,5 @@
+import {buildTeamScoringContext} from '../lib/team-scoring-context.js';
+import {reviewedProp} from '../lib/prop-opportunity.js';
 import {activeDrafts} from '../lib/active-drafts.js';
 // The recommendation journal is service-only. This endpoint publishes only
 // explicitly opted-in card fields; it never publishes conversation evidence,
@@ -78,24 +80,51 @@ export function projectReviewedPicks(rows,{sport='NBA',now=Date.now(),amendments
  }
  // Select the newest capture before suppressing withdrawals. Otherwise an old
  // duplicate BUY could reappear when its latest capture was withdrawn.
- const picks=[...latest.values()].filter(row=>!removed.has(id(row.id))).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)||newer(b,a)).map(row=>({
+ const picks=[...latest.values()].filter(row=>!removed.has(id(row.id))).sort((a,b)=>Date.parse(a.starts_at)-Date.parse(b.starts_at)||newer(b,a)).map(row=>reviewedProp({
   id:id(row.id),sport:row.sport,eventId:row.event_id,startsAt:timestamp(row.starts_at),playerId:row.player_id??null,playerName:row.player_name??null,
   marketType:row.market_type,marketScope:row.market_scope,side:row.side,line:row.line??null,book:row.book??null,odds:row.odds??null,decision:row.decision,
   issuedAt:timestamp(row.issued_at),recordedAt:timestamp(row.recorded_at),sourceLabel:historyOnly(row)?'Reported selection':'Manual review',
   historyOnly:historyOnly(row),reportedDecision:historyOnly(row)&&reportedDecisions.has(row.publication.reportedDecision)?row.publication.reportedDecision:null,
   matchup:text(row.publication.matchup),priceLimit:odds(row.publication.priceLimit),reviewNote:text(row.publication.reviewNote,500),reviewUpdate:reviewUpdate(row,now),
   ...(publishedNFLBinding(row,now)?{explanationBinding:publishedNFLBinding(row,now)}:{})
- }));
+ },row.publication.opportunityReview,now));
  return {contract:CONTRACT,generatedAt:new Date(now).toISOString(),date,dateWindow,timezone:'America/Chicago',sport,picks};
 }
 
 // Public statistical evidence is fetched independently of the private journal.
 // Current evidence is attached only to exact, still-upcoming selections. It is
 // never represented as what was known at an older manual review's issuedAt.
+function reviewedGameHistory(pick,snapshot,now){
+ const teams=getMatchupTeams(pick.matchup);
+ if(!teams||teams.separator==='vs')return pick;
+ const target=(snapshot.targets||[]).filter(t=>t.eventID===pick.eventId&&Date.parse(t.startsAt)===Date.parse(pick.startsAt));
+ const ids=[...new Set(target.flatMap(t=>[t.teamId,t.opponentTeamId]))];
+ if(ids.length!==2)return pick;
+ const side=name=>{
+  const teamName=getTeamIdentity('NBA',teams[name]).canonicalName;
+  const teamId=teamName&&ids.find(id=>getTeamIdentity('NBA',{id}).canonicalName===teamName);
+  return {teamName,teamId};
+ };
+ const event={eventId:pick.eventId,startsAt:pick.startsAt,home:side('home'),away:side('away')};
+ if(!event.home.teamId||!event.away.teamId||event.home.teamId===event.away.teamId)return pick;
+ const games=[];
+ for(const item of snapshot.history||[]){
+  const s=item?.summary,b=s?.backupEvidence;
+  if(!s?.id||s.id==='sgo:'+pick.eventId||s.teams?.length!==2||!b?.sourceSha256||b.sourceSha256!==item.archiveSha256||
+     item.raw?.status!=='Final'||item.raw.id!==b.bdlGameID||!(Date.parse(b.retrievedAt)<=now&&Date.parse(s.observedAt)<=now))continue;
+  const [a,z]=s.teams;
+  games.push({eventId:s.id,startsAt:s.startsAt,observedAt:s.observedAt,home:a?.id,away:z?.id,
+   homeScore:a?.points,awayScore:z?.points,completed:true});
+ }
+ const teamScoringContext=buildTeamScoringContext({sport:'NBA',event,games,cutoffAt:new Date(now).toISOString()});
+ return teamScoringContext.headToHead?{...pick,teamScoringContext}:pick;
+}
+
 export function attachReviewedMatchups(body,snapshot,now=Date.now()){
  if(body.sport!=='NBA'||!snapshot)return body;
  return {...body,picks:body.picks.map(pick=>{
-  if(!pick.playerId||!(Date.parse(pick.startsAt)>now))return pick;
+  if(!(Date.parse(pick.startsAt)>now))return pick;
+  if(!pick.playerId)return reviewedGameHistory(pick,snapshot,now);
   const context=contextForSelection(snapshot,pick.eventId,pick.playerId,pick.marketType,new Date(now).toISOString(),null,pick.startsAt);
   if(!context?.matchupIdentity)return pick;
   return {...pick,context,matchupIdentity:context.matchupIdentity,matchupContextAsOf:new Date(now).toISOString()};
@@ -115,10 +144,20 @@ export default async function handler(req,res){
    const results=await Promise.allSettled(['NBA','NFL','MLB','NHL','NCAAF'].map(league=>publicReviews(league,key,now)));
    const feeds=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
    if(!feeds.length)throw Error('No public feeds');
-   return res.status(200).json({...activeDrafts(feeds,now),partial:feeds.length!==results.length});
+   const drafts=activeDrafts(feeds,now);
+   const nbaLegs=drafts.slips.flatMap(s=>s.legs).filter(l=>l.sport==='NBA');
+   if(nbaLegs.length){
+    const snapshot=await explanationSnapshot().catch(()=>null);
+    const picks=nbaLegs.map(l=>({...l,eventId:l.eventID,playerId:l.playerID,matchup:{away:l.away,home:l.home}}));
+    attachReviewedMatchups({sport:'NBA',picks},snapshot,now).picks.forEach((p,i)=>{
+     if(p.context)nbaLegs[i].context=p.context;
+     if(p.teamScoringContext)nbaLegs[i].teamScoringContext=p.teamScoringContext;
+    });
+   }
+   return res.status(200).json({...drafts,partial:feeds.length!==results.length});
   }
   const body=await publicReviews(sport,key,now);
-  const needsMatchups=sport==='NBA'&&body.picks.some(pick=>pick.playerId&&Date.parse(pick.startsAt)>now);
+  const needsMatchups=sport==='NBA'&&body.picks.some(pick=>Date.parse(pick.startsAt)>now);
   const snapshot=needsMatchups?await explanationSnapshot().catch(()=>null):null;
   return res.status(200).json(attachReviewedMatchups(body,snapshot,now));
  }catch{return res.status(503).json({error:'Reviewed picks unavailable',picks:[]});}
