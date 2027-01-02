@@ -27,10 +27,12 @@
 <style>
 #nba-comparison{min-width:0;max-width:100%;line-height:1.45}
 #nba-comparison select,#nba-comparison button{max-width:100%;min-height:44px;padding:8px;font:inherit;font-size:16px;border:1px solid #687583;border-radius:8px;color:#fff;background:#14191f}
-#nba-comparison label{display:grid;min-width:0;gap:5px}
+#nba-comparison label{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:5px}
+#nba-comparison select{display:block;width:100%;min-width:0}
+#buy-shadow-panel,#buy-shadow-results{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #nba-filters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
-#nba-scores article{border-top:1px solid #637284;padding:12px 0}
-#nba-scores article p{margin:4px 0;font-variant-numeric:tabular-nums}
+#nba-scores article,#buy-shadow-results article{border-top:1px solid #637284;padding:12px 0}
+#nba-scores article p,#buy-shadow-results article p{margin:4px 0;font-variant-numeric:tabular-nums}
 #nba-comparison summary{padding:12px 0;cursor:pointer}
 </style>
 <section id="nba-comparison" style="margin:16px 0;padding:16px;border:1px solid #637284;border-radius:14px;overflow-wrap:anywhere">
@@ -42,6 +44,14 @@
  <label>Side <select id="nba-side"><option value="both">Both sides</option><option value="OVER">Over</option><option value="UNDER">Under</option></select></label></div>
  <p id="nba-sync" role="status">Checking archive…</p>
  <div id="nba-scores"></div>
+ <details id="buy-shadow-panel">
+  <summary>BUY selection research · thresholds and rejection audit</summary>
+  <p>Research only. These signals never change the public BUY board or model approvals. The first saved price pair is retained; a historical replay never counts as a prospective forecast.</p>
+  <label>Evidence cohort <select id="buy-shadow-cohort"><option value="prospective">New frozen forecasts</option><option value="replay">Historical replay (availability unknown)</option></select></label>
+  <div id="buy-shadow-results" aria-live="polite"></div>
+  <p>Weighted probability uses the archived history estimate, retaining half its difference from the market when explicit availability is unverified. Explicit fresh adverse status or a source conflict holds new research selections. Starter verification is shown separately and is not an explicit Available designation.</p>
+  <p>Drawdown is measured in units on a one-unit-per-selection simulation, grouping simultaneous tipoffs. Brier and calibration gap use final graded probabilities, not just selected props. DNPs are excluded. Prop closing-line value is unavailable without matched closing prices.</p>
+ </details>
  <details><summary>How to read the comparison</summary>
  <p>V3 uses 80% margin-free market probability and 20% history. A simulated pick must exceed the quoted break-even probability by more than 3 percentage points. Only new forecasts include V3. Side filters change pick results. Brier scores cover all graded probabilities.</p>
  <p>Latest 1,000 records. One first-seen main line per game, player and stat. Alternate lines are graded separately and excluded from main results. Multiple thresholds for one player are correlated. DNPs are excluded. Results depend on participation.</p>
@@ -54,7 +64,7 @@
  <div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))">
  <label>Payout before ($)<input id="risk-0" type="number" step="any" min="0" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px"></label><label>Payout after ($)<input id="risk-1" type="number" step="any" min="0" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px"></label><label>Chance added leg hits if others hit (%)<input id="risk-2" type="number" step="any" min="0" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px"></label>
  </div><p id="risk-note" role="status">Enter both quotes to compare.</p></details>
-</section><script type="module" src="/nba-comparison.js?v=3"></script>
+</section><script type="module" src="/nba-comparison.js?v=4"></script>
 <section id="nfl-comparison" aria-labelledby="pair-title">
  <div class="pc-top"><div><small>NFL · SHADOW TEST</small><h2 id="pair-title">Model comparison</h2></div><button id="pc-refresh">Refresh</button></div>
  <p id="pc-sync" role="status">Loading paired forecasts…</p>

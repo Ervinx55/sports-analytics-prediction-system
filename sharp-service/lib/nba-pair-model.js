@@ -1,4 +1,5 @@
 import {project} from '../nba-manual-model.js';
+import {freezeBuyShadow,buyShadowReport} from './nba-buy-shadow.js';
 
 const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const implied=o=>o>0?100/(100+o):-o/(100-o);
@@ -31,8 +32,10 @@ export function pair(row,history,now){
  const adjusted=shot===null?blended:(shot+fair)/2;
  const v3=.8*fair+.2*base.over;
  const v3Side=v3>implied(over)+.03?'OVER':1-v3>implied(under)+.03?'UNDER':'PASS';
- return {...row,v3,v3Side,v3Version:'80-market-20-history-3pp-v1',version:'nba-pair-v1',productionEligible:false,baseline:base.over,fair,blended,adjusted,
+ const {readiness,...quote}=row;
+ const forecast={...quote,v3,v3Side,v3Version:'80-market-20-history-3pp-v1',version:'nba-pair-v1',productionEligible:false,baseline:base.over,fair,blended,adjusted,
    minutes:base.minutes,attempts,flags,sample:base.n};
+ return {...forecast,buyShadow:freezeBuyShadow(forecast,readiness,now)};
 }
 
 export function settle(f,data){
@@ -93,7 +96,7 @@ export function report(rows){
   return {market,type,n:main.length,scores,tracked:tracked.length,pending:pending.length,
    nextSides:['OVER','UNDER','PASS'].map(side=>pending.filter(r=>r.forecast.v3Side===side).length)};
  }));
- return {groups,total:rows.length,graded:done.length,alternates:rows.filter(r=>r.forecast.type==='ALTERNATE').length,
+ return {groups,buyShadow:buyShadowReport(rows),total:rows.length,graded:done.length,alternates:rows.filter(r=>r.forecast.type==='ALTERNATE').length,
   pending:rows.filter(r=>!r.grade).length,dnp:rows.filter(r=>r.grade?.status==='DNP').length,
   latest:rows.at(-1)?.captured,productionEligible:false};
 }

@@ -1,4 +1,4 @@
-import {authorized} from '../lib/admin-access.js';
+import {adminSecret,authorized} from '../lib/admin-access.js';
 import {restoreHandoff} from '../chat-handoff-data.js';
 import {capture,grade} from '../paper-compare-math.js';
 import {parseLines} from '../nba-manual.js';
@@ -30,7 +30,7 @@ export default async function workspace(req,res,request=fetch){
   res.setHeader('Cache-Control','private, no-store');
   res.setHeader('Vary','Authorization, Cookie');
   const fail=(code,error)=>res.status(code).json({error});
-  if(!await authorized(req.headers.authorization,process.env.EDGE_ADMIN_PASSWORD,req.headers?.cookie)){
+  if(!await authorized(req.headers.authorization,adminSecret(),req.headers?.cookie)){
     return fail(401,'Admin sign-in required');
   }
   const scope=req.query.workspace;

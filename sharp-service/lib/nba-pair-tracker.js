@@ -2,7 +2,7 @@ import {platformType} from '../book-catalog.js';
 import {pair,fields,settle,report} from './nba-pair-model.js';
 import {manualHistory} from './nba-manual-history.js';
 import {publicRosterService} from './public-rosters.js';
-import {authorized} from './admin-access.js';
+import {adminSecret,authorized} from './admin-access.js';
 
 const root='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/';
 const day=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Chicago'}).replaceAll('-','');
@@ -42,7 +42,7 @@ export async function capture(body){
  for(const event of body.events.slice(0,16)){
   const tip=Date.parse(event.startsAt);
   if(!(tip>start+60000&&tip<=start+86400000))continue;
-  const quotes=(event.players||[]).map(({prop})=>({prop,prices:offers(prop,start,event.provider||body.source)})).filter(x=>x.prices.length);
+  const quotes=(event.players||[]).map(({prop,propReadiness})=>({prop,readiness:propReadiness,prices:offers(prop,start,event.provider||body.source)})).filter(x=>x.prices.length);
   if(!quotes.length)continue;
   const clubs=await Promise.all(['away','home'].map(k=>publicRosterService.get('NBA',event.matchup[k].name)));
   if(clubs.some(c=>c.status!=='AVAILABLE'||Date.parse(c.expiresAt)<=start))continue;
@@ -56,7 +56,7 @@ export async function capture(body){
   });
   if(events.length!==1||!/^\d+$/.test(events[0].id))continue;
   const {id:game,date:espnTip}=events[0];
-  for(const {prop,prices} of quotes){
+  for(const {prop,prices,readiness} of quotes){
    const name=normalize(prop.playerName);
    if(!name.includes(' '))continue;
    const found=clubs.flatMap(c=>c.players.filter(p=>[p.name,p.displayName].some(n=>normalize(n)===name)).map(p=>({p,c})));
@@ -65,7 +65,7 @@ export async function capture(body){
    if(!athlete||prop.espnPlayerID&&String(prop.espnPlayerID)!==athlete||prop.verifiedTeam&&normalize(prop.verifiedTeam)!==normalize(c.teamName))continue;
    const k=game+'-'+athlete;
    if(!jobs.has(k))jobs.set(k,{team:c.teamName,athlete,rows:[]});
-   for(const q of prices)jobs.get(k).rows.push({...q,game,espnTip,away,home,athlete,team:c.espnTeamId,start:event.startsAt,source:event.provider||body.source});
+   for(const q of prices)jobs.get(k).rows.push({...q,game,espnTip,away,home,athlete,team:c.espnTeamId,start:event.startsAt,source:event.provider||body.source,readiness});
   }
  }
  const queue=[...jobs.values()];
@@ -119,7 +119,7 @@ export async function grade(){
 }
 export async function comparison(req,res){
  res.setHeader('Cache-Control','private, no-store');
- const ok=await authorized(req.headers.authorization,process.env.EDGE_ADMIN_PASSWORD,req.headers.cookie);
+ const ok=await authorized(req.headers.authorization,adminSecret(),req.headers.cookie);
  if(!ok)return res.status(401).json({error:'Admin only'});
  try{
 
