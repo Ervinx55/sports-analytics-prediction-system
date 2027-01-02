@@ -1108,6 +1108,14 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
     return identity;
   }
 
+  // Only called for singles from the cleared BUY lists.
+  function stakeHtml(row,card){
+    if(card?.availability==='UNAVAILABLE'||card?.stale||row.stale||row.historyOnly||
+       (row.status&&!['PLAY','BUY','FINAL_PLAY'].includes(row.status))||
+       !(Math.abs(Number(row.best_odds))>=100)||!row.best_book||!row.starts_at)return '';
+    return '<play-stake start="'+esc(row.starts_at)+'" expires="'+(Date.now()+120000)+'"></play-stake>';
+  }
+
   function renderPlays(card, parlayCorrelation){
     const singles=[...(card?.plays||[])];
     $("singleCountBadge").textContent=card?.availability==='UNAVAILABLE'?'UNAVAILABLE':singles.length+" QUALIFIED";
@@ -1125,6 +1133,7 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
             </div>
             <span class="badge play">BUY</span>
           </div>
+          ${stakeHtml(g,card)}
           <div class="grid4">
             <div class="stat"><div class="k">Play At</div><div class="v">${fmtOdds(g.best_odds)}</div><div class="small">${esc(g.best_book||"—")}</div></div>
             <div class="stat">${probCompare(g.model_probability,g.market_fair_probability)}</div>
@@ -1181,6 +1190,7 @@ ${deepDiveHtml(c,{scope:"candidates",reason:(c.blockers||[]).join("; ")})}
     $("playsPropList").innerHTML=props.map((p,i)=>`
       <article class="card dashboard-prop-buy" style="box-shadow:none;margin:8px 0;border-color:rgba(170,140,255,.42)">
         <div class="candidate-head"><div><div class="pick">Selection ${i+1}</div><h3 class="dashboard-player-name">${esc(playerDisplay(p).name)}</h3><div class="pick">${esc(p.away_team)} @ ${esc(p.home_team)} · ${fmtTime(p.starts_at)}</div></div><span class="badge play">BUY</span></div>
+        ${stakeHtml(p,card)}
         <p class="dashboard-selection">${esc(propSelection(p))}</p>
         <div class="pick">${esc(p.best_book||'Book unavailable')} · ${fmtOdds(p.best_odds)}</div>
         ${probCompare(p.model_probability,p.market_fair_probability)}
@@ -1980,8 +1990,8 @@ ${deepDiveHtml(g,{scope:"final-plays",presentation:{title:g.final_status==="FINA
     const teams=data.marketCard?.plays||[],props=data.playerProps?.plays||[];
     modelBuys.hidden=!(teams.length||props.length);
     modelBuys.innerHTML=modelBuys.hidden?'':'<h2>Model BUY picks</h2>'+
-      teams.map(g=>'<p>'+esc(g.away_team)+' @ '+esc(g.home_team)+' · '+esc(g.market_label)+' · '+fmtOdds(g.best_odds)+' '+esc(g.best_book)+'</p>').join('')+
-      props.map(p=>'<p>'+esc(playerDisplay(p).name)+' · '+esc(propSelection(p))+' · '+fmtOdds(p.best_odds)+' '+esc(p.best_book)+'</p>').join('')+
+      teams.map(g=>'<p>'+esc(g.away_team)+' @ '+esc(g.home_team)+' · '+esc(g.market_label)+' · '+fmtOdds(g.best_odds)+' '+esc(g.best_book)+'</p>'+stakeHtml(g,data.marketCard)).join('')+
+      props.map(p=>'<p>'+esc(playerDisplay(p).name)+' · '+esc(propSelection(p))+' · '+fmtOdds(p.best_odds)+' '+esc(p.best_book)+'</p>'+stakeHtml(p,data.playerProps)).join('')+
       '<a href="#plays" data-open-tab="plays">View full BUY cards</a>';
     renderPlays(data.marketCard||{},data.parlayCorrelation||{});
     renderPropPlaysInPlays(data.playerProps||{});

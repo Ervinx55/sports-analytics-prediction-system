@@ -152,5 +152,27 @@ try{
  assert.match(await draftDetails.innerText(),/Synthetic manual review/);assert.match(await draftDetails.innerText(),/Points to C/);
  await draftBoard.getByRole('button',{name:'Refresh drafts',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.reviewed-slips-refresh').getAttribute('aria-busy')==='false');assert.equal(await draftDetails.getAttribute('open'),'');
  for(const width of [320,390]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Drafts have no horizontal overflow at ${width}px`);}
+ await page.evaluate(async()=>{
+  await import('/play-stake.js');
+  const holder=document.createElement('div');holder.id='stake-test';
+  for(const delta of [60000,60000,-1000]){
+   const el=document.createElement('play-stake');
+   el.setAttribute('start',new Date(Date.now()+delta).toISOString());
+   el.setAttribute('expires',String(Date.now()+60000));holder.append(el);
+  }
+  document.body.append(holder);
+ });
+ const units=page.locator('#stake-test play-stake');
+ assert.equal(await units.last().textContent(),'');
+ await units.first().getByRole('button').click();
+ const editor=page.getByRole('dialog',{name:'Set your unit'});
+ await editor.locator('input').fill('2.50');
+ await editor.getByRole('button',{name:'Save'}).click();
+ assert.match(await units.nth(1).textContent(),/\$2\.50/);
+ await units.first().getByRole('button').click();
+ await editor.locator('input').fill('0');
+ await editor.getByRole('button',{name:'Save'}).click();
+ assert.match(await units.first().textContent(),/\$0\.00/);
+ assert.equal(await units.last().textContent(),'');
  assert.deepEqual(errors,[]);console.log('PASS: NBA grouped decisions and nested disclosures, quote evidence, research modal refresh, 320/390px overflow, NFL keyboard disclosure, dashboard modules, manual draft prices, DFS payout labels and per-leg matchup evidence; zero page errors. Synthetic data only.');
 }finally{await browser.close();server.close();}
