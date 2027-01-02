@@ -417,10 +417,11 @@ try{
   assert.deepEqual(await atlantaQuote.locator('.player-name .team-name').allTextContents(),['Atlanta Hawks','Boston Celtics']);
   assert.match(layout.selectionText,/^(?:Atlanta Hawks|Boston Celtics) moneyline$/i);
   assert.match(layout.bookText,/(?:Pinnacle|DraftKings) · -110/);
-  assert.match(await atlantaQuote.locator('.target-card-reason').innerText(),/Experimental full-game win estimate/,'The explanation stays complete');
+  assert.match(await atlantaQuote.locator('.target-card-reason').innerText(),/Unranked · No cleared game forecast · Missing, incomplete or expired rotation report/,'Missing injury coverage must be explained on the card');
   assert.match(await atlantaQuote.locator('.target-card-meta').innerText(),/NOT CLEARED/);
-  assert.deepEqual(await atlantaQuote.locator('.target-card-metrics small').allTextContents(),['Model','No-vig market','Edge']);
-  assert.match(await atlantaQuote.locator('.target-card-metrics').innerText(),/12.5 pp/);
+  assert.deepEqual(await atlantaQuote.locator('.target-card-metrics small').allTextContents(),['No-vig market']);
+  assert.deepEqual(await atlantaQuote.locator('.target-card-metrics strong').allTextContents(),['50.0%']);
+  assert.equal(await page.locator('#game-ranks .board-edge').count(),0,'No ranking from a baseline with missing rotations');
   assert.deepEqual(await longQuote.locator('.target-card-metrics strong').allTextContents(),['50.0%']);
   await readableGameCard(atlantaMarket.locator('.group-quotes .quote-option').last(),label+' alternate quote');
   await readableGameCard(longQuote,label+' long matchup');
