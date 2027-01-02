@@ -1,5 +1,5 @@
 import {candidate,statusFor,code} from './nba-tempo.js';
-import {injury} from './nba-manual.js';
+import {injury,teamAbsences} from './nba-manual.js';
 import {formatCentralTime} from './ui-format.js';
 
 const signed=n=>(n>0?'+':'')+n.toFixed(1);
@@ -33,8 +33,11 @@ export function appendTempo(article,row,add,boxes,report,now){
 // Keep display metadata separate from the minutes and probability calculations.
 function rotationAvailability(row,model,boxes,report,now){
  const players=[];
+ let incomplete=false;
  for(const side of ['away','home']){
   const team=code(row[side]);
+  const listed=teamAbsences({team,matchup:code(row.away)+'@'+code(row.home),start:row.startsAt},report,now);
+  if(!listed||listed.some(p=>p.status==='Unknown'))incomplete=true;
   const samples=boxes.flatMap(box=>box.teams?.[team]?.players||[]);
   for(const {name,status} of model[side].rotation){
    if(!['Out','Doubtful','Questionable','Probable'].includes(status))continue;
@@ -44,8 +47,12 @@ function rotationAvailability(row,model,boxes,report,now){
    const reason=detail.startsWith(status+' · ')?detail.slice(status.length+3):'';
    players.push({name,team,status,reason,portraitId:ids.size===1?[...ids][0]:null});
   }
+  const key=name=>name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
+  for(const p of listed||[]){
+   if(!players.some(x=>x.team===team&&key(x.name)===key(p.name)))players.push({...p,outsideRotation:true});
+  }
  }
- return {players,incomplete:[...model.home.rotation,...model.away.rotation].some(p=>p.status==='Unknown')};
+ return {players,expiresAt:Math.min(Date.parse(report?.publishedAt)+5400000,Date.parse(report?.retrievedAt)+600000),incomplete:incomplete||[...model.home.rotation,...model.away.rotation].some(p=>p.status==='Unknown')};
 }
 
 // Always reprice from the untouched score history, never a previous adjustment.
@@ -61,13 +68,14 @@ export function projectGame(row,boxes,report,now){
  if(![projectedHomePoints,projectedAwayPoints,projectedHomeMargin,projectedHomeSpread,projectedTotal].every(Number.isFinite))return fallback;
  const homeWinProbability=Math.max(.02,Math.min(.98,1/(1+Math.exp(-projectedHomeMargin/7.45))));
  const players=[...model.home.rotation,...model.away.rotation];
- const outs=players.filter(p=>p.status==='Out').map(p=>p.name);
+ const availability=rotationAvailability(row,model,boxes,report,now);
+ const outs=availability.players.filter(p=>p.status==='Out').map(p=>p.name);
  const pending=players.filter(p=>['Questionable','Doubtful'].includes(p.status)).map(p=>p.name);
  const rotationNote=['Pace & projected minutes',
   outs.length?'Out · '+outs.join(', '):'',
   pending.length?'Assumes playing · '+pending.join(', '):'',
-  players.some(p=>p.status==='Unknown')?'Incomplete injury coverage · unknown statuses unchanged':'NBA report checked'
+  availability.incomplete?'Incomplete injury coverage · unknown statuses unchanged':'NBA report checked'
  ].filter(Boolean).join(' · ');
- return {...row,rotationModel:model,rotationNote,availability:rotationAvailability(row,model,boxes,report,now),projectedHomePoints,projectedAwayPoints,projectedHomeMargin,
+ return {...row,rotationModel:model,rotationNote,availability,projectedHomePoints,projectedAwayPoints,projectedHomeMargin,
   projectedHomeSpread,projectedTotal,homeWinProbability,awayWinProbability:1-homeWinProbability,productionEligible:false};
 }

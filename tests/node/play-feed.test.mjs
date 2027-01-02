@@ -38,9 +38,15 @@ test('a game needs the exact forecast and both current outcomes',()=>{
  const game={kind:'games',league:'NBA',sport:'NBA',side:'HOME',marketType:'moneyline',period:'game',lineType:'MAIN',
   home:row.home,away:row.away,player:row.home,startsAt,eventID:'test',book:'draftkings',odds:-110,available:true,
   updatedAt:stamp,generatedAt:stamp,priceQuote:prices[0],outcomeQuotes:prices,priceCheck:{}};
- const forecast={home:'BOS',away:'MIA',homeWinProbability:.64,awayWinProbability:.36,startsAt};
+ const forecast={decision:'WATCH',availability:{incomplete:false,players:[],expiresAt:now+60000},home:'BOS',away:'MIA',homeWinProbability:.64,awayWinProbability:.36,startsAt};
  const preview=(q,g)=>rankEdges({state:{rows:[q]},games:[g]},'NBA',now);
  assert.equal(preview(game,forecast)[0].r.model,.64);
+ for(const patch of [{decision:'AVOID'},{decision:undefined},{availability:null},
+  {availability:{...forecast.availability,incomplete:true}},
+  {availability:{...forecast.availability,expiresAt:now}},
+  {availability:{...forecast.availability,players:[{team:'BOS',name:'Player',status:'Doubtful'}]}}]){
+  assert.equal(preview(game,{...forecast,...patch}).length,0);
+ }
  assert.equal(preview({...game,outcomeQuotes:prices.slice(0,1)},forecast).length,0);
  assert.equal(preview(game,{...forecast,startsAt:stamp}).length,0);
 });

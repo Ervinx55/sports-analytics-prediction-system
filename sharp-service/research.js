@@ -10,7 +10,7 @@ import {houPhi,renderStudy} from './nfl-scenarios.js';
 import {addLeg,readDrafts} from './slip-store.js';
 import {getTeamIdentity} from './team-identity.js';
 import {mountNbaForecast,nbaForecastSnapshot} from './nba-forecast-view.js';
-import {withGameEstimate} from './nba-game-lines.js';
+import {withGameEstimate,nbaGameHold} from './nba-game-lines.js';
 import {currentCfbForecasts} from './cfb-research.js';
 import {appendTeamScoring} from './team-scoring-view.js';
 import {appendDeepDive,preserveDeepDives} from './deep-dive.js';
@@ -106,6 +106,10 @@ function drawRankings(){
   add(panel,'p','No reviewed BUY or WATCH picks published '+(sport==='NBA'?'for today.':'for upcoming games.')+' Model rankings are research only.','board-note');
  }
  if(!ranked.length){
+  if(sport==='NBA'&&rankingRows.some(r=>r.sport===sport&&r.rankHold)){
+   add(panel,'p','No eligible NBA game edges. Open a market below to see the forecast decision and injury checks.','muted');
+   return;
+  }
   add(panel,'p',loader.state.status==='loading'?'Checking game prices…':loader.state.status!=='ready'?'Game prices unavailable. Refresh to try again.':'No additional current model edges for these filters.','muted');
   return;
  }
@@ -253,7 +257,7 @@ function current(row){
 }
 function primaryEstimate(row){
  // Recompute on each render, including saved quotes and expired snapshots.
- const base=row.nbaLineEstimate?{...row,model:null,fullGameLine:null,projectedScore:null,nbaLineEstimate:false,status:'QUOTE ONLY',reason:'Refresh forecasts and prices for a current estimate.'}:row;
+ const base=row.nbaLineEstimate?{...row,model:null,fullGameLine:null,projectedScore:null,nbaLineEstimate:false,rankHold:null,forecastDecision:null,availability:null,status:'QUOTE ONLY',reason:'Refresh forecasts and prices for a current estimate.'}:row;
  const fresh=refreshResearchRow(base);
  if(fresh.sport==='NFL'&&fresh.kind==='games'&&loader.state.scope?.period==='game'&&fresh.period!=='1h'){
   const result=nflGameResearch(fresh,loader.state.nflSnapshot);
@@ -264,6 +268,9 @@ function primaryEstimate(row){
  if(fresh.sport!=='NBA'||fresh.kind!=='games'||!['game','unverified'].includes(fresh.period)||fresh.available!==true||fresh.quoteConflict)return fresh;
  const snapshot=nbaForecastSnapshot(nbaSnapshot);
  const estimate=withGameEstimate(fresh,snapshot.rows);
+ const hold=nbaGameHold(estimate);
+ if(hold&&estimate.period==='game')return {...estimate,nbaLineEstimate:true,model:null,fullGameLine:null,projectedScore:null,
+  status:'QUOTE ONLY',productionEligible:false,rankHold:hold,reason:'Unranked · '+hold};
  if(estimate.nbaLineEstimate||estimate.model!=null)return estimate;
  return {...fresh,reason:snapshot.state==='fresh'?'No matching forecast for these teams, tipoff and market.':$('nba-lines-status').textContent};
 }
@@ -595,6 +602,7 @@ function render(){
    const position=row.matchupIdentity?.position||label?.position;
    add(heading,'span',[row.matchupIdentityStatus==='CONFLICT'?'Team unverified':club||row.verifiedTeam||label?.team,position||'Position unverified',tipoff(row.startsAt)].filter(Boolean).join(' · '),'market-meta');
   }
+  if(game&&row.rankHold)add(heading,'span','Unranked · '+row.rankHold,'market-meta');
   const opposite=nbaOpposite(row,sorted);
   for(const selection of opposite?[row,opposite]:[row]){
    const row=selection;
@@ -704,6 +712,10 @@ function drawDetail(){
  add(body,'p',bookLabel(row.book)+' · '+priceLabel(row)+' · '+date(row.startsAt),'muted');
 
  if(row.kind==='games')add(body,'p',row.away+' at '+row.home,'muted');
+ if(row.rankHold){
+  section('Why this game is unranked',row.rankHold);
+  appendGameInjuries(body,row.availability,add);
+ }
  if(row.available&&row.freshness==='CURRENT'&&Number.isFinite(row.model)){
   const {why,risk}=playContext(row);
   section('Why this estimate',estimateSummary(row,why));

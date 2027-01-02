@@ -32,6 +32,23 @@ export function lineEstimate(game,market,side,line){
  return {points,probability};
 }
 
+// Shared by the Board and Games. Never turn a diagnostic gap into clearance.
+export function nbaGameHold(row,now=Date.now()){
+ if(row.sport!=='NBA'||row.kind!=='games')return null;
+ const a=row.availability, reasons=[];
+ if(!['WATCH','BUY'].includes(row.forecastDecision))reasons.push(row.forecastDecision==='AVOID'?'Forecast marked AVOID':'No cleared game forecast');
+ if(!row.nbaLineEstimate||a?.incomplete!==false||!Array.isArray(a.players)||!Number.isFinite(a.expiresAt)||now>=a.expiresAt)
+  reasons.push('Missing, incomplete or expired rotation report');
+ else for(const team of new Set(a.players.map(p=>p.team))){
+  const players=a.players.filter(p=>p.team===team);
+  const out=players.filter(p=>p.status==='Out').length;
+  const pending=players.filter(p=>['Doubtful','Questionable'].includes(p.status));
+  if(out>=3)reasons.push(team+' · '+out+' out');
+  if(pending.length)reasons.push(team+' · '+pending.map(p=>p.name+' ('+p.status+')').join(', '));
+ }
+ return reasons.join(' · ')||null;
+}
+
 export function withGameEstimate(row,games){
  if(row.sport!=='NBA'||row.kind!=='games'||!['game','unverified'].includes(row.period)||row.available!==true||
     row.quoteConflict||row.model!=null||!['moneyline','spread','total'].includes(row.marketType))return row;
@@ -49,7 +66,7 @@ export function withGameEstimate(row,games){
   if(!['HOME','AWAY'].includes(row.side)||![h,a].every(p=>Number.isFinite(p)&&p>=0&&p<=1)||Math.abs(h+a-1)>1e-8)return row;
   const probability=row.side==='HOME'?h:a;
   const comparable=row.period==='game'&&row.priceCheck?.status==='COMPARABLE'&&Number.isFinite(row.market);
-  return {...row,availability:game.availability,rotationNote,nbaLineEstimate:true,productionEligible:false,
+  return {...row,forecastDecision:game.decision,availability:game.availability,rotationNote,nbaLineEstimate:true,productionEligible:false,
    fullGameLine:row.player+' win '+(probability*100).toFixed(1)+'%',
    model:comparable?probability:null,status:comparable?'SHADOW':'QUOTE ONLY',
    reason:'Experimental full-game win estimate. '+rotationNote+' · Research only.'};
@@ -57,7 +74,7 @@ export function withGameEstimate(row,games){
  const projected=row.marketType==='total'?game.projectedTotal:game.projectedHomeSpread;
  if(!Number.isFinite(projected))return row;
  const fullGameLine=row.marketType==='total'?projected.toFixed(1):game.home+' '+(projected>0?'+':'')+projected.toFixed(1);
- const reference={...row,availability:game.availability,projectedScore:[game.projectedAwayPoints,game.projectedHomePoints].every(Number.isFinite)?game.away+" "+game.projectedAwayPoints.toFixed(1)+" · "+game.home+" "+game.projectedHomePoints.toFixed(1):null,fullGameLine,rotationNote,nbaLineEstimate:true,productionEligible:false};
+ const reference={...row,forecastDecision:game.decision,availability:game.availability,projectedScore:[game.projectedAwayPoints,game.projectedHomePoints].every(Number.isFinite)?game.away+" "+game.projectedAwayPoints.toFixed(1)+" · "+game.home+" "+game.projectedHomePoints.toFixed(1):null,fullGameLine,rotationNote,nbaLineEstimate:true,productionEligible:false};
  if(row.period!=='game'||row.priceCheck?.status!=='COMPARABLE')return {...reference,
   reason:row.period!=='game'?'Full-game projection only. The provider did not verify the quote period.':'Full-game projection only. '+(row.priceCheck?.summary||'No verified price pair.')};
  const estimate=lineEstimate(matches[0],row.marketType,row.side,row.line);
