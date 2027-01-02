@@ -1,6 +1,6 @@
 # NFL projection comparison · 2026
 
-Updated 2027-01-01T22:50:27.579Z. Research only. Roster matches do not confirm participation.
+Updated 2027-01-02T12:31:02.505Z. Research only. Roster matches do not confirm participation.
 
 The first pregame forecast is frozen before the game date in UTC. Final weekly player stats determine errors. Missing stats never count as zero. Lower mean absolute error (MAE) is better. Negative bias indicates underprojection.
 
@@ -12,4 +12,4 @@ The first pregame forecast is frozen before the game date in UTC. Final weekly p
 | receiving_receptions | 263 | 13 | 0 | 1.340 | 1.306 | -0.926 |
 | Rushing yards V2 | 0 | 0 | 0 | — | — | — |
 
-Roster feeds available for 30 of 30 upcoming teams. [Frozen forecasts and grades](2026.json).
+Roster feeds available for 26 of 26 upcoming teams. [Frozen forecasts and grades](2026.json).
