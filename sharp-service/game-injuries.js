@@ -1,4 +1,4 @@
-// Only display reports for the rotation behind this exact estimate.
+// Include report-only absences without inventing a minutes adjustment.
 export function appendGameInjuries(parent,availability,add){
  if(!availability?.players?.length)return;
  const panel=add(parent,'section',undefined,'game-injuries');
@@ -22,11 +22,12 @@ export function appendGameInjuries(parent,availability,add){
    add(info,'strong',name);
    const meta=add(info,'div',team+' · ','injury-meta');
    add(meta,'span',status,'injury-'+status);
+   if(player.outsideRotation)add(info,'div','Outside recent rotation sample','injury-reason');
    if(reason)add(info,'div',reason,'injury-reason');
   }
  }
- if(availability.players.some(p=>p.status!=='Out'))
-  add(panel,'p','The model assumes everyone above except those marked Out will play. Participation is unconfirmed.');
+ if(availability.players.some(p=>!p.outsideRotation&&p.status!=='Out'))
+  add(panel,'p','Unresolved rotation minutes assume participation. Players outside the sample receive no projected minutes.');
  add(panel,'small',availability.incomplete?'Incomplete NBA report · No adjustment for unknown statuses.':'NBA injury report checked');
 }
 

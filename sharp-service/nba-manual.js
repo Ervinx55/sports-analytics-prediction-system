@@ -43,17 +43,22 @@ export function compare(row,now=Date.now()) {
 }
 
 // User-entered fixture. Only report an exact team, game and player match.
-export function injury(row,report,now=Date.now()) {
+function validReport(report,now) {
   const published=Date.parse(report?.publishedAt), retrieved=Date.parse(report?.retrievedAt);
   if (!(published<=retrieved && retrieved<=now && now-published<=5400000 && now-retrieved<=600000)
     || !/^https:\/\/ak-static\.cms\.nba\.com\/referee\/injury\/Injury-Report_[\w.-]+\.pdf$/.test(report?.url)
     || !/^[a-f0-9]{64}$/.test(report.sha256) || !Array.isArray(report.rows) || report.rows.length>1000)
-    return 'Unknown · missing or stale NBA report';
+    return false;
+  return true;
+}
+
+export function injury(row,report,now=Date.now()) {
+  if(!validReport(report,now))return 'Unknown · missing or stale NBA report';
   return matchReportRows(row,report.rows);
 }
 
 // Historical replay supplies already time-filtered rows, never a live receipt.
-export function matchReportRows(row,entries){
+function teamRows(row,entries){
   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',
     month:'2-digit',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})
     .formatToParts(new Date(row.start)).map(p=>[p.type,p.value]));
@@ -62,6 +67,24 @@ export function matchReportRows(row,entries){
     String(r.matchup).split('@').map(alias).join('@')===row.matchup &&
     clean(r.team).replace('losangelesclippers','laclippers')===clean(teamName(row.team)) &&
     String(r.gameTime).replace(/\s/g,'')===parts.hour+':'+parts.minute+'(ET)');
+  return rows;
+}
+
+// Use the same report receipt and game identity for every listed player,
+// including long absences outside the recent box scores.
+export function teamAbsences(row,report,now){
+  if(!validReport(report,now))return null;
+  const entries=teamRows(row,report.rows);
+  if(!entries.length||entries.some(r=>r.submission!=='SUBMITTED'))return null;
+  return entries.filter(r=>r.player&&r.status!=="Available").map(r=>{
+    const name=String(r.player).split(",").reverse().map(x=>x.trim()).join(" ");
+    const status=matchReportRows({...row,player:name},entries).split(" · ")[0];
+    return {team:row.team,name,status,reason:String(r.reason||"").slice(0,180),portraitId:null};
+  });
+}
+
+export function matchReportRows(row,entries){
+  const rows=teamRows(row,entries);
   if (!rows.length) return 'Unknown · game or team missing';
   if (rows.some(r=>r.submission!=='SUBMITTED')) return 'Unknown · incomplete team report';
   const matches=rows.filter(r=>{

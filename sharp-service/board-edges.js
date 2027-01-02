@@ -9,7 +9,7 @@ import {refreshResearchRow,latestResearchObservations} from './research-data.js'
 import {nbaForecastSnapshot} from './nba-forecast-view.js';
 import {projectGame} from './nba-tempo-view.js';
 import {reportCache} from './nba-manual.js';
-import {withGameEstimate} from './nba-game-lines.js';
+import {withGameEstimate,nbaGameHold} from './nba-game-lines.js';
 import {nflGameResearch} from './nfl-game-research.js';
 import {bookLabel} from './book-catalog.js';
 import {researchMarketLabel} from './research-scope.js';
@@ -64,7 +64,7 @@ export function rankEdges({state,games,schedule,monitor},sport,now=Date.now()){
   }
   rows.push(r);
  }
- return rankCurrent(rows);
+ return rankCurrent(rows,now);
 }
 
 function eligible(base,now){
@@ -76,13 +76,14 @@ function eligible(base,now){
 // Games already has enriched, filtered rows. Never request a second feed here.
 export function rankGamePicks(rows,reviews=[],now=Date.now()){
  return rankCurrent(rows.filter(r=>r.kind==='games'&&eligible(r,now)&&!r.historyOnly&&
-  !reviews.some(p=>!p.historyOnly&&p.eventId===r.eventID&&p.marketType===r.marketType)));
+  !reviews.some(p=>!p.historyOnly&&p.eventId===r.eventID&&p.marketType===r.marketType)),now);
 }
 
-function rankCurrent(rows){
+function rankCurrent(rows,now){
  const unique=new Map();
  for(const r of rows){
   const game=r.kind==='games';
+  if(nbaGameHold(r,now))continue;
   if(!Number.isFinite(r.model)||r.model>1||r.model<=r.market||r.nflForecast?.historyOnly||
      (r.historyMatch?.season&&!r.returnLabel))continue;
   const key=JSON.stringify([r.eventID,game?null:r.playerID||r.player]);
@@ -95,7 +96,7 @@ function rankCurrent(rows){
 function nextCheck(r){
  const times=[r.updatedAt,r.generatedAt,r.oppositeUpdatedAt,...(r.outcomeQuotes||[]).map(q=>q.updatedAt)];
  const expiry=times.map(Date.parse).filter(Number.isFinite).map(t=>t+300001);
- return Math.min(Date.parse(r.startsAt),...expiry);
+ return Math.min(Date.parse(r.startsAt),r.availability?.expiresAt??Infinity,...expiry);
 }
 const pct=x=>(100*x).toFixed(1)+'%';
 const clock=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short',hour:'numeric',minute:'2-digit'});
@@ -144,7 +145,9 @@ export async function showEdges(target,sport,reviews=[]){
    const deadline=Math.min(...ranked.map(({r})=>nextCheck(r)));
    expiry=setTimeout(draw,Math.max(100,Math.min(30000,deadline-Date.now())));
   }
-  const signature=JSON.stringify([ready.size,ranked.map(({r,gap})=>[r.id,r.odds,gap,r.reason,r.liveStatus])]);
+  const forecasts=ready.get('games')?.games;
+  const allAvoid=sport==='NBA'&&forecasts?.length>0&&forecasts.every(g=>g.decision==='AVOID');
+  const signature=JSON.stringify([ready.size,allAvoid,ranked.map(({r,gap})=>[r.id,r.odds,gap,r.reason,r.liveStatus])]);
   if(target.dataset.rendered===signature)return;
   target.dataset.rendered=signature;
   target.replaceChildren();
@@ -156,6 +159,7 @@ export async function showEdges(target,sport,reviews=[]){
   for(const [i,pick] of ranked.entries())card(target,pick,i+1);
   const status=document.createElement('small');
   const messages=[];
+  if(allAvoid)messages.push('All NBA game forecasts are marked AVOID. Game prices remain available in Games.');
   for(const kind of ['props','games']){
    if(!ready.has(kind))messages.push('Checking '+kind+'…');
    else if(ready.get(kind)?.state.limited||ready.get(kind)?.state.quota)messages.push('Provider limit reached for '+kind+'. Automatic retry scheduled.');
@@ -165,7 +169,7 @@ export async function showEdges(target,sport,reviews=[]){
   if(!ranked.length&&ready.size===2){
    const feeds=[...ready.values()].map(v=>v?.state);
    if(feeds.every(s=>s?.status==='ready'))messages.push(feeds.some(s=>s.rows.length)?
-    'No current positive gaps with matched prices.':'No upcoming quotes returned for this window.');
+    'No positive gaps passed the ranking checks.':'No upcoming quotes returned for this window.');
    else messages.push('Coverage incomplete. Missing prices do not mean there are no plays.');
   }
   status.textContent=messages.join(' ');
